@@ -1,14 +1,16 @@
 import { spawn } from 'node:child_process';
 
-const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const processes = [
-  spawn(npmCommand, ['run', 'dev', '--workspace=@guc-schedule/client'], {
-    stdio: 'inherit',
-  }),
-  spawn(npmCommand, ['run', 'dev', '--workspace=@guc-schedule/server'], {
-    stdio: 'inherit',
-  }),
-];
+function runWorkspace(workspace) {
+  const args = ['run', 'dev', `--workspace=${workspace}`];
+  if (process.platform === 'win32') {
+    return spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `npm ${args.join(' ')}`], {
+      stdio: 'inherit',
+    });
+  }
+  return spawn('npm', args, { stdio: 'inherit' });
+}
+
+const processes = [runWorkspace('@guc-schedule/client'), runWorkspace('@guc-schedule/server')];
 
 function stopAll(exitCode = 0) {
   processes.forEach((child) => child.kill());
