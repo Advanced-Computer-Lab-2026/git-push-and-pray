@@ -1,3 +1,6 @@
+import 'dotenv/config';
+import { describe, it } from 'node:test';
+import assert from 'node:assert';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import app from '../src/app.js';
@@ -12,10 +15,16 @@ describe('Advisor Students API', () => {
   let studentToken;
   let adminToken;
 
-  beforeAll(async () => {
-    await mongoose.connect(env.mongoUri);
+  const setup = async () => {
+    // Use the env object directly since dotenv/config is called at the top
+    const uri = env.mongoUri || process.env.MONGODB_URI;
+    if (!uri) {
+      throw new Error('MONGODB_URI is not defined in environment variables');
+    }
+    if (mongoose.connection.readyState === 0) {
+      await mongoose.connect(uri);
+    }
 
-    // Seed test users
     await User.deleteMany({});
     await StudentProfile.deleteMany({});
 
@@ -48,52 +57,53 @@ describe('Advisor Students API', () => {
     advisorToken = jwt.sign({ id: advisor._id, role: ROLES.ADVISOR }, env.JWT_SECRET, { expiresIn: '1h' });
     studentToken = jwt.sign({ id: student._id, role: ROLES.ADVISING_STUDENT }, env.JWT_SECRET, { expiresIn: '1h' });
     adminToken = jwt.sign({ id: admin._id, role: ROLES.ADMINISTRATOR }, env.JWT_SECRET, { expiresIn: '1h' });
-  });
-
-  afterAll(async () => {
-    await mongoose.connection.close();
-  });
+  };
 
   it('should allow advisor to get all students', async () => {
+    await setup();
     const res = await request(app)
       .get('/api/advisor/students')
       .set('Cookie', [`token=${advisorToken}`]);
 
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(Array.isArray(res.body.data.students)).toBe(true);
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body.success, true);
+    assert.ok(Array.isArray(res.body.data.students));
   });
 
   it('should forbid non-advisors (e.g. students)', async () => {
+    await setup();
     const res = await request(app)
       .get('/api/advisor/students')
       .set('Cookie', [`token=${studentToken}`]);
 
-    expect(res.status).toBe(403);
+    assert.strictEqual(res.status, 403);
   });
 
   it('should forbid admins from the advisor-specific endpoint', async () => {
+    await setup();
     const res = await request(app)
       .get('/api/advisor/students')
       .set('Cookie', [`token=${adminToken}`]);
 
-    expect(res.status).toBe(403);
+    assert.strictEqual(res.status, 403);
   });
 
   it('should return 401 for unauthenticated requests', async () => {
+    await setup();
     const res = await request(app)
       .get('/api/advisor/students');
 
-    expect(res.status).toBe(401);
+    assert.strictEqual(res.status, 401);
   });
 
   it('should return paginated results', async () => {
+    await setup();
     const res = await request(app)
       .get('/api/advisor/students?page=1&limit=1')
       .set('Cookie', [`token=${advisorToken}`]);
 
-    expect(res.status).toBe(200);
-    expect(res.body.data.pagination.page).toBe(1);
-    expect(res.body.data.pagination.limit).toBe(1);
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body.data.pagination.page, 1);
+    assert.strictEqual(res.body.data.pagination.limit, 1);
   });
 });

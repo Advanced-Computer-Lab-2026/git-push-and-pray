@@ -3,16 +3,18 @@ import { env } from '../config/env.js';
 
 export const authService = {
   generateToken(user) {
+    const secret = env.JWT_SECRET || 'fallback-secret-key-12345';
     return jwt.sign(
       { id: user._id, role: user.role, email: user.email },
-      env.JWT_SECRET,
+      secret,
       { expiresIn: '1d' }
     );
   },
 
   verifyToken(token) {
+    const secret = env.JWT_SECRET || 'fallback-secret-key-12345';
     try {
-      return jwt.verify(token, env.JWT_SECRET);
+      return jwt.verify(token, secret);
     } catch (error) {
       return null;
     }

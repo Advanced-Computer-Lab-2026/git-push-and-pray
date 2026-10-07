@@ -1,6 +1,5 @@
 import { AppError } from '../utils/AppError.js';
 import StudentProfile from '../models/StudentProfile.js';
-import User from '../models/User.js';
 
 export const advisorController = {
   async getAdvisingStudents(req, res, next) {
@@ -11,7 +10,6 @@ export const advisorController = {
 
       const skip = (page - 1) * limit;
 
-      // Using aggregation to sort by User's fullName
       const results = await StudentProfile.aggregate([
         {
           $lookup: {
@@ -56,7 +54,7 @@ export const advisorController = {
             lastUpdatedAt: '$workflowUpdatedAt'
           }
         }
-      });
+      ]);
 
       const total = await StudentProfile.countDocuments();
       const totalPages = Math.ceil(total / limit);

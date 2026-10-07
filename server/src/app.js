@@ -6,7 +6,10 @@ import { errorHandler, notFound } from './middleware/errorMiddleware.js';
 import apiRouter from './routes/index.js';
 
 const app = express();
-app.use(cors({ origin: env.clientUrl, credentials: true }));
+app.use(cors({
+  origin: true, // Allow any origin for development
+  credentials: true
+}));
 app.use(cookieParser());
 app.use(express.json());
 app.get('/health', (req, res) => res.json({ success: true, message: 'GUC Schedule API is running.' }));

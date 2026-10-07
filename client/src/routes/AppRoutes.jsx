@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, Navigate } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import { NotFound, page } from '../pages/PageCatalog';
 import ProtectedRoute from './ProtectedRoute';
@@ -16,6 +16,7 @@ export default function AppRoutes() {
   const Finance = page('Finance');
   const Graduation = page('Graduation');
   const Settings = page('Settings');
+  const Students = page('Students');
 
   return (
     <Routes>
@@ -40,6 +41,7 @@ export default function AppRoutes() {
           </Route>
         </Route>
       </Route>
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
