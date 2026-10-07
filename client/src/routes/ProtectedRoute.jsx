@@ -1,7 +1,9 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function ProtectedRoute() {
-  // Replace this development bypass with auth-context state in the authentication feature.
-  const isAuthenticated = true;
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) return null; // Or a spinner
   return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
 }
