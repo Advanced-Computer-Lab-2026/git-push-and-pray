@@ -172,7 +172,11 @@ async function assertNoTimetableConflicts(offeringId, termId, instructors, slots
 
   for (let firstIndex = 0; firstIndex < slots.length; firstIndex += 1) {
     for (let secondIndex = firstIndex + 1; secondIndex < slots.length; secondIndex += 1) {
-      const conflict = conflictForSlots(slots[firstIndex], slots[secondIndex], false);
+      const conflict = conflictForSlots(
+        slots[firstIndex],
+        slots[secondIndex],
+        instructors.length > 0,
+      );
       if (conflict) throw new AppError(conflict, 409);
     }
   }
@@ -201,6 +205,41 @@ async function validateOfferingReferences(offering, updates) {
 }
 
 export const offeringService = {
+  async getCourseOfferings(query = {}) {
+    const filter = {};
+
+    if (query.term !== undefined) {
+      if (!mongoose.Types.ObjectId.isValid(query.term)) {
+        throw new AppError('Invalid Academic Term ID format.', 400);
+      }
+      filter.term = query.term;
+    }
+
+    return CourseOffering.find(filter).populate(offeringPopulation).sort({ createdAt: -1 });
+  },
+
+  async getCourseOfferingById(id) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new AppError('Invalid Course Offering ID format.', 400);
+    }
+
+    const offering = await CourseOffering.findById(id).populate(offeringPopulation);
+    if (!offering) throw new AppError('Course offering not found.', 404);
+    return offering;
+  },
+
+  async getFormOptions() {
+    const [courses, terms, instructors] = await Promise.all([
+      Course.find()
+        .select('code name creditHours courseType faculty major recommendedSemester')
+        .sort({ code: 1 }),
+      AcademicTerm.find().select('academicYear season dates').sort({ 'dates.termStart': -1 }),
+      User.find().select('fullName email role').sort({ fullName: 1 }),
+    ]);
+
+    return { courses, terms, instructors };
+  },
+
   async updateCourseOffering(id, updates) {
     if (!mongoose.Types.ObjectId.isValid(id)) {
       throw new AppError('Invalid Course Offering ID format.', 400);
