@@ -7,6 +7,7 @@ import Login from '../pages/Login';
 import AdvisorStudents from '../pages/AdvisorStudents';
 import AdvisorStudentDetails from '../pages/AdvisorStudentDetails';
 import CourseImportPage from '../pages/CourseImportPage';
+import UnauthorizedPage from '../pages/UnauthorizedPage';
 import { ROLES } from '../constants/roles';
 
 export default function AppRoutes() {
@@ -23,6 +24,7 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/unauthorized" element={<UnauthorizedPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
