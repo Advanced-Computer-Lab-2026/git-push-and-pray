@@ -108,6 +108,17 @@ export const offeringService = {
     return CourseOffering.find(filter).populate(offeringPopulation).sort({ createdAt: -1 });
   },
 
+  async getPublishedCourseOfferings(query = {}) {
+    const filter = { published: true };
+
+    if (query.term !== undefined) {
+      validateId(query.term, 'Academic Term');
+      filter.term = query.term;
+    }
+
+    return CourseOffering.find(filter).populate(offeringPopulation).sort({ createdAt: -1 });
+  },
+
   async getCourseOfferingById(id) {
     validateId(id, 'Course Offering');
 
@@ -117,6 +128,48 @@ export const offeringService = {
     }
 
     return offering;
+  },
+
+  async setCourseOfferingPublication(id, published) {
+    validateId(id, 'Course Offering');
+
+    const offering = await CourseOffering.findById(id);
+    if (!offering) {
+      throw new AppError('Course offering not found.', 404);
+    }
+
+    if (offering.published === published) {
+      return offering.populate(offeringPopulation);
+    }
+
+    if (!published) {
+      const hasActiveOrProcessedSchedule = await Schedule.exists({
+        status: { $in: [/^active$/i, /^processed$/i] },
+        entries: { $elemMatch: { courseOffering: offering._id } },
+      });
+
+      if (hasActiveOrProcessedSchedule) {
+        throw new AppError(
+          'Course offering cannot be unpublished while it is used by an active or processed schedule.',
+          409,
+        );
+      }
+    }
+
+    const updatedOffering = await CourseOffering.findOneAndUpdate(
+      { _id: offering._id, published: offering.published },
+      { $set: { published } },
+      { new: true, runValidators: true },
+    ).populate(offeringPopulation);
+
+    if (!updatedOffering) {
+      throw new AppError(
+        'Course offering publication status changed concurrently. Refresh and try again.',
+        409,
+      );
+    }
+
+    return updatedOffering;
   },
 
   async deleteCourseOffering(id) {
