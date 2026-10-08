@@ -1,7 +1,38 @@
 import { Router } from 'express';
 import { createResourceRouter } from './createResourceRouter.js';
+import termRoutes from './termRoutes.js';
+import courseRoutes from './courseRoutes.js';
 
-const resources = ['auth', 'users', 'students', 'advisors', 'terms', 'courses', 'offerings', 'schedule-templates', 'schedules', 'swaps', 'slot-change-requests', 'advising', 'mandatory-course-removals', 'extra-hours-requests', 'financial-records', 'graduation-plans', 'exit-exam-requests', 'notifications', 'activity-history', 'calendar-integrations'];
 const router = Router();
-resources.forEach((resource) => router.use(`/${resource}`, createResourceRouter(resource)));
+
+// Fully implemented Curriculum Management routes (Req 16.0 - 21.0)
+router.use('/terms', termRoutes);
+router.use('/courses', courseRoutes);
+
+// Skeleton placeholder routes for other modules
+const remainingResources = [
+  'auth',
+  'users',
+  'students',
+  'advisors',
+  'offerings',
+  'schedule-templates',
+  'schedules',
+  'swaps',
+  'slot-change-requests',
+  'advising',
+  'mandatory-course-removals',
+  'extra-hours-requests',
+  'financial-records',
+  'graduation-plans',
+  'exit-exam-requests',
+  'notifications',
+  'activity-history',
+  'calendar-integrations',
+];
+
+remainingResources.forEach((resource) => {
+  router.use(`/${resource}`, createResourceRouter(resource));
+});
+
 export default router;
