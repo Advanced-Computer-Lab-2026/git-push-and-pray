@@ -1,15 +1,18 @@
 import { Router } from 'express';
 import { createResourceRouter } from './createResourceRouter.js';
 import authRouter from './auth.routes.js';
+import usersRouter from './users.routes.js';
 
 const router = Router();
 
 // Mount dedicated authentication router (Requirements 1, 2, 3)
 router.use('/auth', authRouter);
 
+// Mount dedicated user profile router (Requirement 4)
+router.use('/users', usersRouter);
+
 // Maintain architectural skeleton placeholders for other system resources
 const resources = [
-  'users',
   'students',
   'advisors',
   'terms',
