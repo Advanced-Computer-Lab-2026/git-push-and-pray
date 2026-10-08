@@ -4,13 +4,15 @@ import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
 
-const GUC_EMAIL = /^[a-z0-9._+-]+@guc\.edu\.eg$/i;
+const GUC_EMAIL = /^[a-z0-9._+-]+@(?:[a-z0-9-]+\.)*guc\.edu\.eg$/i;
 
 const normalizeEmail = (value) => String(value || '').trim().toLowerCase();
 
+const escapeRegex = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const requireGucEmail = (email) => {
   if (!GUC_EMAIL.test(email)) {
-    throw new AppError('Enter a valid GUC email (name@guc.edu.eg).', 400);
+    throw new AppError('Enter a valid GUC email (e.g. name@guc.edu.eg or name@student.guc.edu.eg).', 400);
   }
 };
 
@@ -20,7 +22,13 @@ const findByGucEmail = async (rawEmail) => {
   if (mongoose.connection.readyState !== 1) {
     throw new AppError('Database is not connected.', 503);
   }
-  const user = await User.findOne({ email }).select('fullName email role');
+  const escaped = escapeRegex(email);
+  const user = await User.findOne({
+    $or: [
+      { email },
+      { email: { $regex: new RegExp(`^\\s*${escaped}\\s*$`, 'i') } },
+    ],
+  }).select('fullName email role');
   if (!user) throw new AppError('No GUC account found for this email.', 404);
   return user;
 };
