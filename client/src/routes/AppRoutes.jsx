@@ -4,13 +4,13 @@ import { NotFound, page } from '../pages/PageCatalog';
 import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
+import AdvisingPreferencesPage from '../pages/view_advisor_schedule_page';
 
 export default function AppRoutes() {
   const Login = page('Login');
   const Dashboard = page('Dashboard');
   const Students = page('Students');
   const Schedules = page('Schedules');
-  const Advising = page('Advising');
   const Requests = page('Requests');
   const Finance = page('Finance');
   const Graduation = page('Graduation');
@@ -27,7 +27,7 @@ export default function AppRoutes() {
             <Route path="/catalogue/*" element={<CataloguePage />} />
             <Route path="/students/*" element={<Students />} />
             <Route path="/schedules/*" element={<Schedules />} />
-            <Route path="/advising/*" element={<Advising />} />
+            <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
             <Route path="/requests/*" element={<Requests />} />
             <Route path="/finance/*" element={<Finance />} />
             <Route path="/graduation/*" element={<Graduation />} />
