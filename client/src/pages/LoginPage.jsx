@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
 import './LoginPage.css';
 
-export default function LoginPage({ onOpenForgotPassword }) {
+export default function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
@@ -12,6 +13,10 @@ export default function LoginPage({ onOpenForgotPassword }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [successBanner, setSuccessBanner] = useState('');
+
+  // Requirement 2: Password Reset Modal State
+  const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
 
   // Real-time institutional domain detection
   const isStudentDomain = email.trim().toLowerCase().endsWith('@student.guc.edu.eg');
@@ -21,6 +26,7 @@ export default function LoginPage({ onOpenForgotPassword }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
+    setSuccessBanner('');
 
     if (!email || !password) {
       setErrorMessage('Please provide both GUC email and password.');
@@ -53,6 +59,13 @@ export default function LoginPage({ onOpenForgotPassword }) {
     setEmail(demoEmail);
     setPassword(demoPassword);
     setErrorMessage('');
+    setSuccessBanner('');
+  };
+
+  const handlePasswordResetSuccess = (resetEmail) => {
+    setEmail(resetEmail);
+    setPassword('');
+    setSuccessBanner('Password updated successfully! Please enter your new password to sign in.');
   };
 
   return (
@@ -63,6 +76,13 @@ export default function LoginPage({ onOpenForgotPassword }) {
           <h1 className="login-title">Schedule Portal</h1>
           <p className="login-subtitle">Sign in to access advising, courses, and timetable records</p>
         </div>
+
+        {successBanner && (
+          <div className="login-alert login-alert-success" role="status">
+            <span>✓</span>
+            <span>{successBanner}</span>
+          </div>
+        )}
 
         {errorMessage && (
           <div className="login-alert login-alert-error" role="alert">
@@ -103,7 +123,7 @@ export default function LoginPage({ onOpenForgotPassword }) {
               <button
                 type="button"
                 className="forgot-link-btn"
-                onClick={() => onOpenForgotPassword && onOpenForgotPassword(email)}
+                onClick={() => setIsForgotModalOpen(true)}
               >
                 Forgot Password?
               </button>
@@ -184,6 +204,14 @@ export default function LoginPage({ onOpenForgotPassword }) {
           </div>
         </div>
       </div>
+
+      {/* Requirement 2: Forgot Password Modal */}
+      <ForgotPasswordModal
+        isOpen={isForgotModalOpen}
+        initialEmail={email}
+        onClose={() => setIsForgotModalOpen(false)}
+        onSuccess={handlePasswordResetSuccess}
+      />
     </div>
   );
 }
