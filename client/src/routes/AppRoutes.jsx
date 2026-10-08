@@ -1,31 +1,41 @@
 import { Route, Routes, Navigate } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import { NotFound, page } from '../pages/PageCatalog';
-import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
+import Login from '../pages/Login';
+import AdvisorStudents from '../pages/AdvisorStudents';
+import AdvisorStudentDetails from '../pages/AdvisorStudentDetails';
+import CourseImportPage from '../pages/CourseImportPage';
+import { ROLES } from '../constants/roles';
 
 export default function AppRoutes() {
-  const Login = page('Login');
   const Dashboard = page('Dashboard');
-  const Students = page('Students');
+  const Catalogue = page('Catalogue');
   const Schedules = page('Schedules');
   const Advising = page('Advising');
   const Requests = page('Requests');
   const Finance = page('Finance');
   const Graduation = page('Graduation');
   const Settings = page('Settings');
+  const Students = page('Students');
 
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/catalogue" replace />} />
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route element={<RoleRoute />}>
-            <Route path="/catalogue/*" element={<CataloguePage />} />
-            <Route path="/students/*" element={<Students />} />
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR]} />}>
+            <Route path="/advisor/students" element={<AdvisorStudents />} />
+            <Route path="/advisor/students/:studentId" element={<AdvisorStudentDetails />} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR, ROLES.COORDINATOR]} />}>
+             <Route path="/students/*" element={<Students />} />
+             <Route path="/admin/courses/import" element={<CourseImportPage />} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR, ROLES.COORDINATOR, ROLES.ADVISOR]} />}>
+            <Route path="/catalogue/*" element={<Catalogue />} />
             <Route path="/schedules/*" element={<Schedules />} />
             <Route path="/advising/*" element={<Advising />} />
             <Route path="/requests/*" element={<Requests />} />
@@ -35,6 +45,7 @@ export default function AppRoutes() {
           </Route>
         </Route>
       </Route>
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

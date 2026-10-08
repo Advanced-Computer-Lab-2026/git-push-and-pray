@@ -38,6 +38,9 @@ export default function Navbar() {
         <NavLink to="/advising" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
           Advising
         </NavLink>
+        <NavLink to="/admin/courses/import" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+          Import Courses
+        </NavLink>
       </nav>
 
       <div className="header-actions">
