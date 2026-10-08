@@ -51,7 +51,7 @@ export const advisorController = {
       if (major) match.major = major;
       if (advisingReason) match.advisingReason = advisingReason;
       if (scheduleStatus) match.workflowStatus = scheduleStatus; // scheduleStatus maps to workflowStatus
-      if (pendingRequestType) match.pendingRequestTypes = { $in: [pendingRequestType] };
+      if (pendingRequestType) match.pendingRequestTypes = { $all: [pendingRequestType] };
 
       if (advisorId) {
         if (advisorId === 'me') {

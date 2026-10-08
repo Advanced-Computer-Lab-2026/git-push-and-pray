@@ -115,7 +115,10 @@ export default function AdvisorStudents() {
     return searchParams.toString().length > 0;
   };
 
-  const activeFilterCount = searchParams.toString().split('&').filter(Boolean).length;
+  const activeFilterCount = searchParams.toString().split('&').filter(p => {
+    const [key] = p.split('=');
+    return key !== 'page';
+  }).length;
 
   if (error) {
     return (
