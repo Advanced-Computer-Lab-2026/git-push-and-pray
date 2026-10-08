@@ -1,7 +1,16 @@
 import mongoose from 'mongoose';
+import AcademicTerm from '../models/AcademicTerm.js';
+import Course from '../models/Course.js';
 import CourseOffering from '../models/CourseOffering.js';
 import Schedule from '../models/Schedule.js';
+import User from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
+
+const offeringPopulation = [
+  { path: 'course', select: 'code name creditHours courseType faculty major recommendedSemester' },
+  { path: 'term', select: 'academicYear season dates status' },
+  { path: 'instructors', select: 'fullName email role' },
+];
 
 function validateId(id, resourceName) {
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -17,6 +26,99 @@ function assignedSlotCount(offering) {
 }
 
 export const offeringService = {
+  async createCourseOffering(data) {
+    const {
+      course: courseId,
+      term: termId,
+      instructors = [],
+      eligibleGroups = [],
+      published = false,
+      slots = [],
+    } = data;
+
+    const [course, term] = await Promise.all([
+      Course.findById(courseId),
+      AcademicTerm.findById(termId),
+    ]);
+    if (!course) {
+      throw new AppError('Course not found in the catalogue.', 404);
+    }
+    if (!term) {
+      throw new AppError('Academic term not found.', 404);
+    }
+
+    if (instructors.length) {
+      const instructorCount = await User.countDocuments({ _id: { $in: instructors } });
+      if (instructorCount !== instructors.length) {
+        throw new AppError('One or more selected instructors were not found.', 400);
+      }
+    }
+
+    if (await CourseOffering.exists({ course: courseId, term: termId })) {
+      throw new AppError(
+        'A course offering already exists for this course in the selected term.',
+        409,
+      );
+    }
+
+    const offering = await CourseOffering.create({
+      course: courseId,
+      term: termId,
+      academicYear: term.academicYear,
+      instructors,
+      eligibleGroups,
+      published,
+      slots: slots.map((slot) => ({
+        componentType: slot.componentType,
+        groupNumber: slot.groupNumber.trim(),
+        day: slot.day,
+        startTime: slot.startTime,
+        endTime: slot.endTime,
+        location: slot.location.trim(),
+        capacity: Number(slot.capacity),
+        assignedStudentsCount: 0,
+      })),
+    });
+
+    return offering.populate(offeringPopulation);
+  },
+
+  async getFormOptions() {
+    const [courses, terms, instructors] = await Promise.all([
+      Course.find()
+        .select('code name creditHours courseType faculty major recommendedSemester')
+        .sort({ code: 1 }),
+      AcademicTerm.find()
+        .select('academicYear season dates status')
+        .sort({ 'dates.termStart': -1 }),
+      User.find().select('fullName email role').sort({ fullName: 1 }),
+    ]);
+
+    return { courses, terms, instructors };
+  },
+
+  async getCourseOfferings(query = {}) {
+    const filter = {};
+
+    if (query.term !== undefined) {
+      validateId(query.term, 'Academic Term');
+      filter.term = query.term;
+    }
+
+    return CourseOffering.find(filter).populate(offeringPopulation).sort({ createdAt: -1 });
+  },
+
+  async getCourseOfferingById(id) {
+    validateId(id, 'Course Offering');
+
+    const offering = await CourseOffering.findById(id).populate(offeringPopulation);
+    if (!offering) {
+      throw new AppError('Course offering not found.', 404);
+    }
+
+    return offering;
+  },
+
   async deleteCourseOffering(id) {
     validateId(id, 'Course Offering');
 

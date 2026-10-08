@@ -106,6 +106,101 @@ describe(
       return schedule;
     }
 
+    it('creates a course offering with an unassigned lecture, tutorial, and lab slot', async () => {
+      const creationCourse = await Course.create({
+        code: `REQ26-CREATE-${new mongoose.Types.ObjectId().toString()}`,
+        name: 'Requirement 26 Creation Test Course',
+      });
+
+      try {
+        const response = await request(app)
+          .post('/api/offerings')
+          .set('x-role', 'administrator')
+          .send({
+            course: creationCourse._id.toString(),
+            term: term._id.toString(),
+            eligibleGroups: ['MET-Semester-1'],
+            published: false,
+            slots: [
+              {
+                componentType: 'lecture',
+                groupNumber: 'L2',
+                day: 'Monday',
+                startTime: '09:00',
+                endTime: '10:00',
+                location: 'Room C',
+                capacity: 40,
+              },
+              {
+                componentType: 'tutorial',
+                groupNumber: 'T2',
+                day: 'Tuesday',
+                startTime: '11:00',
+                endTime: '12:00',
+                location: 'Room D',
+                capacity: 25,
+              },
+              {
+                componentType: 'lab',
+                groupNumber: 'B2',
+                day: 'Wednesday',
+                startTime: '13:00',
+                endTime: '14:00',
+                location: 'Lab 2',
+                capacity: 20,
+              },
+            ],
+          });
+
+        assert.equal(response.status, 201);
+        assert.equal(response.body.data.course.code, creationCourse.code);
+        assert.equal(response.body.data.term._id, term._id.toString());
+        assert.deepEqual(
+          response.body.data.slots.map((slot) => slot.componentType),
+          ['lecture', 'tutorial', 'lab'],
+        );
+        assert.ok(response.body.data.slots.every((slot) => slot.assignedStudentsCount === 0));
+      } finally {
+        await CourseOffering.deleteOne({ course: creationCourse._id });
+        await Course.deleteOne({ _id: creationCourse._id });
+      }
+    });
+
+    it('requires at least one valid group when creating an offering', async () => {
+      const response = await request(app)
+        .post('/api/offerings')
+        .set('x-role', 'administrator')
+        .send({ course: course._id, term: term._id, slots: [] });
+
+      assert.equal(response.status, 400);
+      assert.match(response.body.message, /at least one/i);
+    });
+
+    it('lists offerings for the selected term with populated course details', async () => {
+      const response = await request(app)
+        .get(`/api/offerings?term=${term._id}`)
+        .set('x-role', 'administrator');
+
+      assert.equal(response.status, 200);
+      assert.equal(response.body.success, true);
+      assert.equal(response.body.data.length, 1);
+      assert.equal(response.body.data[0]._id, offering._id.toString());
+      assert.equal(response.body.data[0].course.code, course.code);
+      assert.equal(response.body.data[0].slots[0].remainingCapacity, 30);
+    });
+
+    it('returns offering details with populated academic term and slots', async () => {
+      const response = await request(app)
+        .get(`/api/offerings/${offering._id}`)
+        .set('x-role', 'administrator');
+
+      assert.equal(response.status, 200);
+      assert.equal(response.body.success, true);
+      assert.equal(response.body.data._id, offering._id.toString());
+      assert.equal(response.body.data.term.season, 'Fall');
+      assert.equal(response.body.data.slots.length, 2);
+    });
+
     it('deletes an unassigned teaching slot while preserving the other slots', async () => {
       const response = await request(app)
         .delete(`/api/offerings/${offering._id}/slots/${slotId}`)
