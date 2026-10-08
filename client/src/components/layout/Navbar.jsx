@@ -1,56 +1,49 @@
-import { useState, useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { ROLES } from '../../constants/roles';
 
 export default function Navbar() {
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'light';
-  });
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
   };
+  const role = user?.role?.toLowerCase();
+  const isAdmin = role === ROLES.ADMINISTRATOR;
+  const isAdvisor = role === ROLES.ADVISOR;
+  const isStaff = isAdmin || role === ROLES.COORDINATOR || isAdvisor;
 
   return (
     <header className="app-header">
-      <div className="brand-logo">
-        <span>🏛 GUC Advising & Schedule</span>
-        <span className="brand-badge">ADMIN / SPRINT 1</span>
-      </div>
-
-      <nav className="app-nav">
+      <NavLink to="/dashboard" className="brand-logo">
+        GUC Schedule
+      </NavLink>
+      <nav className="app-nav" aria-label="Main">
         <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
           Dashboard
         </NavLink>
-        <NavLink to="/catalogue" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          Catalogue & Terms
-        </NavLink>
-        <NavLink to="/students" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          Students
-        </NavLink>
-        <NavLink to="/schedules" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          Schedules
-        </NavLink>
-        <NavLink to="/advising" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          Advising
-        </NavLink>
-        <NavLink to="/admin/courses/import" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          Import Courses
-        </NavLink>
+        {isAdvisor && (
+          <NavLink to="/advisor/students" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Advisees
+          </NavLink>
+        )}
+        {isStaff && (
+          <NavLink to="/catalogue" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Catalogue
+          </NavLink>
+        )}
+        {isAdmin && (
+          <NavLink to="/admin/courses/import" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Import Courses
+          </NavLink>
+        )}
       </nav>
-
       <div className="header-actions">
-        <button
-          type="button"
-          className="theme-toggle-btn"
-          onClick={toggleTheme}
-          title="Toggle Light / Dark Mode"
-        >
-          {theme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}
+        {user && <span className="header-user">{user.fullName}</span>}
+        <button type="button" className="logout-btn" onClick={handleLogout}>
+          Log out
         </button>
       </div>
     </header>
