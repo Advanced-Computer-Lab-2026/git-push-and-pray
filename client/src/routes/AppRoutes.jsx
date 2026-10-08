@@ -1,4 +1,4 @@
-import { Route, Routes, Navigate } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import { NotFound, page } from '../pages/PageCatalog';
 import CataloguePage from '../pages/CataloguePage';
@@ -19,12 +19,12 @@ export default function AppRoutes() {
 
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/catalogue" replace />} />
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route element={<RoleRoute />}>
+            <Route path="/" element={<CataloguePage />} />
             <Route path="/catalogue/*" element={<CataloguePage />} />
             <Route path="/students/*" element={<Students />} />
             <Route path="/schedules/*" element={<Schedules />} />
@@ -33,6 +33,8 @@ export default function AppRoutes() {
             <Route path="/finance/*" element={<Finance />} />
             <Route path="/graduation/*" element={<Graduation />} />
             <Route path="/settings/*" element={<Settings />} />
+            <Route path="/add-advisor" element={<AddAdvisor />} />
+            <Route path="/advisors/add" element={<AddAdvisor />} />
           </Route>
         </Route>
       </Route>

@@ -25,7 +25,7 @@ export default function AddAdvisor() {
     }
 
     if (!isGucEmail(trimmed)) {
-      setLookupError('Enter a valid GUC email (name@guc.edu.eg).');
+      setLookupError('Enter a valid GUC email (e.g. name@guc.edu.eg or name@student.guc.edu.eg).');
       setLookupState('invalid');
       return undefined;
     }
