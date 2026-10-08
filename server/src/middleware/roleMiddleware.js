@@ -1,1 +1,13 @@
-export const allowRoles = (...roles) => (req, res, next) => { void roles; return next(); /* TODO: enforce req.user.role. */ };
+import { AppError } from '../utils/AppError.js';
+
+export const allowRoles = (...roles) => (req, res, next) => {
+  if (!req.user) {
+    return next(new AppError('Authentication is required.', 401));
+  }
+
+  if (!roles.includes(req.user.role)) {
+    return next(new AppError('Forbidden: insufficient permissions.', 403));
+  }
+
+  return next();
+};
