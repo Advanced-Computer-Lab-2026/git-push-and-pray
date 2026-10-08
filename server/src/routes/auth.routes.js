@@ -5,6 +5,7 @@ import {
   forgotPassword,
   verifyOtp,
   resetPassword,
+  logout,
 } from '../controllers/authController.js';
 import { authenticate } from '../middleware/authMiddleware.js';
 
@@ -20,5 +21,8 @@ router.get('/me', authenticate, getMe);
 router.post('/forgot-password', forgotPassword);
 router.post('/verify-otp', verifyOtp);
 router.post('/reset-password', resetPassword);
+
+// Requirement 3: User Logout
+router.post('/logout', logout);
 
 export default router;
