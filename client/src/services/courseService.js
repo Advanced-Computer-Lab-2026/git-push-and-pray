@@ -1,28 +1,24 @@
+import axios from 'axios';
 import { apiClient } from './apiClient';
 
 export const courseService = {
-  async getCourses(params = {}) {
-    const response = await apiClient.get('/courses', { params });
-    return response.data;
+  async validateCourseImport(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await apiClient.post('/admin/courses/import/validate', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data.data;
   },
 
-  async getCourseById(id) {
-    const response = await apiClient.get(`/courses/${id}`);
-    return response.data;
-  },
+  async importCourses(file) {
+    const formData = new FormData();
+    formData.append('file', file);
 
-  async createCourse(courseData) {
-    const response = await apiClient.post('/courses', courseData);
-    return response.data;
-  },
-
-  async updateCourse(id, courseData) {
-    const response = await apiClient.put(`/courses/${id}`, courseData);
-    return response.data;
-  },
-
-  async deleteCourse(id) {
-    const response = await apiClient.delete(`/courses/${id}`);
-    return response.data;
-  },
+    const response = await apiClient.post('/admin/courses/import', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data.data;
+  }
 };
