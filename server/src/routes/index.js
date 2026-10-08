@@ -2,18 +2,20 @@ import { Router } from 'express';
 import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
+import authRoutes from './authRoutes.js';
+import studentRoutes from './studentRoutes.js';
+import userRoutes from './userRoutes.js';
 
 const router = Router();
 
-// Fully implemented Curriculum Management routes (Req 16.0 - 21.0)
+router.use('/auth', authRoutes);
+router.use('/students', studentRoutes);
+router.use('/users', userRoutes);
+
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
 
-// Skeleton placeholder routes for other modules
 const remainingResources = [
-  'auth',
-  'users',
-  'students',
   'advisors',
   'offerings',
   'schedule-templates',

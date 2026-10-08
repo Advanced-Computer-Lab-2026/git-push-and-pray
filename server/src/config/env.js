@@ -14,4 +14,5 @@ export const env = Object.freeze({
   mongoUri: process.env.MONGODB_URI,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   nodeEnv: process.env.NODE_ENV || 'development',
+  jwtSecret: process.env.JWT_SECRET || 'guc-schedule-dev-secret',
 });
