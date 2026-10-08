@@ -357,3 +357,27 @@ export async function resetPassword(req, res, next) {
     return next(error);
   }
 }
+
+/**
+ * Requirement 3: User Logout
+ * 
+ * Acceptance Criteria:
+ * - Session Termination: Immediately clears active session cookie and authorization state.
+ */
+export async function logout(req, res, next) {
+  try {
+    // Explanatory note: Clearing the HTTP-only cookie invalidates server session access
+    res.clearCookie('token', {
+      httpOnly: true,
+      secure: env.nodeEnv === 'production',
+      sameSite: 'lax',
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Logged out successfully. Session terminated.',
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
