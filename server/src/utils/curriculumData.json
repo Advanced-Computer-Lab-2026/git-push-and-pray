@@ -1,0 +1,1354 @@
+[
+  {
+    "code": "CSEN 102",
+    "name": "Introduction to Computer Science",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 6.0,
+    "recommendedSemester": 1,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "MATH 103",
+    "name": "Maths",
+    "lectureHours": 4.0,
+    "tutorialHours": 4.0,
+    "labHours": 0.0,
+    "creditHours": 8.0,
+    "recommendedSemester": 1,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CHEMp 102",
+    "name": "Chemistry",
+    "lectureHours": 0.0,
+    "tutorialHours": 0.0,
+    "labHours": 2.0,
+    "creditHours": 2.0,
+    "recommendedSemester": 1,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CHEMt 102",
+    "name": "Chemistry",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 1,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "PHYS 101",
+    "name": "Physics",
+    "lectureHours": 3.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 5.0,
+    "recommendedSemester": 1,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "EDPT 201",
+    "name": "Production Technology",
+    "lectureHours": 1.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 3.0,
+    "recommendedSemester": 1,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "MATH 203",
+    "name": "Mathematics I",
+    "lectureHours": 4.0,
+    "tutorialHours": 4.0,
+    "labHours": 0.0,
+    "creditHours": 8.0,
+    "recommendedSemester": 2,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "MATH 103"
+    ]
+  },
+  {
+    "code": "PHYS 202",
+    "name": "Physics II",
+    "lectureHours": 3.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 5.0,
+    "recommendedSemester": 2,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "PHYS 101"
+    ]
+  },
+  {
+    "code": "CSEN 202",
+    "name": "Introduction to Computer Programming",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 6.0,
+    "recommendedSemester": 2,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "CSEN 102"
+    ]
+  },
+  {
+    "code": "ENGD 301",
+    "name": "Engineering Drawing & Design",
+    "lectureHours": 1.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 3.0,
+    "recommendedSemester": 2,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "ELCT 201",
+    "name": "Digital Logic Design",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 2,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "MATH 301",
+    "name": "Mathematics III",
+    "lectureHours": 4.0,
+    "tutorialHours": 4.0,
+    "labHours": 0.0,
+    "creditHours": 8.0,
+    "recommendedSemester": 3,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "MATH 103",
+      "MATH 203"
+    ]
+  },
+  {
+    "code": "PHYSp 301",
+    "name": "Physics III (p)",
+    "lectureHours": 0.0,
+    "tutorialHours": 0.0,
+    "labHours": 2.0,
+    "creditHours": 2.0,
+    "recommendedSemester": 3,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "PHYSt 301",
+    "name": "Physics III (t)",
+    "lectureHours": 3.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 5.0,
+    "recommendedSemester": 3,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "PHYS 101",
+      "PHYS 202"
+    ]
+  },
+  {
+    "code": "ELCT 301",
+    "name": "Electric Circuits I",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 6.0,
+    "recommendedSemester": 3,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN 301",
+    "name": "Data Structures and Algorithms",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 6.0,
+    "recommendedSemester": 3,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "CSEN 102",
+      "CSEN 202"
+    ]
+  },
+  {
+    "code": "MATH 401",
+    "name": "Mathematics IV Probability and Statistics",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 4,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "MATH 103",
+      "MATH 203"
+    ]
+  },
+  {
+    "code": "CSEN 403",
+    "name": "Concepts of Programming Languages",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 4,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "CSEN 202"
+    ]
+  },
+  {
+    "code": "CSIS 402",
+    "name": "Computer Organization and System Programming",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 4,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "ELCT 201"
+    ]
+  },
+  {
+    "code": "CSEN 401",
+    "name": "Computer Programming Lab",
+    "lectureHours": 2.0,
+    "tutorialHours": 0.0,
+    "labHours": 2.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 4,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "CSEN 202",
+      "CSEN 301"
+    ]
+  },
+  {
+    "code": "ELCT 401",
+    "name": "Electric Circuits II",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 6.0,
+    "recommendedSemester": 4,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "ELCT 301"
+    ]
+  },
+  {
+    "code": "COMM 401",
+    "name": "Signal and System Theory",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 6.0,
+    "recommendedSemester": 4,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "MATH 103"
+    ]
+  },
+  {
+    "code": "MATH 501",
+    "name": "Mathematics V (Discrete Math)",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 5,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DMET 501",
+    "name": "Introduction to Media Engineering",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 5,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "CSEN 202"
+    ]
+  },
+  {
+    "code": "CSEN 501",
+    "name": "Data Base I",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 6.0,
+    "recommendedSemester": 5,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN 503",
+    "name": "Introduction to Communication Networks",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 5,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "CSEN 301"
+    ]
+  },
+  {
+    "code": "CSEN 605",
+    "name": "Digital System Design",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 5,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN 502",
+    "name": "Theory of Computation",
+    "lectureHours": 4.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 6.0,
+    "recommendedSemester": 5,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "CSEN 202"
+    ]
+  },
+  {
+    "code": "DMET 502",
+    "name": "Computer Graphics",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 0.0,
+    "recommendedSemester": 5,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "CSEN 202",
+      "CSEN 301"
+    ]
+  },
+  {
+    "code": "CSEN 601",
+    "name": "Computer System Architecture",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 6.0,
+    "recommendedSemester": 6,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "ELCT 201",
+      "CSIS 402"
+    ]
+  },
+  {
+    "code": "CSEN 602",
+    "name": "Operating Systems",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 6,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "CSEN 301"
+    ]
+  },
+  {
+    "code": "MNGT 601",
+    "name": "Introduction to Management",
+    "lectureHours": 2.0,
+    "tutorialHours": 0.0,
+    "labHours": 0.0,
+    "creditHours": 2.0,
+    "recommendedSemester": 6,
+    "courseType": "huma",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DMET 602",
+    "name": "Network and Media lab",
+    "lectureHours": 2.0,
+    "tutorialHours": 0.0,
+    "labHours": 2.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 6,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "CSEN 503"
+    ]
+  },
+  {
+    "code": "CSEN 603",
+    "name": "Software Engineering",
+    "lectureHours": 2.0,
+    "tutorialHours": 0.0,
+    "labHours": 2.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 6,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN 604",
+    "name": "Data Bases II",
+    "lectureHours": 2.0,
+    "tutorialHours": 0.0,
+    "labHours": 2.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 6,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "CSEN 501"
+    ]
+  },
+  {
+    "code": "DMET 601",
+    "name": "Web Technologies and Usability",
+    "lectureHours": 2.0,
+    "tutorialHours": 0.0,
+    "labHours": 2.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 6,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "CSEN 202"
+    ]
+  },
+  {
+    "code": "DMET 603",
+    "name": "Digital Signal Processing",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 6,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "COMM 401"
+    ]
+  },
+  {
+    "code": "CSEN 701",
+    "name": "Embedded System Architecture",
+    "lectureHours": 3.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 5.0,
+    "recommendedSemester": 7,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DMET 502",
+    "name": "Computer Graphics",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 6.0,
+    "recommendedSemester": 7,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "CSEN 202",
+      "CSEN 301"
+    ]
+  },
+  {
+    "code": "CSEN 703",
+    "name": "Analysis and Design of Algorithms",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 7,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN 702",
+    "name": "Microprocessors",
+    "lectureHours": 3.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 5.0,
+    "recommendedSemester": 7,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "CSEN 601"
+    ]
+  },
+  {
+    "code": "CSEN 704",
+    "name": "Advanced Computer Lab",
+    "lectureHours": 0.0,
+    "tutorialHours": 0.0,
+    "labHours": 4.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 7,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DMET 702",
+    "name": "Visualization and Animation",
+    "lectureHours": 3.0,
+    "tutorialHours": 2.0,
+    "labHours": 2.0,
+    "creditHours": 7.0,
+    "recommendedSemester": 7,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "CSEN 202",
+      "CSEN 301"
+    ]
+  },
+  {
+    "code": "DMET 703",
+    "name": "Video and Audio Technology",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 7,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "DMET603"
+    ]
+  },
+  {
+    "code": "DMET 704",
+    "name": "Multimedia & Networking",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 7,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "CSEN 503"
+    ]
+  },
+  {
+    "code": "DMET 706",
+    "name": "Advanced Media Lab",
+    "lectureHours": 0.0,
+    "tutorialHours": 0.0,
+    "labHours": 4.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 7,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DMET 901",
+    "name": "Computer Vision",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 9,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "DMET 502"
+    ]
+  },
+  {
+    "code": "CSEN 901",
+    "name": "Artificial Intelligence",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 9,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "CSEN 301"
+    ]
+  },
+  {
+    "code": "CSEN 903",
+    "name": "Advanced Computer Lab",
+    "lectureHours": 0.0,
+    "tutorialHours": 0.0,
+    "labHours": 4.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 9,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN/ DMET xxxx",
+    "name": "Elective I",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 9,
+    "courseType": "elective",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN/ DMET xxxx",
+    "name": "Elective II",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 9,
+    "courseType": "elective",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DMET 902",
+    "name": "Advanced Video Processing",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 9,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": [
+      "DMET 603",
+      "DMET 703"
+    ]
+  },
+  {
+    "code": "DMET 904",
+    "name": "Advanced Media Lab",
+    "lectureHours": 0.0,
+    "tutorialHours": 0.0,
+    "labHours": 4.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 9,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN/ DMET xxxx",
+    "name": "Elective I",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 9,
+    "courseType": "elective",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN/ DMET xxxx",
+    "name": "Elective II",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 9,
+    "courseType": "elective",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Winter",
+      "Spring"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "HUMA 1001",
+    "name": "Project Management",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "huma",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN/ DMET xxxx",
+    "name": "Seminar",
+    "lectureHours": 2.0,
+    "tutorialHours": 0.0,
+    "labHours": 0.0,
+    "creditHours": 2.0,
+    "recommendedSemester": 10,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN 1001",
+    "name": "Computer and Network Security",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN 1002",
+    "name": "Advanced Computer Lab",
+    "lectureHours": 0.0,
+    "tutorialHours": 0.0,
+    "labHours": 4.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CSEN 1003",
+    "name": "Compiler",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "CS",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "CSEN 502"
+    ]
+  },
+  {
+    "code": "DMET/ CSEN xxxx",
+    "name": "Elective I",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "elective",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DMET/ CSEN xxxx",
+    "name": "Elective II",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "elective",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DMET 1001",
+    "name": "Image Processing",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "DMET 603"
+    ]
+  },
+  {
+    "code": "DMET 1002",
+    "name": "Advanced Media Lab",
+    "lectureHours": 0.0,
+    "tutorialHours": 0.0,
+    "labHours": 4.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DMET 1003",
+    "name": "Audio and Acoustics",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": [
+      "DMET 603",
+      "COMM 401"
+    ]
+  },
+  {
+    "code": "DMET/ CSEN xxxx",
+    "name": "Elective I",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "elective",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DMET/ CSEN xxxx",
+    "name": "Elective II",
+    "lectureHours": 2.0,
+    "tutorialHours": 2.0,
+    "labHours": 0.0,
+    "creditHours": 4.0,
+    "recommendedSemester": 10,
+    "courseType": "elective",
+    "faculty": "MET",
+    "major": "DMET",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "AS 102",
+    "name": "English for Academic Pruposes",
+    "lectureHours": 2,
+    "tutorialHours": 2,
+    "labHours": 0,
+    "creditHours": 4,
+    "recommendedSemester": 14,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "SM 101",
+    "name": "Scientific Methods",
+    "lectureHours": 2,
+    "tutorialHours": 2,
+    "labHours": 0,
+    "creditHours": 4,
+    "recommendedSemester": 14,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "CPS 402",
+    "name": "Communication and Presentation Skills",
+    "lectureHours": 2,
+    "tutorialHours": 2,
+    "labHours": 0,
+    "creditHours": 4,
+    "recommendedSemester": 14,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "RPW 401",
+    "name": "Research Paper Writing",
+    "lectureHours": 2,
+    "tutorialHours": 2,
+    "labHours": 0,
+    "creditHours": 4,
+    "recommendedSemester": 14,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DE 101",
+    "name": "German 1",
+    "lectureHours": 2,
+    "tutorialHours": 2,
+    "labHours": 0,
+    "creditHours": 4,
+    "recommendedSemester": 14,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DE 202",
+    "name": "German 2",
+    "lectureHours": 2,
+    "tutorialHours": 2,
+    "labHours": 0,
+    "creditHours": 4,
+    "recommendedSemester": 14,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DE 303",
+    "name": "German 3",
+    "lectureHours": 2,
+    "tutorialHours": 2,
+    "labHours": 0,
+    "creditHours": 4,
+    "recommendedSemester": 14,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  },
+  {
+    "code": "DE 404",
+    "name": "German 4",
+    "lectureHours": 2,
+    "tutorialHours": 2,
+    "labHours": 0,
+    "creditHours": 4,
+    "recommendedSemester": 14,
+    "courseType": "core",
+    "faculty": "MET",
+    "major": "All",
+    "offeringSeasons": [
+      "Spring",
+      "Summer"
+    ],
+    "rawPrereqs": []
+  }
+]
