@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import advisorRouter from './advisors.js';
 import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
@@ -10,13 +11,13 @@ const router = Router();
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
 router.use('/advising', advisingRoutes);
+router.use('/advisors', advisorRouter);
 
 // Skeleton placeholder routes for other modules
 const remainingResources = [
   'auth',
   'users',
   'students',
-  'advisors',
   'offerings',
   'schedule-templates',
   'schedules',
