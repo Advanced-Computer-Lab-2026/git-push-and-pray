@@ -1,223 +1,235 @@
+import { parse } from 'csv-parse/sync';
 import Course from '../models/Course.js';
 import { success, errorResponse } from '../utils/apiResponse.js';
 
-// Req 18.0: Create a course in the course catalogue
-export async function createCourse(req, res) {
-  try {
-    const {
-      code,
-      name,
-      creditHours,
-      lectureHours,
-      tutorialHours,
-      labHours,
-      courseType,
-      faculty,
-      major,
-      recommendedSemester,
-      offeringSeasons,
-      prerequisites,
-      description,
-    } = req.body;
+const ALLOWED_FACULTIES = ['CS', 'DMET', 'MET'];
+const ALLOWED_COURSE_TYPES = ['core', 'elective', 'huma'];
+const ALLOWED_SEASONS = ['Winter', 'Spring', 'Summer'];
+const CODE_REGEX = /^[a-zA-Z]+ \d{3,4}$/;
 
-    if (!code || !name) {
-      return errorResponse(res, 'Course code and name are required.', 400);
+/**
+ * Validates a single row of CSV data.
+ * Returns { valid: boolean, errors: Array<{ column, value, message }> }
+ */
+function validateRow(row, rowIndex, allCodesInFile, existingCourseCodes) {
+  const errors = [];
+  const {
+    courseCode,
+    name,
+    creditHours,
+    courseType,
+    faculty,
+    recommendedSemester,
+    offeringSeason,
+    prerequisites,
+  } = row;
+
+  // 1. courseCode: Required, Format, Uniqueness in file
+  if (!courseCode || !courseCode.trim()) {
+    errors.push({ column: 'courseCode', value: courseCode, message: 'Course code is required.' });
+  } else {
+    const cleanCode = courseCode.trim();
+    if (!CODE_REGEX.test(cleanCode)) {
+      errors.push({ column: 'courseCode', value: cleanCode, message: 'Invalid format. Expected "PREFIX 123" (e.g., CSEN 101).' });
     }
-
-    const cleanCode = code.trim().toUpperCase();
-    const existing = await Course.findOne({ code: cleanCode });
-    if (existing) {
-      return errorResponse(res, `Course with code "${cleanCode}" already exists.`, 409);
+    if (allCodesInFile.filter(c => c.toUpperCase() === cleanCode.toUpperCase()).length > 1) {
+      errors.push({ column: 'courseCode', value: cleanCode, message: 'Duplicate course code found within the CSV file.' });
     }
+  }
 
-    // Validate prerequisite IDs if provided
-    if (prerequisites && Array.isArray(prerequisites) && prerequisites.length > 0) {
-      const validCount = await Course.countDocuments({ _id: { $in: prerequisites } });
-      if (validCount !== prerequisites.length) {
-        return errorResponse(res, 'One or more prerequisite courses were not found in the catalogue.', 400);
+  // 2. name: Required, Max 120 chars
+  if (!name || !name.trim()) {
+    errors.push({ column: 'name', value: name, message: 'Course name is required.' });
+  } else if (name.trim().length > 120) {
+    errors.push({ column: 'name', value: name, message: 'Course name exceeds maximum length of 120 characters.' });
+  }
+
+  // 3. creditHours: Required, Positive Integer 1-10
+  const ch = parseInt(creditHours);
+  if (isNaN(ch) || ch < 1 || ch > 10) {
+    errors.push({ column: 'creditHours', value: creditHours, message: 'Credit hours must be a positive integer between 1 and 10.' });
+  }
+
+  // 4. courseType: Required, Enum (core|elective|huma)
+  const type = (courseType || '').trim().toLowerCase();
+  if (!ALLOWED_COURSE_TYPES.includes(type)) {
+    errors.push({ column: 'courseType', value: courseType, message `Course type must be one of: ${ALLOWED_COURSE_TYPES.join(', ')}.` });
+  }
+
+  // 5. faculty: Required, Enum
+  const fac = (faculty || '').trim().toUpperCase();
+  if (!ALLOWED_FACULTIES.includes(fac)) {
+    errors.push({ column: 'faculty', value: faculty, message `Faculty must be one of: ${ALLOWED_FACULTIES.join(', ')}.` });
+  }
+
+  // 6. recommendedSemester: Required (1-10)
+  const sem = parseInt(recommendedSemester);
+  if (isNaN(sem) || sem < 1 || sem > 10) {
+    errors.push({ column: 'recommendedSemester', value: recommendedSemester, message: 'Recommended semester must be an integer between 1 and 10.' });
+  }
+
+  // 7. offeringSeason: Required, Enum
+  const season = (offeringSeason || '').trim();
+  const seasonMatch = ALLOWED_SEASONS.find(s => s.toLowerCase() === season.toLowerCase());
+  if (!seasonMatch) {
+    errors.push({ column: 'offeringSeason', value: offeringSeason, message `Offering season must be one of: ${ALLOWED_SEASONS.join(', ')}.` });
+  }
+
+  // 8. prerequisites: Optional, Semicolon separated, exist in DB or File, no self-ref
+  if (prerequisites && prerequisites.trim()) {
+    const prereqs = prerequisites.split(';').map(p => p.trim()).filter(p => p !== '');
+    const cleanCode = (courseCode || '').trim().toUpperCase();
+
+    const seenPrereqs = new Set();
+    for (const p of prereqs) {
+      const pUpper = p.toUpperCase();
+      if (pUpper === cleanCode) {
+        errors.push({ column: 'prerequisites', value: p, message: 'Course cannot be its own prerequisite.' });
+      }
+      if (seenPrereqs.has(pUpper)) {
+        errors.push({ column: 'prerequisites', value: p, message: 'Duplicate prerequisite found in the same cell.' });
+      }
+      seenPrereqs.add(pUpper);
+
+      const existsInDB = existingCourseCodes.has(pUpper);
+      const existsInFile = allCodesInFile.some(c => c.toUpperCase() === pUpper);
+      if (!existsInDB && !existsInFile) {
+        errors.push({ column: 'prerequisites', value: p, message `Prerequisite course ${p} does not exist in the catalogue or the current file.` });
       }
     }
+  }
 
-    const newCourse = await Course.create({
-      code: cleanCode,
-      name: name.trim(),
-      creditHours: creditHours !== undefined ? Number(creditHours) : 4,
-      lectureHours: lectureHours !== undefined ? Number(lectureHours) : 2,
-      tutorialHours: tutorialHours !== undefined ? Number(tutorialHours) : 2,
-      labHours: labHours !== undefined ? Number(labHours) : 0,
-      courseType: courseType || 'core',
-      faculty: faculty || 'MET',
-      major: major || 'All',
-      recommendedSemester: recommendedSemester ? Number(recommendedSemester) : 1,
-      offeringSeasons: offeringSeasons && offeringSeasons.length ? offeringSeasons : ['Winter', 'Spring'],
-      prerequisites: prerequisites || [],
-      description: description || '',
+  return {
+    valid: errors.length === 0,
+    errors: errors.map(e => ({ ...e, row: rowIndex })),
+  };
+}
+
+export async function validateCourseImport(req, res) {
+  try {
+    if (!req.file) {
+      return errorResponse(res, 'No CSV file uploaded.', 400);
+    }
+
+    const records = parse(req.file.buffer, {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+      bom: true,
     });
 
-    const populatedCourse = await Course.findById(newCourse._id).populate('prerequisites', 'code name creditHours courseType');
+    const totalRows = records.length;
+    const allCodesInFile = records.map(r => r.courseCode || '').filter(c => c !== '');
+    const existingCourses = await Course.find({}, 'code');
+    const existingCourseCodes = new Set(existingCourses.map(c => c.code.toUpperCase()));
 
-    return success(res, populatedCourse, 'Course created successfully in course catalogue.', 201);
-  } catch (err) {
-    return errorResponse(res, err.message || 'Failed to create course.', 500);
-  }
-}
+    const allErrors = [];
+    let toCreate = 0;
+    let toUpdate = 0;
 
-// Req 19.0: View course catalogue and filter/search
-export async function getCourses(req, res) {
-  try {
-    const { search, courseType, faculty, major, semester, season } = req.query;
-    const filter = {};
-
-    if (search) {
-      const regex = new RegExp(search.trim(), 'i');
-      filter.$or = [{ code: regex }, { name: regex }, { description: regex }];
-    }
-
-    if (courseType && courseType !== 'all') {
-      filter.courseType = new RegExp(`^${courseType}$`, 'i');
-    }
-
-    if (faculty && faculty !== 'all') {
-      filter.faculty = faculty;
-    }
-
-    if (major && major !== 'all') {
-      filter.major = { $in: [major, 'All', 'all'] };
-    }
-
-    if (semester && semester !== 'all') {
-      filter.recommendedSemester = Number(semester);
-    }
-
-    if (season && season !== 'all') {
-      filter.offeringSeasons = { $in: [season] };
-    }
-
-    const courses = await Course.find(filter)
-      .populate('prerequisites', 'code name creditHours courseType faculty major')
-      .sort({ recommendedSemester: 1, code: 1 });
-
-    return success(res, courses, 'Course catalogue retrieved successfully.');
-  } catch (err) {
-    return errorResponse(res, err.message || 'Failed to retrieve course catalogue.', 500);
-  }
-}
-
-// Req 19.0: View single course details by ID or code
-export async function getCourseById(req, res) {
-  try {
-    const { id } = req.params;
-    let course;
-    if (id.match(/^[0-9a-fA-F]{24}$/)) {
-      course = await Course.findById(id).populate('prerequisites', 'code name creditHours courseType faculty major recommendedSemester offeringSeasons');
-    } else {
-      course = await Course.findOne({ code: id.toUpperCase() }).populate('prerequisites', 'code name creditHours courseType faculty major recommendedSemester offeringSeasons');
-    }
-
-    if (!course) {
-      return errorResponse(res, 'Course not found in catalogue.', 404);
-    }
-
-    // Also find any courses that have this course as a prerequisite
-    const dependentCourses = await Course.find({ prerequisites: course._id }).select('code name courseType recommendedSemester');
-
-    return success(res, { ...course.toObject(), dependentCourses }, 'Course details retrieved successfully.');
-  } catch (err) {
-    return errorResponse(res, err.message || 'Failed to retrieve course details.', 500);
-  }
-}
-
-// Req 20.0: Update a course in the course catalogue
-export async function updateCourse(req, res) {
-  try {
-    const { id } = req.params;
-    const {
-      code,
-      name,
-      creditHours,
-      lectureHours,
-      tutorialHours,
-      labHours,
-      courseType,
-      faculty,
-      major,
-      recommendedSemester,
-      offeringSeasons,
-      prerequisites,
-      description,
-    } = req.body;
-
-    const course = await Course.findById(id);
-    if (!course) {
-      return errorResponse(res, 'Course not found.', 404);
-    }
-
-    if (code) {
-      const cleanCode = code.trim().toUpperCase();
-      if (cleanCode !== course.code) {
-        const duplicate = await Course.findOne({ _id: { $ne: id }, code: cleanCode });
-        if (duplicate) {
-          return errorResponse(res, `Another course with code "${cleanCode}" already exists.`, 409);
+    for (let i = 0; i < records.length; i++) {
+      const row = records[i];
+      const result = validateRow(row, i + 2, allCodesInFile, existingCourseCodes);
+      if (!result.valid) {
+        allErrors.push(...result.errors);
+      } else {
+        const code = (row.courseCode || '').trim().toUpperCase();
+        if (existingCourseCodes.has(code)) {
+          toUpdate++;
+        } else {
+          toCreate++;
         }
-        course.code = cleanCode;
       }
     }
 
-    if (prerequisites) {
-      // Prevent course from listing itself as a prerequisite
-      if (prerequisites.some((pId) => String(pId) === String(id))) {
-        return errorResponse(res, 'A course cannot have itself as a prerequisite.', 400);
-      }
-      course.prerequisites = prerequisites;
-    }
-
-    if (name !== undefined) course.name = name.trim();
-    if (creditHours !== undefined) course.creditHours = Number(creditHours);
-    if (lectureHours !== undefined) course.lectureHours = Number(lectureHours);
-    if (tutorialHours !== undefined) course.tutorialHours = Number(tutorialHours);
-    if (labHours !== undefined) course.labHours = Number(labHours);
-    if (courseType !== undefined) course.courseType = courseType;
-    if (faculty !== undefined) course.faculty = faculty;
-    if (major !== undefined) course.major = major;
-    if (recommendedSemester !== undefined) course.recommendedSemester = Number(recommendedSemester);
-    if (offeringSeasons !== undefined) course.offeringSeasons = offeringSeasons;
-    if (description !== undefined) course.description = description;
-
-    await course.save();
-
-    const populated = await Course.findById(course._id).populate('prerequisites', 'code name creditHours courseType');
-
-    return success(res, populated, 'Course updated successfully in course catalogue.');
+    return success(res, {
+      valid: allErrors.length === 0,
+      totalRows,
+      toCreate,
+      toUpdate,
+      errors: allErrors.slice(0, 200),
+      totalErrors: allErrors.length,
+    }, 'CSV validation complete.');
   } catch (err) {
-    return errorResponse(res, err.message || 'Failed to update course.', 500);
+    return errorResponse(res, `CSV parsing error: ${err.message}`, 400);
   }
 }
 
-// Req 21.0: Delete a course from the course catalogue
-export async function deleteCourse(req, res) {
+export async function importCourses(req, res) {
   try {
-    const { id } = req.params;
-
-    const course = await Course.findById(id);
-    if (!course) {
-      return errorResponse(res, 'Course not found in catalogue.', 404);
+    if (!req.file) {
+      return errorResponse(res, 'No CSV file uploaded.', 400);
     }
 
-    // Check if other courses depend on this as a prerequisite
-    const dependents = await Course.find({ prerequisites: id }).select('code name');
-    if (dependents.length > 0) {
-      const depCodes = dependents.map((d) => d.code).join(', ');
-      return errorResponse(
-        res,
-        `Cannot delete course ${course.code} because it is a prerequisite for: ${depCodes}. Remove the prerequisite association first.`,
-        400
-      );
+    const records = parse(req.file.buffer, {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+      bom: true,
+    });
+
+    const allCodesInFile = records.map(r => r.courseCode || '').filter(c => c !== '');
+    const existingCourses = await Course.find({}, 'code');
+    const existingCourseCodes = new Set(existingCourses.map(c => c.code.toUpperCase()));
+
+    const allErrors = [];
+    for (let i = 0; i < records.length; i++) {
+      const result = validateRow(records[i], i + 2, allCodesInFile, existingCourseCodes);
+      if (!result.valid) allErrors.push(...result.errors);
     }
 
-    await Course.findByIdAndDelete(id);
+    if (allErrors.length > 0) {
+      return errorResponse(res, 'CSV contains errors. No courses were imported.', 422, { errors: allErrors });
+    }
 
-    return success(res, { id, code: course.code }, `Course ${course.code} deleted successfully from catalogue.`);
+    // Atomic update using bulkWrite
+    const operations = records.map(row => {
+      const cleanCode = row.courseCode.trim().toUpperCase();
+      const seasonMatch = ALLOWED_SEASONS.find(s => s.toLowerCase() === (row.offeringSeason || '').trim().toLowerCase());
+
+      return {
+        updateOne: {
+          filter: { code: cleanCode },
+          update: {
+            $set: {
+              name: row.name.trim(),
+              creditHours: parseInt(row.creditHours),
+              courseType: (row.courseType || '').trim().toLowerCase(),
+              faculty: (row.faculty || '').trim().toUpperCase(),
+              recommendedSemester: parseInt(row.recommendedSemester),
+              offeringSeasons: [seasonMatch],
+              // Prereqs are handled separately because they need IDs
+            }
+          },
+          upsert: true
+        }
+      };
+    });
+
+    const bulkResult = await Course.bulkWrite(operations);
+
+    // Now handle prerequisites (Pass 2)
+    for (const row of records) {
+      const cleanCode = row.courseCode.trim().toUpperCase();
+      if (row.prerequisites && row.prerequisites.trim()) {
+        const prereqCodes = row.prerequisites.split(';').map(p => p.trim().toUpperCase()).filter(p => p !== '');
+        const prereqIds = [];
+        for (const pCode of prereqCodes) {
+          const pCourse = await Course.findOne({ code: pCode });
+          if (pCourse) prereqIds.push(pCourse._id);
+        }
+        await Course.updateOne({ code: cleanCode }, { $set: { prerequisites: prereqIds } });
+      } else {
+        await Course.updateOne({ code: cleanCode }, { $set: { prerequisites: [] } });
+      }
+    }
+
+    return success(res, {
+      created: bulkResult.upsertedCount,
+      updated: bulkResult.modifiedCount,
+      total: records.length,
+    }, 'Courses imported successfully.');
   } catch (err) {
-    return errorResponse(res, err.message || 'Failed to delete course.', 500);
+    return errorResponse(res, `Import failed: ${err.message}`, 500);
   }
 }
