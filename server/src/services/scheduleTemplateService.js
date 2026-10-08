@@ -39,17 +39,29 @@ export async function validateTemplateCourses(termId, courses) {
     }
   }
 }
+async function findTemplateOrFail(id) {
+  if (!mongoose.isValidObjectId(id)) throw new AppError('Schedule template not found.', 404);
+  const template = await ScheduleTemplate.findById(id);
+  if (!template) throw new AppError('Schedule template not found.', 404);
+  return template;
+}
 
-export async function createTemplate(data, userId) {
-  if (!mongoose.isValidObjectId(data.term) || !(await AcademicTerm.exists({ _id: data.term }))) throw new AppError('Academic term not found.', 404);
-  await validateTemplateCourses(data.term, data.courses);
+// A helper function to save a template and handle errors in one place, so that both create and update can use it. 
+async function saveTemplate(template) {
   try {
-    return await ScheduleTemplate.create({ term: data.term, major: data.major, semester: data.semester, groupNumber: data.groupNumber, courses: data.courses, createdBy: userId });
+    return await template.save();
   } catch (error) {
     if (error.code === 11000) throw new AppError('A template for this term, major, semester and group already exists.', 409);
     if (error.name === 'ValidationError') throw new AppError(error.message, 400);
     throw error;
   }
+}
+
+export async function createTemplate(data, userId) {
+  if (!mongoose.isValidObjectId(data.term) || !(await AcademicTerm.exists({ _id: data.term }))) throw new AppError('Academic term not found.', 404);
+  await validateTemplateCourses(data.term, data.courses);
+  // Same as before, but the try/catch now lives in saveTemplate (so update can reuse it).
+  return saveTemplate(new ScheduleTemplate({ term: data.term, major: data.major, semester: data.semester, groupNumber: data.groupNumber, courses: data.courses, createdBy: userId }));
 }
 
 export async function getTemplateOptions(termId) {
@@ -59,3 +71,37 @@ export async function getTemplateOptions(termId) {
     : [];
   return { terms, offerings };
 }
+export async function listTemplates({ term, major, semester } = {}) {
+  const filter = {};
+  if (term && mongoose.isValidObjectId(term)) filter.term = term;
+  if (major) filter.major = major;
+  if (semester) filter.semester = Number(semester);
+  return ScheduleTemplate.find(filter)
+    .populate('term', 'season academicYear')
+    .sort({ semester: 1, groupNumber: 1 });
+}
+
+export async function getTemplate(id) {
+  const template = await findTemplateOrFail(id);
+  return template.populate([
+    { path: 'term' },
+    { path: 'courses.offering', populate: { path: 'course', select: 'code name creditHours' } },
+  ]);
+}
+
+const EDITABLE_FIELDS = ['major', 'semester', 'groupNumber', 'published'];
+
+export async function updateTemplate(id, data) {
+  const template = await findTemplateOrFail(id);
+  if (data.courses !== undefined) {
+    await validateTemplateCourses(template.term, data.courses);
+    template.courses = data.courses;
+  }
+  if (data.published === true && data.courses === undefined) {
+    await validateTemplateCourses(template.term, template.courses);
+  }
+  for (const field of EDITABLE_FIELDS) {
+    if (data[field] !== undefined) template[field] = data[field];
+  }
+  return saveTemplate(template);
+}   

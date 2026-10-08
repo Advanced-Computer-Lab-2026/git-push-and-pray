@@ -10,3 +10,15 @@ export async function createTemplate(req, res) {
 export async function getTemplateOptions(req, res) {
   success(res, await templateService.getTemplateOptions(req.query.term));
 }
+export async function listTemplates(req, res) {
+  success(res, await templateService.listTemplates(req.query));
+}
+
+export async function getTemplate(req, res) {
+  success(res, await templateService.getTemplate(req.params.id));
+}
+
+export async function updateTemplate(req, res) {
+  const template = await templateService.updateTemplate(req.params.id, req.body);
+  success(res, template, 'Schedule template updated.');
+}
