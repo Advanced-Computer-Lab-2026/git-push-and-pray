@@ -1,5 +1,17 @@
+import path from 'path';
+import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { connectDatabase as connectDB } from '../src/config/database.js';
+import Course from '../src/models/Course.js';
+
+// Get absolute path to project root
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootEnvPath = path.resolve(__dirname, '..', '..', '.env');
+
+// Explicitly load .env from project root
+dotenv.config({ path: rootEnvPath });
 
 // Course data based on MET and DMET Curriculum
 const courses = [
@@ -90,9 +102,7 @@ async function seed() {
     await connectDB();
     console.log('Connected to database.');
 
-    const Course = mongoose.model('Course');
-
-    // Pass 1: Create/Update courses without prerequisites (links are IDs)
+    // Pass 1: Create/Update courses without prerequisites
     console.log('Seeding courses...');
     for (const course of courses) {
       await Course.findOneAndUpdate(
