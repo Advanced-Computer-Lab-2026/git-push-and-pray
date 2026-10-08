@@ -19,7 +19,7 @@ export default function RoleRoute({ allowedRoles }) {
     );
   }
 
-  if (!user || !allowedRoles.includes(user.role)) {
+  if (!user || !allowedRoles.map(r => r.toLowerCase()).includes(user.role?.toLowerCase())) {
     return <Navigate to="/unauthorized" replace />;
   }
 

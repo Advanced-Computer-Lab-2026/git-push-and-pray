@@ -5,7 +5,7 @@ export const allowRoles = (...roles) => (req, res, next) => {
     return next(new AppError('User role not found', 403));
   }
 
-  if (!roles.includes(req.user.role)) {
+  if (!roles.map(r => r.toLowerCase()).includes(req.user.role?.toLowerCase())) {
     return next(new AppError('Access denied: insufficient permissions', 403));
   }
 

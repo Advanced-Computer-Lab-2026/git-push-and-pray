@@ -1,13 +1,12 @@
 import mongoose from 'mongoose';
-import { env } from '../src/config/env.js';
+import { connectDatabase as connectDB } from '../src/config/database.js';
 import User from '../src/models/User.js';
 import StudentProfile from '../src/models/StudentProfile.js';
 
 async function seed() {
   try {
-    const uri = env.mongoUri || process.env.MONGODB_URI;
-    if (!uri) throw new Error('MONGODB_URI is not defined');
-    await mongoose.connect(uri);
+    await connectDB();
+    console.log('Connected to database.');
 
     console.log('Cleaning database...');
     await User.deleteMany({});
@@ -16,7 +15,7 @@ async function seed() {
     console.log('Seeding roles and users...');
     const admin = await User.create({ fullName: 'System Admin', email: 'admin@guc.edu.eg', role: 'administrator', accountStatus: 'active', password: 'password123' });
     const coordinator = await User.create({ fullName: 'Dept Coordinator', email: 'coord@guc.edu.eg', role: 'coordinator', accountStatus: 'active', password: 'password123' });
-    
+
     const advisors = [];
     for (let i = 1; i <= 5; i++) {
       advisors.push(await User.create({
@@ -41,8 +40,7 @@ async function seed() {
 
     console.log('Seeding students...');
     const students = [];
-    
-    // 1. Ensure every filter value has at least one student
+
     for (const major of majors) {
       for (const reason of reasons) {
         for (const status of statuses) {
@@ -54,7 +52,7 @@ async function seed() {
               accountStatus: 'active',
               password: 'password123'
             });
-            
+
             students.push({
               user: user._id,
               studentId: `64-${Math.floor(10000 + Math.random() * 90000)}`,
@@ -73,7 +71,6 @@ async function seed() {
       }
     }
 
-    // 2. Add some specific students for search testing
     const searchUsers = [
       { name: 'Alice Smith', email: 'alice@student.guc.edu.eg' },
       { name: 'Bob Jones', email: 'bob@student.guc.edu.eg' },

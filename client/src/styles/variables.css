@@ -1,1 +1,17 @@
-:root { --guc-blue: #073b6b; --guc-gold: #e5a823; --surface: #ffffff; --canvas: #f4f7fb; --text: #16202a; --muted: #627080; }
+:root {
+  --guc-blue: #073b6b;
+  --guc-gold: #e5a823;
+  --surface: #ffffff;
+  --canvas: #f4f7fb;
+  --text: #16202a;
+  --muted: #627080;
+  --border: #d5dee8;
+  --error: #9b1c1c;
+  --error-light: #fdecec;
+  --success: #1f6b3a;
+  --success-light: #e8f6ee;
+  --font-family: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --ui-font: "Segoe UI", system-ui, sans-serif;
+  --radius: 10px;
+  --focus: 0 0 0 3px #e5a82388;
+}

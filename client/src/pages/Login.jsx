@@ -1,47 +1,76 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import apiClient from '../services/apiClient';
+import { ROLES } from '../constants/roles';
+
+function homeForRole(role) {
+  const value = String(role || '').toLowerCase();
+  if (value === ROLES.ADMINISTRATOR) return '/admin/courses/import';
+  if (value === ROLES.ADVISOR) return '/advisor/students';
+  return '/dashboard';
+}
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { login } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
+  const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = 'Login · GUC Schedule';
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      navigate(homeForRole(user.role), { replace: true });
+    }
+  }, [isAuthenticated, user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSubmitting(true);
     try {
-      await login(email, password);
-      navigate('/advisor/students'); // Default redirect for this task
+      const result = await login(email, password);
+      navigate(homeForRole(result.data?.user?.role));
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', flexDirection: 'column' }}>
-      <h1>University Login</h1>
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '300px' }}>
+    <div className="login-screen">
+      <form onSubmit={handleSubmit} className="login-card">
+        <p className="eyebrow">GUC Schedule</p>
+        <h1>University login</h1>
+        <p className="muted-inline">Staff use @guc.edu.eg accounts. Students use @student.guc.edu.eg.</p>
+        <label htmlFor="login-email">Email</label>
         <input
+          id="login-email"
           type="email"
-          placeholder="Email"
+          autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
+        <label htmlFor="login-password">Password</label>
         <input
+          id="login-password"
           type="password"
-          placeholder="Password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        <button type="submit">Login</button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? 'Signing in…' : 'Login'}
+        </button>
+        {error && <p className="form-error" role="alert">{error}</p>}
       </form>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { NotFound, page } from '../pages/PageCatalog';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import Login from '../pages/Login';
+import Dashboard from '../pages/Dashboard';
 import AdvisorStudents from '../pages/AdvisorStudents';
 import AdvisorStudentDetails from '../pages/AdvisorStudentDetails';
 import CourseImportPage from '../pages/CourseImportPage';
@@ -11,7 +12,6 @@ import UnauthorizedPage from '../pages/UnauthorizedPage';
 import { ROLES } from '../constants/roles';
 
 export default function AppRoutes() {
-  const Dashboard = page('Dashboard');
   const Catalogue = page('Catalogue');
   const Schedules = page('Schedules');
   const Advising = page('Advising');
@@ -33,8 +33,10 @@ export default function AppRoutes() {
             <Route path="/advisor/students/:studentId" element={<AdvisorStudentDetails />} />
           </Route>
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR, ROLES.COORDINATOR]} />}>
-             <Route path="/students/*" element={<Students />} />
-             <Route path="/admin/courses/import" element={<CourseImportPage />} />
+            <Route path="/students/*" element={<Students />} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
+            <Route path="/admin/courses/import" element={<CourseImportPage />} />
           </Route>
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR, ROLES.COORDINATOR, ROLES.ADVISOR]} />}>
             <Route path="/catalogue/*" element={<Catalogue />} />
