@@ -1,0 +1,182 @@
+.preferences-page h1 {
+  margin-bottom: 0.5rem;
+}
+
+.preferences-intro,
+.muted-copy {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.preferences-page form {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.field-label {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 650;
+}
+
+.field-label input,
+.field-label textarea,
+.time-range input {
+  width: 100%;
+  border: 1px solid #cbd5df;
+  border-radius: 8px;
+  padding: 0.7rem 0.8rem;
+  color: var(--text);
+  font: inherit;
+}
+
+.field-label small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.term-field {
+  max-width: 34rem;
+}
+
+.preference-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.preference-card {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #e0e7ee;
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.preference-card legend {
+  padding: 0 0.35rem;
+  font-weight: 700;
+}
+
+.day-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.time-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.time-range label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.time-range label span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.priority-card {
+  padding-bottom: 0.5rem;
+}
+
+.priority-list {
+  padding-left: 1.5rem;
+}
+
+.priority-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  border-top: 1px solid #e4eaf0;
+  padding: 0.65rem 0;
+}
+
+.text-button,
+.secondary-button,
+.primary-button {
+  border: 0;
+  border-radius: 7px;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.text-button {
+  background: transparent;
+  color: var(--guc-blue);
+  padding-inline: 0.4rem;
+}
+
+.text-button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  border: 1px solid #cbd5df;
+  background: white;
+  color: var(--text);
+}
+
+.primary-button {
+  justify-self: start;
+  background: var(--guc-blue);
+  color: white;
+  font-weight: 700;
+  padding: 0.8rem 1.25rem;
+}
+
+.primary-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.form-message {
+  margin: 0;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.form-message.success {
+  background: #e8f6ee;
+  color: #17643b;
+}
+
+.form-message.error {
+  background: #fff0f0;
+  color: #9d2424;
+}
+
+@media (max-width: 700px) {
+  .preference-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .time-range {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .time-range .text-button {
+    justify-self: start;
+  }
+
+  .priority-list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
