@@ -1,5 +1,13 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
+import Navbar from './Navbar';
 
 export default function AppShell() {
-  return <div className="app-shell"><header><Link to="/dashboard">GUC Schedule Management</Link><nav><Link to="/students">Students</Link><Link to="/schedules">Schedules</Link><Link to="/catalogue">Catalogue</Link></nav></header><main><Outlet /></main></div>;
+  return (
+    <div className="app-shell">
+      <Navbar />
+      <main className="app-main">
+        <Outlet />
+      </main>
+    </div>
+  );
 }
