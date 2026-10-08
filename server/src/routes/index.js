@@ -1,7 +1,14 @@
 import { Router } from 'express';
+import authRoutes from './authRoutes.js';
+import advisorRoutes from './advisorRoutes.js';
 import { createResourceRouter } from './createResourceRouter.js';
 
-const resources = ['auth', 'users', 'students', 'advisors', 'terms', 'courses', 'offerings', 'schedule-templates', 'schedules', 'swaps', 'slot-change-requests', 'advising', 'mandatory-course-removals', 'extra-hours-requests', 'financial-records', 'graduation-plans', 'exit-exam-requests', 'notifications', 'activity-history', 'calendar-integrations'];
+const resources = ['users', 'students', 'advisors', 'terms', 'courses', 'offerings', 'schedule-templates', 'schedules', 'swaps', 'slot-change-requests', 'advising', 'mandatory-course-removals', 'extra-hours-requests', 'financial-records', 'graduation-plans', 'exit-exam-requests', 'notifications', 'activity-history', 'calendar-integrations'];
 const router = Router();
+
+router.use('/auth', authRoutes);
+router.use('/advisor', advisorRoutes);
+
 resources.forEach((resource) => router.use(`/${resource}`, createResourceRouter(resource)));
+
 export default router;
