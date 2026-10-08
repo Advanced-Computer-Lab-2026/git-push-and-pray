@@ -1,9 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { courseService } from '../services/courseService';
-import { Badge } from '../components/common/Badge';
-import { successToast, errorToast } from '../services/apiClient'; // Assuming toast exists or using simple alert
-import './CourseImport.css';
+import Badge from '../components/common/Badge';
 
 export default function CourseImportPage() {
   const [file, setFile] = useState(null);
@@ -58,10 +56,9 @@ export default function CourseImportPage() {
     if (!file || !validationResult?.valid) return;
     setImportStatus('importing');
     try {
-      const result = await courseService.importCourses(file);
+      await courseService.importCourses(file);
       setImportStatus('success');
       setErrorMessage('');
-      // Note: In a real app, we'd show a success toast/modal with result.created/updated
     } catch (err) {
       setErrorMessage(err.response?.data?.message || 'Import failed. Please try again.');
       setImportStatus('error');
@@ -196,12 +193,12 @@ export default function CourseImportPage() {
         )}
       </div>
 
-      <style jsx>{`
+      <style>{`
         .import-page { padding: 2rem; max-width: 1000px; margin: 0 auto; font-family: var(--font-family); }
         .breadcrumb { margin-bottom: 1rem; font-size: 0.9rem; color: var(--muted); }
         .breadcrumb a { color: var(--guc-blue); text-decoration: none; }
         .breadcrumb .current { color: var(--text); font-weight: 600; }
-        .page-header { { color: var(--guc-blue); margin-bottom: 0.5rem; }
+        .page-header h1 { color: var(--guc-blue); margin-bottom: 0.5rem; }
         .instructions-panel { background: var(--canvas); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; border: 1px solid var(--border); }
         .instructions-panel h3 { margin-bottom: 1rem; }
         .table-container { overflow-x: auto; }
@@ -231,4 +228,7 @@ export default function CourseImportPage() {
         .error-table th { background: var(--canvas); }
         .text-center { text-align: center; }
         .code-val { font-family: monospace; background: var(--canvas); padding: 2px 4px; border-radius: 4px; }
-      `
+      `}</style>
+    </div>
+  );
+}
