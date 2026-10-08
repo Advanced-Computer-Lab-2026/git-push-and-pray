@@ -27,3 +27,13 @@ export const getOfferingById = async (req, res, next) => {
     return next(error);
   }
 };
+
+export const getFormOptions = async (req, res, next) => {
+  try {
+    const options = await offeringService.getFormOptions();
+    return success(res, options, 'Form options retrieved successfully.');
+  } catch (error) {
+    return next(error);
+  }
+};
+

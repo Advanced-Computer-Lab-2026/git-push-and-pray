@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { ROLES } from '../constants/roles.js';
 import {
   createOffering,
+  getFormOptions,
   getOfferingById,
   getOfferings,
 } from '../controllers/offeringController.js';
@@ -15,6 +16,8 @@ router
   .route('/')
   .get(getOfferings)
   .post(requireAuth, allowRoles(ROLES.ADMINISTRATOR), validateCreateOffering, createOffering);
+
+router.route('/form-options').get(getFormOptions);
 
 router.route('/:id').get(getOfferingById);
 

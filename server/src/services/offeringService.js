@@ -107,4 +107,21 @@ export const offeringService = {
 
     return offering;
   },
+
+  async getFormOptions() {
+    const [courses, terms, instructors] = await Promise.all([
+      Course.find()
+        .select('code name creditHours faculty recommendedSemester offeringSeasons')
+        .sort({ code: 1 }),
+      AcademicTerm.find()
+        .select('academicYear season dates')
+        .sort({ 'dates.termStart': -1 }),
+      User.find()
+        .select('fullName email role')
+        .sort({ fullName: 1 }),
+    ]);
+
+    return { courses, terms, instructors };
+  },
 };
+
