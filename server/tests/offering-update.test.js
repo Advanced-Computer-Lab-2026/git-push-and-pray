@@ -155,6 +155,37 @@ describe(
       assert.equal(response.body.data.slots.length, 2);
     });
 
+    it('lists offerings by term and provides populated offering and form-option data', async () => {
+      const listResponse = await request(app)
+        .get(`/api/offerings?term=${term._id}`)
+        .set('x-role', 'administrator');
+      assert.equal(listResponse.status, 200);
+      assert.equal(listResponse.body.data.length, 1);
+      assert.equal(listResponse.body.data[0].course.code, course.code);
+
+      const detailsResponse = await request(app)
+        .get(`/api/offerings/${offering._id}`)
+        .set('x-role', 'administrator');
+      assert.equal(detailsResponse.status, 200);
+      assert.equal(detailsResponse.body.data.slots[0].remainingCapacity, 18);
+
+      const optionsResponse = await request(app)
+        .get('/api/offerings/form-options')
+        .set('x-role', 'administrator');
+      assert.equal(optionsResponse.status, 200);
+      assert.ok(
+        optionsResponse.body.data.courses.some((option) => option._id === course._id.toString()),
+      );
+      assert.ok(
+        optionsResponse.body.data.terms.some((option) => option._id === term._id.toString()),
+      );
+      assert.ok(
+        optionsResponse.body.data.instructors.some(
+          (option) => option._id === instructor._id.toString(),
+        ),
+      );
+    });
+
     it('updates a single slot and returns its calculated remaining capacity', async () => {
       const slot = offering.slots[0];
       const response = await request(app)
@@ -280,6 +311,22 @@ describe(
 
       assert.equal(response.status, 409);
       assert.match(response.body.message, /room.*booked/i);
+    });
+
+    it('rejects overlapping groups assigned to the same instructor', async () => {
+      const secondSlot = offering.slots[1];
+      const response = await request(app)
+        .put(`/api/offerings/${offering._id}/slots/${secondSlot._id}`)
+        .set('x-role', 'administrator')
+        .send({
+          day: 'Monday',
+          startTime: '09:30',
+          endTime: '10:30',
+          location: 'Room D',
+        });
+
+      assert.equal(response.status, 409);
+      assert.match(response.body.message, /instructor.*overlapping/i);
     });
 
     it('rejects changing a course to one already offered in the same term', async () => {

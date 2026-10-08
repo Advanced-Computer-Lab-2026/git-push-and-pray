@@ -7,6 +7,7 @@ import CourseModal from '../components/courses/CourseModal';
 import CourseDetailModal from '../components/courses/CourseDetailModal';
 import TermList from '../components/terms/TermList';
 import TermModal from '../components/terms/TermModal';
+import OfferingManagement from '../components/offerings/OfferingManagement';
 
 export default function CataloguePage() {
   const [activeTab, setActiveTab] = useState('courses'); // 'courses' | 'terms'
@@ -164,7 +165,8 @@ export default function CataloguePage() {
         <div className="page-title-group">
           <h1>Curriculum & Terms Management</h1>
           <p className="page-subtitle">
-            Administer course catalogue (Req 18-21) and academic term dates & advising deadlines (Req 16-17).
+            Administer course catalogue (Req 18-21) and academic term dates & advising deadlines
+            (Req 16-17).
           </p>
         </div>
       </div>
@@ -185,6 +187,13 @@ export default function CataloguePage() {
         >
           🗓 Academic Terms & Deadlines ({terms.length})
         </button>
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
+          onClick={() => setActiveTab('offerings')}
+        >
+          📋 Course Offerings (Req 25)
+        </button>
       </div>
 
       {/* Tab 1: Course Catalogue */}
@@ -197,7 +206,15 @@ export default function CataloguePage() {
           />
 
           {coursesError && (
-            <div style={{ padding: '1rem', background: '#ffebee', color: '#c62828', borderRadius: '10px', marginBottom: '1.5rem' }}>
+            <div
+              style={{
+                padding: '1rem',
+                background: '#ffebee',
+                color: '#c62828',
+                borderRadius: '10px',
+                marginBottom: '1.5rem',
+              }}
+            >
               {coursesError}
             </div>
           )}
@@ -223,7 +240,15 @@ export default function CataloguePage() {
       {activeTab === 'terms' && (
         <div>
           {termsError && (
-            <div style={{ padding: '1rem', background: '#ffebee', color: '#c62828', borderRadius: '10px', marginBottom: '1.5rem' }}>
+            <div
+              style={{
+                padding: '1rem',
+                background: '#ffebee',
+                color: '#c62828',
+                borderRadius: '10px',
+                marginBottom: '1.5rem',
+              }}
+            >
               {termsError}
             </div>
           )}
@@ -241,6 +266,10 @@ export default function CataloguePage() {
             />
           )}
         </div>
+      )}
+
+      {activeTab === 'offerings' && (
+        <OfferingManagement terms={terms} termsLoading={termsLoading} />
       )}
 
       {/* Modals */}
