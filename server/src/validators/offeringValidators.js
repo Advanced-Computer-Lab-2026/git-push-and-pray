@@ -77,6 +77,17 @@ export function validateCreateOffering(req, res, next) {
   return next();
 }
 
+export function validateOfferingPublication(req, res, next) {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return next(new AppError('Invalid Course Offering ID format.', 400));
+  }
+  if (typeof req.body.published !== 'boolean') {
+    return next(new AppError('Published must be a boolean value.', 400));
+  }
+
+  return next();
+}
+
 function timeToMinutes(time) {
   if (typeof time !== 'string' || !TIME_PATTERN.test(time)) return null;
   const [hours, minutes] = time.split(':').map(Number);
