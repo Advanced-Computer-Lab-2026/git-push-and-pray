@@ -1,4 +1,5 @@
 import PlaceholderPage from '../components/common/PlaceholderPage';
+import LoginPage from './LoginPage';
 
 const pages = {
   Login: ['Login', 'GUC account login and password reset entry point.'],
@@ -14,6 +15,9 @@ const pages = {
 };
 
 export function page(name) {
+  if (name === 'Login') {
+    return LoginPage;
+  }
   const [title, description] = pages[name];
   return () => <PlaceholderPage title={title} description={description} />;
 }
