@@ -2686,3 +2686,46 @@ cause of the white screen." finished · 45s
 
 ❯ it still appears the same so review the entire code and fix any errors        
   ⎿  Interrupted · What should Claude do instead?
+
+
+  # Admin dashboard access issue
+_Exported on 10/8/2026 at 22:07:27 GMT+3 from Cursor (3.23.23)_
+
+---
+
+**User**
+
+When trying to run the client side using npm run dev, the website opens on login and after trying to login as admin the page that appears states unauthorized access which should appear as an admin dashboard with the ability to import csv of courses so review the entire code for any errors that may prevent it from working correctly and this is what is supposed to have been implemented:CSV CONTRACT (show it on the import page too)
+Header row required, columns (case-insensitive, whitespace-trimmed, any order): courseCode, name, creditHours, courseType, faculty, recommendedSemester, offeringSeason, prerequisites.
+- courseCode: required; normalised by trimming and collapsing whitespace into the form "CSEN 301" (a letter prefix, a space, 3-4 digits; the curriculum also has variants like "CHEMp 102"). Case is preserved; uniqueness is compared case-insensitively.
+- name: required, max ~120 chars.
+- creditHours: required positive integer (document the allowed range as a constant).
+- courseType: required, one of core | elective | huma (case-insensitive).
+- faculty: required, one of the allowed set constant.
+- recommendedSemester: required integer 1-10 for core/huma; may be blank for electives only if you document that assumption.
+- offeringSeason: required, one of Winter | Spring | Summer.
+- prerequisites: optional; course codes separated by semicolons (e.g. "CSEN 202;CSEN 301"; the curriculum sheet has at most 3). Each must be a valid code that exists in the catalogue OR appears in the same file; no self-reference; no duplicates inside the cell.
+Parsing: use a proper CSV library (quoted fields, embedded commas, CRLF/LF, UTF-8 BOM). Reject non-.csv uploads, empty files, files over 2 MB or over 1000 data rows, with a clear message.
+
+BACKEND (Administrator role only; 401/403 enforced server-side)
+- POST /api/admin/courses/import/validate (multipart, field "file"): parses and validates the WHOLE file, writes NOTHING to the database, returns { valid, totalRows, toCreate, toUpdate, errors: [{ row, column, value, message }] }. "row" is the line number in the file (header = line 1). Report all errors for all rows (several per row are possible), capped at 200 returned with the real total, plus errors for: missing required columns, unknown/duplicate headers, duplicate course codes inside the same file (report every occurrence), blank required values, invalid enum values, bad numbers, unknown prerequisite codes.
+- POST /api/admin/courses/import (multipart, same field): RE-VALIDATES server-side (never trust the earlier validation or the client). If ANY error exists: return 422 with the same error payload and change nothing. Otherwise upsert by code (case-insensitive match): create new codes, update existing ones with the CSV values, never create duplicates. Make the write all-or-nothing: use a MongoDB transaction when a replica set is available; otherwise (standalone local DB) the fully validated file is applied via a single bulkWrite, and document this in the README Build Status. Return { created, updated, total }.
+- Use multer memoryStorage with limits; do not write uploaded files to disk. Unique index on code enforces no duplicates even under concurrent imports (handle duplicate-key errors cleanly).
+- Fixtures in backend/tests/fixtures: valid-new.csv, valid-update-existing.csv, missing-column.csv, invalid-values.csv (several bad rows), duplicate-in-file.csv, unknown-prerequisite.csv, wrong-extension/empty cases.
+- Jest/supertest tests (at least 7): valid new rows are created; existing code is updated and no duplicate appears; missing column returns errors with nothing written; a file with ONE invalid row among valid rows imports ZERO rows (assert collection count unchanged); duplicate code in file is flagged; unknown prerequisite flagged; non-admin gets 403; unauthenticated gets 401; oversized or non-CSV file rejected.
+
+FRONTEND (route /admin/courses/import, Administrator only; nav shows an "Import Courses" item)
+- Page header + a short instructions panel showing the expected columns in a small table with an example row, and the semicolon rule for prerequisites.
+- Accessible file picker (labelled, keyboard operable, accept=".csv", shows the selected file name and size, a way to remove/replace it). Drag-and-drop is optional; do not add it unless it stays accessible.
+- Flow: choose file -> "Validate file" -> results. If errors: a summary line ("5 problems in 3 rows. No courses were imported.") and a row-level error table (Row, Column, Value, Problem) inside a scroll container; the Import button remains disabled. If valid: a summary ("12 rows: 9 new courses, 3 updates to existing courses") and the enabled "Import courses" button. Importing shows progress, then a success state with created/updated counts and an "Import another file" action. Changing or removing the file resets all results. If the server rejects the import after validation (e.g. 422 or network error), show it clearly with a retry.
+- Never rely on colour alone for errors/success; announce results via aria-live; keep focus management sensible (move focus to the results summary after validating).
+- A visible way back (e.g. breadcrumb to the admin home) so the user never depends on the browser back button.
+- Motion: subtle and purposeful only (e.g. result panel fade/slide of ~150ms), with reduced-motion support.
+
+ACCEPTANCE CHECKLIST (report pass/fail)
+1. Valid CSV: validate shows correct new/update counts; import creates and updates correctly; re-importing the same file creates no duplicates (database count stable).
+2. CSV with at least one invalid row: row-level errors with correct row numbers are shown, the Import button is disabled, and calling the import endpoint directly (bypassing the UI) still imports nothing.
+3. Missing required column and wrong file type are handled with clear messages.
+4. Prerequisites referencing courses inside the same file work; unknown ones are flagged.
+5. Only the Administrator can open the page or call the endpoints (verify with an advisor account).
+6. 360px/768px/1280px layouts work; keyboard-only flow works; no console errors; all tests pass.
