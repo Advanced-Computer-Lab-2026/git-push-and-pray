@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { update, submit } from '../controllers/submitUpdateAdvisorScheduleController.js';
+import { updatePreferences } from '../controllers/submitUpdateadvisorschControllers.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.put('/:scheduleId', update);
-router.post('/:scheduleId/submit', submit);
+router.put('/', requireAuth, updatePreferences);
 
 export default router;
