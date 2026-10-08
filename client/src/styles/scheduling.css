@@ -1,0 +1,110 @@
+/* Shared styles for the scheduling pages (reqs 33, 34, 49, 54, 55, 56) */
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.muted {
+  color: #666;
+}
+.card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+  background: #fff;
+}
+.card > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+.summary div {
+  display: flex;
+  flex-direction: column;
+}
+.toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+.input {
+  display: block;
+  margin: 0.25rem 0 1rem;
+  padding: 0.5rem;
+  min-width: 260px;
+}
+.btn {
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #1d4ed8;
+  color: #fff;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn--secondary {
+  background: #475569;
+}
+.btn--ghost {
+  background: transparent;
+  color: #1d4ed8;
+  padding-left: 0;
+}
+.alert {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: #fee2e2;
+  color: #991b1b;
+}
+.badge {
+  margin-left: 0.5rem;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.75rem;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+}
+.table th,
+.table td {
+  border: 1px solid #ddd;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+.table thead {
+  background: #f1f5f9;
+}
+.weekly-schedule__day {
+  margin-bottom: 0.75rem;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .card {
+    border: 0;
+    padding: 0;
+  }
+  body {
+    background: #fff;
+  }
+}
