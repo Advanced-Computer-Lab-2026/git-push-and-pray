@@ -54,7 +54,6 @@ export async function getStudentPreferences(req, res) {
       studentId: student.studentId,
       termId: term._id,
       preferences,
-      note: record?.note ?? null,
       lastUpdatedAt: record?.updatedAt ?? null,
     },
     record ? 'Scheduling preferences retrieved successfully.' : 'No scheduling preferences have been submitted.'
