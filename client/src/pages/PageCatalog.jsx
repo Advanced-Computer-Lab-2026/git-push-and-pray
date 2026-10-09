@@ -1,5 +1,6 @@
 import PlaceholderPage from '../components/common/PlaceholderPage';
 import LoginPage from './LoginPage';
+import NotificationsPage from './NotificationsPage';
 import ProfilePage from './ProfilePage';
 
 const pages = {
@@ -21,6 +22,9 @@ export function page(name) {
   }
   if (name === 'Settings') {
     return ProfilePage;
+  }
+  if (name === 'Notifications') {
+    return NotificationsPage;
   }
   const [title, description] = pages[name];
   return () => <PlaceholderPage title={title} description={description} />;
