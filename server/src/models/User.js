@@ -11,6 +11,16 @@ const userSchema = new mongoose.Schema(
     removedAt: { type: Date, default: null },
     removedBy: { type: mongoose.Schema.Types.Mixed, default: null },
   },
-  { timestamps: true, collection: 'users' }
+  {
+    timestamps: true,
+    collection: 'users',
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
 );
+
+userSchema.virtual('name').get(function () {
+  return this.fullName;
+});
+
 export default mongoose.model('User', userSchema, 'users');

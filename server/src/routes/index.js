@@ -4,6 +4,8 @@ import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
 import studentRoutes from './students.js';
+import { getStudentById } from '../controllers/studentController.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
@@ -12,6 +14,16 @@ router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
 router.use('/advisors', advisorRouter);
 router.use('/students', studentRoutes);
+
+// User profile endpoints (Req 15 & profile lookup)
+router.get('/users/profile', requireAuth, (req, res, next) => {
+  req.params.id = 'profile';
+  return getStudentById(req, res, next);
+});
+router.get('/users/profile/me', requireAuth, (req, res, next) => {
+  req.params.id = 'profile';
+  return getStudentById(req, res, next);
+});
 
 // Skeleton placeholder routes for other modules
 const remainingResources = [

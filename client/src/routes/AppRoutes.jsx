@@ -7,10 +7,10 @@ import RoleRoute from './RoleRoute';
 import AddAdvisor from '../pages/AddAdvisor';
 import StudentDirectory from '../components/students/StudentDirectory';
 import RemoveAdvisor from '../pages/RemoveAdvisor';
+import AdvisingStudentDashboard from '../components/students/AdvisingStudentDashboard';
 
 export default function AppRoutes() {
   const Login = page('Login');
-  const Dashboard = page('Dashboard');
   const Schedules = page('Schedules');
   const Advising = page('Advising');
   const Requests = page('Requests');
@@ -23,7 +23,8 @@ export default function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard" element={<AdvisingStudentDashboard />} />
+          <Route path="/profile" element={<AdvisingStudentDashboard />} />
           <Route element={<RoleRoute />}>
             <Route path="/" element={<CataloguePage />} />
             <Route path="/catalogue/*" element={<CataloguePage />} />
