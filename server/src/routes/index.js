@@ -3,6 +3,7 @@ import advisorRouter from './advisors.js';
 import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
+import studentRoutes from './studentRoutes.js';
 
 const router = Router();
 
@@ -10,12 +11,12 @@ const router = Router();
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
 router.use('/advisors', advisorRouter);
+router.use('/students', studentRoutes);
 
 // Skeleton placeholder routes for other modules
 const remainingResources = [
   'auth',
   'users',
-  'students',
   'offerings',
   'schedule-templates',
   'schedules',
