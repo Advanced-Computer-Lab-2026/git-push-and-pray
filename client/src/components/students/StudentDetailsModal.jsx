@@ -50,7 +50,21 @@ export default function StudentDetailsModal({ student, onClose, onAccountStatusC
                   <span className={`student-account-status student-account-status-${student.accountStatus || 'unknown'}`}>
                     {student.accountStatus || 'Unknown'}
                   </span>
-                ) : student[field] ?? '—'}
+                ) : field === 'advisor' ? (
+                  student.advisor ? (
+                    typeof student.advisor === 'object' ? (
+                      `Assigned Advisor: ${student.advisor.name || student.advisor.fullName} (${student.advisor.email})`
+                    ) : student.advisorEmail ? (
+                      `Assigned Advisor: ${student.advisor} (${student.advisorEmail})`
+                    ) : (
+                      student.advisor
+                    )
+                  ) : (
+                    'No advisor assigned yet'
+                  )
+                ) : (
+                  student[field] ?? '—'
+                )}
               </dd>
             </div>
           ))}
