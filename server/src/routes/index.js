@@ -4,6 +4,7 @@ import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
 import studentRoutes from './students.js';
+import viewAdvisorWalletBalTransRoutes from './view_advisor_wallet_bal_trans.js';
 
 const router = Router();
 
@@ -12,6 +13,7 @@ router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
 router.use('/advisors', advisorRouter);
 router.use('/students', studentRoutes);
+router.use('/view_advisor_wallet_bal_trans', viewAdvisorWalletBalTransRoutes);
 
 // Skeleton placeholder routes for other modules
 const remainingResources = [
