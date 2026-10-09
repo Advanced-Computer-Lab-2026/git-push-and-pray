@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { ROLES } from '../constants/roles.js';
-import StudentProfile from '../models/StudentProfile.js';
+import StudentProfile, { StudentSearchProfile } from '../models/StudentProfile.js';
 import User from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
@@ -104,7 +104,7 @@ export async function listStudents(req, res, next) {
       profileQuery.$and = [...(profileQuery.$and || []), { $or: searchConditions }];
     }
 
-    const profiles = await StudentProfile.find(profileQuery)
+    const profiles = await StudentSearchProfile.find(profileQuery)
       .populate({ path: 'user', select: 'fullName email role accountStatus' })
       .populate({ path: 'advisor', select: 'fullName email' })
       .sort({ studentId: 1 })
