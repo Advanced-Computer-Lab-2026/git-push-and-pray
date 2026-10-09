@@ -13,3 +13,15 @@ export async function addAdvisor(email) {
   const { data } = await apiClient.post('/advisors', { email: email.trim().toLowerCase() });
   return data;
 }
+
+export async function removeAdvisor(email) {
+  const { data } = await apiClient.delete('/advisors', { data: { email: email.trim().toLowerCase() } });
+  return data;
+}
+
+export async function listAdvisors(includeRemoved = false) {
+  const { data } = await apiClient.get('/advisors', { params: { includeRemoved } });
+  return data;
+}
+
+export const getAdvisors = listAdvisors;
