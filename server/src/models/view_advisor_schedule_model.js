@@ -1,26 +1,23 @@
 import mongoose from 'mongoose';
 
-const preferenceItemSchema = new mongoose.Schema(
+const timeRangeSchema = new mongoose.Schema(
+  {
+    start: { type: String, required: true, trim: true },
+    end: { type: String, required: true, trim: true },
+  },
+  { _id: false }
+);
+
+const preferencePrioritySchema = new mongoose.Schema(
   {
     priority: { type: Number, required: true, min: 1 },
-    type: {
-      type: String,
-      required: true,
-      enum: [
-        'preferred-day',
-        'avoided-day',
-        'preferred-time-range',
-        'avoided-time-range',
-        'preferred-group',
-        'day-off',
-      ],
-    },
-    day: { type: String, trim: true },
-    timeRange: {
-      start: { type: String, trim: true },
-      end: { type: String, trim: true },
-    },
-    group: { type: String, trim: true },
+    preferredDays: { type: [String], default: [] },
+    avoidedDays: { type: [String], default: [] },
+    preferredTimeRanges: { type: [timeRangeSchema], default: [] },
+    avoidedTimeRanges: { type: [timeRangeSchema], default: [] },
+    preferredGroups: { type: [String], default: [] },
+    desiredDaysOff: { type: [String], default: [] },
+    note: { type: String, trim: true, maxlength: 1000 },
   },
   { _id: false }
 );
@@ -37,8 +34,7 @@ const schedulingPreferenceSchema = new mongoose.Schema(
       ref: 'AcademicTerm',
       required: true,
     },
-    preferences: { type: [preferenceItemSchema], default: [] },
-    note: { type: String, trim: true, maxlength: 1000 },
+    preferences: { type: [preferencePrioritySchema], default: [] },
   },
   { timestamps: true }
 );

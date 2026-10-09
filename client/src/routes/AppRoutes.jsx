@@ -4,7 +4,7 @@ import { NotFound, page } from '../pages/PageCatalog';
 import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
-import AdvisingPreferencesPage from '../pages/view_advisor_schedule_page';
+import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
 import AddAdvisor from '../pages/AddAdvisor';
 
 export default function AppRoutes() {
@@ -21,6 +21,8 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute />}>
+        <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
+        <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route element={<RoleRoute />}>
@@ -28,7 +30,6 @@ export default function AppRoutes() {
             <Route path="/catalogue/*" element={<CataloguePage />} />
             <Route path="/students/*" element={<Students />} />
             <Route path="/schedules/*" element={<Schedules />} />
-            <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
             <Route path="/requests/*" element={<Requests />} />
             <Route path="/finance/*" element={<Finance />} />
             <Route path="/graduation/*" element={<Graduation />} />

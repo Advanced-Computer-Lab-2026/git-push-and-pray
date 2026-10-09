@@ -1,30 +1,13 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { advisingService } from '../services/view_advisor_schedule_service';
 import { termService } from '../services/termService';
 
-const preferenceLabels = {
-  'preferred-day': 'Preferred day',
-  'avoided-day': 'Avoided day',
-  'preferred-time-range': 'Preferred time',
-  'avoided-time-range': 'Avoided time',
-  'preferred-group': 'Preferred group',
-  'day-off': 'Desired day off',
-};
-
-function describePreference(preference) {
-  const details = [];
-
-  if (preference.day) details.push(preference.day);
-  if (preference.timeRange?.start || preference.timeRange?.end) {
-    details.push(
-      [preference.timeRange.start, preference.timeRange.end]
-        .filter(Boolean)
-        .join(' – ')
-    );
-  }
-  if (preference.group) details.push(`Group ${preference.group}`);
-
-  return details.join(' · ') || 'No additional details';
+function formatTimeRanges(ranges = []) {
+  return ranges
+    .map(({ start, end }) => [start, end].filter(Boolean).join(' – '))
+    .filter(Boolean)
+    .join(', ');
 }
 
 function getErrorMessage(error) {
@@ -40,12 +23,11 @@ function getErrorMessage(error) {
 }
 
 export default function AdvisingPreferencesPage() {
-  const [terms, setTerms] = useState([]);
+  const navigate = useNavigate();
+  const [activeTerm, setActiveTerm] = useState(null);
   const [termsLoading, setTermsLoading] = useState(true);
   const [termsError, setTermsError] = useState('');
   const [studentId, setStudentId] = useState('');
-  const [termId, setTermId] = useState('');
-  const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -54,8 +36,15 @@ export default function AdvisingPreferencesPage() {
 
     async function loadTerms() {
       try {
-        const response = await termService.getTerms();
-        if (isMounted) setTerms(response.data || []);
+        const response = await termService.getTerms({ status: 'Active' });
+        const term = response.data?.[0];
+        if (isMounted) {
+          if (term) {
+            setActiveTerm(term);
+          } else {
+            setTermsError('There is no active academic term available.');
+          }
+        }
       } catch (loadError) {
         if (isMounted) setTermsError(getErrorMessage(loadError));
       } finally {
@@ -70,17 +59,16 @@ export default function AdvisingPreferencesPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
-    setResult(null);
 
-    if (!studentId.trim() || !termId) {
-      setError('Enter a student ID and select an academic term.');
+    if (!studentId.trim() || !activeTerm?._id) {
+      setError('Enter a student ID. Preferences require an active academic term.');
       return;
     }
 
     try {
       setLoading(true);
-      const response = await advisingService.getStudentPreferences(studentId.trim(), termId);
-      setResult(response.data);
+      const response = await advisingService.getStudentPreferences(studentId.trim(), activeTerm._id);
+      navigate('/advising/preferences', { state: { result: response.data } });
     } catch (loadError) {
       setError(getErrorMessage(loadError));
     } finally {
@@ -125,31 +113,9 @@ export default function AdvisingPreferencesPage() {
               />
               <small className="muted">Use the ID shown in the student record.</small>
             </div>
-
-            <div className="form-group">
-              <label htmlFor="advising-term">Academic term</label>
-              <select
-                id="advising-term"
-                className="form-control"
-                value={termId}
-                onChange={(event) => setTermId(event.target.value)}
-                required
-                disabled={termsLoading || terms.length === 0}
-              >
-                <option value="">
-                  {termsLoading ? 'Loading terms…' : terms.length ? 'Select a term' : 'No terms available'}
-                </option>
-                {terms.map((term) => (
-                  <option key={term._id} value={term._id}>
-                    {term.season} {term.academicYear}
-                  </option>
-                ))}
-              </select>
-              <small className="muted">Terms are loaded from the academic terms API.</small>
-            </div>
           </div>
 
-          <button className="btn-primary" type="submit" disabled={loading || termsLoading || terms.length === 0}>
+          <button className="btn-primary" type="submit" disabled={loading || termsLoading || !activeTerm}>
             {loading ? 'Loading preferences…' : 'View preferences'}
           </button>
         </form>
@@ -157,56 +123,103 @@ export default function AdvisingPreferencesPage() {
 
       {error && <p className="advising-alert advising-alert-error" role="alert">{error}</p>}
 
-      {result && (
-        <section className="card advising-preferences-result" aria-live="polite">
-          <div className="advising-result-header">
-            <div>
-              <p className="eyebrow">Student {result.studentId}</p>
-              <h2>Submitted preferences</h2>
-            </div>
-            <span className={`badge ${result.preferences.length ? 'badge-active' : 'badge-upcoming'}`}>
-              {result.preferences.length ? `${result.preferences.length} preferences` : 'None submitted'}
-            </span>
+    </section>
+  );
+}
+
+export function SchedulePreferencesPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const result = location.state?.result;
+
+  if (!result) {
+    return (
+      <section className="advising-preferences-page">
+        <p className="eyebrow">Advising workspace · Requirement 58</p>
+        <h1>No student selected</h1>
+        <p className="page-subtitle">Look up a student before viewing submitted preferences.</p>
+        <button className="btn-secondary" type="button" onClick={() => navigate('/advising')}>
+          Back to preference lookup
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section className="advising-preferences-page">
+      <header className="page-header-container">
+        <div className="page-title-group">
+          <p className="eyebrow">Advising workspace · Requirement 58</p>
+          <h1>Student schedule preferences</h1>
+          <p className="page-subtitle">
+            Review these preferences while creating or updating the draft schedule.
+          </p>
+        </div>
+        <button className="btn-secondary" type="button" onClick={() => navigate('/advising')}>
+          Back to preference lookup
+        </button>
+      </header>
+
+      <section className="card advising-preferences-result" aria-live="polite">
+        <div className="advising-result-header">
+          <div>
+            <p className="eyebrow">{result.studentName ? `${result.studentName} · ` : ''}Student {result.studentId}</p>
+            <h2>Submitted preferences</h2>
           </div>
+          <span className={`badge ${result.preferences.length ? 'badge-active' : 'badge-upcoming'}`}>
+            {result.preferences.length ? `${result.preferences.length} preferences` : 'None submitted'}
+          </span>
+        </div>
 
-          <p className="muted">
-            Last updated:{' '}
-            {result.lastUpdatedAt
-              ? new Date(result.lastUpdatedAt).toLocaleString()
-              : 'No submission for this term'}
+        <p className="muted">
+          Last updated:{' '}
+          {result.lastUpdatedAt
+            ? new Date(result.lastUpdatedAt).toLocaleString()
+            : 'No submission for this term'}
+        </p>
+
+        {result.preferences.length ? (
+          <ol className="advising-preferences-list">
+            {result.preferences.map((preference, index) => (
+              <li key={`${preference.priority}-${index}`} className="advising-priority-group">
+                <span className="advising-priority">Priority {preference.priority}</span>
+                <dl className="advising-priority-details">
+                  {preference.preferredDays?.length > 0 && (
+                    <div><dt>Preferred days</dt><dd>{preference.preferredDays.join(', ')}</dd></div>
+                  )}
+                  {preference.avoidedDays?.length > 0 && (
+                    <div><dt>Avoided days</dt><dd>{preference.avoidedDays.join(', ')}</dd></div>
+                  )}
+                  {preference.preferredTimeRanges?.length > 0 && (
+                    <div><dt>Preferred times</dt><dd>{formatTimeRanges(preference.preferredTimeRanges)}</dd></div>
+                  )}
+                  {preference.avoidedTimeRanges?.length > 0 && (
+                    <div><dt>Avoided times</dt><dd>{formatTimeRanges(preference.avoidedTimeRanges)}</dd></div>
+                  )}
+                  {preference.preferredGroups?.length > 0 && (
+                    <div><dt>Preferred groups</dt><dd>{preference.preferredGroups.join(', ')}</dd></div>
+                  )}
+                  {preference.desiredDaysOff?.length > 0 && (
+                    <div><dt>Desired days off</dt><dd>{preference.desiredDaysOff.join(', ')}</dd></div>
+                  )}
+                  {preference.note && (
+                    <div><dt>Note</dt><dd>{preference.note}</dd></div>
+                  )}
+                </dl>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="advising-empty-state">
+            This student has not submitted preferences for the active term. You can still continue creating the draft schedule.
           </p>
+        )}
 
-          {result.preferences.length ? (
-            <ol className="advising-preferences-list">
-              {result.preferences.map((preference, index) => (
-                <li key={`${preference.priority}-${preference.type}-${index}`}>
-                  <span className="advising-priority">Priority {preference.priority}</span>
-                  <div>
-                    <strong>{preferenceLabels[preference.type] || preference.type}</strong>
-                    <p className="muted">{describePreference(preference)}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="advising-empty-state">
-              This student has not submitted preferences for the selected term. You can still continue creating the draft schedule.
-            </p>
-          )}
-
-          {result.note && (
-            <div className="advising-note">
-              <strong>Student note</strong>
-              <p>{result.note}</p>
-            </div>
-          )}
-
-          <p className="advising-guidance">
-            Consider these preferences when feasible. Mandatory courses, prerequisites, published offerings,
-            capacity, timetable clashes, credit-hour limits, and approved extra-hour rules take precedence.
-          </p>
-        </section>
-      )}
+        <p className="advising-guidance">
+          Consider these preferences when feasible. Mandatory courses, prerequisites, published offerings,
+          capacity, timetable clashes, credit-hour limits, and approved extra-hour rules take precedence.
+        </p>
+      </section>
     </section>
   );
 }
