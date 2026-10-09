@@ -1,5 +1,6 @@
 import PlaceholderPage from '../components/common/PlaceholderPage';
 import LoginPage from './LoginPage';
+import ProfilePage from './ProfilePage';
 
 const pages = {
   Login: ['Login', 'GUC account login and password reset entry point.'],
@@ -18,8 +19,12 @@ export function page(name) {
   if (name === 'Login') {
     return LoginPage;
   }
+  if (name === 'Settings') {
+    return ProfilePage;
+  }
   const [title, description] = pages[name];
   return () => <PlaceholderPage title={title} description={description} />;
 }
 
 export const NotFound = () => <PlaceholderPage title="Page not found" description="The requested route does not exist." />;
+export { LoginPage, ProfilePage };
