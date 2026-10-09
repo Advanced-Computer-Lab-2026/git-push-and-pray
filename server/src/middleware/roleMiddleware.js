@@ -1,12 +1,12 @@
-import { AppError } from '../utils/AppError.js';
+import { errorResponse } from '../utils/apiResponse.js';
 
 export const allowRoles = (...roles) => (req, res, next) => {
-  if (!req.user || !req.user.role) {
-    return next(new AppError('User role not found', 403));
+  if (!req.user) {
+    return errorResponse(res, 'Authentication is required.', 401);
   }
 
   if (!roles.includes(req.user.role)) {
-    return next(new AppError('Access denied: insufficient permissions', 403));
+    return errorResponse(res, 'You are not authorized to access this resource.', 403);
   }
 
   return next();
