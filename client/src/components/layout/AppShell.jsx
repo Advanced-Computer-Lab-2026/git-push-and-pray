@@ -36,15 +36,20 @@ export default function AppShell() {
           <Link to="/schedules" className="nav-link">Schedules</Link>
           <Link to="/catalogue" className="nav-link">Catalogue</Link>
           <Link to="/requests" className="nav-link">Requests</Link>
-          <Link to="/settings" className="nav-link">Settings</Link>
+          <Link to="/settings" className="nav-link">Profile & Settings</Link>
         </nav>
 
         <div className="user-profile-controls">
           {user && (
-            <div className="user-badge-info">
+            <Link
+              to="/settings"
+              className="user-badge-info"
+              style={{ textDecoration: 'none', cursor: 'pointer' }}
+              title="Click to view full profile details"
+            >
               <span className="user-name-text">{user.fullName || user.email}</span>
               <span className="user-role-tag">{user.role?.replace('-', ' ')}</span>
-            </div>
+            </Link>
           )}
 
           <button
