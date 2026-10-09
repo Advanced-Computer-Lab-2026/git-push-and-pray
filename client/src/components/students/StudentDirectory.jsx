@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getStudents } from '../../services/studentService';
+import { getStudents, setStudentAccountStatus } from '../../services/studentService';
 import StudentDetailsModal from './StudentDetailsModal';
 import './studentDirectory.css';
 
@@ -93,6 +93,16 @@ export default function StudentDirectory() {
     setFilters((current) => ({ ...current, [key]: value }));
   };
 
+  const updateAccountStatus = async (student, accountStatus) => {
+    const updated = await setStudentAccountStatus(student.id, accountStatus);
+    setStudents((current) => current.map((entry) =>
+      entry.id === updated.id ? { ...entry, accountStatus: updated.accountStatus } : entry,
+    ));
+    setSelectedStudent((current) => current?.id === updated.id
+      ? { ...current, accountStatus: updated.accountStatus }
+      : current);
+  };
+
   return (
     <section className="page students-page">
       <header className="page-header-container">
@@ -153,6 +163,7 @@ export default function StudentDirectory() {
                 <th scope="col">Assigned advisor</th>
                 <th scope="col">Workflow status</th>
                 <th scope="col">Blocking step</th>
+                <th scope="col">Account status</th>
                 <th scope="col">Last updated</th>
               </tr>
             </thead>
@@ -178,6 +189,11 @@ export default function StudentDirectory() {
                   <td>{student.workflowStatus || '—'}</td>
                   <td>{student.blockingStep || '—'}</td>
                   <td>
+                    <span className={`student-account-status student-account-status-${student.accountStatus || 'unknown'}`}>
+                      {student.accountStatus || 'Unknown'}
+                    </span>
+                  </td>
+                  <td>
                     <time dateTime={student.lastUpdatedAt || undefined}>
                       {formatDate(student.lastUpdatedAt)}
                     </time>
@@ -186,7 +202,7 @@ export default function StudentDirectory() {
               ))}
               {filteredStudents.length === 0 && (
                 <tr>
-                  <td className="student-directory-empty" colSpan="10">
+                  <td className="student-directory-empty" colSpan="11">
                     {search.trim() || Object.values(filters).some(Boolean)
                       ? 'No students match your search or filters.'
                       : 'No students found.'}
@@ -197,7 +213,11 @@ export default function StudentDirectory() {
           </table>
         </div>
       )}
-      <StudentDetailsModal student={selectedStudent} onClose={() => setSelectedStudent(null)} />
+      <StudentDetailsModal
+        student={selectedStudent}
+        onClose={() => setSelectedStudent(null)}
+        onAccountStatusChange={updateAccountStatus}
+      />
     </section>
   );
 }

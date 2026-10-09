@@ -140,3 +140,37 @@ export async function listStudents(req, res, next) {
     return next(error);
   }
 }
+
+export async function updateStudentAccountStatus(req, res, next) {
+  try {
+    const { accountStatus } = req.body || {};
+    if (!ACCOUNT_STATUSES.includes(accountStatus)) {
+      throw new AppError('accountStatus must be active or inactive.', 400);
+    }
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      throw new AppError('Student ID is invalid.', 400);
+    }
+    if (mongoose.connection.readyState !== 1) {
+      throw new AppError('Database is not connected.', 503);
+    }
+
+    const profile = await StudentProfile.findById(req.params.id).populate({
+      path: 'user',
+      select: 'fullName email role accountStatus',
+    });
+    if (!profile?.user || !STUDENT_ROLES.includes(profile.user.role) || !GUC_EMAIL.test(profile.user.email || '')) {
+      throw new AppError('GUC student not found.', 404);
+    }
+
+    profile.user.accountStatus = accountStatus;
+    await profile.user.save();
+
+    return success(
+      res,
+      { id: String(profile._id), accountStatus: profile.user.accountStatus },
+      `Student account ${accountStatus}`,
+    );
+  } catch (error) {
+    return next(error);
+  }
+}
