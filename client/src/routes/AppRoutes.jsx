@@ -5,6 +5,7 @@ import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import AddAdvisor from '../pages/AddAdvisor';
+import ViewAdvisorFailedUnattendedCourses from '../pages/view_advisor_failed_unattended_courses';
 
 export default function AppRoutes() {
   const Login = page('Login');
@@ -21,6 +22,12 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute />}>
+        <Route element={<RoleRoute />}>
+          <Route
+            path="/students/mandatory-candidates"
+            element={<ViewAdvisorFailedUnattendedCourses />}
+          />
+        </Route>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route element={<RoleRoute />}>
