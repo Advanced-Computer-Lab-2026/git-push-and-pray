@@ -10,6 +10,8 @@ const userSchema = new mongoose.Schema(
     advisingStatus: { type: String, enum: ['active', 'removed'], default: 'active' },
     removedAt: { type: Date, default: null },
     removedBy: { type: mongoose.Schema.Types.Mixed, default: null },
+    advisor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    advisorEmail: { type: String, default: null },
   },
   { timestamps: true, collection: 'users' }
 );
