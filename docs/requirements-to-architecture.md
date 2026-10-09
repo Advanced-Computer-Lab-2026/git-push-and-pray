@@ -5,7 +5,7 @@ The supplied workbook contains 128 functional requirements. This skeleton preser
 | Requirement area from workbook | Architectural location | Future implementation |
 | --- | --- | --- |
 | GUC identity, password reset, profiles, roles | `client/pages/PageCatalog.jsx`, `server/routes/auth`, `server/models/User.js`, `StudentProfile.js` | Authentication, OTP, profile views, RBAC |
-| Student directory and advisor assignment | `client/src/components/students`, `server/src/routes/students`, `advisors` | Requirements 6.0 and 7.0 directory/search implemented against the `StudentProfile` workflow projection; workflow actions must maintain its derived status fields. Filters, accounts and advisor history remain future work |
+| Student directory and advisor assignment | `client/src/components/students`, `server/src/routes/students`, `advisors` | Requirements 6.0–9.0 directory, search, eight combined filters and student detail modal implemented against `StudentProfile`/`User`; workflow actions must maintain derived status fields. Filter options are based on the full loaded result set, while active search and filters combine with AND semantics. Advisor assignment history remains future work |
 | Terms, catalogue, CS/DMET curriculum, offerings and slots | Catalogue route, `server/routes/terms,courses,offerings`, related models | CRUD, CSV import, slot capacity and publication |
 | Standard schedules and normal-student swaps | Schedules and Requests routes, `schedule-templates`, `schedules`, `swaps` APIs | Template assignment, eligibility and atomic exchanges |
 | Advising schedules and slot changes | Advising route, `advising`, `slot-change-requests` APIs, `Schedule.js` | Draft builder, validation, conflicts and transactions |

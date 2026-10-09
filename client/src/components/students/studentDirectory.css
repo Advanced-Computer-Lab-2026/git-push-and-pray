@@ -4,6 +4,54 @@
   white-space: nowrap;
 }
 
+.student-directory-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.student-directory-filter .filter-select {
+  min-width: 140px;
+  max-width: 230px;
+}
+
+.student-directory-name {
+  color: var(--primary-dark);
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.student-directory-name:hover {
+  color: var(--primary);
+}
+
+.student-details-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.student-details-item {
+  min-width: 0;
+}
+
+.student-details-item dt {
+  margin-bottom: 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.student-details-item dd {
+  overflow-wrap: anywhere;
+  color: var(--text-body);
+  font-weight: 600;
+}
+
 .student-directory-table-wrap {
   overflow-x: auto;
   background: var(--bg-surface);

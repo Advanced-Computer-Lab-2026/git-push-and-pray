@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getStudents } from '../../services/studentService';
+import StudentDetailsModal from './StudentDetailsModal';
 import './studentDirectory.css';
 
 const formatDate = (value) => {
@@ -9,9 +10,36 @@ const formatDate = (value) => {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
 };
 
+const filterFields = [
+  { key: 'studentType', label: 'Student type' },
+  { key: 'advisor', label: 'Assigned advisor' },
+  { key: 'major', label: 'Major' },
+  { key: 'currentSemester', label: 'Current semester' },
+  { key: 'academicStanding', label: 'Academic standing' },
+  { key: 'workflowStatus', label: 'Workflow status' },
+  { key: 'blockingStep', label: 'Blocking step' },
+  { key: 'accountStatus', label: 'Account status' },
+];
+
+const UNASSIGNED = '__unassigned__';
+
+const filterValue = (student, key) => {
+  if (key === 'advisor') return student.advisorId || student.advisor || UNASSIGNED;
+  if (key === 'blockingStep') return student.blockingStep || 'None';
+  return student[key] == null ? '' : String(student[key]);
+};
+
+const filterLabel = (student, key, value) => {
+  if (key === 'advisor' && value === UNASSIGNED) return 'Unassigned';
+  if (key === 'advisor') return student.advisor || value;
+  return value;
+};
+
 export default function StudentDirectory() {
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState({});
+  const [selectedStudent, setSelectedStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -40,13 +68,30 @@ export default function StudentDirectory() {
 
   const filteredStudents = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return students;
+    return students.filter((student) => {
+      const matchesSearch = !query || [student.studentId, student.fullName, student.email]
+        .some((value) => String(value || '').toLowerCase().includes(query));
+      const matchesFilters = filterFields.every(({ key }) =>
+        !filters[key] || filterValue(student, key) === filters[key],
+      );
+      return matchesSearch && matchesFilters;
+    });
+  }, [filters, search, students]);
 
-    return students.filter((student) =>
-      [student.studentId, student.fullName, student.email]
-        .some((value) => String(value || '').toLowerCase().includes(query)),
-    );
-  }, [search, students]);
+  const filterOptions = useMemo(() => Object.fromEntries(
+    filterFields.map(({ key }) => {
+      const options = new Map();
+      students.forEach((student) => {
+        const value = filterValue(student, key);
+        if (value) options.set(value, filterLabel(student, key, value));
+      });
+      return [key, [...options.entries()].sort((first, second) => first[1].localeCompare(second[1]))];
+    }),
+  ), [students]);
+
+  const updateFilter = (key, value) => {
+    setFilters((current) => ({ ...current, [key]: value }));
+  };
 
   return (
     <section className="page students-page">
@@ -70,6 +115,22 @@ export default function StudentDirectory() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
+        {filterFields.map(({ key, label }) => (
+          <label className="student-directory-filter" key={key}>
+            <span>{label}</span>
+            <select
+              aria-label={`Filter by ${label}`}
+              className="filter-select"
+              value={filters[key] || ''}
+              onChange={(event) => updateFilter(key, event.target.value)}
+            >
+              <option value="">All</option>
+              {filterOptions[key].map(([value, optionLabel]) => (
+                <option key={value} value={value}>{optionLabel}</option>
+              ))}
+            </select>
+          </label>
+        ))}
       </div>
 
       {error && <p className="student-directory-message" role="alert">{error}</p>}
@@ -98,7 +159,16 @@ export default function StudentDirectory() {
             <tbody>
               {filteredStudents.map((student) => (
                 <tr key={student.id}>
-                  <td>{student.fullName || '—'}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="student-directory-name"
+                      aria-label={`View details for ${student.fullName}`}
+                      onClick={() => setSelectedStudent(student)}
+                    >
+                      {student.fullName || '—'}
+                    </button>
+                  </td>
                   <td>{student.email || '—'}</td>
                   <td>{student.studentId || '—'}</td>
                   <td>{student.studentType || '—'}</td>
@@ -117,7 +187,9 @@ export default function StudentDirectory() {
               {filteredStudents.length === 0 && (
                 <tr>
                   <td className="student-directory-empty" colSpan="10">
-                    {search.trim() ? 'No students match your search.' : 'No students found.'}
+                    {search.trim() || Object.values(filters).some(Boolean)
+                      ? 'No students match your search or filters.'
+                      : 'No students found.'}
                   </td>
                 </tr>
               )}
@@ -125,6 +197,7 @@ export default function StudentDirectory() {
           </table>
         </div>
       )}
+      <StudentDetailsModal student={selectedStudent} onClose={() => setSelectedStudent(null)} />
     </section>
   );
 }
