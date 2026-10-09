@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import advisorRouter from './advisors.js';
+import submitUpdateAdvisorSchPrefRouter from './submit_update_advisor_sch_pref.js';
 import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
@@ -12,6 +13,8 @@ router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
 router.use('/advisors', advisorRouter);
 router.use('/students', studentRoutes);
+router.use('/submit_update_advisor_sch_pref', submitUpdateAdvisorSchPrefRouter);
+router.use('/advisor-scheduling-preferences', submitUpdateAdvisorSchPrefRouter);
 
 // Skeleton placeholder routes for other modules
 const remainingResources = [
