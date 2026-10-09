@@ -5,6 +5,7 @@ import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import AddAdvisor from '../pages/AddAdvisor';
+import CourseDetails from '../pages/CourseDetails';
 
 export default function AppRoutes() {
   const Login = page('Login');
@@ -28,6 +29,7 @@ export default function AppRoutes() {
             <Route path="/catalogue/*" element={<CataloguePage />} />
             <Route path="/students/*" element={<Students />} />
             <Route path="/schedules/*" element={<Schedules />} />
+            <Route path="/my-courses/:courseCode" element={<CourseDetails />} />
             <Route path="/advising/*" element={<Advising />} />
             <Route path="/requests/*" element={<Requests />} />
             <Route path="/finance/*" element={<Finance />} />
