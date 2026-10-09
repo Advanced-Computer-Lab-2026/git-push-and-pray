@@ -22,6 +22,9 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/" element={<AdvisorSchedulingPreferencesPage />} />
+      <Route path="/advisor-scheduling-preferences" element={<AdvisorSchedulingPreferencesPage />} />
+      <Route path="/advisors/scheduling-preferences" element={<AdvisorSchedulingPreferencesPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/wallet" element={<ViewAdvisorWalletBalanceTransactions />} />
         <Route
@@ -31,7 +34,6 @@ export default function AppRoutes() {
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route element={<RoleRoute />}>
-            <Route path="/" element={<CataloguePage />} />
             <Route path="/catalogue/*" element={<CataloguePage />} />
             <Route path="/students/*" element={<StudentDirectory />} />
             <Route path="/schedules/*" element={<Schedules />} />
