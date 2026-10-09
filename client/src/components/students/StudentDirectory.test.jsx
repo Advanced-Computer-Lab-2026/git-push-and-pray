@@ -2,10 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import StudentDirectory from './StudentDirectory';
-import { getStudents } from '../../services/studentService';
+import { getStudents, setStudentAccountStatus } from '../../services/studentService';
 
 vi.mock('../../services/studentService', () => ({
   getStudents: vi.fn(),
+  setStudentAccountStatus: vi.fn(),
 }));
 
 const students = [
@@ -189,5 +190,49 @@ describe('StudentDirectory', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Close modal' }));
     expect(screen.queryByRole('dialog', { name: 'Mariam Hassan' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['active', 'inactive', 'Deactivate account'],
+    ['inactive', 'active', 'Activate account'],
+  ])('can change an account from %s to %s without removing the student', async (initialStatus, nextStatus, action) => {
+    const student = { ...students[0], accountStatus: initialStatus };
+    getStudents.mockResolvedValue({ data: [student] });
+    setStudentAccountStatus.mockResolvedValue({ ...student, accountStatus: nextStatus });
+
+    render(<StudentDirectory />);
+    await screen.findByText('Mariam Hassan');
+    fireEvent.click(screen.getByRole('button', { name: 'View details for Mariam Hassan' }));
+    fireEvent.click(screen.getByRole('button', { name: action }));
+
+    await waitFor(() => {
+      expect(setStudentAccountStatus).toHaveBeenCalledWith(student.id, nextStatus);
+    });
+    expect(await screen.findAllByText(nextStatus, { selector: '.student-account-status' })).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'View details for Mariam Hassan' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: nextStatus })).toBeInTheDocument();
+  });
+
+  it('keeps the account status and student visible when the update fails', async () => {
+    getStudents.mockResolvedValue({ data: [students[0]] });
+    setStudentAccountStatus.mockRejectedValue(new Error('Update failed'));
+
+    render(<StudentDirectory />);
+    await screen.findByText('Mariam Hassan');
+    fireEvent.click(screen.getByRole('button', { name: 'View details for Mariam Hassan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Deactivate account' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to update account status.');
+    expect(screen.getAllByText('active', { selector: '.student-account-status' })).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'View details for Mariam Hassan' })).toBeInTheDocument();
+  });
+
+  it('visually distinguishes the inactive account status in the directory', async () => {
+    getStudents.mockResolvedValue({ data: [{ ...students[1], accountStatus: 'inactive' }] });
+
+    render(<StudentDirectory />);
+
+    const status = await screen.findByText('inactive', { selector: '.student-account-status' });
+    expect(status).toHaveClass('student-account-status-inactive');
   });
 });

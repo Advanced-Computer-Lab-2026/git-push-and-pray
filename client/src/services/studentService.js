@@ -15,3 +15,10 @@ export async function getStudents(criteria = {}) {
   const { data } = await apiClient.get('/students', { params });
   return data;
 }
+
+export async function setStudentAccountStatus(studentId, accountStatus) {
+  const { data } = await apiClient.patch(`/students/${encodeURIComponent(studentId)}/account-status`, {
+    accountStatus,
+  });
+  return data.data;
+}

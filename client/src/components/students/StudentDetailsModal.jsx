@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Modal from '../common/Modal';
 
 const formatDate = (value) => {
@@ -20,7 +21,23 @@ const detailFields = [
   ['Blocking step', 'blockingStep'],
 ];
 
-export default function StudentDetailsModal({ student, onClose }) {
+export default function StudentDetailsModal({ student, onClose, onAccountStatusChange }) {
+  const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState('');
+
+  const toggleAccountStatus = async () => {
+    setUpdating(true);
+    setError('');
+    try {
+      const nextStatus = student.accountStatus === 'active' ? 'inactive' : 'active';
+      await onAccountStatusChange(student, nextStatus);
+    } catch {
+      setError('Unable to update account status.');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
   return (
     <Modal isOpen={Boolean(student)} onClose={onClose} title={student?.fullName || 'Student details'}>
       {student && (
@@ -28,7 +45,13 @@ export default function StudentDetailsModal({ student, onClose }) {
           {detailFields.map(([label, field]) => (
             <div className="student-details-item" key={field}>
               <dt>{label}</dt>
-              <dd>{student[field] ?? '—'}</dd>
+              <dd>
+                {field === 'accountStatus' ? (
+                  <span className={`student-account-status student-account-status-${student.accountStatus || 'unknown'}`}>
+                    {student.accountStatus || 'Unknown'}
+                  </span>
+                ) : student[field] ?? '—'}
+              </dd>
             </div>
           ))}
           <div className="student-details-item">
@@ -40,6 +63,19 @@ export default function StudentDetailsModal({ student, onClose }) {
             </dd>
           </div>
         </dl>
+      )}
+      {student && (
+        <div className="student-account-actions">
+          {error && <p role="alert">{error}</p>}
+          <button
+            type="button"
+            className={student.accountStatus === 'active' ? 'btn-danger' : 'btn-primary'}
+            onClick={toggleAccountStatus}
+            disabled={updating}
+          >
+            {updating ? 'Updating…' : student.accountStatus === 'active' ? 'Deactivate account' : 'Activate account'}
+          </button>
+        </div>
       )}
     </Modal>
   );
