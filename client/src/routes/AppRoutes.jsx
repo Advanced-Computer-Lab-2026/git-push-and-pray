@@ -6,6 +6,7 @@ import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import AddAdvisor from '../pages/AddAdvisor';
 import RemoveAdvisor from '../pages/RemoveAdvisor';
+import AssignAdvisor from '../pages/AssignAdvisor';
 
 export default function AppRoutes() {
   const Login = page('Login');
@@ -39,6 +40,8 @@ export default function AppRoutes() {
             <Route path="/add-advisor" element={<AddAdvisor />} />
             <Route path="/advisors/remove" element={<RemoveAdvisor />} />
             <Route path="/remove-advisor" element={<RemoveAdvisor />} />
+            <Route path="/advisors/assign" element={<AssignAdvisor />} />
+            <Route path="/assign-advisor" element={<AssignAdvisor />} />
           </Route>
         </Route>
       </Route>
