@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { ROLES } from '../constants/roles.js';
-import { addAdvisor, lookupAdvisor } from '../controllers/advisorController.js';
+import {
+  addAdvisor,
+  lookupAdvisor,
+  removeAdvisor,
+  listAdvisors,
+} from '../controllers/advisorController.js';
 import { createPlaceholderController } from '../controllers/placeholderController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
@@ -11,9 +16,11 @@ const coordinatorOnly = [requireAuth, allowRoles(ROLES.COORDINATOR)];
 
 router.get('/lookup', ...coordinatorOnly, lookupAdvisor);
 router.post('/', ...coordinatorOnly, addAdvisor);
-router.get('/', placeholder.list);
+router.delete('/', ...coordinatorOnly, removeAdvisor);
+router.delete('/:id', ...coordinatorOnly, removeAdvisor);
+router.post('/remove', ...coordinatorOnly, removeAdvisor);
+router.get('/', listAdvisors);
 router.get('/:id', placeholder.getById);
 router.put('/:id', placeholder.update);
-router.delete('/:id', placeholder.remove);
 
 export default router;
