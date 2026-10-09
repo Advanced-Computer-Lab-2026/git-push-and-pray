@@ -7,7 +7,7 @@ import RoleRoute from './RoleRoute';
 import AddAdvisor from '../pages/AddAdvisor';
 import StudentDirectory from '../components/students/StudentDirectory';
 import RemoveAdvisor from '../pages/RemoveAdvisor';
-import AdvisorSchedulingPreferencesPage from '../pages/AdvisorSchedulingPreferences';
+import ViewAdvisorWalletBalanceTransactions from '../pages/view_advisor_wallet_bal_trans';
 
 export default function AppRoutes() {
   const Login = page('Login');
@@ -26,6 +26,11 @@ export default function AppRoutes() {
       <Route path="/advisor-scheduling-preferences" element={<AdvisorSchedulingPreferencesPage />} />
       <Route path="/advisors/scheduling-preferences" element={<AdvisorSchedulingPreferencesPage />} />
       <Route element={<ProtectedRoute />}>
+        <Route path="/wallet" element={<ViewAdvisorWalletBalanceTransactions />} />
+        <Route
+          path="/view_advisor_wallet_bal_trans"
+          element={<ViewAdvisorWalletBalanceTransactions />}
+        />
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route element={<RoleRoute />}>
