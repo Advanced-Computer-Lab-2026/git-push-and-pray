@@ -5,6 +5,7 @@ import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import AddAdvisor from '../pages/AddAdvisor';
+import RemoveAdvisor from '../pages/RemoveAdvisor';
 
 export default function AppRoutes() {
   const Login = page('Login');
@@ -33,8 +34,11 @@ export default function AppRoutes() {
             <Route path="/finance/*" element={<Finance />} />
             <Route path="/graduation/*" element={<Graduation />} />
             <Route path="/settings/*" element={<Settings />} />
-            <Route path="/add-advisor" element={<AddAdvisor />} />
+            <Route path="/advisors" element={<AddAdvisor />} />
             <Route path="/advisors/add" element={<AddAdvisor />} />
+            <Route path="/add-advisor" element={<AddAdvisor />} />
+            <Route path="/advisors/remove" element={<RemoveAdvisor />} />
+            <Route path="/remove-advisor" element={<RemoveAdvisor />} />
           </Route>
         </Route>
       </Route>
