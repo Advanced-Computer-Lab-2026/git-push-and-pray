@@ -5,12 +5,12 @@ import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import AddAdvisor from '../pages/AddAdvisor';
+import StudentDirectory from '../components/students/StudentDirectory';
 import RemoveAdvisor from '../pages/RemoveAdvisor';
 
 export default function AppRoutes() {
   const Login = page('Login');
   const Dashboard = page('Dashboard');
-  const Students = page('Students');
   const Schedules = page('Schedules');
   const Advising = page('Advising');
   const Requests = page('Requests');
@@ -27,7 +27,7 @@ export default function AppRoutes() {
           <Route element={<RoleRoute />}>
             <Route path="/" element={<CataloguePage />} />
             <Route path="/catalogue/*" element={<CataloguePage />} />
-            <Route path="/students/*" element={<Students />} />
+            <Route path="/students/*" element={<StudentDirectory />} />
             <Route path="/schedules/*" element={<Schedules />} />
             <Route path="/advising/*" element={<Advising />} />
             <Route path="/requests/*" element={<Requests />} />

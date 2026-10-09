@@ -4,12 +4,9 @@ import StudentProfile from '../models/StudentProfile.js';
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
-
-const GUC_EMAIL = /^[a-z0-9._+-]+@(?:[a-z0-9-]+\.)*guc\.edu\.eg$/i;
+import { escapeRegex, GUC_EMAIL } from '../utils/validation.js';
 
 const normalizeEmail = (value) => String(value || '').trim().toLowerCase();
-
-const escapeRegex = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const requireGucEmail = (email) => {
   if (!GUC_EMAIL.test(email)) {
