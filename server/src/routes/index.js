@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import advisorRouter from './advisors.js';
+import submitUpdateAdvisorSchPrefRouter from './submit_update_advisor_sch_pref.js';
 import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
