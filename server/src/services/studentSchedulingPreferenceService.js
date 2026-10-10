@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import AdvisorSchedulingPreference from '../models/submit_update_advisor_sch_pref.js';
+import StudentSchedulingPreference from '../models/StudentSchedulingPreference.js';
 import User from '../models/User.js';
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
@@ -111,23 +111,34 @@ export const validateSlot = (slot) => {
 
 export const parsePreferencePayload = (body) => {
   const preferredSlots = Array.isArray(body?.preferredSlots) ? body.preferredSlots : [];
-
-  if (preferredSlots.length === 0) {
-    throw new AppError('At least one preferred slot is required.', 400);
-  }
-
   const preferredGroups = normalizeRankedItems(body?.preferredGroups, 'Preferred group');
   const desiredDaysOff = normalizeRankedItems(body?.desiredDaysOff, 'Desired day-off', true);
   const notes = normalizeText(body?.notes);
+  const notesPriority = Number(body?.notesPriority ?? 1);
+
+  if (!Number.isFinite(notesPriority) || notesPriority < 1) {
+    throw new AppError('Notes priority must be a positive number.', 400);
+  }
 
   const payload = {
     preferredSlots: preferredSlots.map(validateSlot),
     preferredGroups,
     desiredDaysOff,
     notes,
+    notesPriority,
     status: body?.status === 'draft' ? 'draft' : 'submitted',
     hardConstraints: Array.isArray(body?.hardConstraints) && body.hardConstraints.length > 0 ? body.hardConstraints : HARD_CONSTRAINTS,
   };
+
+  const rankedItems = [
+    ...payload.preferredSlots,
+    ...payload.preferredGroups,
+    ...payload.desiredDaysOff,
+    ...(payload.notes ? [{ priority: payload.notesPriority }] : []),
+  ];
+  if (rankedItems.length === 0) {
+    throw new AppError('Add at least one scheduling preference before saving.', 400);
+  }
 
   const preferredDays = new Set(payload.preferredSlots.map((slot) => slot.dayOfWeek));
   const conflictingDayOff = payload.desiredDaysOff.find((dayOff) => preferredDays.has(dayOff.label));
@@ -142,122 +153,128 @@ export const parsePreferencePayload = (body) => {
   return payload;
 };
 
-export const readAdvisorId = (req) => {
-  const advisorId = req.body?.advisorId || req.query?.advisorId || req.params?.advisorId || req.user?._id || req.user?.id;
+export const readStudentId = (req) => {
+  const studentId = req.user?._id || req.user?.id;
 
-  if (!advisorId) {
-    throw new AppError('Advisor is required.', 400);
+  if (!studentId) {
+    throw new AppError('Could not identify the logged-in user. Please sign in again.', 401);
   }
 
-  if (!mongoose.isValidObjectId(String(advisorId))) {
-    throw new AppError('Advisor id is invalid.', 400);
+  if (!mongoose.isValidObjectId(String(studentId))) {
+    throw new AppError('Student id is invalid.', 400);
   }
 
-  return String(advisorId);
+  return String(studentId);
 };
 
-export const ensureAdvisorExists = async (advisorId) => {
-  const advisor = await User.findById(advisorId).select('_id role fullName email');
+export const ensureStudentExists = async (studentId) => {
+  const student = await User.findById(studentId).select('_id role fullName email');
 
-  if (!advisor) {
-    throw new AppError('Advisor not found.', 404);
+  if (!student) {
+    throw new AppError('Student not found.', 404);
   }
 
-  if (advisor.role !== ROLES.ADVISOR && advisor.role !== ROLES.COORDINATOR) {
-    throw new AppError('The selected user is not an advisor.', 400);
+  if (student.role !== ROLES.ADVISING_STUDENT) {
+    throw new AppError('The logged-in user is not an advising student.', 403);
   }
 
-  return advisor;
+  return student;
 };
 
-export const submitAdvisorSchPref = async (req) => {
+export const submitStudentSchPref = async (req) => {
   if (mongoose.connection.readyState !== 1) {
     throw new AppError('Database is not connected.', 503);
   }
 
-  const advisorId = readAdvisorId(req);
+  const studentId = readStudentId(req);
   const payload = parsePreferencePayload(req.body);
-  await ensureAdvisorExists(advisorId);
+  await ensureStudentExists(studentId);
 
-  const existing = await AdvisorSchedulingPreference.findOne({ advisor: advisorId });
+  const existing = await StudentSchedulingPreference.findOne({ student: studentId });
 
   if (existing) {
     existing.preferredSlots = payload.preferredSlots;
     existing.preferredGroups = payload.preferredGroups;
     existing.desiredDaysOff = payload.desiredDaysOff;
     existing.notes = payload.notes;
+    existing.notesPriority = payload.notesPriority;
     existing.status = payload.status;
     existing.hardConstraints = payload.hardConstraints;
     await existing.save();
-    return { data: existing, message: 'Advisor scheduling preference updated successfully', statusCode: 200 };
+    return { data: existing, message: 'Student scheduling preference updated successfully', statusCode: 200 };
   }
 
-  const created = await AdvisorSchedulingPreference.create({
-    advisor: advisorId,
+  const created = await StudentSchedulingPreference.create({
+    student: studentId,
     preferredSlots: payload.preferredSlots,
     preferredGroups: payload.preferredGroups,
     desiredDaysOff: payload.desiredDaysOff,
     notes: payload.notes,
+    notesPriority: payload.notesPriority,
     status: payload.status,
     hardConstraints: payload.hardConstraints,
   });
 
-  return { data: created, message: 'Advisor scheduling preference submitted successfully', statusCode: 201 };
+  return { data: created, message: 'Student scheduling preference submitted successfully', statusCode: 201 };
 };
 
-export const listAdvisorSchPref = async (req) => {
+export const listStudentSchPref = async (req) => {
   if (mongoose.connection.readyState !== 1) {
     throw new AppError('Database is not connected.', 503);
   }
 
-  const filter = {};
-  if (req.query?.advisorId) filter.advisor = req.query.advisorId;
+  const studentId = readStudentId(req);
+  await ensureStudentExists(studentId);
+  const filter = { student: studentId };
 
-  const preferences = await AdvisorSchedulingPreference.find(filter)
-    .populate('advisor', 'fullName email role')
+  const preferences = await StudentSchedulingPreference.find(filter)
+    .populate('student', 'fullName email role')
     .sort({ updatedAt: -1 });
 
-  return { data: preferences, message: 'Advisor scheduling preferences retrieved successfully', statusCode: 200 };
+  return { data: preferences, message: 'Student scheduling preferences retrieved successfully', statusCode: 200 };
 };
 
-export const getAdvisorSchPref = async (req) => {
+export const getStudentSchPref = async (req) => {
   if (mongoose.connection.readyState !== 1) {
     throw new AppError('Database is not connected.', 503);
   }
 
-  const preference = await AdvisorSchedulingPreference.findById(req.params.id)
-    .populate('advisor', 'fullName email role');
+  const studentId = readStudentId(req);
+  await ensureStudentExists(studentId);
+  const preference = await StudentSchedulingPreference.findOne({ _id: req.params.id, student: studentId })
+    .populate('student', 'fullName email role');
 
   if (!preference) {
-    throw new AppError('Advisor scheduling preference not found.', 404);
+    throw new AppError('Student scheduling preference not found.', 404);
   }
 
-  return { data: preference, message: 'Advisor scheduling preference retrieved successfully', statusCode: 200 };
+  return { data: preference, message: 'Student scheduling preference retrieved successfully', statusCode: 200 };
 };
 
-export const updateAdvisorSchPref = async (req) => {
+export const updateStudentSchPref = async (req) => {
   if (mongoose.connection.readyState !== 1) {
     throw new AppError('Database is not connected.', 503);
   }
 
-  const preference = await AdvisorSchedulingPreference.findById(req.params.id);
+  const studentId = readStudentId(req);
+  await ensureStudentExists(studentId);
+  const preference = await StudentSchedulingPreference.findOne({ _id: req.params.id, student: studentId });
 
   if (!preference) {
-    throw new AppError('Advisor scheduling preference not found.', 404);
+    throw new AppError('Student scheduling preference not found.', 404);
   }
 
   const payload = parsePreferencePayload({ ...preference.toObject(), ...req.body });
-  const advisorId = req.body?.advisorId || String(preference.advisor);
 
-  await ensureAdvisorExists(advisorId);
-  preference.advisor = advisorId;
+  preference.student = studentId;
   preference.preferredSlots = payload.preferredSlots;
   preference.preferredGroups = payload.preferredGroups;
   preference.desiredDaysOff = payload.desiredDaysOff;
   preference.notes = payload.notes;
+  preference.notesPriority = payload.notesPriority;
   preference.status = payload.status;
   preference.hardConstraints = payload.hardConstraints;
   await preference.save();
 
-  return { data: preference, message: 'Advisor scheduling preference updated successfully', statusCode: 200 };
+  return { data: preference, message: 'Student scheduling preference updated successfully', statusCode: 200 };
 };
