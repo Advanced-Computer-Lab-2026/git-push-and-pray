@@ -6,6 +6,7 @@ import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
 import viewAdvisorFailedUnattendedCoursesRouter from './view_advisor_failed_unattended_courses_router.js';
 import academicRecordsRoutes from './academicRecordsRoutes.js';
+import courseDetailsRoutes from './courseDetailsRoutes.js';
 
 const router = Router();
 
@@ -20,6 +21,7 @@ router.use('/schedule-templates', scheduleTemplateRoutes);
 router.use(academicRecordsRoutes);
 
 router.use('/students', viewAdvisorFailedUnattendedCoursesRouter);
+router.use('/schedules', courseDetailsRoutes);
 
 // Placeholder routes for modules not built yet.
 // 'students', 'advisors', 'terms', 'courses' and 'advising' are not listed here
@@ -28,7 +30,6 @@ const placeholderResources = [
   'auth',
   'users',
   'offerings',
-  'schedules',
   'swaps',
   'slot-change-requests',
   'mandatory-course-removals',
