@@ -22,3 +22,11 @@ export async function updateTemplate(req, res) {
   const template = await templateService.updateTemplate(req.params.id, req.body);
   success(res, template, 'Schedule template updated.');
 }
+export async function listEligibleStudents(req, res) {
+  success(res, await templateService.listEligibleStudents(req.params.id));
+}
+
+export async function assignStudent(req, res) {
+  const schedule = await templateService.assignStudent(req.params.id, req.body.studentProfileId);
+  success(res, schedule, 'Student assigned to the group.');
+}

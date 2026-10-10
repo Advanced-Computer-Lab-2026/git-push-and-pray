@@ -49,7 +49,12 @@ export default function TemplatesListPage() {
                     {template.published ? 'Published' : 'Draft'}
                   </span>
                 </td>
-                <td><Link to={`/catalogue/templates/${template._id}/edit`} className="table-link">Edit</Link></td>
+                <td>
+  <div className="row-actions">
+    <Link to={`/catalogue/templates/${template._id}/edit`} className="table-link">Edit</Link>
+    <Link to={`/catalogue/templates/${template._id}/students`} className="table-link">Students</Link>
+  </div>
+</td>
               </tr>
             ))}
           </tbody>

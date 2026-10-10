@@ -45,3 +45,5 @@
 .template-page .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
 .template-page .badge.published { background: var(--guc-blue); color: #ffffff; }
 .template-page .badge.draft { background: #e4eaf0; color: var(--muted); }
+.template-page .row-actions { display: flex; gap: 1rem; }
+.template-page .btn-small { padding: 0.4rem 0.9rem; font-size: 0.85rem; }
