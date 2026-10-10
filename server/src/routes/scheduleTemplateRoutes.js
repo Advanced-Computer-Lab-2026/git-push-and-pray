@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { ROLES } from '../constants/roles.js';
-import { createTemplate, getTemplate, getTemplateOptions, listTemplates, updateTemplate } from '../controllers/scheduleTemplateController.js';
+import { assignStudent, createTemplate, getTemplate, getTemplateOptions, listEligibleStudents, listTemplates, updateTemplate } from '../controllers/scheduleTemplateController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
 
@@ -11,4 +11,6 @@ router.post('/', createTemplate);
 router.get('/', listTemplates);
 router.get('/:id', getTemplate);
 router.put('/:id', updateTemplate);
+router.get('/:id/students', listEligibleStudents);
+router.post('/:id/assign', assignStudent);
 export default router;
