@@ -26,13 +26,14 @@ const rankedPreferenceSchema = new mongoose.Schema(
   { _id: false }
 );
 
-const advisorSchedulingPreferenceSchema = new mongoose.Schema(
+const studentSchedulingPreferenceSchema = new mongoose.Schema(
   {
-    advisor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     preferredSlots: { type: [slotSchema], default: [] },
     preferredGroups: { type: [rankedPreferenceSchema], default: [] },
     desiredDaysOff: { type: [rankedPreferenceSchema], default: [] },
     notes: { type: String, trim: true, default: '' },
+    notesPriority: { type: Number, min: 1, default: 1 },
     status: {
       type: String,
       enum: ['draft', 'submitted'],
@@ -54,10 +55,10 @@ const advisorSchedulingPreferenceSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-advisorSchedulingPreferenceSchema.index({ advisor: 1 }, { unique: true });
+studentSchedulingPreferenceSchema.index({ student: 1 }, { unique: true });
 
-const AdvisorSchedulingPreference =
-  mongoose.models.AdvisorSchedulingPreference ||
-  mongoose.model('AdvisorSchedulingPreference', advisorSchedulingPreferenceSchema, 'advisorSchedulingPreferences');
+const StudentSchedulingPreference =
+  mongoose.models.StudentSchedulingPreference ||
+  mongoose.model('StudentSchedulingPreference', studentSchedulingPreferenceSchema, 'studentSchedulingPreferences');
 
-export default AdvisorSchedulingPreference;
+export default StudentSchedulingPreference;

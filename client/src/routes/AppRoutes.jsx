@@ -8,7 +8,7 @@ import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_
 import AddAdvisor from '../pages/AddAdvisor';
 import StudentDirectory from '../components/students/StudentDirectory';
 import RemoveAdvisor from '../pages/RemoveAdvisor';
-import ViewAdvisorWalletBalanceTransactions from '../pages/view_advisor_wallet_bal_trans';
+import StudentSchedulingPreferencesPage from '../pages/StudentSchedulingPreferences';
 
 export default function AppRoutes() {
   const Login = page('Login');
@@ -22,9 +22,9 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route path="/" element={<AdvisorSchedulingPreferencesPage />} />
-      <Route path="/advisor-scheduling-preferences" element={<AdvisorSchedulingPreferencesPage />} />
-      <Route path="/advisors/scheduling-preferences" element={<AdvisorSchedulingPreferencesPage />} />
+      <Route path="/" element={<StudentSchedulingPreferencesPage />} />
+      <Route path="/student-scheduling-preferences" element={<StudentSchedulingPreferencesPage />} />
+      <Route path="/students/scheduling-preferences" element={<StudentSchedulingPreferencesPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
         <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
