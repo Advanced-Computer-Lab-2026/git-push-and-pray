@@ -7,7 +7,8 @@ import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import AddAdvisor from '../pages/AddAdvisor';
 import ViewAdvisorFailedUnattendedCourses from '../pages/view_advisor_failed_unattended_courses';
-import AcademicHistory from '../pages/AcademicHistory';
+import AcademicHistoryPage from '../pages/AcademicHistory';
+import TranscriptPage from '../pages/TranscriptPage';
 
 export default function AppRoutes() {
   const Login = page('Login');
@@ -29,8 +30,10 @@ export default function AppRoutes() {
           <Route path="/dashboard" element={<Dashboard />} />
 
           {/* Req 54, 55, 56: any logged-in user; the API decides what each may see */}
-          <Route path="/academic-history" element={<AcademicHistory />} />
-          <Route path="/academic-history/:studentId" element={<AcademicHistory />} />
+          <Route path="/academic-history" element={<AcademicHistoryPage />} />
+          <Route path="/academic-history/:studentId" element={<AcademicHistoryPage />} />
+          <Route path="/transcript" element={<TranscriptPage />} />
+          <Route path="/transcript/:studentId" element={<TranscriptPage />} />
 
           <Route element={<RoleRoute />}>
             <Route path="/students/*" element={<Students />} />
