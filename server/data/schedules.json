@@ -1,0 +1,135 @@
+[
+  {
+    "course": { "$oid": "6ac7dd505a2b4f2075e99277" },
+    "term": { "$oid": "6ac964a520ef6947e6bf5c0e" },
+    "groupNumber": 1,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Sunday", "startTime": "09:00", "endTime": "10:30", "location": "Hall A" },
+      { "type": "tutorial", "day": "Tuesday", "startTime": "11:00", "endTime": "12:00", "location": "Room 3" },
+      { "type": "lab", "day": "Thursday", "startTime": "13:00", "endTime": "14:30", "location": "Lab 1" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7dd515a2b4f2075e99278" },
+    "term": { "$oid": "6ac964a520ef6947e6bf5c0e" },
+    "groupNumber": 2,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Monday", "startTime": "12:00", "endTime": "13:30", "location": "Hall B" },
+      { "type": "tutorial", "day": "Wednesday", "startTime": "09:00", "endTime": "10:00", "location": "Room 5" },
+      { "type": "lab", "day": "Wednesday", "startTime": "13:00", "endTime": "14:30", "location": "Lab 2" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7dd515a2b4f2075e9927a" },
+    "term": { "$oid": "6ac7e7dec9bc92fc85de8f41" },
+    "groupNumber": 1,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Sunday", "startTime": "11:00", "endTime": "12:30", "location": "Hall C" },
+      { "type": "tutorial", "day": "Thursday", "startTime": "09:00", "endTime": "10:00", "location": "Room 2" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7dd515a2b4f2075e9927d" },
+    "term": { "$oid": "6ac7e7dec9bc92fc85de8f41" },
+    "groupNumber": 1,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Sunday", "startTime": "09:00", "endTime": "10:30", "location": "Hall A" },
+      { "type": "tutorial", "day": "Tuesday", "startTime": "11:00", "endTime": "12:00", "location": "Room 3" },
+      { "type": "lab", "day": "Thursday", "startTime": "13:00", "endTime": "14:30", "location": "Lab 1" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7dd515a2b4f2075e9927d" },
+    "term": { "$oid": "6ac7e7dec9bc92fc85de8f41" },
+    "groupNumber": 2,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Monday", "startTime": "12:00", "endTime": "13:30", "location": "Hall B" },
+      { "type": "tutorial", "day": "Wednesday", "startTime": "09:00", "endTime": "10:00", "location": "Room 5" },
+      { "type": "lab", "day": "Wednesday", "startTime": "13:00", "endTime": "14:30", "location": "Lab 2" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7dd515a2b4f2075e9927d" },
+    "term": { "$oid": "6ac7e7dec9bc92fc85de8f41" },
+    "groupNumber": 3,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Saturday", "startTime": "10:00", "endTime": "11:30", "location": "Hall C" },
+      { "type": "tutorial", "day": "Sunday", "startTime": "13:00", "endTime": "14:00", "location": "Room 4" },
+      { "type": "lab", "day": "Tuesday", "startTime": "15:00", "endTime": "16:30", "location": "Lab 3" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7e7da00d8030a667cb7b8" },
+    "term": { "$oid": "6ac7e7dec9bc92fc85de8f41" },
+    "groupNumber": 1,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Sunday", "startTime": "11:00", "endTime": "12:30", "location": "Hall C" },
+      { "type": "tutorial", "day": "Thursday", "startTime": "09:00", "endTime": "10:00", "location": "Room 2" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7e7da00d8030a667cb7b8" },
+    "term": { "$oid": "6ac7e7dec9bc92fc85de8f41" },
+    "groupNumber": 2,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Tuesday", "startTime": "14:00", "endTime": "15:30", "location": "Hall D" },
+      { "type": "tutorial", "day": "Monday", "startTime": "10:00", "endTime": "11:00", "location": "Room 6" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7e7da00d8030a667cb7b8" },
+    "term": { "$oid": "6ac7e7dec9bc92fc85de8f41" },
+    "groupNumber": 3,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Wednesday", "startTime": "12:00", "endTime": "13:30", "location": "Hall E" },
+      { "type": "tutorial", "day": "Sunday", "startTime": "15:00", "endTime": "16:00", "location": "Room 7" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7e7da00d8030a667cb7b7" },
+    "term": { "$oid": "6ac964a520ef6947e6bf5c0e" },
+    "groupNumber": 1,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Saturday", "startTime": "09:00", "endTime": "10:30", "location": "Hall A" },
+      { "type": "tutorial", "day": "Sunday", "startTime": "13:00", "endTime": "14:00", "location": "Room 1" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7e7da00d8030a667cb7b7" },
+    "term": { "$oid": "6ac964a520ef6947e6bf5c0e" },
+    "groupNumber": 2,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Monday", "startTime": "15:00", "endTime": "16:30", "location": "Hall B" },
+      { "type": "tutorial", "day": "Tuesday", "startTime": "10:00", "endTime": "11:00", "location": "Room 4" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7e7da00d8030a667cb7b9" },
+    "term": { "$oid": "6ac9653220ef6947e6bf5c14" },
+    "groupNumber": 1,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Sunday", "startTime": "16:00", "endTime": "17:30", "location": "Hall F" }
+    ]
+  },
+  {
+    "course": { "$oid": "6ac7e7da00d8030a667cb7b9" },
+    "term": { "$oid": "6ac9653220ef6947e6bf5c14" },
+    "groupNumber": 2,
+    "isStandard": true,
+    "sessions": [
+      { "type": "lecture", "day": "Wednesday", "startTime": "16:00", "endTime": "17:30", "location": "Hall G" }
+    ]
+  }
+]

@@ -3,6 +3,7 @@ import advisorRouter from './advisors.js';
 import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
+import studentRecordsRoutes from './studentRecordsRoutes.js';
 
 const router = Router();
 
@@ -35,5 +36,5 @@ const remainingResources = [
 remainingResources.forEach((resource) => {
   router.use(`/${resource}`, createResourceRouter(resource));
 });
-
+router.use(studentRecordsRoutes);
 export default router;

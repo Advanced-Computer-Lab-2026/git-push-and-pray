@@ -1,4 +1,4 @@
-import StudentSchedule from '../models/StudentSchedule.js';
+import ScheduleGroup from '../models/ScheduleGroup.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
 import {
@@ -10,7 +10,7 @@ import {
 } from '../utils/schedule.js';
 
 const requireProcessedSchedule = async (studentId) => {
-  const schedule = await StudentSchedule.findOne({ student: studentId, status: 'Processed' })
+  const schedule = await ScheduleGroup.findOne({ student: studentId, status: 'Processed' })
     .sort({ processedAt: -1, createdAt: -1 })
     .lean();
   if (!schedule) throw new AppError('You do not have a processed schedule yet.', 404);

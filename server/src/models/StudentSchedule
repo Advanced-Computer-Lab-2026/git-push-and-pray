@@ -3,8 +3,12 @@ import { scheduledCourseSchema, termSchema } from './scheduleSchemas.js';
 
 const studentScheduleSchema = new mongoose.Schema(
   {
-    student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    term: { type: termSchema, required: true },
+   student: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: 'StudentProfile',
+  required: true,
+  index: true
+},
     // Standard schedule group number (Normal Students only)
     groupNumber: { type: String, trim: true },
     status: {
