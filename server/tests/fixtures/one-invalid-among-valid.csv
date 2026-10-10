@@ -1,0 +1,4 @@
+courseCode,name,creditHours,courseType,faculty,recommendedSemester,offeringSeason,prerequisites
+CSEN 811,Valid Course A,3,core,CS,1,Winter,
+CSEN 812,Invalid Hours,0,core,CS,1,Winter,
+CSEN 813,Valid Course B,4,huma,MET,2,Spring,

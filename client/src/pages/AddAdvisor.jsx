@@ -157,6 +157,20 @@ export default function AddAdvisor() {
           >
             Remove Advisor
           </NavLink>
+          <NavLink
+            to="/assign-advisor"
+            style={({ isActive }) => ({
+              padding: '0.45rem 0.9rem',
+              borderRadius: 6,
+              fontSize: '0.9rem',
+              fontWeight: 500,
+              textDecoration: 'none',
+              background: isActive ? '#2196F3' : '#f1f5f9',
+              color: isActive ? '#ffffff' : '#475569',
+            })}
+          >
+            Assign Advisor
+          </NavLink>
         </nav>
       </div>
 
