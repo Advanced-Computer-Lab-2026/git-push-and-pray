@@ -5,7 +5,7 @@ import {
   putCourseAttendance,
   putCourseRecord,
 } from '../controllers/view_advisor_failed_unattended_courses_controller.js';
-import { requireAuth } from '../middleware/authMiddleware.js';
+import { authenticate as requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
 
 const router = Router();

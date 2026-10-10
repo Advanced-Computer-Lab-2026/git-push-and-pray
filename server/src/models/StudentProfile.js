@@ -25,7 +25,6 @@ const studentProfileSchema = new mongoose.Schema(
     },
     studentType: {
       type: String,
-      enum: ['Normal', 'Advising'],
       default: 'Normal',
       // Determines whether student is on standard track or specialized academic advising
     },
@@ -33,13 +32,16 @@ const studentProfileSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      // e.g. "Computer Science & Engineering (CSEN)" or "Digital Media Engineering (DMET)"
     },
     currentSemester: {
       type: Number,
       required: true,
       min: 1,
       max: 10,
+    },
+    gpa: {
+      type: Number,
+      default: null,
     },
     academicStanding: {
       type: String,
@@ -51,53 +53,12 @@ const studentProfileSchema = new mongoose.Schema(
       ref: 'User',
       // Reference to the assigned faculty advisor (when applicable)
     },
+    advisorHistory: [advisorHistorySchema],
     scheduleStatus: {
       type: String,
       enum: ['Draft', 'Pending Advisor Review', 'Approved', 'Registered'],
       default: 'Draft',
-      // Indicates current lifecycle status of the student's timetable schedule
     },
-  },
-  { timestamps: true }
-);
-
-export default mongoose.model('StudentProfile', studentProfileSchema);
-const advisorHistorySchema = new mongoose.Schema(
-  {
-    advisor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-    assignedAt: Date,
-    unassignedAt: { type: Date, default: Date.now },
-    reason: { type: String, default: 'advisor_removed' },
-  },
-);
-
-const searchableFields = [
-  'user',
-  'studentId',
-  'studentType',
-  'major',
-  'currentSemester',
-  'academicStanding',
-  'advisor',
-  'workflowStatus',
-  'blockingStep',
-  'workflowUpdatedAt',
-  'createdAt',
-  'updatedAt',
-];
-
-const studentProfileSchema = new mongoose.Schema(
-  {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
-    studentId: { type: String, required: true, unique: true },
-    studentType: String,
-    faculty: String,
-    major: String,
-    currentSemester: Number,
-    gpa: Number,
-    academicStanding: String,
-    advisor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-    advisorHistory: [advisorHistorySchema],
     workflowStatus: {
       type: String,
       enum: [
@@ -118,10 +79,13 @@ const studentProfileSchema = new mongoose.Schema(
         'Reopened',
       ],
     },
-    blockingStep: { type: String, trim: true },
+    blockingStep: {
+      type: String,
+      trim: true,
+    },
     workflowUpdatedAt: Date,
   },
-  { timestamps: true, strict: false },
+  { timestamps: true, strict: false }
 );
 
 const studentSearchProfileSchema = new mongoose.Schema(
@@ -137,28 +101,29 @@ const studentSearchProfileSchema = new mongoose.Schema(
     blockingStep: String,
     workflowUpdatedAt: Date,
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 const StudentProfile =
   mongoose.models.StudentProfile || mongoose.model('StudentProfile', studentProfileSchema);
+
 export const StudentSearchProfile =
   mongoose.models.StudentSearchProfile ||
   mongoose.model('StudentSearchProfile', studentSearchProfileSchema, 'studentsearchprofiles');
 
 export async function syncStudentSearchProfiles(profiles) {
-  if (profiles.length === 0) return;
+  if (!profiles || profiles.length === 0) return;
 
   const operations = profiles.map((profile) => {
     const values = Object.fromEntries(
       searchableFields
         .filter((field) => profile[field] !== undefined)
-        .map((field) => [field, profile[field]]),
+        .map((field) => [field, profile[field]])
     );
     const unset = Object.fromEntries(
       searchableFields
         .filter((field) => field !== 'user' && profile[field] === undefined)
-        .map((field) => [field, '']),
+        .map((field) => [field, ''])
     );
 
     return {

@@ -10,7 +10,7 @@ import {
   getPublishedOfferings,
   updateOfferingPublication,
 } from '../controllers/offeringController.js';
-import { requireAuth } from '../middleware/authMiddleware.js';
+import { authenticate as requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
 import {
   validateCreateOffering,
