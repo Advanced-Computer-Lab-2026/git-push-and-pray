@@ -1,16 +1,56 @@
 import { Router } from 'express';
-import authRoutes from './authRoutes.js';
-import advisorRoutes from './advisorRoutes.js';
-import adminCourseRoutes from './adminCourseRoutes.js';
+import authRouter from './auth.routes.js';
+import usersRouter from './users.routes.js';
+import notificationsRouter from './notifications.routes.js';
+import termRoutes from './termRoutes.js';
+import courseRoutes from './courseRoutes.js';
+import offeringRoutes from './offeringRoutes.js';
+import advisorRouter from './advisors.js';
+import advisorStudentRouter from './advisorRoutes.js';
+import adminCourseRouter from './adminCourseRoutes.js';
+import studentsRouter from './students.js';
+import studentSchedulingPreferencesRouter from './studentSchedulingPreferences.js';
+import viewAdvisorScheduleRouter from './view_advisor_schedule_router.js';
+import viewAdvisorFailedUnattendedCoursesRouter from './view_advisor_failed_unattended_courses_router.js';
+import viewAdvisorWalletBalTransRouter from './view_advisor_wallet_bal_trans.js';
+import { getStudentById } from '../controllers/studentController.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
 import { createResourceRouter } from './createResourceRouter.js';
 
-const resources = ['users', 'students', 'advisors', 'terms', 'courses', 'offerings', 'schedule-templates', 'schedules', 'swaps', 'slot-change-requests', 'advising', 'mandatory-course-removals', 'extra-hours-requests', 'financial-records', 'graduation-plans', 'exit-exam-requests', 'notifications', 'activity-history', 'calendar-integrations'];
 const router = Router();
 
-router.use('/auth', authRoutes);
-router.use('/advisor', advisorRoutes);
-router.use('/admin', adminCourseRoutes);
+router.use('/auth', authRouter);
+router.use('/users', usersRouter);
+router.use('/notifications', notificationsRouter);
+router.use('/terms', termRoutes);
+router.use('/courses', courseRoutes);
+router.use('/offerings', offeringRoutes);
+router.use('/students', studentsRouter);
+router.use('/student-scheduling-preferences', studentSchedulingPreferencesRouter);
+router.use('/advising', viewAdvisorScheduleRouter);
+router.use('/advisor', advisorStudentRouter);
+router.use('/admin', adminCourseRouter);
+router.use('/advisors', advisorRouter);
+router.use('/advisor-courses', viewAdvisorFailedUnattendedCoursesRouter);
+router.use('/view_advisor_failed_unattended_courses', viewAdvisorFailedUnattendedCoursesRouter);
+router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
+router.use('/view_advisor_wallet_bal_trans', viewAdvisorWalletBalTransRouter);
 
-resources.forEach((resource) => router.use(`/${resource}`, createResourceRouter(resource)));
+router.get('/users/profile', requireAuth, (req, res, next) => {
+  req.params.id = 'profile';
+  return getStudentById(req, res, next);
+});
+
+const placeholders = [
+  'schedule-templates',
+  'schedules',
+  'swaps',
+  'slot-change-requests',
+  'mandatory-course-removals',
+  'extra-hours-requests',
+];
+placeholders.forEach((resource) => {
+  router.use(`/${resource}`, createResourceRouter(resource));
+});
 
 export default router;

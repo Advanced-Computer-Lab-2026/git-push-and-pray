@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { courseService } from '../services/courseService';
+import './CourseImportPage.css';
 
 const CONTRACT_ROWS = [
   { column: 'courseCode', example: 'CSEN 301', rule: 'Required. Prefix, space, 3–4 digits (e.g. CHEMp 102). Case preserved.' },

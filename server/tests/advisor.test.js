@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { describe, it } from 'node:test';
+import { after, describe, it } from 'node:test';
 import assert from 'node:assert';
 import request from 'supertest';
 import mongoose from 'mongoose';
@@ -9,20 +9,24 @@ import User from '../src/models/User.js';
 import StudentProfile from '../src/models/StudentProfile.js';
 import { ROLES } from '../src/constants/roles.js';
 import jwt from 'jsonwebtoken';
+import { connectDatabase } from '../src/config/database.js';
 
 describe('Advisor Students API', () => {
   let advisorToken;
   let studentToken;
   let adminToken;
 
+  after(async () => {
+    if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
+  });
+
   const setup = async () => {
     // Use the env object directly since dotenv/config is called at the top
-    const uri = env.mongoUri || process.env.MONGODB_URI;
-    if (!uri) {
+    if (!env.mongoUri) {
       throw new Error('MONGODB_URI is not defined in environment variables');
     }
     if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(uri);
+      await connectDatabase();
     }
 
     await User.deleteMany({});
@@ -32,18 +36,21 @@ describe('Advisor Students API', () => {
       fullName: 'Test Advisor',
       email: 'advisor@guc.edu.eg',
       role: ROLES.ADVISOR,
+      passwordHash: 'unused-test-hash',
       accountStatus: 'active'
     });
     const student = await User.create({
       fullName: 'Test Student',
       email: 'student@student.guc.edu.eg',
       role: ROLES.ADVISING_STUDENT,
+      passwordHash: 'unused-test-hash',
       accountStatus: 'active'
     });
     const admin = await User.create({
       fullName: 'Test Admin',
       email: 'admin@guc.edu.eg',
       role: ROLES.ADMINISTRATOR,
+      passwordHash: 'unused-test-hash',
       accountStatus: 'active'
     });
 
@@ -51,12 +58,14 @@ describe('Advisor Students API', () => {
       user: student._id,
       studentId: '64-11111',
       advisor: advisor._id,
+      major: 'CS',
+      currentSemester: 1,
       workflowStatus: 'Draft'
     });
 
-    advisorToken = jwt.sign({ id: advisor._id, role: ROLES.ADVISOR }, env.JWT_SECRET, { expiresIn: '1h' });
-    studentToken = jwt.sign({ id: student._id, role: ROLES.ADVISING_STUDENT }, env.JWT_SECRET, { expiresIn: '1h' });
-    adminToken = jwt.sign({ id: admin._id, role: ROLES.ADMINISTRATOR }, env.JWT_SECRET, { expiresIn: '1h' });
+    advisorToken = jwt.sign({ id: advisor._id, role: ROLES.ADVISOR }, env.jwtSecret, { expiresIn: '1h' });
+    studentToken = jwt.sign({ id: student._id, role: ROLES.ADVISING_STUDENT }, env.jwtSecret, { expiresIn: '1h' });
+    adminToken = jwt.sign({ id: admin._id, role: ROLES.ADMINISTRATOR }, env.jwtSecret, { expiresIn: '1h' });
   };
 
   it('should allow advisor to get all students', async () => {

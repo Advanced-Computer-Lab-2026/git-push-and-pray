@@ -44,9 +44,11 @@ export default function CourseList({
             Showing {courses.length} of {totalCount} total courses. Requirements 18.0, 19.0, 20.0, 21.0.
           </p>
         </div>
-        <button type="button" className="btn-primary" onClick={onAddNew}>
-          + Add New Course (Req 18.0)
-        </button>
+        {onAddNew && (
+          <button type="button" className="btn-primary" onClick={onAddNew}>
+            + Add New Course (Req 18.0)
+          </button>
+        )}
       </div>
 
       {(!courses || courses.length === 0) ? (
@@ -54,9 +56,11 @@ export default function CourseList({
           <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem', marginBottom: '1rem' }}>
             No courses match the selected search and filter criteria.
           </p>
-          <button type="button" className="btn-primary" style={{ margin: '0 auto' }} onClick={onAddNew}>
-            + Add Course to Catalogue
-          </button>
+          {onAddNew && (
+            <button type="button" className="btn-primary" style={{ margin: '0 auto' }} onClick={onAddNew}>
+              + Add Course to Catalogue
+            </button>
+          )}
         </div>
       ) : (
         <div className="cards-grid">

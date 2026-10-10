@@ -1,5 +1,5 @@
 import express from 'express';
-import { advisorController } from '../controllers/advisorController.js';
+import { advisorController } from '../controllers/advisorStudentController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
 import { ROLES } from '../constants/roles.js';
