@@ -2,6 +2,7 @@ import { Router } from 'express';
 import advisorRouter from './advisors.js';
 import studentSchedulingPreferencesRouter from './studentSchedulingPreferences.js';
 import { createResourceRouter } from './createResourceRouter.js';
+import offeringRoutes from './offeringRoutes.js';
 import authRouter from './auth.routes.js';
 import usersRouter from './users.routes.js';
 import notificationsRouter from './notifications.routes.js';
@@ -11,6 +12,10 @@ import viewAdvisorFailedUnattendedCoursesRouter from './view_advisor_failed_unat
 
 const router = Router();
 
+// Fully implemented Curriculum Management routes (Req 16.0 - 21.0)
+router.use('/terms', termRoutes);
+router.use('/courses', courseRoutes);
+router.use('/offerings', offeringRoutes);
 // Mount dedicated authentication router (Requirements 1, 2, 3)
 router.use('/auth', authRouter);
 
@@ -26,6 +31,11 @@ router.use('/notifications', notificationsRouter);
 const resources = [
   'students',
   'advisors',
+  'schedule-templates',
+  'schedules',
+  'swaps',
+  'slot-change-requests',
+  'advising',
   'terms',
   'courses',
   'mandatory-course-removals',

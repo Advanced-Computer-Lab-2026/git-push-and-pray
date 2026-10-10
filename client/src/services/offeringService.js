@@ -1,0 +1,43 @@
+import { apiClient } from './apiClient';
+
+const administratorRequestConfig = import.meta.env.DEV
+  ? { headers: { 'x-role': 'administrator' } }
+  : {};
+
+export const offeringService = {
+  async getFormOptions() {
+    const response = await apiClient.get('/offerings/form-options', administratorRequestConfig);
+    return response.data.data;
+  },
+
+  async getOfferings(params = {}) {
+    const response = await apiClient.get('/offerings', {
+      ...administratorRequestConfig,
+      params,
+    });
+    return response.data.data;
+  },
+
+  async getOfferingById(id) {
+    const response = await apiClient.get(`/offerings/${id}`, administratorRequestConfig);
+    return response.data.data;
+  },
+
+  async deleteOffering(id) {
+    const response = await apiClient.delete(`/offerings/${id}`, administratorRequestConfig);
+    return response.data.data;
+  },
+
+  async createOffering(data) {
+    const response = await apiClient.post('/offerings', data, administratorRequestConfig);
+    return response.data.data;
+  },
+
+  async deleteSlot(offeringId, slotId) {
+    const response = await apiClient.delete(
+      `/offerings/${offeringId}/slots/${slotId}`,
+      administratorRequestConfig,
+    );
+    return response.data.data;
+  },
+};

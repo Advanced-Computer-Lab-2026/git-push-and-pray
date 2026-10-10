@@ -7,9 +7,10 @@ import CourseModal from '../components/courses/CourseModal';
 import CourseDetailModal from '../components/courses/CourseDetailModal';
 import TermList from '../components/terms/TermList';
 import TermModal from '../components/terms/TermModal';
+import OfferingManagement from '../components/offerings/OfferingManagement';
 
 export default function CataloguePage() {
-  const [activeTab, setActiveTab] = useState('courses'); // 'courses' | 'terms'
+  const [activeTab, setActiveTab] = useState('courses'); // 'courses' | 'terms' | 'offerings'
 
   // Courses state
   const [courses, setCourses] = useState([]);
@@ -185,6 +186,13 @@ export default function CataloguePage() {
         >
           🗓 Academic Terms & Deadlines ({terms.length})
         </button>
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
+          onClick={() => setActiveTab('offerings')}
+        >
+          📅 Course Offerings
+        </button>
       </div>
 
       {/* Tab 1: Course Catalogue */}
@@ -241,6 +249,15 @@ export default function CataloguePage() {
             />
           )}
         </div>
+      )}
+
+      {/* Tab 3: Course Offerings */}
+      {activeTab === 'offerings' && (
+        <OfferingManagement
+          terms={terms}
+          termsLoading={termsLoading}
+          onGoToTerms={() => setActiveTab('terms')}
+        />
       )}
 
       {/* Modals */}
