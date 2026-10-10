@@ -1,8 +1,30 @@
 import mongoose from 'mongoose';
 
 /**
+ * Sub-schema tracking the history of advisor assignments for a student.
+ */
+const advisorHistorySchema = new mongoose.Schema(
+  {
+    advisor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    assignedAt: {
+      type: Date,
+      default: Date.now,
+    },
+    removedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  { _id: false }
+);
+
+/**
  * StudentProfile Model
- * 
+ *
  * Educational note:
  * - 'user' is marked unique to enforce a strict 1-to-1 relationship with the User collection.
  * - Captures GUC academic-specific attributes (Student ID, Major, Academic Standing, Assigned Advisor,
@@ -110,6 +132,20 @@ const StudentProfile =
 export const StudentSearchProfile =
   mongoose.models.StudentSearchProfile ||
   mongoose.model('StudentSearchProfile', studentSearchProfileSchema, 'studentsearchprofiles');
+
+// Fields mirrored to the lightweight search collection
+const searchableFields = [
+  'user',
+  'studentId',
+  'studentType',
+  'major',
+  'currentSemester',
+  'academicStanding',
+  'advisor',
+  'workflowStatus',
+  'blockingStep',
+  'workflowUpdatedAt',
+];
 
 export async function syncStudentSearchProfiles(profiles) {
   if (!profiles || profiles.length === 0) return;
