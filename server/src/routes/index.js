@@ -3,7 +3,7 @@ import advisorRouter from './advisors.js';
 import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
-import studentRecordsRoutes from './studentRecordsRoutes.js';
+import registrationRoutes from './registrationRoutes.js';
 
 const router = Router();
 
@@ -12,11 +12,14 @@ router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
 router.use('/advisors', advisorRouter);
 
-// Skeleton placeholder routes for other modules
+// Requirement 33: registered courses and their schedules
+router.use(registrationRoutes);
+
+// Skeleton placeholder routes for other modules.
+// 'students' is removed from this list because it has real routes above.
 const remainingResources = [
   'auth',
   'users',
-  'students',
   'offerings',
   'schedule-templates',
   'schedules',
@@ -36,5 +39,5 @@ const remainingResources = [
 remainingResources.forEach((resource) => {
   router.use(`/${resource}`, createResourceRouter(resource));
 });
-router.use(studentRecordsRoutes);
+
 export default router;

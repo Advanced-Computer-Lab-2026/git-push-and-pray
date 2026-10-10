@@ -39,8 +39,7 @@ export async function getMySchedule(req, res) {
   );
 }
 
-// Req 33: GET /api/schedules/me/courses/:courseCode
-// Assigned lecture, tutorial and lab details of one registered course
+
 export async function getMyCourseDetails(req, res) {
   const schedule = await requireProcessedSchedule(currentUserId(req));
 
