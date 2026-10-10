@@ -5,13 +5,15 @@ import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
 import viewAdvisorFailedUnattendedCoursesRouter from './view_advisor_failed_unattended_courses_router.js';
+import academicRecordsRoutes from './academicRecordsRoutes.js';   
+
 
 const router = Router();
 
 // Fully implemented Curriculum Management routes (Req 16.0 - 21.0)
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
-router.use('/advising', advisingRoutes);
+
 router.use('/advisors', advisorRouter);
 router.use('/students', viewAdvisorFailedUnattendedCoursesRouter);
 
@@ -37,5 +39,7 @@ const remainingResources = [
 remainingResources.forEach((resource) => {
   router.use(`/${resource}`, createResourceRouter(resource));
 });
+
+router.use(academicRecordsRoutes);
 
 export default router;
