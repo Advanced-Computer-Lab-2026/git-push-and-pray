@@ -37,8 +37,21 @@ const userSchema = new mongoose.Schema(
       // Explanatory note: select: false guarantees that password hashes are NEVER exposed
       // in standard Mongoose queries or returned in API responses unless explicitly requested via .select('+passwordHash').
     },
+    advisingStatus: {
+      type: String,
+      enum: ['active', 'removed'],
+      default: 'active',
+    },
+    removedAt: {
+      type: Date,
+      default: null,
+    },
+    removedBy: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
   },
-  { timestamps: true }
+  { timestamps: true, collection: 'users' }
 );
 
 /**
@@ -53,15 +66,4 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.passwordHash);
 };
 
-export default mongoose.model('User', userSchema);
-    fullName: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    role: { type: String, enum: Object.values(ROLES), required: true },
-    accountStatus: { type: String, enum: ['active', 'inactive'], default: 'active' },
-    advisingStatus: { type: String, enum: ['active', 'removed'], default: 'active' },
-    removedAt: { type: Date, default: null },
-    removedBy: { type: mongoose.Schema.Types.Mixed, default: null },
-  },
-  { timestamps: true, collection: 'users' }
-);
-export default mongoose.model('User', userSchema, 'users');
+export default mongoose.models.User || mongoose.model('User', userSchema, 'users');
