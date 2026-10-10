@@ -19,8 +19,17 @@ import StudentsPage from '../pages/StudentsPage';
 // Advisor management pages
 import AddAdvisor from '../pages/AddAdvisor';
 import RemoveAdvisor from '../pages/RemoveAdvisor';
+import AdvisingStudentDashboard from '../components/students/AdvisingStudentDashboard';
 
 export default function AppRoutes() {
+  const Login = page('Login');
+  const Schedules = page('Schedules');
+  const Advising = page('Advising');
+  const Requests = page('Requests');
+  const Finance = page('Finance');
+  const Graduation = page('Graduation');
+  const Settings = page('Settings');
+
   return (
     <Routes>
       {/* Public */}
@@ -30,7 +39,8 @@ export default function AppRoutes() {
       {/* Protected — all wrapped in AppShell */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard" element={<AdvisingStudentDashboard />} />
+          <Route path="/profile" element={<AdvisingStudentDashboard />} />
           <Route element={<RoleRoute />}>
             <Route path="/" element={<CataloguePage />} />
             <Route path="/catalogue/*" element={<CataloguePage />} />

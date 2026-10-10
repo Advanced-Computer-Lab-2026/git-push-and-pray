@@ -332,7 +332,16 @@ export async function listStudents(req, res, next) {
         major: profile.major || null,
         currentSemester: profile.currentSemester ?? null,
         advisor: profile.advisor?.fullName || null,
+        advisorEmail: profile.advisor?.email || null,
         advisorId: profile.advisor ? String(profile.advisor._id) : null,
+        assignedAdvisor: profile.advisor
+          ? {
+              id: String(profile.advisor._id),
+              name: profile.advisor.fullName,
+              fullName: profile.advisor.fullName,
+              email: profile.advisor.email,
+            }
+          : null,
         academicStanding: profile.academicStanding || null,
         accountStatus: profile.user?.accountStatus || null,
         workflowStatus: profile.workflowStatus || null,
@@ -421,3 +430,91 @@ export async function updateStudentAccountStatus(req, res, next) {
     return next(error);
   }
 }
+
+export async function getStudentById(req, res, next) {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      throw new AppError('Database is not connected.', 503);
+    }
+
+    const { id } = req.params;
+    let profile = null;
+
+    if (id === 'profile' || id === 'me') {
+      if (req.user?._id) {
+        profile = await StudentProfile.findOne({ user: req.user._id });
+      }
+      if (!profile && req.user?.email) {
+        const studentUser = await User.findOne({ email: req.user.email });
+        if (studentUser) {
+          profile = await StudentProfile.findOne({ user: studentUser._id });
+        }
+      }
+      if (!profile) {
+        const advisingUser = await User.findOne({ role: ROLES.ADVISING_STUDENT });
+        if (advisingUser) {
+          profile = await StudentProfile.findOne({ user: advisingUser._id });
+        }
+        if (!profile) {
+          profile = await StudentProfile.findOne({});
+        }
+      }
+    } else if (mongoose.isValidObjectId(id)) {
+      profile = await StudentProfile.findOne({
+        $or: [{ _id: id }, { user: id }],
+      });
+    }
+
+    if (!profile && id !== 'profile' && id !== 'me') {
+      profile = await StudentProfile.findOne({ studentId: id });
+    }
+
+    if (!profile) {
+      throw new AppError('Student profile not found.', 404);
+    }
+
+    const populated = await StudentProfile.findById(profile._id)
+      .populate({ path: 'user', select: 'fullName email role accountStatus' })
+      .populate({ path: 'advisor', select: 'fullName email role advisingStatus' });
+
+    const advisorData = populated.advisor
+      ? {
+          id: String(populated.advisor._id),
+          _id: String(populated.advisor._id),
+          name: populated.advisor.fullName,
+          fullName: populated.advisor.fullName,
+          email: populated.advisor.email,
+        }
+      : null;
+
+    const studentData = {
+      id: String(populated._id),
+      _id: String(populated._id),
+      studentId: populated.studentId,
+      studentType:
+        populated.studentType ||
+        (populated.user?.role === ROLES.ADVISING_STUDENT ? 'Advising Student' : 'Normal Student'),
+      faculty: populated.faculty || null,
+      major: populated.major || null,
+      currentSemester: populated.currentSemester ?? null,
+      gpa: populated.gpa ?? null,
+      academicStanding: populated.academicStanding || null,
+      workflowStatus: populated.workflowStatus || null,
+      blockingStep: populated.blockingStep || null,
+      fullName: populated.user?.fullName || null,
+      name: populated.user?.fullName || null,
+      email: populated.user?.email || null,
+      accountStatus: populated.user?.accountStatus || null,
+      role: populated.user?.role || null,
+      advisor: advisorData,
+      assignedAdvisor: advisorData,
+      advisorName: populated.advisor?.fullName || null,
+      advisorEmail: populated.advisor?.email || null,
+    };
+
+    return success(res, studentData, 'Student profile retrieved');
+  } catch (error) {
+    return next(error);
+  }
+}
+

@@ -54,7 +54,12 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
   },
-  { timestamps: true, collection: 'users' }
+  {
+    timestamps: true,
+    collection: 'users',
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
 );
 
 /**
