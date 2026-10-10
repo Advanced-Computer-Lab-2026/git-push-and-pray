@@ -1,30 +1,38 @@
 import { Router } from 'express';
 import { ROLES } from '../constants/roles.js';
 import {
-  getFormOptions,
+  createOffering,
+  deleteOffering,
+  deleteOfferingSlot,
+  getOfferingFormOptions,
   getOfferingById,
   getOfferings,
-  updateOffering,
-  updateOfferingSlot,
+  getPublishedOfferings,
+  updateOfferingPublication,
 } from '../controllers/offeringController.js';
-import { requireAuth } from '../middleware/authMiddleware.js';
+import { authenticate as requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
-import { validateOfferingUpdate, validateSlotUpdate } from '../validators/offeringValidators.js';
+import {
+  validateCreateOffering,
+  validateOfferingPublication,
+} from '../validators/offeringValidators.js';
 
 const router = Router();
 const administratorOnly = [requireAuth, allowRoles(ROLES.ADMINISTRATOR)];
 
-router.route('/').get(...administratorOnly, getOfferings);
-
-router.route('/form-options').get(...administratorOnly, getFormOptions);
-
+router.route('/form-options').get(...administratorOnly, getOfferingFormOptions);
+router
+  .route('/')
+  .get(...administratorOnly, getOfferings)
+  .post(...administratorOnly, validateCreateOffering, createOffering);
+router.get('/published', requireAuth, getPublishedOfferings);
 router
   .route('/:id')
   .get(...administratorOnly, getOfferingById)
-  .put(...administratorOnly, validateOfferingUpdate, updateOffering);
-
+  .delete(...administratorOnly, deleteOffering);
 router
-  .route('/:id/slots/:slotId')
-  .put(...administratorOnly, validateSlotUpdate, updateOfferingSlot);
+  .route('/:id/publication')
+  .patch(...administratorOnly, validateOfferingPublication, updateOfferingPublication);
+router.route('/:id/slots/:slotId').delete(...administratorOnly, deleteOfferingSlot);
 
 export default router;

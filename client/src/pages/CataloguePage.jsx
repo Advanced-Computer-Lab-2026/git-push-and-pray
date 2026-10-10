@@ -10,7 +10,7 @@ import TermModal from '../components/terms/TermModal';
 import OfferingManagement from '../components/offerings/OfferingManagement';
 
 export default function CataloguePage() {
-  const [activeTab, setActiveTab] = useState('courses'); // 'courses' | 'terms'
+  const [activeTab, setActiveTab] = useState('courses'); // 'courses' | 'terms' | 'offerings'
 
   // Courses state
   const [courses, setCourses] = useState([]);
@@ -192,7 +192,7 @@ export default function CataloguePage() {
           className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
           onClick={() => setActiveTab('offerings')}
         >
-          📋 Course Offerings (Req 25)
+          📅 Course Offerings
         </button>
       </div>
 

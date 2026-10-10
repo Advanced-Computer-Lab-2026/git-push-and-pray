@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Badge from '../common/Badge';
 import Modal from '../common/Modal';
+import { useCallback, useEffect, useState } from 'react';
+import Badge from '../common/Badge';
+import Modal from '../common/Modal';
+import CreateOfferingForm from './CreateOfferingForm';
 import { offeringService } from '../../services/offeringService';
 import './offerings.css';
 
@@ -391,8 +395,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
     try {
       setLoading(true);
       setError('');
-      setSelectedOffering(null);
-      const data = await offeringService.getOfferings({ term: selectedTermId });
+      const data = await offeringService.getOfferings({ term: termId });
       setOfferings(data || []);
     } catch (loadError) {
       setError(getErrorMessage(loadError, 'Failed to load course offerings.'));
