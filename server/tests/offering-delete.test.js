@@ -10,7 +10,7 @@ import CourseOffering from '../src/models/CourseOffering.js';
 import Schedule from '../src/models/Schedule.js';
 
 describe(
-  'Requirement 26: administrator deletes course offerings and slots',
+  'Requirements 26 and 27: administrator manages course offerings',
   {
     skip: !env.mongoUri && 'MONGODB_URI is required for offering integration tests.',
   },
@@ -199,6 +199,110 @@ describe(
       assert.equal(response.body.data._id, offering._id.toString());
       assert.equal(response.body.data.term.season, 'Fall');
       assert.equal(response.body.data.slots.length, 2);
+    });
+
+    it('publishes and unpublishes an offering when no active or processed schedule uses it', async () => {
+      const published = await request(app)
+        .patch(`/api/offerings/${offering._id}/publication`)
+        .set('x-role', 'administrator')
+        .send({ published: true });
+
+      assert.equal(published.status, 200);
+      assert.equal(published.body.data.published, true);
+
+      const unpublished = await request(app)
+        .patch(`/api/offerings/${offering._id}/publication`)
+        .set('x-role', 'administrator')
+        .send({ published: false });
+
+      assert.equal(unpublished.status, 200);
+      assert.equal(unpublished.body.data.published, false);
+    });
+
+    for (const scheduleStatus of ['active', 'processed']) {
+      const article = scheduleStatus === 'active' ? 'an' : 'a';
+      it(`blocks unpublishing when an offering is used by ${article} ${scheduleStatus} schedule`, async () => {
+        offering.published = true;
+        await offering.save();
+        const schedule = await addScheduleEntry({
+          courseOffering: offering._id,
+          assignedSlots: [slotId],
+        });
+        schedule.status = scheduleStatus;
+        await schedule.save();
+
+        const response = await request(app)
+          .patch(`/api/offerings/${offering._id}/publication`)
+          .set('x-role', 'administrator')
+          .send({ published: false });
+
+        assert.equal(response.status, 409);
+        assert.match(response.body.message, /active or processed schedule/i);
+        assert.equal((await CourseOffering.findById(offering._id)).published, true);
+      });
+    }
+
+    it('allows unpublishing when the offering appears only in draft schedules', async () => {
+      offering.published = true;
+      await offering.save();
+      await addScheduleEntry({
+        courseOffering: offering._id,
+        assignedSlots: [slotId],
+      });
+
+      const response = await request(app)
+        .patch(`/api/offerings/${offering._id}/publication`)
+        .set('x-role', 'administrator')
+        .send({ published: false });
+
+      assert.equal(response.status, 200);
+      assert.equal(response.body.data.published, false);
+    });
+
+    it('returns only published offerings to authenticated schedule workflows', async () => {
+      const normalStudentResponse = await request(app)
+        .get(`/api/offerings/published?term=${term._id}`)
+        .set('x-role', 'normal-student');
+
+      assert.equal(normalStudentResponse.status, 200);
+      assert.deepEqual(normalStudentResponse.body.data, []);
+
+      offering.published = true;
+      await offering.save();
+
+      const publishedResponse = await request(app)
+        .get(`/api/offerings/published?term=${term._id}`)
+        .set('x-role', 'normal-student');
+
+      assert.equal(publishedResponse.status, 200);
+      assert.equal(publishedResponse.body.data.length, 1);
+      assert.equal(publishedResponse.body.data[0]._id, offering._id.toString());
+      assert.equal(publishedResponse.body.data[0].published, true);
+    });
+
+    it('requires administrator access and a boolean publication status', async () => {
+      const unauthenticated = await request(app)
+        .patch(`/api/offerings/${offering._id}/publication`)
+        .send({ published: true });
+      assert.equal(unauthenticated.status, 401);
+
+      const nonAdmin = await request(app)
+        .patch(`/api/offerings/${offering._id}/publication`)
+        .set('x-role', 'normal-student')
+        .send({ published: true });
+      assert.equal(nonAdmin.status, 403);
+
+      const invalidStatus = await request(app)
+        .patch(`/api/offerings/${offering._id}/publication`)
+        .set('x-role', 'administrator')
+        .send({ published: 'false' });
+      assert.equal(invalidStatus.status, 400);
+
+      const invalidId = await request(app)
+        .patch('/api/offerings/not-an-id/publication')
+        .set('x-role', 'administrator')
+        .send({ published: true });
+      assert.equal(invalidId.status, 400);
     });
 
     it('deletes an unassigned teaching slot while preserving the other slots', async () => {
