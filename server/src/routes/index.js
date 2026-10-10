@@ -13,6 +13,8 @@ import studentsRouter from './students.js';
 import studentSchedulingPreferencesRouter from './studentSchedulingPreferences.js';
 import viewAdvisorScheduleRouter from './view_advisor_schedule_router.js';
 import viewAdvisorFailedUnattendedCoursesRouter from './view_advisor_failed_unattended_courses_router.js';
+import academicRecordsRoutes from './academicRecordsRoutes.js';   
+
 import viewAdvisorWalletBalTransRouter from './view_advisor_wallet_bal_trans.js';
 
 const router = Router();
@@ -22,6 +24,7 @@ router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
+
 router.use('/offerings', offeringRoutes);
 router.use('/students', studentsRouter);
 router.use('/student-scheduling-preferences', studentSchedulingPreferencesRouter);
@@ -45,5 +48,7 @@ const placeholders = [
 placeholders.forEach((resource) => {
   router.use(`/${resource}`, createResourceRouter(resource));
 });
+
+router.use(academicRecordsRoutes);
 
 export default router;
