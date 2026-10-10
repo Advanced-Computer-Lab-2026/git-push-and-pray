@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { getTranscriptYears, getTranscript } from '../services/transcriptService';
+import { getTranscriptYears, getTranscript, downloadTranscriptPdf } from '../services/transcriptService';
 
 const SEASONS_ORDER = ['Winter', 'Spring', 'Summer', 'First Makeup', 'Second Makeup'];
 
@@ -30,6 +30,8 @@ export default function TranscriptPage() {
   const [loadingYears, setLoadingYears] = useState(false);
   const [loadingTranscript, setLoadingTranscript] = useState(false);
   const [error, setError] = useState('');
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
 
   const targetStudentId = useMemo(() => {
     if (routeStudentId) return routeStudentId;
@@ -101,7 +103,17 @@ export default function TranscriptPage() {
     }
     return [];
   }, [transcriptData]);
-
+  async function handleDownload() {
+  setDownloadError('');
+  setDownloading(true);
+  try {
+    await downloadTranscriptPdf(targetStudentId, selectedYear);
+  } catch (err) {
+    setDownloadError(err.message || 'Could not download the transcript.');
+  } finally {
+    setDownloading(false);
+  }
+}
   return (
     <div style={{ padding: '1.5rem', maxWidth: '900px' }}>
       <h2>Academic Transcript</h2>
@@ -126,6 +138,18 @@ export default function TranscriptPage() {
         </select>
         {loadingYears && <span style={{ marginLeft: '1rem', color: '#666' }}>Loading years...</span>}
       </div>
+
+          <button
+  type="button"
+  onClick={handleDownload}
+  disabled={!selectedYear || downloading || !transcriptData}
+  style={{ marginLeft: '1rem', padding: '0.4rem 1rem', cursor: 'pointer' }}
+>
+  {downloading ? 'Downloading...' : 'Download PDF'}
+</button>
+{downloadError && (
+  <p style={{ color: '#b91c1c', marginTop: '0.5rem' }}>{downloadError}</p>
+)}
 
       {error && (
         <div
