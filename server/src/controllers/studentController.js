@@ -355,43 +355,6 @@ export async function listStudents(req, res, next) {
   }
 }
 
-/**
- * Get student by ID.
- * Route: GET /api/students/:id
- */
-export async function getStudentById(req, res, next) {
-  try {
-    if (mongoose.connection.readyState !== 1) {
-      throw new AppError('Database is not connected.', 503);
-    }
-
-    const { id } = req.params;
-    let profile = null;
-
-    if (mongoose.isValidObjectId(id)) {
-      profile = await StudentProfile.findOne({
-        $or: [{ _id: id }, { user: id }],
-      });
-    }
-
-    if (!profile) {
-      profile = await StudentProfile.findOne({ studentId: id });
-    }
-
-    if (!profile) {
-      throw new AppError('Student profile not found.', 404);
-    }
-
-    const populated = await StudentProfile.findById(profile._id)
-      .populate('user', 'fullName email role accountStatus')
-      .populate('advisor', 'fullName email role advisingStatus')
-      .populate('advisorHistory.advisor', 'fullName email role');
-
-    return success(res, populated, 'Student retrieved successfully.');
-  } catch (error) {
-    next(error);
-  }
-}
 
 /**
  * Update student account status (active/inactive).
@@ -510,6 +473,7 @@ export async function getStudentById(req, res, next) {
       assignedAdvisor: advisorData,
       advisorName: populated.advisor?.fullName || null,
       advisorEmail: populated.advisor?.email || null,
+      advisorHistory: populated.advisorHistory || [],
     };
 
     return success(res, studentData, 'Student profile retrieved');

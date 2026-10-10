@@ -74,11 +74,6 @@ export async function setStudentAccountStatus(studentId, accountStatus) {
   return data.data;
 }
 
-export async function getStudentById(studentId) {
-  const { data } = await apiClient.get(`/students/${encodeURIComponent(studentId)}`);
-  return data;
-}
-
 export async function getStudentProfile() {
   const { data } = await apiClient.get('/students/profile');
   return data;
