@@ -32,6 +32,28 @@ export const offeringService = {
     const response = await apiClient.put(
       `/offerings/${offeringId}/slots/${slotId}`,
       payload,
+  async deleteOffering(id) {
+    const response = await apiClient.delete(`/offerings/${id}`, administratorRequestConfig);
+    return response.data.data;
+  },
+
+  async createOffering(data) {
+    const response = await apiClient.post('/offerings', data, administratorRequestConfig);
+    return response.data.data;
+  },
+
+  async setOfferingPublished(id, published) {
+    const response = await apiClient.patch(
+      `/offerings/${id}/publication`,
+      { published },
+      administratorRequestConfig,
+    );
+    return response.data.data;
+  },
+
+  async deleteSlot(offeringId, slotId) {
+    const response = await apiClient.delete(
+      `/offerings/${offeringId}/slots/${slotId}`,
       administratorRequestConfig,
     );
     return response.data.data;

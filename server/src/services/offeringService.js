@@ -9,6 +9,10 @@ const SLOT_TYPES = ['lecture', 'tutorial', 'lab'];
 const DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+import Schedule from '../models/Schedule.js';
+import User from '../models/User.js';
+import { AppError } from '../utils/AppError.js';
+
 const offeringPopulation = [
   { path: 'course', select: 'code name creditHours courseType faculty major recommendedSemester' },
   { path: 'term', select: 'academicYear season dates status' },
@@ -212,6 +216,7 @@ export const offeringService = {
       if (!mongoose.Types.ObjectId.isValid(query.term)) {
         throw new AppError('Invalid Academic Term ID format.', 400);
       }
+      validateId(query.term, 'Academic Term');
       filter.term = query.term;
     }
 
