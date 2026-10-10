@@ -1,4 +1,4 @@
-import { apiClient } from './apiClient';
+import apiClient from './apiClient';
 
 export const courseService = {
   async getCourses(params = {}) {
@@ -24,5 +24,19 @@ export const courseService = {
   async deleteCourse(id) {
     const response = await apiClient.delete(`/courses/${id}`);
     return response.data;
+  },
+
+  async validateCourseImport(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await apiClient.post('/admin/courses/import/validate', formData);
+    return response.data.data;
+  },
+
+  async importCourses(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await apiClient.post('/admin/courses/import', formData);
+    return response.data.data;
   },
 };
