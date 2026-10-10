@@ -4,6 +4,9 @@ import usersRouter from './users.routes.js';
 import notificationsRouter from './notifications.routes.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
+import studentRoutes from './students.js';
+import { getStudentById } from '../controllers/studentController.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
 import offeringRoutes from './offeringRoutes.js';
 import advisorRouter from './advisors.js';
 import studentsRouter from './students.js';
@@ -43,6 +46,21 @@ router.use('/view_advisor_failed_unattended_courses', viewAdvisorFailedUnattende
 router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
 router.use('/view_advisor_wallet_bal_trans', viewAdvisorWalletBalTransRouter);
 
+// User profile endpoints (Req 15 & profile lookup)
+router.get('/users/profile', requireAuth, (req, res, next) => {
+  req.params.id = 'profile';
+  return getStudentById(req, res, next);
+});
+router.get('/users/profile/me', requireAuth, (req, res, next) => {
+  req.params.id = 'profile';
+  return getStudentById(req, res, next);
+});
+
+// Skeleton placeholder routes for other modules
+const remainingResources = [
+  'auth',
+  'users',
+  'offerings',
 // Skeleton placeholders for sections not yet implemented
 const placeholders = [
   'schedule-templates',
