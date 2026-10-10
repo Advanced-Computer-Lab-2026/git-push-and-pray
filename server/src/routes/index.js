@@ -8,6 +8,7 @@ import offeringRoutes from './offeringRoutes.js';
 import advisorRouter from './advisors.js';
 import studentsRouter from './students.js';
 import studentSchedulingPreferencesRouter from './studentSchedulingPreferences.js';
+import viewAdvisorScheduleRouter from './view_advisor_schedule_router.js';
 import viewAdvisorFailedUnattendedCoursesRouter from './view_advisor_failed_unattended_courses_router.js';
 import viewAdvisorWalletBalTransRouter from './view_advisor_wallet_bal_trans.js';
 import { createResourceRouter } from './createResourceRouter.js';
@@ -28,14 +29,19 @@ router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
 router.use('/offerings', offeringRoutes);
 
-// Student directory & scheduling preferences
+// Student directory & scheduling preferences (Req 4, 14)
 router.use('/students', studentsRouter);
 router.use('/student-scheduling-preferences', studentSchedulingPreferencesRouter);
 
-// Advisor management
+// Advising schedule preferences (Req 58)
+router.use('/advising', viewAdvisorScheduleRouter);
+
+// Advisor management & reports
 router.use('/advisors', advisorRouter);
 router.use('/advisor-courses', viewAdvisorFailedUnattendedCoursesRouter);
+router.use('/view_advisor_failed_unattended_courses', viewAdvisorFailedUnattendedCoursesRouter);
 router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
+router.use('/view_advisor_wallet_bal_trans', viewAdvisorWalletBalTransRouter);
 
 // Skeleton placeholders for sections not yet implemented
 const placeholders = [
@@ -43,7 +49,6 @@ const placeholders = [
   'schedules',
   'swaps',
   'slot-change-requests',
-  'advising',
   'mandatory-course-removals',
   'extra-hours-requests',
 ];

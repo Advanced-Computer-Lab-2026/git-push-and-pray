@@ -15,8 +15,6 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      // Explanatory note: Emails are lowercased and trimmed to guarantee uniform uniqueness
-      // across GUC student and staff domains, preventing account duplication via casing.
     },
     role: {
       type: String,
@@ -27,15 +25,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ['active', 'inactive'],
       default: 'active',
-      // Explanatory note: Only users with 'active' status are permitted to authenticate,
-      // satisfying Requirement 1 acceptance criteria for deactivated account prevention.
     },
     passwordHash: {
       type: String,
       required: true,
       select: false,
-      // Explanatory note: select: false guarantees that password hashes are NEVER exposed
-      // in standard Mongoose queries or returned in API responses unless explicitly requested via .select('+passwordHash').
     },
     advisingStatus: {
       type: String,
@@ -48,6 +42,15 @@ const userSchema = new mongoose.Schema(
     },
     removedBy: {
       type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    advisor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    advisorEmail: {
+      type: String,
       default: null,
     },
   },
