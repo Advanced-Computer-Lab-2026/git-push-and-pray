@@ -10,7 +10,7 @@ The supplied workbook contains 128 functional requirements. This skeleton preser
 | Standard schedules and normal-student swaps | Schedules and Requests routes, `schedule-templates`, `schedules`, `swaps` APIs | Template assignment, eligibility and atomic exchanges |
 | Advising schedules and slot changes | Advising route, `advising`, `slot-change-requests` APIs, `Schedule.js` | Draft builder, validation, conflicts and transactions |
 | Academic history, preferences and mandatory-course decisions | Students/Advising routes, `mandatory-course-removals` API | Transcript, eligibility and approval workflow |
-| Extra-hours approvals, wallet and settlement | Finance route, `extra-hours-requests`, `financial-records` APIs | Requirement 89 wallet balance and transaction-history read API is implemented at `/api/view_advisor_wallet_bal_trans` with `Wallet` and `WalletTransaction` models. Pricing, payment gateway, wallet funding/debits, refunds and receipts remain future work |
+| Extra-hours approvals, wallet and settlement | Finance route, `extra-hours-requests`, `financial-records` APIs | Requirement 89 wallet balance and transaction-history read API is implemented at `/api/advisor-wallet` (with `/api/view_advisor_wallet_bal_trans` retained as a compatibility alias) using `Wallet` and `WalletTransaction` models. Pricing, payment gateway, wallet funding/debits, refunds and receipts remain future work |
 | Graduation plans and exit exams | Graduation route, `graduation-plans`, `exit-exam-requests` APIs | Private drafts, review and acceptance |
 | Notifications, email, calendar OAuth and audit exports | Settings/Dashboard routes, `notifications`, `calendar-integrations`, `activity-history` APIs | Providers, event delivery and exports |
 

@@ -18,6 +18,6 @@ describe('getAdvisorWalletBalanceAndTransactions', () => {
     apiClient.get.mockResolvedValue({ data: { success: true, data: wallet } });
 
     await expect(getAdvisorWalletBalanceAndTransactions()).resolves.toEqual(wallet);
-    expect(apiClient.get).toHaveBeenCalledWith('/view_advisor_wallet_bal_trans');
+    expect(apiClient.get).toHaveBeenCalledWith('/advisor-wallet');
   });
 });
