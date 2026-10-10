@@ -9,8 +9,11 @@ export function canViewStudent(viewer, targetUser) {
 
   const targetIsAdvisingStudent = targetUser.role === ADVISING_STUDENT_ROLE;
 
+  const viewerId = viewer.id || viewer._id;
+  const targetId = targetUser._id || targetUser.id;
+
   // A student may view only their own record, and only if they are an advising student
-  if (String(viewer.id) === String(targetUser._id)) return targetIsAdvisingStudent;
+  if (viewerId && targetId && String(viewerId) === String(targetId)) return targetIsAdvisingStudent;
 
   // Advisors and coordinators may view any advising student
   if (STAFF_ROLES.includes(viewer.role)) return targetIsAdvisingStudent;
