@@ -6,6 +6,7 @@ import LoginPage from '../pages/LoginPage';
 import NotificationsPage from '../pages/NotificationsPage';
 import ProfilePage from '../pages/ProfilePage';
 import CataloguePage from '../pages/CataloguePage';
+import CreateCourseOffering from '../pages/Catalogue/CreateCourseOffering';
 import StudentsPage from '../pages/StudentsPage';
 import AdvisorStudents from '../pages/AdvisorStudents';
 import AdvisorStudentDetails from '../pages/AdvisorStudentDetails';
@@ -64,6 +65,9 @@ export default function AppRoutes() {
            
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/catalogue/*" element={<CataloguePage />} />
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
+            <Route path="/catalogue/offerings/new" element={<CreateCourseOffering />} />
+          </Route>
           <Route path="/students/*" element={<StudentsPage />} />
           <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
           <Route path="/schedules/*" element={<Schedules />} />

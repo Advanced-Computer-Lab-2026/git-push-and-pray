@@ -54,6 +54,8 @@ export const createOffering = async (req, res, next) => {
   }
 };
 
+export const getFormOptions = getOfferingFormOptions;
+
 export const updateOfferingPublication = async (req, res, next) => {
   try {
     const offering = await offeringService.setCourseOfferingPublication(
