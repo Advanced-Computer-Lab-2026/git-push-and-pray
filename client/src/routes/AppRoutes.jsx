@@ -6,9 +6,7 @@ import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
 import AddAdvisor from '../pages/AddAdvisor';
-import StudentDirectory from '../components/students/StudentDirectory';
-import RemoveAdvisor from '../pages/RemoveAdvisor';
-import StudentSchedulingPreferencesPage from '../pages/StudentSchedulingPreferences';
+import ViewAdvisorFailedUnattendedCourses from '../pages/view_advisor_failed_unattended_courses';
 
 export default function AppRoutes() {
   const Login = page('Login');
@@ -26,8 +24,12 @@ export default function AppRoutes() {
       <Route path="/student-scheduling-preferences" element={<StudentSchedulingPreferencesPage />} />
       <Route path="/students/scheduling-preferences" element={<StudentSchedulingPreferencesPage />} />
       <Route element={<ProtectedRoute />}>
-        <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
-        <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
+        <Route element={<RoleRoute />}>
+          <Route
+            path="/students/mandatory-candidates"
+            element={<ViewAdvisorFailedUnattendedCourses />}
+          />
+        </Route>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route element={<RoleRoute />}>

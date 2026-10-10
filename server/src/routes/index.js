@@ -4,7 +4,7 @@ import studentSchedulingPreferencesRouter from './studentSchedulingPreferences.j
 import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
-import advisingRoutes from './view_advisor_schedule_router.js';
+import viewAdvisorFailedUnattendedCoursesRouter from './view_advisor_failed_unattended_courses_router.js';
 
 const router = Router();
 
@@ -13,8 +13,7 @@ router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
 router.use('/advising', advisingRoutes);
 router.use('/advisors', advisorRouter);
-router.use('/students', studentRoutes);
-router.use('/student-scheduling-preferences', studentSchedulingPreferencesRouter);
+router.use('/students', viewAdvisorFailedUnattendedCoursesRouter);
 
 // Skeleton placeholder routes for other modules
 const remainingResources = [
