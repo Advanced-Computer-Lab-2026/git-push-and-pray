@@ -9,6 +9,7 @@ import AddAdvisor from '../pages/AddAdvisor';
 import ViewAdvisorFailedUnattendedCourses from '../pages/view_advisor_failed_unattended_courses';
 import AcademicHistoryPage from '../pages/AcademicHistory';
 import TranscriptPage from '../pages/TranscriptPage';
+import CourseDetails from '../pages/CourseDetails';
 
 export default function AppRoutes() {
   const Login = page('Login');
@@ -28,6 +29,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/my-courses" element={<CourseDetails />} />
 
          
           <Route path="/academic-history" element={<AcademicHistoryPage />} />
