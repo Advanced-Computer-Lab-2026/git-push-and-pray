@@ -19,6 +19,10 @@ export const getOfferings = async (req, res, next) => {
   }
 };
 
+export const getOfferingById = async (req, res, next) => {
+  try {
+    const offering = await offeringService.getCourseOfferingById(req.params.id);
+    return success(res, offering, 'Course offering retrieved successfully.');
 export const getPublishedOfferings = async (req, res, next) => {
   try {
     const offerings = await offeringService.getPublishedCourseOfferings(req.query);
@@ -28,7 +32,11 @@ export const getPublishedOfferings = async (req, res, next) => {
   }
 };
 
-export const getOfferingById = async (req, res, next) => {
+export const getFormOptions = async (req, res, next) => {
+  try {
+    const options = await offeringService.getFormOptions();
+    return success(res, options, 'Course offering options retrieved successfully.');
+export const getOfferingFormOptions = async (req, res, next) => {
   try {
     const offering = await offeringService.getCourseOfferingById(req.params.id);
     return success(res, offering, 'Course offering retrieved successfully.');
@@ -58,6 +66,10 @@ export const updateOfferingPublication = async (req, res, next) => {
   }
 };
 
+export const updateOffering = async (req, res, next) => {
+  try {
+    const offering = await offeringService.updateCourseOffering(req.params.id, req.body);
+    return success(res, offering, 'Course offering updated successfully.');
 export const deleteOffering = async (req, res, next) => {
   try {
     const result = await offeringService.deleteCourseOffering(req.params.id);
@@ -67,6 +79,14 @@ export const deleteOffering = async (req, res, next) => {
   }
 };
 
+export const updateOfferingSlot = async (req, res, next) => {
+  try {
+    const offering = await offeringService.updateCourseOfferingSlot(
+      req.params.id,
+      req.params.slotId,
+      req.body,
+    );
+    return success(res, offering, 'Course offering slot updated successfully.');
 export const deleteOfferingSlot = async (req, res, next) => {
   try {
     const result = await offeringService.deleteCourseOfferingSlot(

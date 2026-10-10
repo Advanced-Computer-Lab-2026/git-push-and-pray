@@ -168,7 +168,8 @@ export default function CataloguePage() {
         <div className="page-title-group">
           <h1>Curriculum & Terms Management</h1>
           <p className="page-subtitle">
-            Manage the course catalogue, academic terms, and course offerings for each term.
+            Administer course catalogue (Req 18-21) and academic term dates & advising deadlines
+            (Req 16-17).
           </p>
         </div>
       </div>
@@ -208,7 +209,15 @@ export default function CataloguePage() {
           />
 
           {coursesError && (
-            <div style={{ padding: '1rem', background: '#ffebee', color: '#c62828', borderRadius: '10px', marginBottom: '1.5rem' }}>
+            <div
+              style={{
+                padding: '1rem',
+                background: '#ffebee',
+                color: '#c62828',
+                borderRadius: '10px',
+                marginBottom: '1.5rem',
+              }}
+            >
               {coursesError}
             </div>
           )}
@@ -234,7 +243,15 @@ export default function CataloguePage() {
       {activeTab === 'terms' && (
         <div>
           {termsError && (
-            <div style={{ padding: '1rem', background: '#ffebee', color: '#c62828', borderRadius: '10px', marginBottom: '1.5rem' }}>
+            <div
+              style={{
+                padding: '1rem',
+                background: '#ffebee',
+                color: '#c62828',
+                borderRadius: '10px',
+                marginBottom: '1.5rem',
+              }}
+            >
               {termsError}
             </div>
           )}
@@ -254,7 +271,9 @@ export default function CataloguePage() {
         </div>
       )}
 
-      {activeTab === 'offerings' && <OfferingBrowser />}
+      {activeTab === 'offerings' && (
+        <OfferingManagement terms={terms} termsLoading={termsLoading} />
+      )}
 
       {/* Modals */}
       <CourseModal
