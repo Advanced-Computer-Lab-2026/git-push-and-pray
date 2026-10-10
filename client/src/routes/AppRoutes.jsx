@@ -1,8 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import { NotFound, page } from '../pages/PageCatalog';
+import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
+import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
+import AddAdvisor from '../pages/AddAdvisor';
+import ViewAdvisorFailedUnattendedCourses from '../pages/view_advisor_failed_unattended_courses';
 
 export default function AppRoutes() {
   const Login = page('Login'); const Dashboard = page('Dashboard'); const Notifications = page('Notifications'); const Students = page('Students'); const Catalogue = page('Catalogue'); const Schedules = page('Schedules'); const Advising = page('Advising'); const Requests = page('Requests'); const Finance = page('Finance'); const Graduation = page('Graduation'); const Settings = page('Settings');

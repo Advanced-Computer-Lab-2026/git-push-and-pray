@@ -1,8 +1,13 @@
 import { Router } from 'express';
+import advisorRouter from './advisors.js';
+import studentSchedulingPreferencesRouter from './studentSchedulingPreferences.js';
 import { createResourceRouter } from './createResourceRouter.js';
 import authRouter from './auth.routes.js';
 import usersRouter from './users.routes.js';
 import notificationsRouter from './notifications.routes.js';
+import termRoutes from './termRoutes.js';
+import courseRoutes from './courseRoutes.js';
+import viewAdvisorFailedUnattendedCoursesRouter from './view_advisor_failed_unattended_courses_router.js';
 
 const router = Router();
 
@@ -23,22 +28,14 @@ const resources = [
   'advisors',
   'terms',
   'courses',
-  'offerings',
-  'schedule-templates',
-  'schedules',
-  'swaps',
-  'slot-change-requests',
-  'advising',
   'mandatory-course-removals',
   'extra-hours-requests',
-  'financial-records',
-  'graduation-plans',
-  'exit-exam-requests',
-  'notifications',
-  'activity-history',
-  'calendar-integrations',
 ];
-
-resources.forEach((resource) => router.use(`/${resource}`, createResourceRouter(resource)));
+resources.forEach((resource) => {
+  router.use(`/${resource}`, createResourceRouter(resource));
+});
 
 export default router;
+
+
+

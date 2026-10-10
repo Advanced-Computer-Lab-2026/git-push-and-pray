@@ -54,3 +54,14 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 };
 
 export default mongoose.model('User', userSchema);
+    fullName: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    role: { type: String, enum: Object.values(ROLES), required: true },
+    accountStatus: { type: String, enum: ['active', 'inactive'], default: 'active' },
+    advisingStatus: { type: String, enum: ['active', 'removed'], default: 'active' },
+    removedAt: { type: Date, default: null },
+    removedBy: { type: mongoose.Schema.Types.Mixed, default: null },
+  },
+  { timestamps: true, collection: 'users' }
+);
+export default mongoose.model('User', userSchema, 'users');
