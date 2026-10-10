@@ -10,7 +10,11 @@ const slotSchema = new mongoose.Schema(
       trim: true,
       alias: 'type',
     },
-    groupNumber: { type: String, required: true, trim: true },
+    groupNumber: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     day: {
       type: String,
       required: true,

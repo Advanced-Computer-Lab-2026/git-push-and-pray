@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { courseService } from '../services/courseService';
 import { termService } from '../services/termService';
 import CourseFilters from '../components/courses/CourseFilters';
@@ -7,9 +8,11 @@ import CourseModal from '../components/courses/CourseModal';
 import CourseDetailModal from '../components/courses/CourseDetailModal';
 import TermList from '../components/terms/TermList';
 import TermModal from '../components/terms/TermModal';
-import OfferingManagement from '../components/offerings/OfferingManagement';
+import OfferingBrowser from '../components/offerings/OfferingBrowser';
 
 export default function CataloguePage() {
+  const { user } = useAuth();
+  const canManageCourses = ['administrator', 'coordinator'].includes(user?.role);
   const [activeTab, setActiveTab] = useState('courses'); // 'courses' | 'terms' | 'offerings'
 
   // Courses state
@@ -192,7 +195,7 @@ export default function CataloguePage() {
           className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
           onClick={() => setActiveTab('offerings')}
         >
-          📅 Course Offerings
+          📋 Course Offerings (Req 23)
         </button>
       </div>
 
@@ -228,9 +231,9 @@ export default function CataloguePage() {
               courses={courses}
               totalCount={allCourses.length || courses.length}
               onViewDetails={handleViewCourseDetails}
-              onEdit={handleOpenEditCourse}
-              onDelete={handleDeleteCourse}
-              onAddNew={handleOpenAddCourse}
+              onEdit={canManageCourses ? handleOpenEditCourse : undefined}
+              onDelete={canManageCourses ? handleDeleteCourse : undefined}
+              onAddNew={canManageCourses ? handleOpenAddCourse : undefined}
             />
           )}
         </div>
@@ -285,7 +288,7 @@ export default function CataloguePage() {
         isOpen={Boolean(selectedCourseForDetail)}
         onClose={() => setSelectedCourseForDetail(null)}
         course={selectedCourseForDetail}
-        onEdit={handleOpenEditCourse}
+        onEdit={canManageCourses ? handleOpenEditCourse : undefined}
       />
 
       <TermModal

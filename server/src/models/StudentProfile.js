@@ -55,6 +55,18 @@ const studentProfileSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    faculty: {
+      type: String,
+      trim: true,
+    },
+    advisingReason: {
+      type: String,
+      trim: true,
+    },
+    pendingRequestTypes: {
+      type: [String],
+      default: [],
+    },
     currentSemester: {
       type: Number,
       required: true,
@@ -78,7 +90,16 @@ const studentProfileSchema = new mongoose.Schema(
     advisorHistory: [advisorHistorySchema],
     scheduleStatus: {
       type: String,
-      enum: ['Draft', 'Pending Advisor Review', 'Approved', 'Registered'],
+      enum: [
+        'Draft',
+        'Pending Advisor Review',
+        'Approved',
+        'Registered',
+        'Not Started',
+        'Ready for Student Review',
+        'Processed',
+        'Reopened',
+      ],
       default: 'Draft',
     },
     workflowStatus: {
@@ -181,6 +202,8 @@ export async function syncAllStudentSearchProfiles() {
   const profiles = await StudentProfile.find({})
     .select(searchableFields.join(' '))
     .lean();
+  const profileIds = profiles.map(({ _id }) => _id);
+  await StudentSearchProfile.deleteMany({ _id: { $nin: profileIds } });
   await syncStudentSearchProfiles(profiles);
 }
 

@@ -5,11 +5,6 @@ const administratorRequestConfig = import.meta.env.DEV
   : {};
 
 export const offeringService = {
-  async getFormOptions() {
-    const response = await apiClient.get('/offerings/form-options', administratorRequestConfig);
-    return response.data.data;
-  },
-
   async getOfferings(params = {}) {
     const response = await apiClient.get('/offerings', {
       ...administratorRequestConfig,

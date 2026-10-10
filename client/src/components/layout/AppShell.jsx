@@ -7,16 +7,8 @@ import './AppShell.css';
 export default function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const role = user?.role?.toLowerCase();
 
-  /**
-   * Requirement 3: User Logout Action
-   * 
-   * Educational note:
-   * Calling logout purges client-side authorization headers, resets memory state,
-   * clears storage tokens, and replaces the window history state with '/login'.
-   * Replacing the history state guarantees that hitting the browser back button
-   * will not revisit cached protected views.
-   */
   const handleLogout = async () => {
     await logout();
     navigate('/login', { replace: true });
@@ -33,39 +25,53 @@ export default function AppShell() {
             <span className="brand-badge">Sprint 1</span>
           </div>
 
-          <nav className="app-nav">
+          <nav className="app-nav" aria-label="Main navigation">
             <Link to="/dashboard" className="nav-link">Dashboard</Link>
             <Link to="/notifications" className="nav-link">Notifications</Link>
             <Link to="/students" className="nav-link">Students</Link>
             <Link to="/schedules" className="nav-link">Schedules</Link>
             <Link to="/catalogue" className="nav-link">Catalogue</Link>
             <Link to="/requests" className="nav-link">Requests</Link>
+            <Link to="/finance" className="nav-link">Finance</Link>
+            <Link to="/graduation" className="nav-link">Graduation</Link>
+            {role === 'advisor' && (
+              <>
+                <Link to="/advisor/students" className="nav-link">Advisees</Link>
+                <Link to="/advising" className="nav-link">Advising</Link>
+                <Link to="/advisors/courses" className="nav-link">Mandatory Courses</Link>
+              </>
+            )}
+            {role === 'administrator' && (
+              <Link to="/admin/courses/import" className="nav-link">Import Courses</Link>
+            )}
+            {role === 'coordinator' && (
+              <>
+                <Link to="/advising" className="nav-link">Advising</Link>
+                <Link to="/advisors" className="nav-link">Advisor Management</Link>
+                <Link to="/advisors/courses" className="nav-link">Mandatory Courses</Link>
+              </>
+            )}
+            {role === 'advising-student' && (
+              <Link to="/advisors/wallet" className="nav-link">My Wallet</Link>
+            )}
             <Link to="/settings" className="nav-link">Profile & Settings</Link>
           </nav>
 
           <div className="user-profile-controls">
-            {/* One provider shares updates between the inbox and the header badge. */}
             <NotificationBell />
-
             {user && (
-              <Link
-                to="/settings"
-                className="user-badge-info"
-                style={{ textDecoration: 'none', cursor: 'pointer' }}
-                title="Click to view full profile details"
-              >
+              <Link to="/settings" className="user-badge-info" title="View profile details">
                 <span className="user-name-text">{user.fullName || user.email}</span>
                 <span className="user-role-tag">{user.role?.replace('-', ' ')}</span>
               </Link>
             )}
-
             <button
               type="button"
               className="logout-action-btn"
               onClick={handleLogout}
               title="Log out and terminate active session"
             >
-              <span>⎋</span>
+              <span aria-hidden="true">⎋</span>
               <span>Sign Out</span>
             </button>
           </div>
