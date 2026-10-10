@@ -1,10 +1,12 @@
 import { Router } from 'express';
+import { createResourceRouter } from './createResourceRouter.js';
+import offeringRoutes from './offeringRoutes.js';
 import authRouter from './auth.routes.js';
 import usersRouter from './users.routes.js';
 import notificationsRouter from './notifications.routes.js';
+import offeringRoutes from './offeringRoutes.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
-import offeringRoutes from './offeringRoutes.js';
 import advisorRouter from './advisors.js';
 import advisorStudentRouter from './advisorRoutes.js';
 import adminCourseRouter from './adminCourseRoutes.js';
@@ -12,10 +14,9 @@ import studentsRouter from './students.js';
 import studentSchedulingPreferencesRouter from './studentSchedulingPreferences.js';
 import viewAdvisorScheduleRouter from './view_advisor_schedule_router.js';
 import viewAdvisorFailedUnattendedCoursesRouter from './view_advisor_failed_unattended_courses_router.js';
+import academicRecordsRoutes from './academicRecordsRoutes.js';   
+
 import viewAdvisorWalletBalTransRouter from './view_advisor_wallet_bal_trans.js';
-import { getStudentById } from '../controllers/studentController.js';
-import { requireAuth } from '../middleware/authMiddleware.js';
-import { createResourceRouter } from './createResourceRouter.js';
 
 const router = Router();
 
@@ -24,6 +25,7 @@ router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
+
 router.use('/offerings', offeringRoutes);
 router.use('/students', studentsRouter);
 router.use('/student-scheduling-preferences', studentSchedulingPreferencesRouter);
@@ -36,11 +38,6 @@ router.use('/view_advisor_failed_unattended_courses', viewAdvisorFailedUnattende
 router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
 router.use('/view_advisor_wallet_bal_trans', viewAdvisorWalletBalTransRouter);
 
-router.get('/users/profile', requireAuth, (req, res, next) => {
-  req.params.id = 'profile';
-  return getStudentById(req, res, next);
-});
-
 const placeholders = [
   'schedule-templates',
   'schedules',
@@ -52,5 +49,7 @@ const placeholders = [
 placeholders.forEach((resource) => {
   router.use(`/${resource}`, createResourceRouter(resource));
 });
+
+router.use(academicRecordsRoutes);
 
 export default router;
