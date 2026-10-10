@@ -1,7 +1,6 @@
 import { Router } from 'express';
-import authRouter from './auth.routes.js';
-import usersRouter from './users.routes.js';
-import notificationsRouter from './notifications.routes.js';
+import { createResourceRouter } from './createResourceRouter.js';
+import offeringRoutes from './offeringRoutes.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
 import offeringRoutes from './offeringRoutes.js';
@@ -52,5 +51,7 @@ const placeholders = [
 placeholders.forEach((resource) => {
   router.use(`/${resource}`, createResourceRouter(resource));
 });
+
+router.use('/offerings', createResourceRouter('offerings'));
 
 export default router;

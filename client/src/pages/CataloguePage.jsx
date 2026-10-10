@@ -8,7 +8,7 @@ import CourseModal from '../components/courses/CourseModal';
 import CourseDetailModal from '../components/courses/CourseDetailModal';
 import TermList from '../components/terms/TermList';
 import TermModal from '../components/terms/TermModal';
-import OfferingManagement from '../components/offerings/OfferingManagement';
+import OfferingBrowser from '../components/offerings/OfferingBrowser';
 
 export default function CataloguePage() {
   const { user } = useAuth();
@@ -168,7 +168,7 @@ export default function CataloguePage() {
         <div className="page-title-group">
           <h1>Curriculum & Terms Management</h1>
           <p className="page-subtitle">
-            Administer course catalogue (Req 18-21) and academic term dates & advising deadlines (Req 16-17).
+            Manage the course catalogue, academic terms, and course offerings for each term.
           </p>
         </div>
       </div>
@@ -194,7 +194,7 @@ export default function CataloguePage() {
           className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
           onClick={() => setActiveTab('offerings')}
         >
-          📅 Course Offerings
+          📋 Course Offerings (Req 23)
         </button>
       </div>
 
@@ -254,14 +254,7 @@ export default function CataloguePage() {
         </div>
       )}
 
-      {/* Tab 3: Course Offerings */}
-      {activeTab === 'offerings' && (
-        <OfferingManagement
-          terms={terms}
-          termsLoading={termsLoading}
-          onGoToTerms={() => setActiveTab('terms')}
-        />
-      )}
+      {activeTab === 'offerings' && <OfferingBrowser />}
 
       {/* Modals */}
       <CourseModal
