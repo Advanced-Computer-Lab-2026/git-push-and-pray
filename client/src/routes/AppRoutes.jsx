@@ -5,7 +5,6 @@ import { NotFound, page } from '../pages/PageCatalog';
 import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
-import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
 import AddAdvisor from '../pages/AddAdvisor';
 import ViewAdvisorFailedUnattendedCourses from '../pages/view_advisor_failed_unattended_courses';
 import AcademicHistory from '../pages/AcademicHistory';
@@ -14,7 +13,6 @@ export default function AppRoutes() {
   const Login = page('Login');
   const Dashboard = page('Dashboard');
   const Students = page('Students');
-  const Catalogue = page('Catalogue');
   const Schedules = page('Schedules');
   const Advising = page('Advising');
   const Requests = page('Requests');
@@ -30,20 +28,23 @@ export default function AppRoutes() {
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
 
-          {/* Req 54, 55, 56: staff and advising students. Not limited by RoleRoute, so students can open it too. */}
+          {/* Req 54, 55, 56: any logged-in user; the API decides what each may see */}
           <Route path="/academic-history" element={<AcademicHistory />} />
           <Route path="/academic-history/:studentId" element={<AcademicHistory />} />
 
           <Route element={<RoleRoute />}>
             <Route path="/students/*" element={<Students />} />
             <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
-            <Route path="/catalogue/*" element={<Catalogue />} />
+            <Route path="/catalogue/*" element={<CataloguePage />} />
             <Route path="/schedules/*" element={<Schedules />} />
             <Route path="/advising/*" element={<Advising />} />
             <Route path="/requests/*" element={<Requests />} />
             <Route path="/finance/*" element={<Finance />} />
             <Route path="/graduation/*" element={<Graduation />} />
             <Route path="/settings/*" element={<Settings />} />
+            <Route path="/advisors" element={<AddAdvisor />} />
+            <Route path="/advisors/add" element={<AddAdvisor />} />
+            <Route path="/add-advisor" element={<AddAdvisor />} />
           </Route>
         </Route>
       </Route>
