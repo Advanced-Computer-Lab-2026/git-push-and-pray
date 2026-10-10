@@ -14,6 +14,8 @@ import AddAdvisor from '../pages/AddAdvisor';
 import RemoveAdvisor from '../pages/RemoveAdvisor';
 import AssignAdvisor from '../pages/AssignAdvisor';
 import ViewAdvisorFailedUnattendedCourses from '../pages/view_advisor_failed_unattended_courses';
+import AcademicHistory from '../pages/AcademicHistory';
+
 import ViewAdvisorWalletBalTrans from '../pages/view_advisor_wallet_bal_trans';
 import AdvisingPreferencesPage from '../pages/view_advisor_schedule_page';
 import ProtectedRoute from './ProtectedRoute';
@@ -24,6 +26,11 @@ const Placeholder = (title, description) => () => (
   <PlaceholderPage title={title} description={description} />
 );
 
+
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      
 const Schedules = Placeholder('Schedules', 'Weekly schedules, registered courses, standard groups, and exports.');
 const Requests = Placeholder('Requests', 'Swaps, slot changes, mandatory-course removals, and extra-hours requests.');
 const Finance = Placeholder('Finance', 'Tuition fee schedules, payment records, and financial standing.');
@@ -42,6 +49,19 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route element={<RoleRoute />}>
+            <Route path="/catalogue/*" element={<CataloguePage />} />
+           
+            <Route path="/schedules/*" element={<Schedules />} />
+            <Route path="/requests/*" element={<Requests />} />
+            <Route path="/finance/*" element={<Finance />} />
+            <Route path="/academic-history" element={<AcademicHistory />} />
+            <Route path="/graduation/*" element={<Graduation />} />
+            <Route path="/settings/*" element={<Settings />} />
+            <Route path="/advisors" element={<AddAdvisor />} />
+            <Route path="/advisors/add" element={<AddAdvisor />} />
+            <Route path="/add-advisor" element={<AddAdvisor />} />
+           
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/catalogue/*" element={<CataloguePage />} />
           <Route path="/students/*" element={<StudentsPage />} />
