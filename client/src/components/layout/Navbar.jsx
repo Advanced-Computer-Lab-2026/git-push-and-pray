@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 
 export default function Navbar() {
+  const location = useLocation();
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('theme') || 'light';
   });
@@ -14,6 +15,12 @@ export default function Navbar() {
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
+
+  const isAdvisorsActive =
+    location.pathname === '/advisors' ||
+    location.pathname.startsWith('/advisors/') ||
+    location.pathname === '/add-advisor' ||
+    location.pathname === '/remove-advisor';
 
   return (
     <header className="app-header">
@@ -37,6 +44,9 @@ export default function Navbar() {
         </NavLink>
         <NavLink to="/advising" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
           Advising
+        </NavLink>
+        <NavLink to="/advisors" className={`nav-link ${isAdvisorsActive ? 'active' : ''}`}>
+          Advisors
         </NavLink>
       </nav>
 
