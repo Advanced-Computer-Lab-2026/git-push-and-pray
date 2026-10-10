@@ -50,10 +50,6 @@ router.get('/users/profile', requireAuth, (req, res, next) => {
   req.params.id = 'profile';
   return getStudentById(req, res, next);
 });
-router.get('/users/profile/me', requireAuth, (req, res, next) => {
-  req.params.id = 'profile';
-  return getStudentById(req, res, next);
-});
 
 // Skeleton placeholders for sections not yet implemented
 const placeholders = [

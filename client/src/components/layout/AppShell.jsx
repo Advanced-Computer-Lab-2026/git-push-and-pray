@@ -40,6 +40,20 @@ export default function AppShell() {
             <Link to="/schedules" className="nav-link">Schedules</Link>
             <Link to="/catalogue" className="nav-link">Catalogue</Link>
             <Link to="/requests" className="nav-link">Requests</Link>
+            <Link to="/finance" className="nav-link">Finance</Link>
+            <Link to="/graduation" className="nav-link">Graduation</Link>
+            {(user?.role === 'advisor' || user?.role === 'coordinator') && (
+              <>
+                <Link to="/advising" className="nav-link">Advising</Link>
+                <Link to="/advisors/courses" className="nav-link">Mandatory Courses</Link>
+              </>
+            )}
+            {user?.role === 'coordinator' && (
+              <Link to="/advisors" className="nav-link">Advisor Management</Link>
+            )}
+            {user?.role === 'advising-student' && (
+              <Link to="/advisors/wallet" className="nav-link">My Wallet</Link>
+            )}
             <Link to="/settings" className="nav-link">Profile & Settings</Link>
           </nav>
 
