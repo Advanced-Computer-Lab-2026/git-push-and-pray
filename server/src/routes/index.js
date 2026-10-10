@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import advisorRouter from './advisors.js';
+import studentSchedulingPreferencesRouter from './studentSchedulingPreferences.js';
 import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
@@ -10,6 +11,7 @@ const router = Router();
 // Fully implemented Curriculum Management routes (Req 16.0 - 21.0)
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
+router.use('/advising', advisingRoutes);
 router.use('/advisors', advisorRouter);
 router.use('/students', viewAdvisorFailedUnattendedCoursesRouter);
 
@@ -17,13 +19,11 @@ router.use('/students', viewAdvisorFailedUnattendedCoursesRouter);
 const remainingResources = [
   'auth',
   'users',
-  'students',
   'offerings',
   'schedule-templates',
   'schedules',
   'swaps',
   'slot-change-requests',
-  'advising',
   'mandatory-course-removals',
   'extra-hours-requests',
   'financial-records',

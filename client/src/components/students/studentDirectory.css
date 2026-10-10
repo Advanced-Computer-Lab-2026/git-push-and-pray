@@ -1,0 +1,149 @@
+.student-search-label {
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.student-directory-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.student-directory-filter .filter-select {
+  min-width: 140px;
+  max-width: 230px;
+}
+
+.student-directory-name {
+  color: var(--primary-dark);
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.student-directory-name:hover {
+  color: var(--primary);
+}
+
+.student-details-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.student-details-item {
+  min-width: 0;
+}
+
+.student-details-item dt {
+  margin-bottom: 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.student-details-item dd {
+  overflow-wrap: anywhere;
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+.student-account-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.student-account-status-active {
+  background: var(--badge-active-bg);
+  color: var(--badge-active-text);
+}
+
+.student-account-status-inactive {
+  background: var(--badge-upcoming-bg);
+  color: var(--badge-upcoming-text);
+}
+
+.student-account-status-unknown {
+  background: var(--bg-surface-elevated);
+  color: var(--text-muted);
+}
+
+.student-account-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.student-account-actions [role='alert'] {
+  color: #d32f2f;
+}
+
+.student-directory-table-wrap {
+  overflow-x: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.student-directory-table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.student-directory-table th,
+.student-directory-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.student-directory-table th {
+  color: var(--text-primary);
+  background: var(--bg-surface-elevated);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.student-directory-table td {
+  color: var(--text-body);
+  font-size: 0.9rem;
+}
+
+.student-directory-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.student-directory-caption {
+  padding: 0.75rem 1rem;
+  color: var(--text-muted);
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.student-directory-empty,
+.student-directory-message {
+  padding: 1rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .student-search-label {
+    width: 100%;
+  }
+}
