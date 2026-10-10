@@ -1,0 +1,268 @@
+/* Modern GUC Schedule Management System - Login Theme Styles */
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #080616;
+  background-image: 
+    radial-gradient(circle at 15% 20%, rgba(47, 47, 228, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(22, 46, 147, 0.28) 0%, transparent 50%);
+  padding: 24px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: #E3F2FD;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 480px;
+  background: rgba(26, 25, 83, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(22, 46, 147, 0.8);
+  border-radius: 16px;
+  padding: 40px 36px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(47, 47, 228, 0.15);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.login-card:hover {
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 32px rgba(47, 47, 228, 0.25);
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #90CAF9;
+  background: rgba(33, 150, 243, 0.15);
+  border: 1px solid rgba(144, 202, 249, 0.3);
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+
+.login-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.5px;
+}
+
+.login-subtitle {
+  font-size: 14px;
+  color: #90CAF9;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.login-alert {
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.login-alert-error {
+  background: rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.login-alert-success {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #E3F2FD;
+}
+
+.domain-pill {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.domain-pill-student {
+  background: rgba(33, 150, 243, 0.2);
+  color: #90CAF9;
+  border: 1px solid rgba(33, 150, 243, 0.4);
+}
+
+.domain-pill-staff {
+  background: rgba(47, 47, 228, 0.25);
+  color: #c7d2fe;
+  border: 1px solid rgba(47, 47, 228, 0.6);
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(8, 6, 22, 0.65);
+  border: 1px solid rgba(22, 46, 147, 0.9);
+  border-radius: 10px;
+  color: #FFFFFF;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  border-color: #2F2FE4;
+  background: rgba(8, 6, 22, 0.9);
+  box-shadow: 0 0 0 3px rgba(47, 47, 228, 0.25);
+}
+
+.form-input::placeholder {
+  color: #627080;
+}
+
+.toggle-pwd-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: #90CAF9;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px;
+}
+
+.toggle-pwd-btn:hover {
+  color: #FFFFFF;
+}
+
+.forgot-link-btn {
+  background: transparent;
+  border: none;
+  color: #2196F3;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  transition: color 0.15s ease;
+}
+
+.forgot-link-btn:hover {
+  color: #90CAF9;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 13px;
+  margin-top: 6px;
+  background: #2F2FE4;
+  border: none;
+  border-radius: 10px;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: #162E93;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(47, 47, 228, 0.4);
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Quick Fill Demo Accounts Section */
+.demo-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(22, 46, 147, 0.4);
+}
+
+.demo-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #90CAF9;
+  margin: 0 0 10px 0;
+  text-align: center;
+}
+
+.demo-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.demo-pill-btn {
+  background: rgba(22, 46, 147, 0.35);
+  border: 1px solid rgba(47, 47, 228, 0.4);
+  color: #E3F2FD;
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.demo-pill-btn:hover {
+  background: rgba(47, 47, 228, 0.4);
+  border-color: #2F2FE4;
+  transform: scale(1.02);
+}
+
+.demo-pill-btn.inactive {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
