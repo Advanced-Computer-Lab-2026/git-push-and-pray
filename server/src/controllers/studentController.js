@@ -3,7 +3,6 @@ import { ROLES } from '../constants/roles.js';
 import StudentProfile, {
   StudentSearchProfile,
   syncStudentSearchProfiles,
-  syncAllStudentSearchProfiles,
 } from '../models/StudentProfile.js';
 import User from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
@@ -481,4 +480,3 @@ export async function getStudentById(req, res, next) {
     return next(error);
   }
 }
-

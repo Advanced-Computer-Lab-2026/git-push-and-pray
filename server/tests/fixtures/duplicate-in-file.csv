@@ -1,0 +1,3 @@
+courseCode,name,creditHours,courseType,faculty,recommendedSemester,offeringSeason,prerequisites
+CSEN 801,First Duplicate,3,core,CS,1,Winter,
+CSEN 801,Second Duplicate,4,core,CS,2,Spring,
