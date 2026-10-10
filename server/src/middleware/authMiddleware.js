@@ -15,3 +15,6 @@ export function requireAuth(req, res, next) {
 
   return next();
 }
+
+// Alias used by some route/controller files
+export const authenticate = requireAuth;
