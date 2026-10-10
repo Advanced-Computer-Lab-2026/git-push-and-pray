@@ -1,15 +1,12 @@
 import mongoose from 'mongoose';
 import User from '../models/User.js';
-import StudentProfile from '../models/StudentProfile.js';
+import StudentProfile, { syncStudentSearchProfiles } from '../models/StudentProfile.js';
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
-
-const GUC_EMAIL = /^[a-z0-9._+-]+@(?:[a-z0-9-]+\.)*guc\.edu\.eg$/i;
+import { escapeRegex, GUC_EMAIL } from '../utils/validation.js';
 
 const normalizeEmail = (value) => String(value || '').trim().toLowerCase();
-
-const escapeRegex = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const requireGucEmail = (email) => {
   if (!GUC_EMAIL.test(email)) {
@@ -136,8 +133,13 @@ export async function removeAdvisor(req, res, next) {
     // Decision: Do not block removal, and do not delete student schedules or requests.
     // Clear their current advisor (set to null) while preserving an advisor-history record
     // on StudentProfile so Requirement 14 can audit past advising relationships.
+    const assignedProfiles = await StudentProfile.find({ advisor: user._id })
+      .select('_id')
+      .lean();
+    const assignedProfileIds = assignedProfiles.map(({ _id }) => _id);
+
     await StudentProfile.updateMany(
-      { advisor: user._id },
+      { _id: { $in: assignedProfileIds } },
       {
         $push: {
           advisorHistory: {
@@ -151,6 +153,8 @@ export async function removeAdvisor(req, res, next) {
         },
       }
     );
+    const updatedProfiles = await StudentProfile.find({ _id: { $in: assignedProfileIds } }).lean();
+    await syncStudentSearchProfiles(updatedProfiles);
 
     // TODO(Req 13): send removed email
 

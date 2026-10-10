@@ -1,27 +1,33 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
-import { NotFound, page } from '../pages/PageCatalog';
-import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
-import RoleRoute from './RoleRoute';
+import PlaceholderPage from '../components/common/PlaceholderPage';
+
+// Auth & Profile
+import LoginPage from '../pages/LoginPage';
+import ProfilePage from '../pages/ProfilePage';
+
+// Notifications
+import NotificationsPage from '../pages/NotificationsPage';
+
+// Curriculum Management (Req 16–21)
+import CataloguePage from '../pages/CataloguePage';
+
+// Students
+import StudentsPage from '../pages/StudentsPage';
+
+// Advisor management pages
 import AddAdvisor from '../pages/AddAdvisor';
 import RemoveAdvisor from '../pages/RemoveAdvisor';
-import AssignAdvisor from '../pages/AssignAdvisor';
 
 export default function AppRoutes() {
-  const Login = page('Login');
-  const Dashboard = page('Dashboard');
-  const Students = page('Students');
-  const Schedules = page('Schedules');
-  const Advising = page('Advising');
-  const Requests = page('Requests');
-  const Finance = page('Finance');
-  const Graduation = page('Graduation');
-  const Settings = page('Settings');
-
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
+      {/* Public */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/" element={<Navigate to="/notifications" replace />} />
+
+      {/* Protected — all wrapped in AppShell */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
@@ -40,11 +46,10 @@ export default function AppRoutes() {
             <Route path="/add-advisor" element={<AddAdvisor />} />
             <Route path="/advisors/remove" element={<RemoveAdvisor />} />
             <Route path="/remove-advisor" element={<RemoveAdvisor />} />
-            <Route path="/advisors/assign" element={<AssignAdvisor />} />
-            <Route path="/assign-advisor" element={<AssignAdvisor />} />
           </Route>
         </Route>
       </Route>
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

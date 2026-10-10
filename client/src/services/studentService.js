@@ -1,16 +1,33 @@
 import { apiClient } from './apiClient';
 
 /**
- * Fetch all students with optional filters (role, search, assigned).
- * @param {Object} params
+ * Fetch all students with optional filters or query string.
+ * Supports both criteria object { search, filters } and raw params.
+ * @param {Object|string} criteria
  * @returns {Promise<Object>}
  */
-export async function listStudents(params = {}) {
+export async function getStudents(criteria = {}) {
+  let params;
+  if (typeof criteria === 'string') {
+    params = { search: criteria.trim() };
+  } else if (criteria && (criteria.filters !== undefined || criteria.search !== undefined)) {
+    const { search = '', filters = {} } = criteria;
+    const { advisor, assignedAdvisor, ...otherFilters } = filters;
+    params = Object.fromEntries(
+      Object.entries({
+        search: String(search || '').trim(),
+        ...otherFilters,
+        assignedAdvisor: advisor ?? assignedAdvisor,
+      }).filter(([, value]) => value !== undefined && value !== null && value !== ''),
+    );
+  } else {
+    params = criteria || {};
+  }
   const { data } = await apiClient.get('/students', { params });
   return data;
 }
 
-export const getStudents = listStudents;
+export const listStudents = getStudents;
 
 /**
  * Fetch single student by profile ID or student ID.
@@ -18,7 +35,7 @@ export const getStudents = listStudents;
  * @returns {Promise<Object>}
  */
 export async function getStudentById(id) {
-  const { data } = await apiClient.get(`/students/${id}`);
+  const { data } = await apiClient.get(`/students/${encodeURIComponent(id)}`);
   return data;
 }
 
@@ -38,8 +55,21 @@ export async function assignAdvisor(studentId, advisorIdentifier) {
     payload = { advisorId: String(advisorIdentifier).trim() };
   }
 
-  const { data } = await apiClient.put(`/students/${studentId}/advisor`, payload);
+  const { data } = await apiClient.put(`/students/${encodeURIComponent(studentId)}/advisor`, payload);
   return data;
 }
 
 export const reassignAdvisor = assignAdvisor;
+
+/**
+ * Update account status for a student.
+ * @param {string} studentId
+ * @param {string} accountStatus
+ * @returns {Promise<Object>}
+ */
+export async function setStudentAccountStatus(studentId, accountStatus) {
+  const { data } = await apiClient.patch(`/students/${encodeURIComponent(studentId)}/account-status`, {
+    accountStatus,
+  });
+  return data.data;
+}
