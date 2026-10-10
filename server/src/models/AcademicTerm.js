@@ -10,7 +10,7 @@ const termSchema = new mongoose.Schema(
     season: {
       type: String,
       required: [true, 'Season is required'],
-      enum: ['Winter', 'Spring', 'Summer', 'Fall', 'Autumn'],
+      enum: ['Winter', 'Spring', 'Summer', 'First Makeup', 'Second Makeup'],
     },
     dates: {
       termStart: { type: Date, required: [true, 'Term start date is required'] },
