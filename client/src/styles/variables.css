@@ -1,4 +1,23 @@
 :root {
+  /* Baseline system colors */
+  --guc-blue: #073b6b;
+  --guc-gold: #e5a823;
+  --surface: #ffffff;
+  --canvas: #f4f7fb;
+  --text: #16202a;
+  --muted: #627080;
+
+  /* Required GUC Dark Palette */
+  --guc-dark-primary: #2F2FE4;
+  --guc-dark-navy: #162E93;
+  --guc-dark-surface: #1A1953;
+  --guc-dark-bg: #080616;
+
+  /* Required GUC Light/Cold Sky Palette */
+  --guc-sky-ice: #E3F2FD;
+  --guc-sky-light: #90CAF9;
+  --guc-sky-primary: #2196F3;
+  --guc-sky-deep: #0D47A1;
   /* Light Mode Palette (Default) */
   --bg-primary: #E3F2FD;
   --bg-surface: #ffffff;
