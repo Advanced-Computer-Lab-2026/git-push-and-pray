@@ -14,7 +14,7 @@ import User from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 
 const offeringPopulation = [
-  { path: 'course', select: 'code name creditHours courseType faculty major recommendedSemester' },
+  { path: 'course', select: 'code name creditHours courseType faculty major recommendedSemester offeringSeasons' },
   { path: 'term', select: 'academicYear season dates status' },
   { path: 'instructors', select: 'fullName email role' },
 ];
@@ -46,6 +46,45 @@ function slotsOverlap(first, second) {
   );
 }
 
+function addOfferingFilters(filter, query) {
+  for (const field of ['term', 'course']) {
+    if (query[field] !== undefined) {
+      validateId(query[field], field === 'term' ? 'Academic Term' : 'Course');
+      filter[field] = query[field];
+    }
+  }
+
+  if (query.published !== undefined) {
+    if (query.published !== 'true' && query.published !== 'false' &&
+      query.published !== true && query.published !== false) {
+      throw new AppError('Published filter must be true or false.', 400);
+    }
+    filter.published = query.published === true || query.published === 'true';
+  }
+}
+
+export const offeringService = {
+  async createCourseOffering(data) {
+    const {
+      course: courseId,
+      term: termId,
+      academicYear,
+      instructors = [],
+      eligibleGroups = [],
+      published = false,
+      slots = [],
+    } = data;
+
+    const [course, term] = await Promise.all([
+      Course.findById(courseId),
+      AcademicTerm.findById(termId),
+    ]);
+    if (!course) {
+      throw new AppError('Course not found in the catalogue.', 404);
+    }
+    if (!term) {
+      throw new AppError('Academic term not found.', 404);
+    }
 function hasSharedInstructor(firstInstructors, secondInstructors) {
   const assigned = new Set(firstInstructors.map((instructor) => instructor.toString()));
   return secondInstructors.some((instructor) => assigned.has(instructor.toString()));
@@ -186,6 +225,38 @@ async function assertNoTimetableConflicts(offeringId, termId, instructors, slots
   }
 }
 
+    const offering = await CourseOffering.create({
+      course: courseId,
+      term: termId,
+      academicYear: academicYear || term.academicYear,
+      instructors,
+      eligibleGroups,
+      published,
+      slots: slots.map((slot) => ({
+        componentType: slot.componentType,
+        groupNumber: slot.groupNumber.trim(),
+        day: slot.day,
+        startTime: slot.startTime,
+        endTime: slot.endTime,
+        location: slot.location.trim(),
+        capacity: Number(slot.capacity),
+        assignedStudentsCount: Number(slot.assignedStudentsCount ?? 0),
+      })),
+    });
+
+    return offering.populate(offeringPopulation);
+  },
+
+  async getFormOptions() {
+    const [courses, terms, instructors] = await Promise.all([
+      Course.find()
+        .select('code name creditHours courseType faculty major recommendedSemester offeringSeasons')
+        .sort({ code: 1 }),
+      AcademicTerm.find()
+        .select('academicYear season dates status')
+        .sort({ 'dates.termStart': -1 }),
+      User.find().select('fullName email role').sort({ fullName: 1 }),
+    ]);
 async function validateOfferingReferences(offering, updates) {
   if (updates.course !== undefined) {
     const courseExists = await Course.exists({ _id: updates.course });
@@ -211,6 +282,14 @@ async function validateOfferingReferences(offering, updates) {
 export const offeringService = {
   async getCourseOfferings(query = {}) {
     const filter = {};
+    addOfferingFilters(filter, query);
+
+    return CourseOffering.find(filter).populate(offeringPopulation).sort({ createdAt: -1 });
+  },
+
+  async getPublishedCourseOfferings(query = {}) {
+    const filter = { published: true };
+    if (query.term !== undefined) {
 
     if (query.term !== undefined) {
       if (!mongoose.Types.ObjectId.isValid(query.term)) {
@@ -218,6 +297,10 @@ export const offeringService = {
       }
       validateId(query.term, 'Academic Term');
       filter.term = query.term;
+    }
+    if (query.course !== undefined) {
+      validateId(query.course, 'Course');
+      filter.course = query.course;
     }
 
     return CourseOffering.find(filter).populate(offeringPopulation).sort({ createdAt: -1 });
