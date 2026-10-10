@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
         setToken(null);
         setUser(null);
       }
-    } catch (err) {
+    } catch {
       // Invalidate invalid/expired session tokens automatically
       localStorage.removeItem('token');
       setToken(null);

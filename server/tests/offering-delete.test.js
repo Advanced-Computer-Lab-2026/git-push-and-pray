@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
+import { connectDatabase } from '../src/config/database.js';
 import AcademicTerm from '../src/models/AcademicTerm.js';
 import Course from '../src/models/Course.js';
 import CourseOffering from '../src/models/CourseOffering.js';
@@ -24,7 +25,7 @@ describe(
 
     before(async () => {
       if (mongoose.connection.readyState === 0) {
-        await mongoose.connect(env.mongoUri);
+        await connectDatabase();
       }
     });
 

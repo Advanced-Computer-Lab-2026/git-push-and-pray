@@ -21,16 +21,18 @@ export default function CourseDetailModal({ isOpen, onClose, course, onEdit }) {
           <button type="button" className="btn-secondary" onClick={onClose}>
             Close
           </button>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => {
-              onClose();
-              onEdit(course);
-            }}
-          >
-            Edit Course (Req 20.0)
-          </button>
+          {onEdit && (
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => {
+                onClose();
+                onEdit(course);
+              }}
+            >
+              Edit Course (Req 20.0)
+            </button>
+          )}
         </>
       }
     >

@@ -76,24 +76,30 @@ export default function CourseCard({ course, onViewDetails, onEdit, onDelete }) 
           Details
         </button>
 
-        <div style={{ display: 'flex', gap: '0.4rem' }}>
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={() => onEdit(course)}
-            title="Edit Course (Req 20.0)"
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            className="btn-danger btn-sm"
-            onClick={() => onDelete(course._id, course.code)}
-            title="Delete Course (Req 21.0)"
-          >
-            Delete
-          </button>
-        </div>
+        {(onEdit || onDelete) && (
+          <div style={{ display: 'flex', gap: '0.4rem' }}>
+            {onEdit && (
+              <button
+                type="button"
+                className="btn-secondary btn-sm"
+                onClick={() => onEdit(course)}
+                title="Edit Course (Req 20.0)"
+              >
+                Edit
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                className="btn-danger btn-sm"
+                onClick={() => onDelete(course._id, course.code)}
+                title="Delete Course (Req 21.0)"
+              >
+                Delete
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
