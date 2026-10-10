@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { createResourceRouter } from './createResourceRouter.js';
+import offeringRoutes from './offeringRoutes.js';
 import authRouter from './auth.routes.js';
 import usersRouter from './users.routes.js';
 import notificationsRouter from './notifications.routes.js';
