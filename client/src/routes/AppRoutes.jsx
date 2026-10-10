@@ -1,11 +1,23 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
-import { NotFound, page } from '../pages/PageCatalog';
-import CataloguePage from '../pages/CataloguePage';
 import ProtectedRoute from './ProtectedRoute';
-import RoleRoute from './RoleRoute';
+import PlaceholderPage from '../components/common/PlaceholderPage';
+
+// Auth & Profile
+import LoginPage from '../pages/LoginPage';
+import ProfilePage from '../pages/ProfilePage';
+
+// Notifications
+import NotificationsPage from '../pages/NotificationsPage';
+
+// Curriculum Management (Req 16–21)
+import CataloguePage from '../pages/CataloguePage';
+
+// Students
+import StudentsPage from '../pages/StudentsPage';
+
+// Advisor management pages
 import AddAdvisor from '../pages/AddAdvisor';
-import StudentDirectory from '../components/students/StudentDirectory';
 import RemoveAdvisor from '../pages/RemoveAdvisor';
 import AdvisingStudentDashboard from '../components/students/AdvisingStudentDashboard';
 
@@ -20,7 +32,11 @@ export default function AppRoutes() {
 
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
+      {/* Public */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/" element={<Navigate to="/notifications" replace />} />
+
+      {/* Protected — all wrapped in AppShell */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<AdvisingStudentDashboard />} />
@@ -28,7 +44,7 @@ export default function AppRoutes() {
           <Route element={<RoleRoute />}>
             <Route path="/" element={<CataloguePage />} />
             <Route path="/catalogue/*" element={<CataloguePage />} />
-            <Route path="/students/*" element={<StudentDirectory />} />
+            <Route path="/students/*" element={<Students />} />
             <Route path="/schedules/*" element={<Schedules />} />
             <Route path="/advising/*" element={<Advising />} />
             <Route path="/requests/*" element={<Requests />} />
@@ -43,6 +59,7 @@ export default function AppRoutes() {
           </Route>
         </Route>
       </Route>
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

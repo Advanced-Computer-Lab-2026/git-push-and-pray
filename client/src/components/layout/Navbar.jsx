@@ -20,7 +20,8 @@ export default function Navbar() {
     location.pathname === '/advisors' ||
     location.pathname.startsWith('/advisors/') ||
     location.pathname === '/add-advisor' ||
-    location.pathname === '/remove-advisor';
+    location.pathname === '/remove-advisor' ||
+    location.pathname === '/assign-advisor';
 
   return (
     <header className="app-header">
