@@ -150,12 +150,14 @@ export default function AdvisorStudentDetails() {
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Last Updated</label>
-              <div style={{ fontWeight: '500' }}>{new Date(student.lastUpdatedAt).toLocaleDateString('en-GB')}</div>
+              <div style={{ fontWeight: '500' }}>
+                {student.lastUpdatedAt ? new Date(student.lastUpdatedAt).toLocaleDateString('en-GB') : 'Not updated'}
+              </div>
             </div>
             <div style={{ gridColumn: 'span 2' }}>
               <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Pending Request Types</label>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '4px' }}>
-                {student.pendingRequestTypes.length > 0 ? (
+                {student.pendingRequestTypes?.length > 0 ? (
                   student.pendingRequestTypes.map((type, idx) => (
                     <span key={idx} style={{
                       backgroundColor: '#eee',

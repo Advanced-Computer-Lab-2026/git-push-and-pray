@@ -1,265 +1,204 @@
-import { AppError } from '../utils/AppError.js';
-import StudentProfile from '../models/StudentProfile.js';
 import mongoose from 'mongoose';
+import User from '../models/User.js';
+import StudentProfile, { syncStudentSearchProfiles } from '../models/StudentProfile.js';
+import { ROLES } from '../constants/roles.js';
+import { AppError } from '../utils/AppError.js';
+import { success } from '../utils/apiResponse.js';
+import { escapeRegex, GUC_EMAIL } from '../utils/validation.js';
 
-const FILTER_VOCABULARIES = {
-  major: ['CS', 'DMET'],
-  advisingReason: [
-    'probation',
-    'more than two failed courses in a season',
-    'unattended courses',
-    'undeclared CS or DMET major',
-    'transfer from another major/university'
-  ],
-  scheduleStatus: ['Not Started', 'Draft', 'Ready for Student Review', 'Processed', 'Reopened'],
-  pendingRequestType: ['Slot Change', 'Mandatory Course Removal', 'Extra Hours', 'Exit Exam', 'Graduation Plan']
-};
+const normalizeEmail = (value) => String(value || '').trim().toLowerCase();
 
-export const advisorController = {
-  async getAdvisingStudents(req, res, next) {
-    try {
-      let { page = 1, limit = 20, q, advisorId, major, advisingReason, scheduleStatus, pendingRequestType } = req.query;
-
-      // Coerce query params to strings to prevent NoSQL injection
-      page = Math.max(1, parseInt(String(page)));
-      limit = Math.min(100, Math.max(1, parseInt(String(limit))));
-      q = q ? String(q).trim() : undefined;
-      advisorId = advisorId ? String(advisorId).trim() : undefined;
-      major = major ? String(major).trim() : undefined;
-      advisingReason = advisingReason ? String(advisingReason).trim() : undefined;
-      scheduleStatus = scheduleStatus ? String(scheduleStatus).trim() : undefined;
-      pendingRequestType = pendingRequestType ? String(pendingRequestType).trim() : undefined;
-
-      // Validate filter vocabularies
-      if (major && !FILTER_VOCABULARIES.major.includes(major)) {
-        return next(new AppError(`Invalid major: ${major}. Allowed values: ${FILTER_VOCABULARIES.major.join(', ')}`, 400));
-      }
-      if (advisingReason && !FILTER_VOCABULARIES.advisingReason.includes(advisingReason)) {
-        return next(new AppError(`Invalid advising reason. Allowed values: ${FILTER_VOCABULARIES.advisingReason.join(', ')}`, 400));
-      }
-      if (scheduleStatus && !FILTER_VOCABULARIES.scheduleStatus.includes(scheduleStatus)) {
-        return next(new AppError(`Invalid schedule status. Allowed values: ${FILTER_VOCABULARIES.scheduleStatus.join(', ')}`, 400));
-      }
-      if (pendingRequestType && !FILTER_VOCABULARIES.pendingRequestType.includes(pendingRequestType)) {
-        return next(new AppError(`Invalid pending request type. Allowed values: ${FILTER_VOCABULARIES.pendingRequestType.join(', ')}`, 400));
-      }
-
-      const skip = (page - 1) * limit;
-
-      // Build match stage for StudentProfile fields
-      const match = {};
-      if (major) match.major = major;
-      if (advisingReason) match.advisingReason = advisingReason;
-      if (scheduleStatus) match.workflowStatus = scheduleStatus; // scheduleStatus maps to workflowStatus
-      if (pendingRequestType) match.pendingRequestTypes = { $all: [pendingRequestType] };
-
-      if (advisorId) {
-        if (advisorId === 'me') {
-          match.advisor = req.user.id;
-        } else {
-          if (!mongoose.Types.ObjectId.isValid(advisorId)) {
-            return next(new AppError('Invalid Advisor ID format', 400));
-          }
-          match.advisor = new mongoose.Types.ObjectId(advisorId);
-        }
-      }
-
-      const pipeline = [
-        { $match: match },
-        {
-          $lookup: {
-            from: 'users',
-            localField: 'user',
-            foreignField: '_id',
-            as: 'studentUser'
-          }
-        },
-        { $unwind: '$studentUser' }
-      ];
-
-      // Search logic (Req 51): Case-insensitive partial match across studentId, fullName and email
-      if (q) {
-        // Escape regex special characters
-        const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-        pipeline.push({
-          $match: {
-            $or: [
-              { studentId: { $regex: escapedQ, $options: 'i' } },
-              { 'studentUser.fullName': { $regex: escapedQ, $options: 'i' } },
-              { 'studentUser.email': { $regex: escapedQ, $options: 'i' } }
-            ]
-          }
-        });
-      }
-
-      // Join advisor details
-      pipeline.push(
-        {
-          $lookup: {
-            from: 'users',
-            localField: 'advisor',
-            foreignField: '_id',
-            as: 'advisorDetails'
-          }
-        },
-        { $unwind: { path: '$advisorDetails', preserveNullAndEmptyArrays: true } },
-        {
-          $sort: {
-            'studentUser.fullName': 1,
-            'studentId': 1
-          }
-        },
-        { $skip: skip },
-        { $limit: limit },
-        {
-          $project: {
-            studentId: 1,
-            fullName: '$studentUser.fullName',
-            email: '$studentUser.email',
-            major: 1,
-            currentSemester: 1,
-            advisor: {
-              id: '$advisorDetails._id',
-              fullName: '$advisorDetails.fullName',
-              email: '$advisorDetails.email'
-            },
-            workflowStatus: 1,
-            blockingStep: 1,
-            lastUpdatedAt: '$workflowUpdatedAt'
-          }
-        }
-      );
-
-      const results = await StudentProfile.aggregate(pipeline);
-
-      // Calculate total for pagination based on the same filters
-      // We need to simulate the pipeline's match and search for the count
-      const countPipeline = [
-        { $match: match },
-        {
-          $lookup: {
-            from: 'users',
-            localField: 'user',
-            foreignField: '_id',
-            as: 'studentUser'
-          }
-        },
-        { $unwind: '$studentUser' }
-      ];
-
-      if (q) {
-        const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        countPipeline.push({
-          $match: {
-            $or: [
-              { studentId: { $regex: escapedQ, $options: 'i' } },
-              { 'studentUser.fullName': { $regex: escapedQ, $options: 'i' } },
-              { 'studentUser.email': { $regex: escapedQ, $options: 'i' } }
-            ]
-          }
-        });
-      }
-
-      countPipeline.push({ $count: 'total' });
-      const countResult = await StudentProfile.aggregate(countPipeline);
-      const total = countResult.length > 0 ? countResult[0].total : 0;
-      const totalPages = Math.ceil(total / limit);
-
-      res.status(200).json({
-        success: true,
-        message: 'Advising students retrieved successfully',
-        data: {
-          students: results,
-          pagination: {
-            page,
-            limit,
-            total,
-            totalPages
-          }
-        }
-      });
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  async getFilterOptions(req, res, next) {
-    try {
-      // To get the current advisor for the 'me' flag, we can use req.user
-      const advisors = await mongoose.model('User').find({ role: 'advisor' })
-        .select('fullName')
-        .lean();
-
-      const advisorOptions = advisors.map(a => ({
-        id: a._id,
-        name: a.fullName,
-        isMe: a._id.toString() === req.user.id
-      }));
-
-      res.status(200).json({
-        success: true,
-        data: {
-          advisors: advisorOptions,
-          majors: FILTER_VOCABULARIES.major,
-          advisingReasons: FILTER_VOCABULARIES.advisingReason,
-          scheduleStatuses: FILTER_VOCABULARIES.scheduleStatus,
-          pendingRequestTypes: FILTER_VOCABULARIES.pendingRequestType
-        }
-      });
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  async getStudentDetails(req, res, next) {
-    try {
-      const { studentId } = req.params;
-
-      // Validate studentId format (^\d{2}-\d{4,5}$)
-      if (!/^\d{2}-\d{4,5}$/.test(studentId)) {
-        return next(new AppError('Invalid student ID format', 400));
-      }
-
-      const profile = await StudentProfile.findOne({ studentId }).lean();
-      if (!profile) {
-        return next(new AppError('Student not found', 404));
-      }
-
-      const user = await mongoose.model('User').findById(profile.user).lean();
-      if (!user) {
-        return next(new AppError('Student user account not found', 404));
-      }
-
-      const advisor = await mongoose.model('User').findById(profile.advisor).lean();
-
-      res.status(200).json({
-        success: true,
-        data: {
-          studentId: profile.studentId,
-          fullName: user.fullName,
-          email: user.email,
-          major: profile.major,
-          faculty: profile.faculty,
-          currentSemester: profile.currentSemester,
-          gpa: profile.gpa,
-          academicStanding: profile.academicStanding,
-          enrollmentStatus: user.accountStatus, // mapping as enrollment status
-          advisor: advisor ? {
-            id: advisor._id,
-            fullName: advisor.fullName,
-            email: advisor.email
-          } : null,
-          advisingReason: profile.advisingReason,
-          scheduleStatus: profile.workflowStatus, // mapping as schedule status
-          workflowStatus: profile.workflowStatus,
-          blockingStep: profile.blockingStep,
-          lastUpdatedAt: profile.workflowUpdatedAt,
-          pendingRequestTypes: profile.pendingRequestTypes || []
-        }
-      });
-    } catch (error) {
-      next(error);
-    }
+const requireGucEmail = (email) => {
+  if (!GUC_EMAIL.test(email)) {
+    throw new AppError('Enter a valid GUC email (e.g. name@guc.edu.eg or name@student.guc.edu.eg).', 400);
   }
 };
+
+const findAdvisorByGucEmail = async (rawEmail) => {
+  if (!rawEmail || !String(rawEmail).trim()) {
+    throw new AppError('Email is required.', 400);
+  }
+  const email = normalizeEmail(rawEmail);
+  requireGucEmail(email);
+  if (mongoose.connection.readyState !== 1) {
+    throw new AppError('Database is not connected.', 503);
+  }
+
+  const escaped = escapeRegex(email);
+  const user = await User.findOne({
+    $or: [
+      { email },
+      { email: { $regex: new RegExp(`^\\s*${escaped}\\s*$`, 'i') } },
+    ],
+  }).select('fullName email role advisingStatus accountStatus removedAt removedBy');
+
+  if (!user) {
+    throw new AppError('No GUC account found for this email.', 404);
+  }
+
+  // Reject users whose role is not advisor (Coordinator, Administrator, student)
+  if (user.role !== ROLES.ADVISOR || user.email === 'coord@guc.edu.eg' || user.email.includes('student')) {
+    throw new AppError('This user is not an advisor.', 400);
+  }
+
+  return user;
+};
+
+// Helper to determine advising status from user document
+const getAdvisingStatus = (user) => {
+  if (user.advisingStatus === 'removed' || (user.removedAt && user.advisingStatus !== 'active')) {
+    return 'removed';
+  }
+  return 'active';
+};
+
+// REQ 11: Name preview lookup
+// Returns only the full name, email and current advising status
+export async function lookupAdvisor(req, res, next) {
+  try {
+    const user = await findAdvisorByGucEmail(req.query?.email);
+    const advisingStatus = getAdvisingStatus(user);
+
+    return success(
+      res,
+      {
+        fullName: user.fullName,
+        email: user.email,
+        advisingStatus,
+      },
+      'Advisor candidate found'
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+// REQ 11: Add / Activate Advisor
+export async function addAdvisor(req, res, next) {
+  try {
+    const user = await findAdvisorByGucEmail(req.body?.email);
+    const currentStatus = getAdvisingStatus(user);
+
+    if (currentStatus === 'active') {
+      throw new AppError('This advisor is already active.', 409);
+    }
+
+    // Switch the advisor's membership in the advising system to active
+    user.advisingStatus = 'active';
+    user.removedAt = null;
+    user.removedBy = null;
+    await user.save();
+
+    // TODO(Req 13): send added email
+
+    return success(
+      res,
+      {
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+        advisingStatus: 'active',
+      },
+      'Advisor added successfully',
+      200
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+// REQ 12: Remove Advisor (soft-removal)
+export async function removeAdvisor(req, res, next) {
+  try {
+    const rawEmail =
+      req.body?.email ||
+      req.query?.email ||
+      (req.params?.id && String(req.params.id).includes('@') ? req.params.id : undefined);
+
+    const user = await findAdvisorByGucEmail(rawEmail);
+    const currentStatus = getAdvisingStatus(user);
+
+    if (currentStatus === 'removed') {
+      throw new AppError('This advisor has already been removed.', 400);
+    }
+
+    // Soft-remove: set advisingStatus to removed plus removedAt and removedBy.
+    // Never delete the advisor from users collection. Never touch schedule activity history.
+    user.advisingStatus = 'removed';
+    user.removedAt = new Date();
+    user.removedBy = req.user?._id || req.user?.email || 'coordinator';
+    await user.save();
+
+    // Students currently assigned to this advisor:
+    // Decision: Do not block removal, and do not delete student schedules or requests.
+    // Clear their current advisor (set to null) while preserving an advisor-history record
+    // on StudentProfile so Requirement 14 can audit past advising relationships.
+    const assignedProfiles = await StudentProfile.find({ advisor: user._id })
+      .select('_id')
+      .lean();
+    const assignedProfileIds = assignedProfiles.map(({ _id }) => _id);
+
+    await StudentProfile.updateMany(
+      { _id: { $in: assignedProfileIds } },
+      {
+        $push: {
+          advisorHistory: {
+            advisor: user._id,
+            unassignedAt: user.removedAt,
+            reason: 'advisor_removed',
+          },
+        },
+        $set: {
+          advisor: null,
+        },
+      }
+    );
+    const updatedProfiles = await StudentProfile.find({ _id: { $in: assignedProfileIds } }).lean();
+    await syncStudentSearchProfiles(updatedProfiles);
+
+    // TODO(Req 13): send removed email
+
+    return success(
+      res,
+      {
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+        advisingStatus: 'removed',
+        removedAt: user.removedAt,
+        removedBy: user.removedBy,
+      },
+      'Advisor removed successfully'
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Active Advisors List
+export async function listAdvisors(req, res, next) {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      throw new AppError('Database is not connected.', 503);
+    }
+
+    // List must only handle role = advisor and exclude Dept Coordinator and removed advisors
+    const filter = {
+      role: ROLES.ADVISOR,
+      email: { $ne: 'coord@guc.edu.eg', $not: /student/i },
+    };
+
+    if (req.query.includeRemoved !== 'true') {
+      filter.advisingStatus = { $ne: 'removed' };
+      filter.removedAt = null;
+    }
+
+    const advisors = await User.find(filter)
+      .select('fullName email role advisingStatus removedAt removedBy')
+      .sort({ fullName: 1 });
+
+    return success(res, advisors, 'Advisors retrieved successfully');
+  } catch (error) {
+    next(error);
+  }
+}

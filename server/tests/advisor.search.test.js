@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { describe, it } from 'node:test';
+import { after, describe, it } from 'node:test';
 import assert from 'node:assert';
 import request from 'supertest';
 import mongoose from 'mongoose';
@@ -9,14 +9,18 @@ import User from '../src/models/User.js';
 import StudentProfile from '../src/models/StudentProfile.js';
 import { ROLES } from '../src/constants/roles.js';
 import jwt from 'jsonwebtoken';
+import { connectDatabase } from '../src/config/database.js';
 
 describe('Advisor Students Search and Filter API', () => {
   let advisorToken;
 
+  after(async () => {
+    if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
+  });
+
   const setup = async () => {
-    const uri = env.mongoUri || process.env.MONGODB_URI;
     if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(uri);
+      await connectDatabase();
     }
 
     await User.deleteMany({});
@@ -26,6 +30,14 @@ describe('Advisor Students Search and Filter API', () => {
       fullName: 'Test Advisor',
       email: 'advisor@guc.edu.eg',
       role: ROLES.ADVISOR,
+      passwordHash: 'unused-test-hash',
+      accountStatus: 'active'
+    });
+    const otherAdvisor = await User.create({
+      fullName: 'Other Advisor',
+      email: 'other-advisor@guc.edu.eg',
+      role: ROLES.ADVISOR,
+      passwordHash: 'unused-test-hash',
       accountStatus: 'active'
     });
 
@@ -33,6 +45,7 @@ describe('Advisor Students Search and Filter API', () => {
       fullName: 'Alice Smith',
       email: 'alice@student.guc.edu.eg',
       role: ROLES.ADVISING_STUDENT,
+      passwordHash: 'unused-test-hash',
       accountStatus: 'active'
     });
 
@@ -40,6 +53,21 @@ describe('Advisor Students Search and Filter API', () => {
       fullName: 'Bob Jones',
       email: 'bob@student.guc.edu.eg',
       role: ROLES.ADVISING_STUDENT,
+      passwordHash: 'unused-test-hash',
+      accountStatus: 'active'
+    });
+    const student3 = await User.create({
+      fullName: 'Carol Jones',
+      email: 'carol@student.guc.edu.eg',
+      role: ROLES.ADVISING_STUDENT,
+      passwordHash: 'unused-test-hash',
+      accountStatus: 'active'
+    });
+    const normalStudent = await User.create({
+      fullName: 'Normal Student',
+      email: 'normal@student.guc.edu.eg',
+      role: ROLES.NORMAL_STUDENT,
+      passwordHash: 'unused-test-hash',
       accountStatus: 'active'
     });
 
@@ -49,6 +77,7 @@ describe('Advisor Students Search and Filter API', () => {
         studentId: '64-12345',
         advisor: advisor._id,
         major: 'CS',
+        currentSemester: 3,
         workflowStatus: 'Draft',
         advisingReason: 'probation'
       },
@@ -57,12 +86,32 @@ describe('Advisor Students Search and Filter API', () => {
         studentId: '64-54321',
         advisor: advisor._id,
         major: 'DMET',
+        currentSemester: 4,
+        scheduleStatus: 'Processed',
         workflowStatus: 'Processed',
         advisingReason: 'unattended courses'
+      },
+      {
+        user: student3._id,
+        studentId: '64-99999',
+        advisor: otherAdvisor._id,
+        major: 'CS',
+        currentSemester: 2,
+        workflowStatus: 'Draft',
+        advisingReason: 'probation'
+      },
+      {
+        user: normalStudent._id,
+        studentId: '64-88888',
+        advisor: advisor._id,
+        major: 'CS',
+        currentSemester: 1,
+        workflowStatus: 'Draft',
+        advisingReason: 'probation'
       }
     ]);
 
-    advisorToken = jwt.sign({ id: advisor._id, role: ROLES.ADVISOR }, env.JWT_SECRET, { expiresIn: '1h' });
+    advisorToken = jwt.sign({ id: advisor._id, role: ROLES.ADVISOR }, env.jwtSecret, { expiresIn: '1h' });
   };
 
   it('should search by partial student ID', async () => {
@@ -105,8 +154,8 @@ describe('Advisor Students Search and Filter API', () => {
       .set('Cookie', [`token=${advisorToken}`]);
 
     assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.data.students.length, 1);
-    assert.strictEqual(res.body.data.students[0].major, 'CS');
+    assert.strictEqual(res.body.data.students.length, 2);
+    assert.ok(res.body.data.students.every((student) => student.major === 'CS'));
   });
 
   it('should filter by "me" advisor', async () => {
@@ -117,6 +166,42 @@ describe('Advisor Students Search and Filter API', () => {
 
     assert.strictEqual(res.status, 200);
     assert.strictEqual(res.body.data.students.length, 2);
+  });
+
+  it('lists advising students assigned to other advisors but excludes normal students', async () => {
+    await setup();
+    const res = await request(app)
+      .get('/api/advisor/students')
+      .set('Cookie', [`token=${advisorToken}`]);
+
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body.data.students.length, 3);
+    assert.ok(res.body.data.students.some((student) => student.studentId === '64-99999'));
+    assert.ok(!res.body.data.students.some((student) => student.studentId === '64-88888'));
+  });
+
+  it('filters using the actual schedule status field', async () => {
+    await setup();
+    const res = await request(app)
+      .get('/api/advisor/students?scheduleStatus=Processed')
+      .set('Cookie', [`token=${advisorToken}`]);
+
+    assert.strictEqual(res.status, 200);
+    assert.deepStrictEqual(res.body.data.students.map((student) => student.studentId), ['64-54321']);
+  });
+
+  it('returns advising details for the selected student', async () => {
+    await setup();
+    const res = await request(app)
+      .get('/api/advisor/students/64-12345')
+      .set('Cookie', [`token=${advisorToken}`]);
+
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body.data.fullName, 'Alice Smith');
+    assert.strictEqual(res.body.data.studentId, '64-12345');
+    assert.strictEqual(res.body.data.scheduleStatus, 'Draft');
+    assert.strictEqual(res.body.data.advisor.fullName, 'Test Advisor');
+    assert.deepStrictEqual(res.body.data.pendingRequestTypes, []);
   });
 
   it('should return 400 for invalid filter value', async () => {

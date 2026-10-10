@@ -28,6 +28,7 @@ export default function AdvisorStudents() {
   const [data, setData] = useState({ students: [], pagination: {} });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [filterOptionsError, setFilterOptionsError] = useState(null);
   const [filterOptions, setFilterOptions] = useState({
     advisors: [],
     majors: [],
@@ -49,10 +50,9 @@ export default function AdvisorStudents() {
     setError(null);
     try {
       const params = new URLSearchParams(searchParams);
-      const page = params.get('page') || '1';
-      const limit = '10';
-
-      const res = await apiClient.get(`/advisor/students?page=${page}&limit=${limit}&${params.toString()}`);
+      params.set('page', params.get('page') || '1');
+      params.set('limit', '10');
+      const res = await apiClient.get(`/advisor/students?${params.toString()}`);
       setData(res.data.data);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to fetch students');
@@ -65,8 +65,9 @@ export default function AdvisorStudents() {
     try {
       const res = await apiClient.get('/advisor/students/filter-options');
       setFilterOptions(res.data.data);
+      setFilterOptionsError(null);
     } catch (err) {
-      console.error('Failed to fetch filter options', err);
+      setFilterOptionsError(err.response?.data?.message || 'Failed to load filter options.');
     }
   };
 
@@ -267,6 +268,8 @@ export default function AdvisorStudents() {
         </div>
       </header>
 
+      {filterOptionsError && <p role="alert">{filterOptionsError}</p>}
+
       <div aria-live="polite" style={{ marginBottom: '1rem', fontWeight: 'bold' }}>
         {loading ? 'Loading students...' : `${data.pagination.total} students found`}
       </div>
@@ -298,7 +301,7 @@ export default function AdvisorStudents() {
               </thead>
               <tbody>
                 {data.students.map(student => (
-                  <tr key={student.studentId} style={{ borderBottom: '1px solid #eee', cursor: 'pointer' }} onClick={() => window.location.href = `/advisor/students/${student.studentId}`}>
+                  <tr key={student.studentId} style={{ borderBottom: '1px solid #eee' }}>
                     <td style={{ padding: '10px' }}>{student.studentId}</td>
                     <td style={{ padding: '10px' }}>
                       <Link to={`/advisor/students/${student.studentId}`} style={{ color: '#0066cc', textDecoration: 'none', fontWeight: 'bold' }}>
@@ -308,7 +311,9 @@ export default function AdvisorStudents() {
                     <td style={{ padding: '10px' }}>{student.advisor?.fullName || 'Unassigned'}</td>
                     <td style={{ padding: '10px' }}><Badge status={student.workflowStatus} /></td>
                     <td style={{ padding: '10px' }}>{student.blockingStep}</td>
-                    <td style={{ padding: '10px' }}>{new Date(student.lastUpdatedAt).toLocaleDateString('en-GB')}</td>
+                    <td style={{ padding: '10px' }}>
+                      {student.lastUpdatedAt ? new Date(student.lastUpdatedAt).toLocaleDateString('en-GB') : 'Not updated'}
+                    </td>
                   </tr>
                 ))}
               </tbody>

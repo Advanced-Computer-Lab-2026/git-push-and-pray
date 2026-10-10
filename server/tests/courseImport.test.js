@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { describe, it, before } from 'node:test';
+import { after, describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,7 @@ import User from '../src/models/User.js';
 import Course from '../src/models/Course.js';
 import { ROLES } from '../src/constants/roles.js';
 import { toCodeKey } from '../src/services/courseImportService.js';
+import { connectDatabase } from '../src/config/database.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const fixture = (name) => path.join(__dirname, 'fixtures', name);
@@ -20,31 +21,42 @@ describe('Admin course CSV import (Req 128)', () => {
   let adminToken;
   let advisorToken;
 
+  after(async () => {
+    if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
+  });
+
   const setup = async () => {
     const uri = env.mongoUri || process.env.MONGODB_URI;
     if (!uri) throw new Error('MONGODB_URI is not defined');
     if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(uri);
+      await connectDatabase();
     }
 
     await User.deleteMany({ email: { $in: ['csv-admin@guc.edu.eg', 'csv-advisor@guc.edu.eg'] } });
-    await Course.deleteMany({ codeKey: { $regex: /^csen (102|801|811|812|813|901|902|701)$/ } });
+    await Course.deleteMany({
+      $or: [
+        { codeKey: { $regex: /^csen (102|801|811|812|813|901|902|701)$/ } },
+        { code: { $in: ['CSEN 102', 'CSEN 701', 'CSEN 801', 'CSEN 811', 'CSEN 812', 'CSEN 813', 'CSEN 901', 'CSEN 902', 'HUMA 901'] } },
+      ],
+    });
 
     const admin = await User.create({
       fullName: 'CSV Admin',
       email: 'csv-admin@guc.edu.eg',
       role: ROLES.ADMINISTRATOR,
+      passwordHash: 'unused-test-hash',
       accountStatus: 'active',
     });
     const advisor = await User.create({
       fullName: 'CSV Advisor',
       email: 'csv-advisor@guc.edu.eg',
       role: ROLES.ADVISOR,
+      passwordHash: 'unused-test-hash',
       accountStatus: 'active',
     });
 
-    adminToken = jwt.sign({ id: admin._id, role: ROLES.ADMINISTRATOR, email: admin.email }, env.JWT_SECRET, { expiresIn: '1h' });
-    advisorToken = jwt.sign({ id: advisor._id, role: ROLES.ADVISOR, email: advisor.email }, env.JWT_SECRET, { expiresIn: '1h' });
+    adminToken = jwt.sign({ id: admin._id, role: ROLES.ADMINISTRATOR, email: admin.email }, env.jwtSecret, { expiresIn: '1h' });
+    advisorToken = jwt.sign({ id: advisor._id, role: ROLES.ADVISOR, email: advisor.email }, env.jwtSecret, { expiresIn: '1h' });
 
     await Course.findOneAndUpdate(
       { codeKey: toCodeKey('CSEN 102') },
@@ -98,6 +110,38 @@ describe('Admin course CSV import (Req 128)', () => {
     assert.equal(after, before);
     const updated = await Course.findOne({ codeKey: 'csen 102' }).lean();
     assert.equal(updated.name, 'Introduction to Computer Science (Updated)');
+  });
+
+  it('updates a legacy course record without a normalized code key', async () => {
+    await Course.deleteOne({ code: 'CSEN 701' });
+    await Course.collection.insertOne({
+      code: 'CSEN 701',
+      name: 'Legacy Course',
+      creditHours: 3,
+      courseType: 'core',
+      faculty: 'CS',
+      recommendedSemester: 2,
+      offeringSeason: 'Winter',
+      offeringSeasons: ['Winter'],
+      prerequisites: [],
+    });
+
+    const csv = Buffer.from([
+      'courseCode,name,creditHours,courseType,faculty,recommendedSemester,offeringSeason,prerequisites',
+      'CSEN 701,Updated Legacy Course,3,core,CS,2,Winter,',
+    ].join('\n'));
+    const res = await request(app)
+      .post('/api/admin/courses/import')
+      .set('Cookie', [`token=${adminToken}`])
+      .attach('file', csv, 'legacy-update.csv');
+
+    assert.equal(res.status, 200);
+    assert.equal(res.body.data.created, 0);
+    assert.equal(res.body.data.updated, 1);
+    assert.equal(await Course.countDocuments({ code: 'CSEN 701' }), 1);
+    const updated = await Course.findOne({ code: 'CSEN 701' }).lean();
+    assert.equal(updated.name, 'Updated Legacy Course');
+    assert.equal(updated.codeKey, toCodeKey('CSEN 701'));
   });
 
   it('re-importing the same new file creates no extra duplicates', async () => {
@@ -176,8 +220,7 @@ describe('Admin course CSV import (Req 128)', () => {
 
   it('rejects unauthenticated requests with 401', async () => {
     const res = await request(app)
-      .post('/api/admin/courses/import')
-      .attach('file', fixture('valid-new.csv'));
+      .post('/api/admin/courses/import');
     assert.equal(res.status, 401);
   });
 

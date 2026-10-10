@@ -386,8 +386,11 @@ function isDuplicateKey(err) {
 }
 
 export async function applyValidatedCourses(prepared) {
-  const existing = await Course.find({ codeKey: { $in: prepared.map((row) => row.codeKey) } }).lean();
-  const existingByKey = new Map(existing.map((doc) => [doc.codeKey, doc]));
+  const codeKeys = prepared.map((row) => row.codeKey);
+  const existing = await Course.find({ codeKey: { $in: [...codeKeys, null] } }).lean();
+  const existingByKey = new Map(
+    existing.map((doc) => [doc.codeKey || toCodeKey(doc.code), doc])
+  );
 
   const operations = prepared.map((row) => {
     const found = existingByKey.get(row.codeKey);
