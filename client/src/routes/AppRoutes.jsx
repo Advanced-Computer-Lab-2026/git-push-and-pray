@@ -29,7 +29,7 @@ export default function AppRoutes() {
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
 
-          {/* Req 54, 55, 56: any logged-in user; the API decides what each may see */}
+         
           <Route path="/academic-history" element={<AcademicHistoryPage />} />
           <Route path="/academic-history/:studentId" element={<AcademicHistoryPage />} />
           <Route path="/transcript" element={<TranscriptPage />} />

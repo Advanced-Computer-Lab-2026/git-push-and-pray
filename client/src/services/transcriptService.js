@@ -40,3 +40,4 @@ export async function getTranscript(studentId, year) {
     throw new Error(message);
   }
 }
+

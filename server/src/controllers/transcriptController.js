@@ -91,3 +91,4 @@ export async function getTranscript(req, res) {
     return errorResponse(res, err.message || 'Failed to retrieve transcript.', 500);
   }
 }
+

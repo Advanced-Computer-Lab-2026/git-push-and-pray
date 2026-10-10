@@ -38,3 +38,4 @@ export async function buildTranscript(studentId, academicYear) {
 
   return seasonGroups;
 }
+
