@@ -4,13 +4,14 @@ import studentSchedulingPreferencesRouter from './studentSchedulingPreferences.j
 import { createResourceRouter } from './createResourceRouter.js';
 import termRoutes from './termRoutes.js';
 import courseRoutes from './courseRoutes.js';
-import studentRoutes from './students.js';
+import advisingRoutes from './view_advisor_schedule_router.js';
 
 const router = Router();
 
 // Fully implemented Curriculum Management routes (Req 16.0 - 21.0)
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
+router.use('/advising', advisingRoutes);
 router.use('/advisors', advisorRouter);
 router.use('/students', studentRoutes);
 router.use('/student-scheduling-preferences', studentSchedulingPreferencesRouter);
@@ -24,7 +25,6 @@ const remainingResources = [
   'schedules',
   'swaps',
   'slot-change-requests',
-  'advising',
   'mandatory-course-removals',
   'extra-hours-requests',
   'financial-records',
