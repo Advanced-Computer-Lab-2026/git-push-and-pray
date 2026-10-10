@@ -33,6 +33,15 @@ export const offeringService = {
     return response.data.data;
   },
 
+  async setOfferingPublished(id, published) {
+    const response = await apiClient.patch(
+      `/offerings/${id}/publication`,
+      { published },
+      administratorRequestConfig,
+    );
+    return response.data.data;
+  },
+
   async deleteSlot(offeringId, slotId) {
     const response = await apiClient.delete(
       `/offerings/${offeringId}/slots/${slotId}`,

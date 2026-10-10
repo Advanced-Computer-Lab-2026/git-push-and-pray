@@ -120,12 +120,15 @@ export default function OfferingManagement({ terms, termsLoading, onGoToTerms })
   const [offerings, setOfferings] = useState([]);
   const [selectedOffering, setSelectedOffering] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [publicationTarget, setPublicationTarget] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [updatingPublication, setUpdatingPublication] = useState(false);
   const [error, setError] = useState('');
   const [deleteError, setDeleteError] = useState('');
+  const [publicationError, setPublicationError] = useState('');
 
   useEffect(() => {
     if (!selectedTermId && terms.length > 0) {
@@ -177,6 +180,39 @@ export default function OfferingManagement({ terms, termsLoading, onGoToTerms })
   function confirmDeleteSlot(offering, slot) {
     setDeleteError('');
     setDeleteTarget({ type: 'slot', offering, slot });
+  }
+
+  function confirmPublicationChange(offering) {
+    setPublicationError('');
+    setPublicationTarget(offering);
+  }
+
+  async function updatePublication() {
+    if (!publicationTarget) return;
+
+    const nextPublished = !publicationTarget.published;
+    try {
+      setUpdatingPublication(true);
+      setPublicationError('');
+      const updated = await offeringService.setOfferingPublished(
+        publicationTarget._id,
+        nextPublished,
+      );
+
+      setOfferings((current) => current.map((offering) => (
+        offering._id === updated._id ? updated : offering
+      )));
+      setSelectedOffering((current) => (
+        current?._id === updated._id ? updated : current
+      ));
+      setPublicationTarget(null);
+    } catch (publicationFailure) {
+      setPublicationError(
+        getErrorMessage(publicationFailure, 'Failed to update offering publication status.'),
+      );
+    } finally {
+      setUpdatingPublication(false);
+    }
   }
 
   async function deleteSelected() {
@@ -232,7 +268,7 @@ export default function OfferingManagement({ terms, termsLoading, onGoToTerms })
       <header className="offering-browser-header">
         <div>
           <h2>Course Offerings</h2>
-          <p>Choose an academic term to view and delete offerings or teaching groups.</p>
+          <p>Choose an academic term to view, publish, or delete course offerings and teaching groups.</p>
         </div>
         <div className="offering-term-picker">
           <label htmlFor="delete-offering-term">Academic term</label>
@@ -265,8 +301,9 @@ export default function OfferingManagement({ terms, termsLoading, onGoToTerms })
       <div className="offering-requirement-banner">
         <span aria-hidden="true">i</span>
         <p>
-          Requirement 26: delete an offering or one of its lecture, tutorial, or lab groups.
-          Items with assigned students must be reassigned before they can be deleted.
+          Requirements 26–27: delete an offering or one of its lecture, tutorial, or lab groups,
+          and publish or unpublish offerings. Deletion is blocked while students are assigned;
+          unpublishing is blocked if an active or processed schedule depends on the offering.
         </p>
       </div>
 
@@ -328,6 +365,14 @@ export default function OfferingManagement({ terms, termsLoading, onGoToTerms })
                       <div className="offering-row-actions">
                         <button
                           type="button"
+                          className={offering.published ? 'btn-secondary btn-sm' : 'btn-primary btn-sm'}
+                          onClick={() => confirmPublicationChange(offering)}
+                          disabled={updatingPublication || deleting}
+                        >
+                          {offering.published ? 'Unpublish' : 'Publish'}
+                        </button>
+                        <button
+                          type="button"
                           className="btn-secondary btn-sm"
                           onClick={() => viewOffering(offering._id)}
                           disabled={detailsLoading || deleting}
@@ -359,14 +404,24 @@ export default function OfferingManagement({ terms, termsLoading, onGoToTerms })
         }}
         title={`${selectedOffering?.course?.code || 'Course offering'} details`}
         footer={
-          <button
-            type="button"
-            className="btn-danger"
-            onClick={() => confirmDeleteOffering(selectedOffering)}
-            disabled={deleting}
-          >
-            Delete offering
-          </button>
+          <>
+            <button
+              type="button"
+              className={selectedOffering?.published ? 'btn-secondary' : 'btn-primary'}
+              onClick={() => confirmPublicationChange(selectedOffering)}
+              disabled={deleting || updatingPublication}
+            >
+              {selectedOffering?.published ? 'Unpublish offering' : 'Publish offering'}
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={() => confirmDeleteOffering(selectedOffering)}
+              disabled={deleting || updatingPublication}
+            >
+              Delete offering
+            </button>
+          </>
         }
       >
         {selectedOffering && (
@@ -376,6 +431,65 @@ export default function OfferingManagement({ terms, termsLoading, onGoToTerms })
             deleting={deleting}
           />
         )}
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(publicationTarget)}
+        onClose={() => {
+          if (!updatingPublication) {
+            setPublicationTarget(null);
+            setPublicationError('');
+          }
+        }}
+        title={`${publicationTarget?.published ? 'Unpublish' : 'Publish'} course offering?`}
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                setPublicationTarget(null);
+                setPublicationError('');
+              }}
+              disabled={updatingPublication}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={updatePublication}
+              disabled={updatingPublication}
+            >
+              {updatingPublication
+                ? 'Updating…'
+                : publicationTarget?.published
+                  ? 'Unpublish offering'
+                  : 'Publish offering'}
+            </button>
+          </>
+        }
+      >
+        <div className="offering-delete-confirmation">
+          {publicationError && <div className="offering-alert" role="alert">{publicationError}</div>}
+          {publicationTarget?.published ? (
+            <>
+              <p>
+                Unpublish <strong>{publicationTarget.course?.code || 'this course offering'}</strong>?
+                It will no longer appear in schedule creation, graduation planning, or slot-change requests.
+              </p>
+              <p className="offering-delete-warning">
+                The request will be rejected if an active or processed schedule depends on this offering.
+              </p>
+            </>
+          ) : (
+            <p>
+              Publish <strong>{publicationTarget?.course?.code || 'this course offering'}</strong>?
+              Published offerings can be selected in schedule creation, graduation planning, and
+              slot-change requests.
+            </p>
+          )}
+        </div>
       </Modal>
 
       <Modal

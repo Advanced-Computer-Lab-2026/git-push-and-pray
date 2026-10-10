@@ -19,10 +19,35 @@ export const getOfferings = async (req, res, next) => {
   }
 };
 
+export const getPublishedOfferings = async (req, res, next) => {
+  try {
+    const offerings = await offeringService.getPublishedCourseOfferings(req.query);
+    return success(res, offerings, 'Published course offerings retrieved successfully.');
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export const getOfferingFormOptions = async (req, res, next) => {
   try {
     const options = await offeringService.getFormOptions();
     return success(res, options, 'Course offering form options retrieved successfully.');
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const updateOfferingPublication = async (req, res, next) => {
+  try {
+    const offering = await offeringService.setCourseOfferingPublication(
+      req.params.id,
+      req.body.published,
+    );
+    return success(
+      res,
+      offering,
+      `Course offering ${offering.published ? 'published' : 'unpublished'} successfully.`,
+    );
   } catch (error) {
     return next(error);
   }
