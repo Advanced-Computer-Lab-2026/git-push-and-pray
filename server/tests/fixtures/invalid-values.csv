@@ -1,0 +1,9 @@
+courseCode,name,creditHours,courseType,faculty,recommendedSemester,offeringSeason,prerequisites
+,Missing Code Course,3,core,CS,1,Winter,
+BADCODE,Bad Code Format,3,core,CS,1,Winter,
+CSEN 911,Too many hours,99,core,CS,1,Winter,
+CSEN 912,Bad type,3,lab,CS,1,Winter,
+CSEN 913,Bad faculty,3,core,ENGINEERING,1,Winter,
+CSEN 914,Bad semester,3,core,CS,99,Winter,
+CSEN 915,Bad season,3,core,CS,1,Autumn,
+CSEN 916,Self prereq,3,core,CS,1,Winter,CSEN 916

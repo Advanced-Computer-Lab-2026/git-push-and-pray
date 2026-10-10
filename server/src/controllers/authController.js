@@ -311,7 +311,7 @@ export async function resetPassword(req, res, next) {
             message: 'Invalid or unauthorized password reset token.',
           });
         }
-      } catch (err) {
+      } catch {
         return res.status(401).json({
           success: false,
           message: 'Reset authorization has expired. Please verify your OTP again.',
