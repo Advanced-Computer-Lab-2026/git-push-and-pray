@@ -51,24 +51,33 @@ export default function TranscriptPage() {
 
   // Load transcript when year is selected
   useEffect(() => {
+    let active = true;
     if (!selectedYear) {
       setTranscriptData(null);
-      return;
+      setLoadingTranscript(false);
+      return () => {
+        active = false;
+      };
     }
 
     setError('');
+    setTranscriptData(null);
     setLoadingTranscript(true);
     getTranscript(targetStudentId, selectedYear)
       .then((data) => {
-        setTranscriptData(data);
+        if (active) setTranscriptData(data);
       })
       .catch((err) => {
+        if (!active) return;
         setTranscriptData(null);
         setError(err.message || 'Failed to load transcript.');
       })
       .finally(() => {
-        setLoadingTranscript(false);
+        if (active) setLoadingTranscript(false);
       });
+    return () => {
+      active = false;
+    };
   }, [targetStudentId, selectedYear]);
 
   // Normalize groups to guarantee order: Winter, Spring, Summer, First Makeup, Second Makeup
@@ -107,28 +116,38 @@ export default function TranscriptPage() {
         <select
           id="transcript-year-select"
           value={selectedYear}
-          onChange={(e) => setSelectedYear(e.target.value)}
-          disabled={loadingYears || years.length === 0}
+          onChange={(e) => {
+            setTranscriptData(null);
+            setSelectedYear(e.target.value);
+          }}
           style={{ padding: '0.4rem 0.8rem', minWidth: '220px' }}
         >
-          <option value="">Select an academic year</option>
-          {years.map((year) => (
-            <option key={year} value={year}>
-              {year}
-            </option>
-          ))}
+          {years.length === 0 ? (
+            <option value="">No attended academic years yet</option>
+          ) : (
+            <>
+              <option value="">Select an academic year</option>
+              {years.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </>
+          )}
         </select>
         {loadingYears && <span style={{ marginLeft: '1rem', color: '#666' }}>Loading years...</span>}
       </div>
 
-          <button
-  type="button"
-  onClick={handleDownload}
-  disabled={!selectedYear || downloading || !transcriptData}
-  style={{ marginLeft: '1rem', padding: '0.4rem 1rem', cursor: 'pointer' }}
->
-  {downloading ? 'Downloading...' : 'Download PDF'}
-</button>
+      {selectedYear && transcriptData && orderedSections.length > 0 && (
+        <button
+          type="button"
+          onClick={handleDownload}
+          disabled={downloading}
+          style={{ marginLeft: '1rem', padding: '0.4rem 1rem', cursor: 'pointer' }}
+        >
+          {downloading ? 'Downloading...' : 'Download PDF'}
+        </button>
+      )}
 {downloadError && (
   <p style={{ color: '#b91c1c', marginTop: '0.5rem' }}>{downloadError}</p>
 )}
@@ -196,4 +215,3 @@ export default function TranscriptPage() {
     </div>
   );
 }
-
