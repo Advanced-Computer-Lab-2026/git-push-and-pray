@@ -11,6 +11,7 @@ import AcademicHistoryPage from '../pages/AcademicHistory';
 import TranscriptPage from '../pages/TranscriptPage';
 import CourseDetails from '../pages/CourseDetails';
 import SwapGroups from '../pages/SwapGroups';
+import ProcessedSchedule from '../pages/ProcessedSchedule';
 
 export default function AppRoutes() {
   const Login = page('Login');
@@ -32,6 +33,7 @@ export default function AppRoutes() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/my-courses" element={<CourseDetails />} />
           <Route path="/swap-groups" element={<SwapGroups />} />
+          <Route path="/my-schedule" element={<ProcessedSchedule />} />
 
          
           <Route path="/academic-history" element={<AcademicHistoryPage />} />
