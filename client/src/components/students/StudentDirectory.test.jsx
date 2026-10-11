@@ -180,7 +180,7 @@ describe('StudentDirectory', () => {
   it('opens the selected student detail view and closes it', async () => {
     getStudents.mockResolvedValue({ data: students });
 
-    render(<StudentDirectory />);
+    render(<StudentDirectory canChangeAccountStatus />);
     await screen.findByText('Mariam Hassan');
     fireEvent.click(screen.getByRole('button', { name: 'View details for Mariam Hassan' }));
 
@@ -202,10 +202,13 @@ describe('StudentDirectory', () => {
     getStudents.mockResolvedValue({ data: [student] });
     setStudentAccountStatus.mockResolvedValue({ ...student, accountStatus: nextStatus });
 
-    render(<StudentDirectory />);
+    render(<StudentDirectory canChangeAccountStatus />);
     await screen.findByText('Mariam Hassan');
     fireEvent.click(screen.getByRole('button', { name: 'View details for Mariam Hassan' }));
     fireEvent.click(screen.getByRole('button', { name: action }));
+    if (nextStatus === 'inactive') {
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm deactivation' }));
+    }
 
     await waitFor(() => {
       expect(setStudentAccountStatus).toHaveBeenCalledWith(student.id, nextStatus);
@@ -219,10 +222,11 @@ describe('StudentDirectory', () => {
     getStudents.mockResolvedValue({ data: [students[0]] });
     setStudentAccountStatus.mockRejectedValue(new Error('Update failed'));
 
-    render(<StudentDirectory />);
+    render(<StudentDirectory canChangeAccountStatus />);
     await screen.findByText('Mariam Hassan');
     fireEvent.click(screen.getByRole('button', { name: 'View details for Mariam Hassan' }));
     fireEvent.click(screen.getByRole('button', { name: 'Deactivate account' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm deactivation' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Unable to update account status.');
     expect(screen.getAllByText('active', { selector: '.student-account-status' })).toHaveLength(2);
@@ -253,6 +257,19 @@ describe('StudentDirectory', () => {
     expect(screen.getByText('Nour Ibrahim')).toBeInTheDocument();
     expect(screen.queryByText('Mariam Hassan')).not.toBeInTheDocument();
     expect(screen.queryByText('Omar Adel')).not.toBeInTheDocument();
+  });
+
+  it('cancels account deactivation without changing status', async () => {
+    getStudents.mockResolvedValue({ data: [students[0]] });
+
+    render(<StudentDirectory canChangeAccountStatus />);
+    await screen.findByText('Mariam Hassan');
+    fireEvent.click(screen.getByRole('button', { name: 'View details for Mariam Hassan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Deactivate account' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(setStudentAccountStatus).not.toHaveBeenCalled();
+    expect(screen.getAllByText('active', { selector: '.student-account-status' })).toHaveLength(2);
   });
 
   it('visually distinguishes the inactive account status in the directory', async () => {

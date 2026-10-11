@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import StudentProfile, { StudentSearchProfile } from '../src/models/StudentProfile.js';
 import User from '../src/models/User.js';
+import Schedule from '../src/models/Schedule.js';
+import StudentSchedule from '../src/models/StudentSchedule.js';
 import { getMyProfile } from '../src/controllers/userController.js';
 import { getMyStudentProfile, listStudents } from '../src/controllers/studentController.js';
 import { presentProfileAdvisor } from '../src/utils/studentAdvisor.js';
@@ -87,6 +89,9 @@ test('Reqs 6, 8: the student list blanks advisor fields of normal students and k
     [
       [User, 'find', () => chain([{ _id: 'u1' }, { _id: 'u2' }])],
       [StudentSearchProfile, 'find', () => chain(profiles)],
+      [StudentProfile, 'distinct', async () => []],
+      [Schedule, 'find', () => chain([])],
+      [StudentSchedule, 'find', () => chain([])],
     ],
     () => listStudents({ query: {} }, res, assert.fail),
   );
