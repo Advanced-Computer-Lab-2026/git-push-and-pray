@@ -79,3 +79,12 @@ export async function getStudentProfile() {
   return data;
 }
 
+
+/**
+ * Req 15: the logged-in advising student's assigned advisor ({ advisor: { fullName, email } | null }).
+ * @returns {Promise<Object>}
+ */
+export async function getMyAdvisor() {
+  const { data } = await apiClient.get('/students/me/advisor');
+  return data;
+}

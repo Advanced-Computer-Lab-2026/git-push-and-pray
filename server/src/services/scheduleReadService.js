@@ -1,24 +1,28 @@
+import AcademicTerm from '../models/AcademicTerm.js';
 import StandardScheduleGroup from '../models/StandardScheduleGroup.js';
+import StudentSchedule from '../models/StudentSchedule.js';
 
-const SCHEDULE_MODEL_PATH = '../models/StudentSchedule.js';
-
+/**
+ * The student's processed schedule shown by Reqs 32, 33, 34 and 49.
+ * Uses the same rule as the weekly schedule (Req 31): the schedule of the term in progress,
+ * otherwise the most recently updated processed schedule.
+ * @param {string} studentId - the student's User _id
+ */
 export async function findProcessedScheduleForStudent(studentId) {
-  let StudentSchedule;
-  try {
-    ({ default: StudentSchedule } = await import(SCHEDULE_MODEL_PATH));
-  } catch {
-    // Replace with the real model when Req 30 lands.
-    return null;
-  }
-
-  const schedule = await StudentSchedule.findOne({
-    student: studentId,
-    status: 'Processed',
-  })
-    .sort({ createdAt: -1 })
+  const schedules = await StudentSchedule.find({ student: studentId, status: 'Processed' })
+    .sort({ updatedAt: -1 })
     .lean();
+  if (schedules.length === 0) return null;
 
-  return schedule ?? null;
+  const now = new Date();
+  const currentTerms = await AcademicTerm.find({
+    'dates.termStart': { $lte: now },
+    'dates.termEnd': { $gte: now },
+  })
+    .select('_id')
+    .lean();
+  const currentIds = new Set(currentTerms.map((term) => String(term._id)));
+  return schedules.find((schedule) => currentIds.has(String(schedule.termId))) || schedules[0];
 }
 
 export async function getStudentCourseCodes(studentId) {

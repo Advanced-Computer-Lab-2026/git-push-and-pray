@@ -113,7 +113,7 @@ export default function ProfilePage() {
               <span>Academic Record & Advising Status</span>
             </h2>
             <span className="role-badge" style={{ borderColor: '#2196F3', color: '#90CAF9' }}>
-              {data.studentType || 'Normal'} Track
+              {data.role === 'advising-student' ? 'Advising' : 'Normal'} Track
             </span>
           </div>
 
@@ -121,25 +121,25 @@ export default function ProfilePage() {
             <div className="profile-field-item">
               <span className="field-label">Student ID</span>
               <span className="field-value field-value-highlight">
-                {data.studentId || '55-12345'}
+                {data.studentId || 'Not assigned'}
               </span>
             </div>
 
             <div className="profile-field-item">
               <span className="field-label">Student Classification</span>
               <span className="field-value">
-                {data.studentType === 'Advising' ? 'Advising Student' : 'Normal Student'}
+                {data.role === 'advising-student' ? 'Advising Student' : 'Normal Student'}
               </span>
             </div>
 
             <div className="profile-field-item">
               <span className="field-label">Major & Department</span>
-              <span className="field-value">{data.major}</span>
+              <span className="field-value">{data.major || 'Not set'}</span>
             </div>
 
             <div className="profile-field-item">
               <span className="field-label">Current Academic Semester</span>
-              <span className="field-value">Semester {data.currentSemester}</span>
+              <span className="field-value">{data.currentSemester ? `Semester ${data.currentSemester}` : 'Not set'}</span>
             </div>
 
             <div className="profile-field-item">
@@ -152,7 +152,7 @@ export default function ProfilePage() {
                       : 'standing-probation'
                   }`}
                 >
-                  {data.academicStanding}
+                  {data.academicStanding || 'Not set'}
                 </span>
               </div>
             </div>
@@ -160,7 +160,7 @@ export default function ProfilePage() {
             <div className="profile-field-item">
               <span className="field-label">Schedule Registration Status</span>
               <span className="field-value" style={{ color: '#90CAF9', fontWeight: 600 }}>
-                {data.scheduleStatus || 'Draft'}
+                {data.scheduleStatus || 'Not started'}
               </span>
             </div>
 

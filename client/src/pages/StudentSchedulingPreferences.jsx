@@ -1,97 +1,103 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  DEFAULT_SLOT,
-  listStudentSchedulingPreferences,
-  submitStudentSchedulingPreferences,
+  DEFAULT_TIME_RANGE,
+  getMySchedulingPreferences,
+  listPreferenceTerms,
+  saveMySchedulingPreferences,
 } from '../services/studentSchedulingPreferenceService';
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const WEEKDAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+const termLabel = (term) => [term?.season, term?.academicYear].filter(Boolean).join(' ');
 const emptyDraft = () => ({
   preferredDays: [],
-  startTime: DEFAULT_SLOT.startTime,
-  endTime: DEFAULT_SLOT.endTime,
+  preferredStart: DEFAULT_TIME_RANGE.start,
+  preferredEnd: DEFAULT_TIME_RANGE.end,
+  useAvoidedTime: false,
+  avoidedDays: [],
+  avoidedStart: '16:00',
+  avoidedEnd: '18:00',
   daysOff: [],
   groups: '',
-  notes: '',
+  note: '',
 });
 
-const toPreferenceCards = (preference) => {
-  const byPriority = new Map();
-  const getCard = (priority) => {
-    const rank = Number(priority) || 1;
-    if (!byPriority.has(rank)) {
-      byPriority.set(rank, {
-        id: newId(),
-        slots: [],
-        groups: [],
-        daysOff: [],
-        notes: '',
-      });
-    }
-    return byPriority.get(rank);
-  };
+// One card = one priority. Cards are saved in their displayed order (first = priority 1).
+const toCard = (preference) => ({
+  id: newId(),
+  preferredDays: preference.preferredDays || [],
+  avoidedDays: preference.avoidedDays || [],
+  preferredTimeRanges: preference.preferredTimeRanges || [],
+  avoidedTimeRanges: preference.avoidedTimeRanges || [],
+  preferredGroups: preference.preferredGroups || [],
+  desiredDaysOff: preference.desiredDaysOff || [],
+  note: preference.note || '',
+});
 
-  (preference.preferredSlots || []).forEach((slot, index) => {
-    getCard(slot.priority || index + 1).slots.push({
-      dayOfWeek: slot.dayOfWeek || WEEKDAYS[0],
-      startTime: slot.startTime || DEFAULT_SLOT.startTime,
-      endTime: slot.endTime || DEFAULT_SLOT.endTime,
-    });
-  });
-  (preference.preferredGroups || []).forEach((group, index) => {
-    getCard(group.priority || index + 1).groups.push(group.label || group.name || group);
-  });
-  (preference.desiredDaysOff || []).forEach((day, index) => {
-    getCard(day.priority || index + 1).daysOff.push(day.label || day.dayOfWeek || day);
-  });
-  if (preference.notes) {
-    getCard(preference.notesPriority || 1).notes = preference.notes;
-  }
-
-  return [...byPriority.entries()]
-    .sort(([first], [second]) => first - second)
-    .map(([, card]) => card);
-};
+const ranges = (list) => list.map(({ start, end }) => `${start}–${end}`).join(', ');
 
 const preferenceSummary = (card) => {
   const parts = [];
-  if (card.slots.length) {
-    parts.push(`Preferred times: ${card.slots.map((slot) => `${slot.dayOfWeek} ${slot.startTime}–${slot.endTime}`).join(', ')}`);
-  }
-  if (card.daysOff.length) parts.push(`Desired days off: ${card.daysOff.join(', ')}`);
-  if (card.groups.length) parts.push(`Preferred groups: ${card.groups.join(', ')}`);
-  if (card.notes) parts.push(`Notes: ${card.notes}`);
+  if (card.preferredDays.length) parts.push(`Preferred days: ${card.preferredDays.join(', ')}`);
+  if (card.preferredTimeRanges.length) parts.push(`Preferred times: ${ranges(card.preferredTimeRanges)}`);
+  if (card.avoidedDays.length) parts.push(`Avoided days: ${card.avoidedDays.join(', ')}`);
+  if (card.avoidedTimeRanges.length) parts.push(`Avoided times: ${ranges(card.avoidedTimeRanges)}`);
+  if (card.desiredDaysOff.length) parts.push(`Desired days off: ${card.desiredDaysOff.join(', ')}`);
+  if (card.preferredGroups.length) parts.push(`Preferred groups: ${card.preferredGroups.join(', ')}`);
+  if (card.note) parts.push(`Note: ${card.note}`);
   return parts.join(' · ');
 };
 
 export default function StudentSchedulingPreferencesPage() {
+  const [terms, setTerms] = useState([]);
+  const [termId, setTermId] = useState('');
   const [cards, setCards] = useState([]);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
   const [draft, setDraft] = useState(emptyDraft);
   const [draggedIndex, setDraggedIndex] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  const preferredDays = useMemo(
-    () => new Set(cards.flatMap((card) => card.slots.map((slot) => slot.dayOfWeek))),
-    [cards],
-  );
-  const desiredDaysOff = useMemo(
-    () => new Set(cards.flatMap((card) => card.daysOff)),
-    [cards],
-  );
-  const draftConflict = draft.preferredDays.find((day) => draft.daysOff.includes(day));
+  const term = terms.find((item) => item._id === termId) || null;
+  const isOpen = Boolean(term?.isOpen);
 
+  const preferredDays = useMemo(() => new Set(cards.flatMap((card) => card.preferredDays)), [cards]);
+  const desiredDaysOff = useMemo(() => new Set(cards.flatMap((card) => card.desiredDaysOff)), [cards]);
+
+  // Load the plannable terms; default to the first one whose advising season is still open.
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    listStudentSchedulingPreferences()
+    listPreferenceTerms()
       .then((response) => {
-        if (!active || !Array.isArray(response?.data)) return;
-        if (response.data[0]) setCards(toPreferenceCards(response.data[0]));
+        if (!active) return;
+        const list = response?.data || [];
+        setTerms(list);
+        setTermId((list.find((item) => item.isOpen) || list[0])?._id || '');
+        if (list.length === 0) setLoading(false);
+      })
+      .catch((loadError) => {
+        if (!active) return;
+        setError(apiMessage(loadError, 'Could not load academic terms.'));
+        setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  // Load the saved preferences of the selected term.
+  useEffect(() => {
+    if (!termId) return undefined;
+    let active = true;
+    setLoading(true);
+    setMessage('');
+    setError('');
+    getMySchedulingPreferences(termId)
+      .then((response) => {
+        if (!active) return;
+        setCards((response?.data?.preferences || []).map(toCard));
+        setLastUpdatedAt(response?.data?.lastUpdatedAt || null);
       })
       .catch((loadError) => {
         if (active) setError(apiMessage(loadError, 'Could not load saved scheduling preferences.'));
@@ -99,9 +105,8 @@ export default function StudentSchedulingPreferencesPage() {
       .finally(() => {
         if (active) setLoading(false);
       });
-
     return () => { active = false; };
-  }, []);
+  }, [termId]);
 
   const toggleDraftDay = (field, day) => {
     setDraft((current) => ({
@@ -117,47 +122,42 @@ export default function StudentSchedulingPreferencesPage() {
     setError('');
     setMessage('');
 
-    if (draft.startTime >= draft.endTime && draft.preferredDays.length) {
-      setError('Choose a time range where the end is after the start.');
+    if (draft.preferredDays.length && draft.preferredStart >= draft.preferredEnd) {
+      setError('Choose a preferred time range where the end is after the start.');
       return;
     }
-    if (draftConflict) {
-      setError(`${draftConflict} cannot be both a preferred day and a desired day off.`);
+    if (draft.useAvoidedTime && draft.avoidedStart >= draft.avoidedEnd) {
+      setError('Choose an avoided time range where the end is after the start.');
       return;
     }
-    const conflictingPreferredDay = draft.preferredDays.find((day) => desiredDaysOff.has(day));
-    if (conflictingPreferredDay) {
-      setError(`${conflictingPreferredDay} is already a desired day off in another preference.`);
+    const bothWays = draft.preferredDays.find((day) => draft.avoidedDays.includes(day));
+    if (bothWays) {
+      setError(`${bothWays} cannot be both preferred and avoided.`);
       return;
     }
-    const conflictingDayOff = draft.daysOff.find((day) => preferredDays.has(day));
-    if (conflictingDayOff) {
-      setError(`${conflictingDayOff} is already a preferred day in another preference.`);
+    const dayOffClash = draft.preferredDays.find((day) => draft.daysOff.includes(day) || desiredDaysOff.has(day))
+      || draft.daysOff.find((day) => preferredDays.has(day));
+    if (dayOffClash) {
+      setError(`${dayOffClash} cannot be both a preferred day and a desired day off.`);
       return;
     }
 
-    const groups = draft.groups.split(',').map((group) => group.trim()).filter(Boolean);
-    if (
-      draft.preferredDays.length === 0
-      && draft.daysOff.length === 0
-      && groups.length === 0
-      && !draft.notes.trim()
-    ) {
+    const card = {
+      id: newId(),
+      preferredDays: draft.preferredDays,
+      preferredTimeRanges: draft.preferredDays.length ? [{ start: draft.preferredStart, end: draft.preferredEnd }] : [],
+      avoidedDays: draft.avoidedDays,
+      avoidedTimeRanges: draft.useAvoidedTime ? [{ start: draft.avoidedStart, end: draft.avoidedEnd }] : [],
+      desiredDaysOff: draft.daysOff,
+      preferredGroups: draft.groups.split(',').map((group) => group.trim()).filter(Boolean),
+      note: draft.note.trim(),
+    };
+    if (!preferenceSummary(card)) {
       setError('Add at least one preference to the form before pressing Done.');
       return;
     }
 
-    setCards((current) => [...current, {
-      id: newId(),
-      slots: draft.preferredDays.map((dayOfWeek) => ({
-        dayOfWeek,
-        startTime: draft.startTime,
-        endTime: draft.endTime,
-      })),
-      daysOff: draft.daysOff,
-      groups,
-      notes: draft.notes.trim(),
-    }]);
+    setCards((current) => [...current, card]);
     setDraft(emptyDraft());
   };
 
@@ -182,30 +182,43 @@ export default function StudentSchedulingPreferencesPage() {
 
     setSaving(true);
     try {
-      const response = await submitStudentSchedulingPreferences({
-        preferredSlots: cards.flatMap((card, index) => card.slots.map((slot) => ({
-          ...slot,
-          isAvailable: true,
+      const response = await saveMySchedulingPreferences(
+        termId,
+        cards.map((card, index) => ({
           priority: index + 1,
-        }))),
-        preferredGroups: cards.flatMap((card, index) => card.groups.map((label) => ({
-          label,
-          priority: index + 1,
-        }))),
-        desiredDaysOff: cards.flatMap((card, index) => card.daysOff.map((label) => ({
-          label,
-          priority: index + 1,
-        }))),
-        notes: cards.find((card) => card.notes)?.notes || '',
-        notesPriority: (cards.findIndex((card) => card.notes) + 1) || 1,
-      });
+          preferredDays: card.preferredDays,
+          avoidedDays: card.avoidedDays,
+          preferredTimeRanges: card.preferredTimeRanges,
+          avoidedTimeRanges: card.avoidedTimeRanges,
+          preferredGroups: card.preferredGroups,
+          desiredDaysOff: card.desiredDaysOff,
+          note: card.note,
+        })),
+      );
+      setLastUpdatedAt(response?.data?.lastUpdatedAt || null);
       setMessage(response.message || 'Scheduling preferences saved successfully.');
     } catch (saveError) {
-      setError(apiMessage(saveError, 'Could not save the student scheduling preferences.'));
+      setError(apiMessage(saveError, 'Could not save the scheduling preferences.'));
     } finally {
       setSaving(false);
     }
   };
+
+  const dayPicker = (field, blocked) => (
+    <div style={checklistStyle}>
+      {WEEKDAYS.map((day) => (
+        <label key={`${field}-${day}`} style={dayChoiceStyle}>
+          <input
+            type="checkbox"
+            checked={draft[field].includes(day)}
+            disabled={!isOpen || (blocked?.has(day) && !draft[field].includes(day))}
+            onChange={() => toggleDraftDay(field, day)}
+          />
+          {day}
+        </label>
+      ))}
+    </div>
+  );
 
   return (
     <section style={{ maxWidth: 900, margin: '2rem auto', padding: '2rem', background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0' }}>
@@ -214,85 +227,105 @@ export default function StudentSchedulingPreferencesPage() {
         <p style={{ color: '#475569' }}>Fill in any preferences in the form. Each time you press Done, the completed box is added as one priority card.</p>
       </header>
 
+      <div style={{ ...panelStyle, marginBottom: '1.2rem' }}>
+        <label style={labelStyle}>
+          Academic term
+          <select value={termId} onChange={(event) => setTermId(event.target.value)} style={inputStyle} disabled={terms.length === 0}>
+            {terms.length === 0 && <option value="">No upcoming academic terms</option>}
+            {terms.map((item) => (
+              <option key={item._id} value={item._id}>
+                {termLabel(item)}{item.isOpen ? '' : ' (advising closed)'}
+              </option>
+            ))}
+          </select>
+        </label>
+        {term && (
+          <p style={{ margin: 0, color: isOpen ? '#166534' : '#b91c1c', fontWeight: 600 }}>
+            {term.advisingDeadline
+              ? `${isOpen ? 'Open until' : 'Advising deadline passed on'} ${new Date(term.advisingDeadline).toLocaleString()}`
+              : 'No advising deadline has been set for this term.'}
+          </p>
+        )}
+        {lastUpdatedAt && <small style={hintStyle}>Last saved {new Date(lastUpdatedAt).toLocaleString()}</small>}
+      </div>
+
       <form onSubmit={savePreferences} style={{ display: 'grid', gap: '1.2rem' }}>
-        <section style={panelStyle}>
-          <h2 style={sectionTitleStyle}>Add a preference box</h2>
+        {isOpen && (
+          <section style={panelStyle}>
+            <h2 style={sectionTitleStyle}>Add a preference box</h2>
 
-          <fieldset style={fieldsetStyle}>
-            <legend style={legendStyle}>Preferred days and time range</legend>
-            <div style={checklistStyle}>
-              {WEEKDAYS.map((day) => {
-                const disabled = desiredDaysOff.has(day) && !draft.preferredDays.includes(day);
-                return (
-                  <label key={`preferred-${day}`} style={dayChoiceStyle}>
-                    <input
-                      type="checkbox"
-                      checked={draft.preferredDays.includes(day)}
-                      disabled={disabled}
-                      onChange={() => toggleDraftDay('preferredDays', day)}
-                    />
-                    {day}
-                  </label>
-                );
-              })}
-            </div>
-            <div style={fieldGridStyle}>
-              <label style={labelStyle}>
-                Start time
-                <input type="time" value={draft.startTime} onChange={(event) => setDraft((current) => ({ ...current, startTime: event.target.value }))} style={inputStyle} />
+            <fieldset style={fieldsetStyle}>
+              <legend style={legendStyle}>Preferred days and time range</legend>
+              {dayPicker('preferredDays', new Set([...desiredDaysOff, ...draft.avoidedDays, ...draft.daysOff]))}
+              <div style={fieldGridStyle}>
+                <label style={labelStyle}>
+                  Start time
+                  <input type="time" value={draft.preferredStart} onChange={(event) => setDraft((current) => ({ ...current, preferredStart: event.target.value }))} style={inputStyle} />
+                </label>
+                <label style={labelStyle}>
+                  End time
+                  <input type="time" value={draft.preferredEnd} onChange={(event) => setDraft((current) => ({ ...current, preferredEnd: event.target.value }))} style={inputStyle} />
+                </label>
+              </div>
+              <small style={hintStyle}>The selected time range applies to every preferred day checked above.</small>
+            </fieldset>
+
+            <fieldset style={fieldsetStyle}>
+              <legend style={legendStyle}>Avoided days and time range</legend>
+              {dayPicker('avoidedDays', new Set(draft.preferredDays))}
+              <label style={{ ...dayChoiceStyle, justifySelf: 'start' }}>
+                <input
+                  type="checkbox"
+                  checked={draft.useAvoidedTime}
+                  onChange={(event) => setDraft((current) => ({ ...current, useAvoidedTime: event.target.checked }))}
+                />
+                Avoid a time range
               </label>
-              <label style={labelStyle}>
-                End time
-                <input type="time" value={draft.endTime} onChange={(event) => setDraft((current) => ({ ...current, endTime: event.target.value }))} style={inputStyle} />
-              </label>
-            </div>
-            <small style={hintStyle}>The selected time range applies to every preferred day checked above.</small>
-          </fieldset>
-
-          <fieldset style={fieldsetStyle}>
-            <legend style={legendStyle}>Desired days off</legend>
-            <div style={checklistStyle}>
-              {WEEKDAYS.map((day) => {
-                const disabled = preferredDays.has(day) && !draft.daysOff.includes(day);
-                return (
-                  <label key={`off-${day}`} style={dayChoiceStyle}>
-                    <input
-                      type="checkbox"
-                      checked={draft.daysOff.includes(day)}
-                      disabled={disabled}
-                      onChange={() => toggleDraftDay('daysOff', day)}
-                    />
-                    {day}
+              {draft.useAvoidedTime && (
+                <div style={fieldGridStyle}>
+                  <label style={labelStyle}>
+                    From
+                    <input type="time" value={draft.avoidedStart} onChange={(event) => setDraft((current) => ({ ...current, avoidedStart: event.target.value }))} style={inputStyle} />
                   </label>
-                );
-              })}
-            </div>
-          </fieldset>
+                  <label style={labelStyle}>
+                    To
+                    <input type="time" value={draft.avoidedEnd} onChange={(event) => setDraft((current) => ({ ...current, avoidedEnd: event.target.value }))} style={inputStyle} />
+                  </label>
+                </div>
+              )}
+            </fieldset>
 
-          <label style={labelStyle}>
-            Preferred groups
-            <textarea
-              value={draft.groups}
-              onChange={(event) => setDraft((current) => ({ ...current, groups: event.target.value }))}
-              rows={2}
-              placeholder="Enter one or more groups, separated by commas"
-              style={{ ...inputStyle, resize: 'vertical' }}
-            />
-          </label>
+            <fieldset style={fieldsetStyle}>
+              <legend style={legendStyle}>Desired days off</legend>
+              {dayPicker('daysOff', new Set([...preferredDays, ...draft.preferredDays]))}
+            </fieldset>
 
-          <label style={labelStyle}>
-            Notes
-            <textarea
-              value={draft.notes}
-              onChange={(event) => setDraft((current) => ({ ...current, notes: event.target.value }))}
-              rows={3}
-              placeholder="Optional additional scheduling preference"
-              style={{ ...inputStyle, resize: 'vertical' }}
-            />
-          </label>
+            <label style={labelStyle}>
+              Preferred groups
+              <textarea
+                value={draft.groups}
+                onChange={(event) => setDraft((current) => ({ ...current, groups: event.target.value }))}
+                rows={2}
+                placeholder="Enter one or more groups, separated by commas"
+                style={{ ...inputStyle, resize: 'vertical' }}
+              />
+            </label>
 
-          <button type="button" onClick={addPreferenceCard} style={primaryButtonStyle}>Done — add this preference box</button>
-        </section>
+            <label style={labelStyle}>
+              Note
+              <textarea
+                value={draft.note}
+                onChange={(event) => setDraft((current) => ({ ...current, note: event.target.value }))}
+                rows={3}
+                maxLength={1000}
+                placeholder="Optional additional scheduling preference"
+                style={{ ...inputStyle, resize: 'vertical' }}
+              />
+            </label>
+
+            <button type="button" onClick={addPreferenceCard} style={primaryButtonStyle}>Done — add this preference box</button>
+          </section>
+        )}
 
         <section style={panelStyle}>
           <h2 style={sectionTitleStyle}>Preference priority</h2>
@@ -302,7 +335,7 @@ export default function StudentSchedulingPreferencesPage() {
             {cards.map((card, index) => (
               <li
                 key={card.id}
-                draggable
+                draggable={isOpen}
                 onDragStart={() => setDraggedIndex(index)}
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={() => {
@@ -310,14 +343,18 @@ export default function StudentSchedulingPreferencesPage() {
                   setDraggedIndex(null);
                 }}
                 onDragEnd={() => setDraggedIndex(null)}
-                style={{ ...cardStyle, opacity: draggedIndex === index ? 0.5 : 1 }}
+                style={{ ...cardStyle, opacity: draggedIndex === index ? 0.5 : 1, cursor: isOpen ? 'grab' : 'default' }}
               >
-                <span aria-hidden="true" style={dragHandleStyle}>⠿</span>
+                {isOpen && <span aria-hidden="true" style={dragHandleStyle}>⠿</span>}
                 <span style={rankStyle}>{index + 1}</span>
                 <span style={{ flex: 1, overflowWrap: 'anywhere' }}>{preferenceSummary(card)}</span>
-                <button type="button" aria-label={`Move preference ${index + 1} up`} disabled={index === 0} onClick={() => moveCard(index, index - 1)} style={smallButtonStyle}>↑</button>
-                <button type="button" aria-label={`Move preference ${index + 1} down`} disabled={index === cards.length - 1} onClick={() => moveCard(index, index + 1)} style={smallButtonStyle}>↓</button>
-                <button type="button" onClick={() => setCards((current) => current.filter((item) => item.id !== card.id))} style={removeButtonStyle}>Remove</button>
+                {isOpen && (
+                  <>
+                    <button type="button" aria-label={`Move preference ${index + 1} up`} disabled={index === 0} onClick={() => moveCard(index, index - 1)} style={smallButtonStyle}>↑</button>
+                    <button type="button" aria-label={`Move preference ${index + 1} down`} disabled={index === cards.length - 1} onClick={() => moveCard(index, index + 1)} style={smallButtonStyle}>↓</button>
+                    <button type="button" onClick={() => setCards((current) => current.filter((item) => item.id !== card.id))} style={removeButtonStyle}>Remove</button>
+                  </>
+                )}
               </li>
             ))}
           </ol>
@@ -331,9 +368,11 @@ export default function StudentSchedulingPreferencesPage() {
         {error && <p role="alert" style={{ margin: 0, color: '#b91c1c', fontWeight: 600 }}>{error}</p>}
         {message && <p role="status" style={{ margin: 0, color: '#166534', fontWeight: 600 }}>{message}</p>}
 
-        <button type="submit" disabled={saving || loading} style={primaryButtonStyle}>
-          {saving ? 'Saving…' : 'Save preferences'}
-        </button>
+        {isOpen && (
+          <button type="submit" disabled={saving || loading} style={primaryButtonStyle}>
+            {saving ? 'Saving…' : 'Save preferences'}
+          </button>
+        )}
       </form>
     </section>
   );
@@ -348,7 +387,7 @@ const fieldGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,
 const checklistStyle = { display: 'flex', flexWrap: 'wrap', gap: '0.5rem' };
 const dayChoiceStyle = { display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0.65rem', border: '1px solid #cbd5e1', borderRadius: 999, background: '#fff' };
 const hintStyle = { color: '#475569' };
-const cardStyle = { display: 'flex', alignItems: 'center', gap: '0.65rem', padding: '0.8rem', border: '1px solid #cbd5e1', borderRadius: 10, background: '#fff', cursor: 'grab' };
+const cardStyle = { display: 'flex', alignItems: 'center', gap: '0.65rem', padding: '0.8rem', border: '1px solid #cbd5e1', borderRadius: 10, background: '#fff' };
 const dragHandleStyle = { color: '#64748b', fontSize: '1.25rem', userSelect: 'none' };
 const rankStyle = { display: 'grid', placeItems: 'center', width: 28, height: 28, flexShrink: 0, borderRadius: 999, background: '#dbeafe', color: '#1e3a8a', fontWeight: 700 };
 const primaryButtonStyle = { justifySelf: 'start', padding: '0.75rem 1rem', border: 'none', borderRadius: 8, background: '#073b6b', color: '#fff', fontWeight: 700, cursor: 'pointer' };

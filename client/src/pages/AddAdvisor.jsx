@@ -93,10 +93,11 @@ export default function AddAdvisor() {
     try {
       const response = await addAdvisor(email);
       const advisorName = response.data?.fullName || advisor.fullName;
+      const done = response.data?.action === 'reactivate' ? 'Advisor re-activated.' : 'Advisor added.';
       if (response.data?.mailWarning) {
-        setSuccessMessage(`Advisor added. Warning: notification mail could not be sent to ${advisorName}.`);
+        setSuccessMessage(`${done} Warning: notification mail could not be sent to ${advisorName}.`);
       } else {
-        setSuccessMessage(`Advisor added. A notification mail was sent to ${advisorName}.`);
+        setSuccessMessage(`${done} A notification mail was sent to ${advisorName}.`);
       }
       setAdvisor(null);
       setEmail('');
@@ -186,7 +187,8 @@ export default function AddAdvisor() {
         Add advisor
       </h1>
       <p style={{ color: '#475569', marginBottom: '1.5rem', lineHeight: 1.5 }}>
-        Enter a GUC staff email. The matching full name is loaded before you confirm.
+        Enter an advisor's GUC email. The matching full name is loaded before you confirm. New advisors are
+        added; advisors removed earlier are re-activated.
       </p>
 
       <form
@@ -246,7 +248,10 @@ export default function AddAdvisor() {
             </div>
 
             <p style={{ margin: 0, fontSize: '0.85rem', color: '#1e3a8a', lineHeight: 1.4 }}>
-              Confirming will activate this existing advisor in the advising system. No duplicate records are created.
+              {advisor.action === 'reactivate'
+                ? 'This advisor was removed earlier. Confirming re-activates them; their previous activity history is kept.'
+                : 'This advisor has not joined the advising system yet. Confirming adds them as an active advisor.'}{' '}
+              No duplicate records are created.
             </p>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600, color: '#1e40af' }}>
@@ -256,7 +261,7 @@ export default function AddAdvisor() {
                 onChange={(e) => setConfirmed(e.target.checked)}
                 style={{ width: 16, height: 16, cursor: 'pointer' }}
               />
-              I confirm adding {advisor.fullName} to active advising
+              I confirm {advisor.action === 'reactivate' ? 're-activating' : 'adding'} {advisor.fullName} in active advising
             </label>
           </div>
         )}
