@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from './apiClient';
-import { getStudents, setStudentAccountStatus } from './studentService';
+import { getStudents, setStudentAccountStatus, getStudentById, getStudentProfile } from './studentService';
 
 vi.mock('./apiClient', () => ({
   apiClient: {
@@ -39,5 +39,21 @@ describe('studentService', () => {
     expect(apiClient.patch).toHaveBeenCalledWith('/students/student-1/account-status', {
       accountStatus: 'inactive',
     });
+  });
+
+  it('fetches a single student profile by id', async () => {
+    const studentData = { id: 'student-1', studentId: '55-12345' };
+    apiClient.get.mockResolvedValue({ data: { success: true, data: studentData } });
+
+    await expect(getStudentById('student-1')).resolves.toEqual({ success: true, data: studentData });
+    expect(apiClient.get).toHaveBeenCalledWith('/students/student-1');
+  });
+
+  it('fetches the authenticated student profile', async () => {
+    const studentData = { id: 'student-me', studentId: '55-12345' };
+    apiClient.get.mockResolvedValue({ data: { success: true, data: studentData } });
+
+    await expect(getStudentProfile()).resolves.toEqual({ success: true, data: studentData });
+    expect(apiClient.get).toHaveBeenCalledWith('/students/profile');
   });
 });

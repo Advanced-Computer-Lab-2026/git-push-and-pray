@@ -27,9 +27,10 @@ export async function seedCurriculum() {
 
     for (const c of rawCourses) {
       const existing = await Course.findOneAndUpdate(
-        { code: c.code },
+        { codeKey: String(c.code).trim().replace(/\s+/g, ' ').toLowerCase() },
         {
           code: c.code,
+          codeKey: String(c.code).trim().replace(/\s+/g, ' ').toLowerCase(),
           name: c.name,
           creditHours: c.creditHours || 4,
           lectureHours: c.lectureHours || 2,
@@ -59,7 +60,10 @@ export async function seedCurriculum() {
           }
         }
         if (prereqIds.length > 0) {
-          await Course.updateOne({ code: c.code }, { $set: { prerequisites: prereqIds } });
+          await Course.updateOne(
+            { code: c.code },
+            { $set: { prerequisites: c.rawPrereqs.map((p) => String(p).trim().replace(/\s+/g, ' ')).filter(Boolean) } }
+          );
         }
       }
     }

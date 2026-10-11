@@ -1,11 +1,8 @@
-import { useState, useEffect } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink } from 'react-router-dom';
 
 export default function Navbar() {
-  const location = useLocation();
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'light';
-  });
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -13,23 +10,15 @@ export default function Navbar() {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setTheme((previous) => (previous === 'light' ? 'dark' : 'light'));
   };
-
-  const isAdvisorsActive =
-    location.pathname === '/advisors' ||
-    location.pathname.startsWith('/advisors/') ||
-    location.pathname === '/add-advisor' ||
-    location.pathname === '/remove-advisor';
 
   return (
     <header className="app-header">
-      <div className="brand-logo">
-        <span>🏛 GUC Advising & Schedule</span>
-        <span className="brand-badge">ADMIN / SPRINT 1</span>
-      </div>
-
-      <nav className="app-nav">
+      <NavLink to="/dashboard" className="brand-logo">
+        GUC Schedule
+      </NavLink>
+      <nav className="app-nav" aria-label="Main navigation">
         <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
           Dashboard
         </NavLink>
@@ -45,19 +34,10 @@ export default function Navbar() {
         <NavLink to="/advising" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
           Advising
         </NavLink>
-        <NavLink to="/advisors" className={`nav-link ${isAdvisorsActive ? 'active' : ''}`}>
-          Advisors
-        </NavLink>
       </nav>
-
       <div className="header-actions">
-        <button
-          type="button"
-          className="theme-toggle-btn"
-          onClick={toggleTheme}
-          title="Toggle Light / Dark Mode"
-        >
-          {theme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}
+        <button type="button" className="theme-toggle-btn" onClick={toggleTheme}>
+          {theme === 'light' ? 'Dark Mode' : 'Light Mode'}
         </button>
       </div>
     </header>
