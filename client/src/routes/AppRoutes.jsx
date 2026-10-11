@@ -81,7 +81,6 @@ export default function AppRoutes() {
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
             <Route path="/catalogue/offerings/new" element={<CreateCourseOffering />} />
-            <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
             <Route path="/admin/courses/import" element={<CourseImportPage />} />
           </Route>
 
@@ -98,6 +97,10 @@ export default function AppRoutes() {
             <Route path="/remove-advisor" element={<RemoveAdvisor />} />
             <Route path="/advisors/assign" element={<AssignAdvisor />} />
             <Route path="/assign-advisor" element={<AssignAdvisor />} />
+            <Route path="/catalogue/templates" element={<TemplatesListPage />} />
+            <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
+            <Route path="/catalogue/templates/:id/edit" element={<EditStudentTemplatePage />} />
+            <Route path="/catalogue/templates/:id/students" element={<AssignStudentsPage />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>

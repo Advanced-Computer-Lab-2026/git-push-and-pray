@@ -23,8 +23,22 @@ describe('Advisor Students Search and Filter API', () => {
       await connectDatabase();
     }
 
-    await User.deleteMany({});
-    await StudentProfile.deleteMany({});
+    const testEmails = [
+      'advisor@guc.edu.eg',
+      'other-advisor@guc.edu.eg',
+      'alice@student.guc.edu.eg',
+      'bob@student.guc.edu.eg',
+      'carol@student.guc.edu.eg',
+      'normal@student.guc.edu.eg',
+    ];
+    const oldTestUsers = await User.find({ email: { $in: testEmails } }).select('_id');
+    await StudentProfile.deleteMany({
+      $or: [
+        { user: { $in: oldTestUsers.map((user) => user._id) } },
+        { studentId: { $in: ['64-12345', '64-54321', '64-99999', '64-88888'] } },
+      ],
+    });
+    await User.deleteMany({ email: { $in: testEmails } });
 
     const advisor = await User.create({
       fullName: 'Test Advisor',
