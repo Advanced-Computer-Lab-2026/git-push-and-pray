@@ -92,7 +92,12 @@ export default function AddAdvisor() {
     setSuccessMessage('');
     try {
       const response = await addAdvisor(email);
-      setSuccessMessage(`${response.data.fullName} is now an active advisor.`);
+      const advisorName = response.data?.fullName || advisor.fullName;
+      if (response.data?.mailWarning) {
+        setSuccessMessage(`Advisor added. Warning: notification mail could not be sent to ${advisorName}.`);
+      } else {
+        setSuccessMessage(`Advisor added. A notification mail was sent to ${advisorName}.`);
+      }
       setAdvisor(null);
       setEmail('');
       setConfirmed(false);

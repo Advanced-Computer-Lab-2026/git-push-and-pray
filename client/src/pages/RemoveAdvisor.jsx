@@ -102,8 +102,12 @@ export default function RemoveAdvisor() {
     const removedName = advisor.fullName;
 
     try {
-      await removeAdvisor(removedEmail);
-      setSuccessMessage(`${removedName} has been removed from advising.`);
+      const response = await removeAdvisor(removedEmail);
+      if (response?.data?.mailWarning || response?.mailWarning) {
+        setSuccessMessage(`Advisor removed. Warning: notification mail could not be sent to ${removedName}.`);
+      } else {
+        setSuccessMessage(`Advisor removed. A notification mail was sent to ${removedName}.`);
+      }
       setAdvisor(null);
       setEmail('');
       setConfirmed(false);
