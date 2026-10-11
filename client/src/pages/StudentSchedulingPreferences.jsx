@@ -6,7 +6,7 @@ import {
   saveMySchedulingPreferences,
 } from '../services/studentSchedulingPreferenceService';
 
-const WEEKDAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'];
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const termLabel = (term) => [term?.season, term?.academicYear].filter(Boolean).join(' ');
