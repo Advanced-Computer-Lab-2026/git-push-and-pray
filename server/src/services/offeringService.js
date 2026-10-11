@@ -203,7 +203,11 @@ async function assertNoTimetableConflicts(offeringId, termId, instructors, slots
 
   for (let firstIndex = 0; firstIndex < slots.length; firstIndex += 1) {
     for (let secondIndex = firstIndex + 1; secondIndex < slots.length; secondIndex += 1) {
-      const conflict = conflictForSlots(slots[firstIndex], slots[secondIndex], false);
+      const conflict = conflictForSlots(
+        slots[firstIndex],
+        slots[secondIndex],
+        instructors.length > 0,
+      );
       if (conflict) throw new AppError(conflict, 409);
     }
   }

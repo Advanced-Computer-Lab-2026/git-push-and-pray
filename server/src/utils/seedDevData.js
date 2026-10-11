@@ -88,7 +88,48 @@ const SEED_TERM = {
   },
 };
 
-const OFFERED_COURSE_CODES = ['MATH 501', 'CSEN 501', 'CSEN 503', 'CSEN 605', 'CSEN 502'];
+const OFFERING_SETS = [
+  {
+    major: 'CS',
+    semester: 5,
+    lectureGroups: 3,
+    labDay: 5,
+    courses: [
+      { code: 'MATH 501', day: 0 },
+      { code: 'CSEN 501', day: 1 },
+      { code: 'CSEN 503', day: 2 },
+      { code: 'CSEN 605', day: 3 },
+      { code: 'CSEN 502', day: 4, doubleLecture: true },
+    ],
+  },
+  {
+    major: 'CS',
+    semester: 3,
+    lectureGroups: 2,
+    labDay: 4,
+    courses: [
+      { code: 'MATH 301', day: 0 },
+      { code: 'PHYSt 301', day: 1 },
+      { code: 'ELCT 301', day: 2 },
+      { code: 'CSEN 301', day: 3 },
+      { code: 'PHYSp 301', day: null },
+    ],
+  },
+  {
+    major: 'DMET',
+    semester: 7,
+    lectureGroups: 2,
+    labDay: 4,
+    courses: [
+      { code: 'CSEN 701', day: 0 },
+      { code: 'DMET 702', day: 1 },
+      { code: 'DMET 703', day: 2 },
+      { code: 'DMET 704', day: 3 },
+      { code: 'DMET 706', day: null },
+    ],
+  },
+];
+const EXTRA_LECTURE_DAY = 5;
 const DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
 const PERIODS = [
   ['08:30', '10:00'],
@@ -97,17 +138,37 @@ const PERIODS = [
   ['13:45', '15:15'],
   ['15:45', '17:15'],
 ];
-const TUTORIAL_GROUPS = 4;
+const TUTORIAL_GROUPS = 6;
+const LAB_GROUPS = 6;
+const CAPACITY = { lecture: 250, tutorial: 70, lab: 70 };
+
+const FIRST_NAMES = ['Ahmed', 'Mohamed', 'Omar', 'Youssef', 'Mariam', 'Nour', 'Salma', 'Hana', 'Karim', 'Laila', 'Ziad', 'Farida', 'Adam', 'Jana', 'Seif', 'Malak', 'Hamza', 'Rana', 'Ali', 'Dina'];
+const LAST_NAMES = ['Hassan', 'Ibrahim', 'Mostafa', 'Khaled', 'Adel', 'Samir', 'Fathy', 'Nabil', 'Gamal', 'Sherif', 'Fawzy', 'Tamer', 'Ashraf', 'Saad', 'Kamal', 'Lotfy', 'Reda', 'Hany', 'Magdy', 'Wael'];
+const GENERATED_COHORTS = [
+  { major: 'CS', semester: 5, count: 150, idPrefix: '58-3' },
+  { major: 'CS', semester: 3, count: 90, idPrefix: '60-4' },
+  { major: 'DMET', semester: 7, count: 60, idPrefix: '56-5' },
+];
 
 const codeKeyOf = (code) => String(code).trim().replace(/\s+/g, ' ').toLowerCase();
+const courseFilter = (code) => ({ $or: [{ codeKey: codeKeyOf(code) }, { code }] });
 
-const summary = { created: [], skipped: [] };
+const summary = { created: [], skipped: [], failed: [] };
 const record = (wasCreated, label) => (wasCreated ? summary.created : summary.skipped).push(label);
 
 async function upsertByFilter(Model, filter, values) {
   if (await Model.exists(filter)) return false;
   await Model.create(values);
   return true;
+}
+
+async function attempt(label, action) {
+  try {
+    return await action();
+  } catch (error) {
+    summary.failed.push(`${label}: ${error.message}`);
+    return null;
+  }
 }
 
 async function seedUser({ fullName, email, role, inactive = false, advisor = null }, passwordHash) {
@@ -150,48 +211,56 @@ async function seedStudent(student, studentType, role, advisors, passwordHash) {
     profile.workflowStatus = student.status;
     profile.workflowUpdatedAt = new Date();
   }
-  const wasCreated = await upsertByFilter(StudentProfile, { studentId: student.studentId }, profile);
+  const wasCreated = await upsertByFilter(
+    StudentProfile,
+    { $or: [{ studentId: student.studentId }, { user: user._id }] },
+    profile,
+  );
   record(wasCreated, `student profile ${student.studentId}`);
 }
 
 async function seedCourses() {
   const curriculum = JSON.parse(fs.readFileSync(path.join(__dirname, 'curriculumData.json'), 'utf-8'));
   for (const course of curriculum) {
-    const wasCreated = await upsertByFilter(Course, { codeKey: codeKeyOf(course.code) }, {
-      code: course.code,
-      codeKey: codeKeyOf(course.code),
-      name: course.name,
-      creditHours: course.creditHours || 4,
-      lectureHours: course.lectureHours ?? 2,
-      tutorialHours: course.tutorialHours ?? 2,
-      labHours: course.labHours ?? 0,
-      courseType: course.courseType || 'core',
-      faculty: course.faculty || 'MET',
-      major: course.major || 'All',
-      recommendedSemester: course.recommendedSemester || 1,
-      offeringSeasons: course.offeringSeasons || ['Winter', 'Spring'],
-      prerequisites: (course.rawPrereqs || []).map((code) => String(code).trim().replace(/\s+/g, ' ')),
+    await attempt(`course ${course.code}`, async () => {
+      const wasCreated = await upsertByFilter(Course, courseFilter(course.code), {
+        code: course.code,
+        codeKey: codeKeyOf(course.code),
+        name: course.name,
+        creditHours: course.creditHours || 4,
+        lectureHours: course.lectureHours ?? 2,
+        tutorialHours: course.tutorialHours ?? 2,
+        labHours: course.labHours ?? 0,
+        courseType: course.courseType || 'core',
+        faculty: course.faculty || 'MET',
+        major: course.major || 'All',
+        recommendedSemester: course.recommendedSemester || 1,
+        offeringSeasons: course.offeringSeasons || ['Winter', 'Spring'],
+        prerequisites: (course.rawPrereqs || []).map((code) => String(code).trim().replace(/\s+/g, ' ')),
+      });
+      record(wasCreated, `course ${course.code}`);
     });
-    record(wasCreated, `course ${course.code}`);
   }
 
   for (const elective of ELECTIVES) {
-    const wasCreated = await upsertByFilter(Course, { codeKey: codeKeyOf(elective.code) }, {
-      code: elective.code,
-      codeKey: codeKeyOf(elective.code),
-      name: elective.name,
-      creditHours: 4,
-      lectureHours: 2,
-      tutorialHours: 2,
-      labHours: 0,
-      courseType: 'elective',
-      faculty: elective.major,
-      major: elective.major,
-      recommendedSemester: null,
-      offeringSeasons: ['Winter', 'Spring'],
-      prerequisites: [],
+    await attempt(`elective ${elective.code}`, async () => {
+      const wasCreated = await upsertByFilter(Course, courseFilter(elective.code), {
+        code: elective.code,
+        codeKey: codeKeyOf(elective.code),
+        name: elective.name,
+        creditHours: 4,
+        lectureHours: 2,
+        tutorialHours: 2,
+        labHours: 0,
+        courseType: 'elective',
+        faculty: elective.major,
+        major: elective.major,
+        recommendedSemester: null,
+        offeringSeasons: ['Winter', 'Spring'],
+        prerequisites: [],
+      });
+      record(wasCreated, `elective ${elective.code}`);
     });
-    record(wasCreated, `elective ${elective.code}`);
   }
 }
 
@@ -206,73 +275,120 @@ async function seedTerm() {
   return AcademicTerm.findOne({ academicYear: SEED_TERM.academicYear, season: SEED_TERM.season });
 }
 
-function buildSlots(course, courseIndex) {
+function buildSlots(course, config, set, labIndex) {
   const code = course.code.replace(/\s+/g, '');
+  const groups = set.lectureGroups;
   const slots = [];
-  const lectureGroups = Math.max(1, Math.ceil((course.lectureHours || 2) / 2));
-  for (let group = 1; group <= 2; group += 1) {
-    for (let session = 0; session < lectureGroups; session += 1) {
-      const [startTime, endTime] = PERIODS[group - 1];
-      slots.push({
-        componentType: 'lecture',
-        groupNumber: `L${group}`,
-        day: session === 0 ? DAYS[courseIndex] : DAYS[5],
-        startTime,
-        endTime,
-        location: `H${courseIndex + 1}${group}${session}`,
-        capacity: 150,
+  if ((course.lectureHours || 0) > 0 && config.day !== null) {
+    for (let group = 1; group <= groups; group += 1) {
+      const days = config.doubleLecture ? [DAYS[config.day], DAYS[EXTRA_LECTURE_DAY]] : [DAYS[config.day]];
+      days.forEach((day, session) => {
+        const [startTime, endTime] = PERIODS[group - 1];
+        slots.push({ componentType: 'lecture', groupNumber: `L${group}`, day, startTime, endTime, location: `H.${code}.L${group}.${session + 1}`, capacity: CAPACITY.lecture });
       });
     }
   }
-  if ((course.tutorialHours || 0) > 0) {
+  if ((course.tutorialHours || 0) > 0 && config.day !== null) {
     for (let group = 1; group <= TUTORIAL_GROUPS; group += 1) {
-      const [startTime, endTime] = PERIODS[2 + ((group - 1) % 3)];
-      slots.push({
-        componentType: 'tutorial',
-        groupNumber: `T${group}`,
-        day: DAYS[courseIndex],
-        startTime,
-        endTime,
-        location: `C7.${code}.T${group}`,
-        capacity: 30,
-      });
+      const [startTime, endTime] = PERIODS[groups + ((group - 1) % (PERIODS.length - groups))];
+      slots.push({ componentType: 'tutorial', groupNumber: `T${group}`, day: DAYS[config.day], startTime, endTime, location: `C7.${code}.T${group}`, capacity: CAPACITY.tutorial });
     }
   }
   if ((course.labHours || 0) > 0) {
-    for (let group = 1; group <= TUTORIAL_GROUPS; group += 1) {
-      const [startTime, endTime] = PERIODS[2 + ((group - 1) % 3)];
-      slots.push({
-        componentType: 'lab',
-        groupNumber: `Lab${group}`,
-        day: DAYS[5],
-        startTime,
-        endTime,
-        location: `C6.${code}.Lab${group}`,
-        capacity: 25,
-      });
+    const periods = set.labDay === EXTRA_LECTURE_DAY ? PERIODS.slice(groups) : PERIODS;
+    for (let group = 1; group <= LAB_GROUPS; group += 1) {
+      const [startTime, endTime] = periods[(labIndex + group - 1) % periods.length];
+      slots.push({ componentType: 'lab', groupNumber: `Lab${group}`, day: DAYS[set.labDay], startTime, endTime, location: `C6.${code}.Lab${group}`, capacity: CAPACITY.lab });
     }
   }
   return slots;
 }
 
 async function seedOfferings(term) {
-  for (const [courseIndex, code] of OFFERED_COURSE_CODES.entries()) {
-    const course = await Course.findOne({ codeKey: codeKeyOf(code) });
-    if (!course) {
-      summary.skipped.push(`offering ${code} (course missing)`);
-      continue;
+  for (const set of OFFERING_SETS) {
+    let labIndex = 0;
+    for (const config of set.courses) {
+      await attempt(`offering ${config.code}`, async () => {
+        const course = await Course.findOne(courseFilter(config.code));
+        if (!course) {
+          summary.skipped.push(`offering ${config.code} (course ${config.code} not found)`);
+          return;
+        }
+        const slots = buildSlots(course, config, set, labIndex);
+        if (slots.some((slot) => slot.componentType === 'lab')) labIndex += 1;
+        const wasCreated = await upsertByFilter(CourseOffering, { course: course._id, term: term._id }, {
+          course: course._id,
+          term: term._id,
+          academicYear: term.academicYear,
+          instructors: [],
+          eligibleGroups: [`${set.major} ${set.semester}`],
+          published: true,
+          slots,
+        });
+        record(wasCreated, `offering ${config.code}`);
+      });
     }
-    const wasCreated = await upsertByFilter(CourseOffering, { course: course._id, term: term._id }, {
-      course: course._id,
-      term: term._id,
-      academicYear: term.academicYear,
-      instructors: [],
-      eligibleGroups: ['CS 5'],
-      published: true,
-      slots: buildSlots(course, courseIndex),
-    });
-    record(wasCreated, `offering ${code}`);
   }
+}
+
+function generatedStudents() {
+  return GENERATED_COHORTS.flatMap((cohort, cohortIndex) =>
+    Array.from({ length: cohort.count }, (_, index) => {
+      const number = index + 1;
+      const studentId = `${cohort.idPrefix}${String(number).padStart(4, '0')}`;
+      const firstName = FIRST_NAMES[(number * 7 + cohortIndex) % FIRST_NAMES.length];
+      const lastName = LAST_NAMES[(number * 3 + cohortIndex * 5) % LAST_NAMES.length];
+      return {
+        fullName: `${firstName} ${lastName}`,
+        email: `${firstName}.${lastName}.${studentId.replace('-', '')}@student.guc.edu.eg`.toLowerCase(),
+        studentId,
+        major: cohort.major,
+        currentSemester: cohort.semester,
+        gpa: Math.round((0.7 + ((number * 37) % 290) / 100) * 100) / 100,
+        inactive: number % 30 === 0,
+      };
+    }),
+  );
+}
+
+async function seedGeneratedStudents(passwordHash) {
+  const students = generatedStudents();
+  const emails = students.map((student) => student.email);
+  const existingEmails = new Set((await User.find({ email: { $in: emails } }).select('email')).map((user) => user.email));
+  const newUsers = students
+    .filter((student) => !existingEmails.has(student.email))
+    .map((student) => ({
+      fullName: student.fullName,
+      email: student.email,
+      role: ROLES.NORMAL_STUDENT,
+      passwordHash,
+      accountStatus: student.inactive ? 'inactive' : 'active',
+    }));
+  if (newUsers.length > 0) await User.insertMany(newUsers);
+
+  const users = await User.find({ email: { $in: emails } }).select('_id email');
+  const userIdByEmail = new Map(users.map((user) => [user.email, user._id]));
+  const existingProfiles = await StudentProfile.find({
+    $or: [{ studentId: { $in: students.map((student) => student.studentId) } }, { user: { $in: users.map((user) => user._id) } }],
+  }).select('studentId user');
+  const takenIds = new Set(existingProfiles.map((profile) => profile.studentId));
+  const takenUsers = new Set(existingProfiles.map((profile) => String(profile.user)));
+  const newProfiles = students
+    .filter((student) => userIdByEmail.has(student.email))
+    .filter((student) => !takenIds.has(student.studentId) && !takenUsers.has(String(userIdByEmail.get(student.email))))
+    .map((student) => ({
+      user: userIdByEmail.get(student.email),
+      studentId: student.studentId,
+      studentType: 'Normal Student',
+      faculty: 'MET',
+      major: student.major,
+      currentSemester: student.currentSemester,
+      gpa: student.gpa,
+      academicStanding: standingFor(student.gpa),
+    }));
+  if (newProfiles.length > 0) await StudentProfile.insertMany(newProfiles);
+
+  record(newProfiles.length > 0, `${newProfiles.length} generated normal students (${students.length - newProfiles.length} already existed)`);
 }
 
 async function seedDevData() {
@@ -281,25 +397,41 @@ async function seedDevData() {
 
   const passwordHash = await bcrypt.hash(SEED_PASSWORD, 10);
   const staff = [];
-  for (const member of STAFF) staff.push(await seedUser(member, passwordHash));
-  const advisors = staff.filter((member) => member.role === ROLES.ADVISOR);
+  for (const member of STAFF) {
+    const user = await attempt(`user ${member.email}`, () => seedUser(member, passwordHash));
+    if (user) staff.push(user);
+  }
+  const advisors = STAFF.filter((member) => member.role === ROLES.ADVISOR).map(
+    (member) => staff.find((user) => user.email === member.email) || null,
+  );
 
   for (const student of ADVISING_STUDENTS) {
-    await seedStudent(student, 'Advising Student', ROLES.ADVISING_STUDENT, advisors, passwordHash);
+    await attempt(`student ${student.studentId}`, () =>
+      seedStudent(student, 'Advising Student', ROLES.ADVISING_STUDENT, advisors, passwordHash),
+    );
   }
   for (const student of NORMAL_STUDENTS) {
-    await seedStudent(student, 'Normal Student', ROLES.NORMAL_STUDENT, advisors, passwordHash);
+    await attempt(`student ${student.studentId}`, () =>
+      seedStudent(student, 'Normal Student', ROLES.NORMAL_STUDENT, advisors, passwordHash),
+    );
   }
 
+  await attempt('generated students', () => seedGeneratedStudents(passwordHash));
+
   await seedCourses();
-  const term = await seedTerm();
-  await seedOfferings(term);
-  await syncAllStudentSearchProfiles();
+  const term = await attempt(`term ${SEED_TERM.season} ${SEED_TERM.academicYear}`, seedTerm);
+  if (term) await seedOfferings(term);
+  await attempt('student search profiles', syncAllStudentSearchProfiles);
 
   console.info(`\nCreated ${summary.created.length}:`);
   summary.created.forEach((item) => console.info(`  + ${item}`));
   console.info(`Already existed, left unchanged ${summary.skipped.length}:`);
   summary.skipped.forEach((item) => console.info(`  = ${item}`));
+  if (summary.failed.length > 0) {
+    console.error(`Failed ${summary.failed.length}:`);
+    summary.failed.forEach((item) => console.error(`  ! ${item}`));
+    process.exitCode = 1;
+  }
   console.info('\nSeeded accounts share the password in SEED_PASSWORD (server/src/utils/seedDevData.js).');
   console.info('Staff: seed.admin@guc.edu.eg, seed.coordinator@guc.edu.eg, seed.advisor1..5@guc.edu.eg');
   console.info('Students: firstname.lastname@student.guc.edu.eg (e.g. ahmed.hassan@student.guc.edu.eg)');

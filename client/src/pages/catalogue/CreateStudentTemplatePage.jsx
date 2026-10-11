@@ -1,66 +1,127 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createTemplate, getTemplateOptions } from '../../services/scheduleTemplateService';
+import TemplateCourseSelector from './TemplateCourseSelector';
+import { allNumbers, buildTemplateCourses, commonNumbers, hasType } from './templateSlotGroups';
+import './ScheduleTemplates.css';
 
-const slotLabel = (slot) => `${slot.day} ${slot.startTime}–${slot.endTime} · ${slot.location}`;
-
-export default function CreateTemplatePage() {
+export default function CreateStudentTemplatePage() {
   const [terms, setTerms] = useState([]);
   const [offerings, setOfferings] = useState([]);
-  const [form, setForm] = useState({ term: '', major: 'CS', semester: 1, groupNumber: 1 });
+  const [form, setForm] = useState({ term: '', major: 'CS', semester: 1, groupNumber: '' });
   const [selected, setSelected] = useState({});
+  const [tutorialNumber, setTutorialNumber] = useState('');
   const [message, setMessage] = useState(null);
+  const [loadingCourses, setLoadingCourses] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => { getTemplateOptions().then((data) => setTerms(data.terms)); }, []);
+  useEffect(() => {
+    getTemplateOptions()
+      .then((data) => setTerms(data.terms))
+      .catch((error) => setMessage({ type: 'error', text: error.response?.data?.message || 'Could not load terms. Please refresh the page.' }));
+  }, []);
+
   useEffect(() => {
     setSelected({});
-    if (form.term) getTemplateOptions(form.term).then((data) => setOfferings(data.offerings));
+    setOfferings([]);
+    setTutorialNumber('');
+    if (!form.term) return;
+    setLoadingCourses(true);
+    getTemplateOptions(form.term)
+      .then((data) => setOfferings(data.offerings))
+      .catch((error) => setMessage({ type: 'error', text: error.response?.data?.message || 'Could not load the courses for this term.' }))
+      .finally(() => setLoadingCourses(false));
   }, [form.term]);
 
+  const selectedOfferings = offerings.filter((offering) => selected[offering._id]);
+  const groupChoices = selectedOfferings.some((offering) => hasType(offering, 'lecture'))
+    ? commonNumbers(selectedOfferings, 'lecture')
+    : allNumbers(offerings, 'lecture');
+
   const updateField = (field) => (event) => setForm({ ...form, [field]: event.target.value });
-  const toggleCourse = (id) => setSelected((prev) => {
-    const next = { ...prev };
-    if (next[id]) delete next[id]; else next[id] = {};
-    return next;
-  });
-  const chooseSlot = (offeringId, type, slotId) => setSelected((prev) => ({ ...prev, [offeringId]: { ...prev[offeringId], [type]: slotId } }));
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const courses = Object.entries(selected).map(([offering, slots]) => ({ offering, slots: Object.values(slots).filter(Boolean) }));
+    setMessage(null);
+
+    const courses = buildTemplateCourses(offerings, selected, form.groupNumber, tutorialNumber);
+    if (courses.length === 0) {
+      setMessage({ type: 'error', text: 'Select at least one course.' });
+      return;
+    }
+
+    setSubmitting(true);
     try {
       await createTemplate({ ...form, semester: Number(form.semester), groupNumber: Number(form.groupNumber), courses });
-      setMessage({ type: 'success', text: 'Template created.' });
+      setMessage({ type: 'success', text: `Template for ${form.major} semester ${form.semester}, group ${form.groupNumber} was created.` });
+      setSelected({});
+      setTutorialNumber('');
     } catch (error) {
       setMessage({ type: 'error', text: error.response?.data?.message || 'Could not create the template.' });
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  return <section className="page">
-    <Link to="/catalogue">← Back to catalogue</Link>
-    <h1>Create standard schedule template</h1>
-    {message && <p className={message.type}>{message.text}</p>}
-    <form onSubmit={handleSubmit}>
-      <label>Term <select value={form.term} onChange={updateField('term')} required>
-        <option value="">Select a term</option>
-        {terms.map((term) => <option key={term._id} value={term._id}>{term.season} {term.academicYear}</option>)}
-      </select></label>
-      <label>Major <select value={form.major} onChange={updateField('major')}><option>CS</option><option>DMET</option></select></label>
-      <label>Semester <input type="number" min="1" max="10" value={form.semester} onChange={updateField('semester')} required /></label>
-      <label>Group number <input type="number" min="1" value={form.groupNumber} onChange={updateField('groupNumber')} required /></label>
+  return (
+    <section className="page template-page">
+      <Link to="/catalogue/templates" className="back-link">← Back to templates</Link>
+      <h1>Create standard schedule template</h1>
 
-      {offerings.map((offering) => {
-        const types = [...new Set(offering.slots.map((slot) => slot.componentType))];
-        return <fieldset key={offering._id}>
-          <label><input type="checkbox" checked={Boolean(selected[offering._id])} onChange={() => toggleCourse(offering._id)} /> {offering.course.code} — {offering.course.name}</label>
-          {selected[offering._id] && types.map((type) => <label key={type}>{type}
-            <select value={selected[offering._id][type] || ''} onChange={(event) => chooseSlot(offering._id, type, event.target.value)} required>
-              <option value="">Select a {type} slot</option>
-              {offering.slots.filter((slot) => slot.componentType === type).map((slot) => <option key={slot._id} value={slot._id}>{slotLabel(slot)}</option>)}
-            </select></label>)}
-        </fieldset>;
-      })}
-      <button type="submit">Create template</button>
-    </form>
-  </section>;
+      {message && <p className={`alert ${message.type}`}>{message.text}</p>}
+
+      <form onSubmit={handleSubmit}>
+        <div className="form-grid">
+          <label className="field">Term
+            <select value={form.term} onChange={updateField('term')} required>
+              <option value="">Select a term</option>
+              {terms.map((term) => <option key={term._id} value={term._id}>{term.season} {term.academicYear}</option>)}
+            </select>
+          </label>
+
+          <label className="field">Major
+            <select value={form.major} onChange={updateField('major')}>
+              <option value="CS">CS</option>
+              <option value="DMET">DMET</option>
+            </select>
+          </label>
+
+          <label className="field">Semester
+            <input type="number" min="1" max="10" value={form.semester} onChange={updateField('semester')} required />
+          </label>
+
+          <label className="field">Group number (= lecture group)
+            <select value={form.groupNumber} onChange={updateField('groupNumber')} required disabled={groupChoices.length === 0}>
+              <option value="">{groupChoices.length === 0 ? 'No lecture groups' : 'Select a group'}</option>
+              {groupChoices.map((number) => <option key={number} value={number}>Group {number}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <h2 className="section-title">Courses</h2>
+        <p className="hint">Group {form.groupNumber || 'N'} attends lecture group {form.groupNumber || 'N'} in every course. Pick one tutorial group for all courses, and a lab group per course.</p>
+        {!form.term && <p className="hint">Select a term to see its published courses.</p>}
+        {form.term && loadingCourses && <p className="hint">Loading courses…</p>}
+        {form.term && !loadingCourses && offerings.length === 0 && (
+          <p className="hint">No published courses in this term yet. An administrator must create and publish course offerings first.</p>
+        )}
+
+        <TemplateCourseSelector
+          offerings={offerings}
+          selected={selected}
+          setSelected={setSelected}
+          groupNumber={form.groupNumber}
+          tutorialNumber={tutorialNumber}
+          setTutorialNumber={setTutorialNumber}
+        />
+
+        <div className="actions">
+          <Link to="/catalogue/templates" className="btn-secondary">Cancel</Link>
+          <button type="submit" className="btn-primary" disabled={submitting}>
+            {submitting ? 'Creating…' : 'Create template'}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
 }
