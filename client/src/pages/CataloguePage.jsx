@@ -8,7 +8,7 @@ import CourseModal from '../components/courses/CourseModal';
 import CourseDetailModal from '../components/courses/CourseDetailModal';
 import TermList from '../components/terms/TermList';
 import TermModal from '../components/terms/TermModal';
-import OfferingBrowser from '../components/offerings/OfferingBrowser';
+import OfferingManagement from '../components/offerings/OfferingManagement';
 
 export default function CataloguePage() {
   const { user } = useAuth();

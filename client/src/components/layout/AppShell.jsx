@@ -53,7 +53,7 @@ export default function AppShell() {
               </>
             )}
             {role === 'advising-student' && (
-              <Link to="/advisors/wallet" className="nav-link">My Wallet</Link>
+              <Link to="/wallet" className="nav-link">My Wallet</Link>
             )}
             <Link to="/settings" className="nav-link">Profile & Settings</Link>
           </nav>
