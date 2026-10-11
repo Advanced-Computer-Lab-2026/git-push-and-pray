@@ -4,6 +4,7 @@ import Course from '../models/Course.js';
 import { canViewStudent } from '../utils/access.js';
 import { isFailingGrade } from '../utils/transcript.js';
 import { hydratePrerequisites } from '../services/courseCatalogService.js';
+import { findProcessedScheduleForStudent } from '../services/scheduleReadService.js';
 import { success, errorResponse } from '../utils/apiResponse.js';
 import User from '../models/User.js';
 import mongoose from 'mongoose';
@@ -46,6 +47,28 @@ export async function getAcademicHistory(req, res) {
       term: `${e.term.season} ${e.term.academicYear}`,
     });
 
+    const processedSchedule = await findProcessedScheduleForStudent(studentId);
+    const processedCurrentCourses = processedSchedule
+      ? (Array.isArray(processedSchedule.courses) ? processedSchedule.courses : []).map((course) => ({
+          code: course.courseCode,
+          name: course.courseName,
+          creditHours: course.creditHours,
+          grade: '',
+          term: `${processedSchedule.term.season} ${processedSchedule.term.academicYear}`,
+        }))
+      : [];
+    const processedCourseCodes = new Set(
+      processedCurrentCourses.map((course) => String(course.code).trim().toUpperCase())
+    );
+    const currentCourses = processedSchedule
+      ? [
+          ...processedCurrentCourses,
+          ...currentEnrollments
+            .filter((e) => !processedCourseCodes.has(String(e.course.code).trim().toUpperCase()))
+            .map(toRow),
+        ]
+      : [];
+
     // Only passed courses earn credit hours.
     const completedHours = passedEnrollments.reduce(
       (sum, e) => sum + (e.course.creditHours || 0),
@@ -80,7 +103,7 @@ export async function getAcademicHistory(req, res) {
         currentSemester: profile.currentSemester,
         completedHours,
         completed: completedEnrollments.map(toRow),
-        current: currentEnrollments.map(toRow),
+        current: currentCourses,
         remaining: remainingCourses.map((c) => ({
           code: c.code,
           name: c.name,
