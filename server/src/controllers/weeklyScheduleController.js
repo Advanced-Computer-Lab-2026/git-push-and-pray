@@ -5,6 +5,10 @@ export async function getMyWeeklySchedule(req, res) {
   success(res, await weeklyScheduleService.getMyWeeklySchedule(req.user));
 }
 
+export async function getMyRegisteredCourses(req, res) {
+  success(res, await weeklyScheduleService.getMyRegisteredCourses(req.user));
+}
+
 export async function getStudentWeeklySchedule(req, res) {
   success(res, await weeklyScheduleService.getStudentWeeklySchedule(req.user, req.params.id));
 }

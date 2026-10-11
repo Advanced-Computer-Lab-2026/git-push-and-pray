@@ -94,6 +94,30 @@ export async function getMyWeeklySchedule(viewer) {
   return present(profile, schedule);
 }
 
+export async function getMyRegisteredCourses(viewer) {
+  if (!STUDENT_ROLES.includes(viewer?.role)) throw new AppError('Only students have registered courses.', 403);
+  const profile = await StudentProfile.findOne({ user: userIdOf(viewer) }).populate('user', 'fullName email role');
+  if (!profile) throw new AppError('No student profile was found for this account.', 404);
+  const schedule = await currentScheduleFor(profile._id, ['Processed']);
+  const courses = (schedule?.courses || []).map((course) => ({
+    courseCode: course.courseCode,
+    courseName: course.courseName,
+    creditHours: Number(course.creditHours) || 0,
+  }));
+  return {
+    student: present(profile, null).student,
+    registration: schedule
+      ? {
+          term: schedule.term,
+          groupNumber: schedule.groupNumber ?? null,
+          courses,
+          courseCount: courses.length,
+          totalCreditHours: courses.reduce((total, course) => total + course.creditHours, 0),
+        }
+      : null,
+  };
+}
+
 export async function getStudentWeeklySchedule(viewer, studentProfileId) {
   if (!mongoose.isValidObjectId(studentProfileId)) throw new AppError('Student not found.', 404);
   const profile = await StudentProfile.findById(studentProfileId).populate('user', 'fullName email role');

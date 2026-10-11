@@ -187,4 +187,41 @@ describe('Req 31: weekly schedule view', () => {
     assert.deepEqual((await as('coordinator')('/api/weekly-schedules/students?search=W')).body.data, []);
     assert.equal((await as('normal')('/api/weekly-schedules/students?search=Weekly')).status, 403);
   });
+
+  describe('Req 32: registered courses and credit hours', () => {
+    it('lists each registered course with its credit hours and the total', async () => {
+      const response = await as('normal')('/api/weekly-schedules/me/courses');
+      assert.equal(response.status, 200, response.body.message);
+      const { registration } = response.body.data;
+      assert.equal(registration.term.season, 'Winter');
+      assert.equal(registration.groupNumber, '1');
+      assert.deepEqual(registration.courses, [
+        { courseCode: 'WS 101', courseName: 'Weekly Course A', creditHours: 4 },
+        { courseCode: 'WS 102', courseName: 'Weekly Course B', creditHours: 6 },
+      ]);
+      assert.equal(registration.courseCount, 2);
+      assert.equal(registration.totalCreditHours, 10);
+    });
+
+    it('counts an advising student\'s courses as registered only once the schedule is processed', async () => {
+      for (const status of ['Draft', 'Ready for Student Review']) {
+        await StudentSchedule.updateOne({ studentProfile: data.advising._id }, { status });
+        const response = await as('advising')('/api/weekly-schedules/me/courses');
+        assert.equal(response.status, 200);
+        assert.equal(response.body.data.registration, null, `${status} must not count as registered`);
+      }
+      await StudentSchedule.updateOne({ studentProfile: data.advising._id }, { status: 'Processed' });
+      const processed = await as('advising')('/api/weekly-schedules/me/courses');
+      assert.equal(processed.body.data.registration.totalCreditHours, 10);
+      await StudentSchedule.updateOne({ studentProfile: data.advising._id }, { status: 'Draft' });
+    });
+
+    it('returns no registration for a student without a schedule, and is for students only', async () => {
+      const empty = await as('otherNormal')('/api/weekly-schedules/me/courses');
+      assert.equal(empty.status, 200);
+      assert.equal(empty.body.data.registration, null);
+      assert.equal((await as('coordinator')('/api/weekly-schedules/me/courses')).status, 403);
+      assert.equal((await request(app).get('/api/weekly-schedules/me/courses')).status, 401);
+    });
+  });
 });
