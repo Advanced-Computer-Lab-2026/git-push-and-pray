@@ -142,11 +142,11 @@ export default function AdvisingPreferencesPage() {
                 className="form-control"
                 value={studentId}
                 onChange={(event) => setStudentId(event.target.value)}
-                placeholder="Enter GUC student ID or profile ID"
+                placeholder="Enter the student's GUC student ID"
                 autoComplete="off"
                 required
               />
-              <small className="muted">Use the ID shown in the student record.</small>
+              <small className="muted">Use the student ID from the student record, not a preference record ID.</small>
             </div>
           </div>
 

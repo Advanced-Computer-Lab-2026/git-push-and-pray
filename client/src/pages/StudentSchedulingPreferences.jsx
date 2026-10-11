@@ -6,7 +6,7 @@ import {
   saveMySchedulingPreferences,
 } from '../services/studentSchedulingPreferenceService';
 
-const WEEKDAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'];
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const termLabel = (term) => [term?.season, term?.academicYear].filter(Boolean).join(' ');
@@ -14,10 +14,6 @@ const emptyDraft = () => ({
   preferredDays: [],
   preferredStart: DEFAULT_TIME_RANGE.start,
   preferredEnd: DEFAULT_TIME_RANGE.end,
-  useAvoidedTime: false,
-  avoidedDays: [],
-  avoidedStart: '16:00',
-  avoidedEnd: '18:00',
   daysOff: [],
   groups: '',
   note: '',
@@ -41,8 +37,6 @@ const preferenceSummary = (card) => {
   const parts = [];
   if (card.preferredDays.length) parts.push(`Preferred days: ${card.preferredDays.join(', ')}`);
   if (card.preferredTimeRanges.length) parts.push(`Preferred times: ${ranges(card.preferredTimeRanges)}`);
-  if (card.avoidedDays.length) parts.push(`Avoided days: ${card.avoidedDays.join(', ')}`);
-  if (card.avoidedTimeRanges.length) parts.push(`Avoided times: ${ranges(card.avoidedTimeRanges)}`);
   if (card.desiredDaysOff.length) parts.push(`Desired days off: ${card.desiredDaysOff.join(', ')}`);
   if (card.preferredGroups.length) parts.push(`Preferred groups: ${card.preferredGroups.join(', ')}`);
   if (card.note) parts.push(`Note: ${card.note}`);
@@ -126,15 +120,6 @@ export default function StudentSchedulingPreferencesPage() {
       setError('Choose a preferred time range where the end is after the start.');
       return;
     }
-    if (draft.useAvoidedTime && draft.avoidedStart >= draft.avoidedEnd) {
-      setError('Choose an avoided time range where the end is after the start.');
-      return;
-    }
-    const bothWays = draft.preferredDays.find((day) => draft.avoidedDays.includes(day));
-    if (bothWays) {
-      setError(`${bothWays} cannot be both preferred and avoided.`);
-      return;
-    }
     const dayOffClash = draft.preferredDays.find((day) => draft.daysOff.includes(day) || desiredDaysOff.has(day))
       || draft.daysOff.find((day) => preferredDays.has(day));
     if (dayOffClash) {
@@ -146,8 +131,8 @@ export default function StudentSchedulingPreferencesPage() {
       id: newId(),
       preferredDays: draft.preferredDays,
       preferredTimeRanges: draft.preferredDays.length ? [{ start: draft.preferredStart, end: draft.preferredEnd }] : [],
-      avoidedDays: draft.avoidedDays,
-      avoidedTimeRanges: draft.useAvoidedTime ? [{ start: draft.avoidedStart, end: draft.avoidedEnd }] : [],
+      avoidedDays: [],
+      avoidedTimeRanges: [],
       desiredDaysOff: draft.daysOff,
       preferredGroups: draft.groups.split(',').map((group) => group.trim()).filter(Boolean),
       note: draft.note.trim(),
@@ -256,7 +241,7 @@ export default function StudentSchedulingPreferencesPage() {
 
             <fieldset style={fieldsetStyle}>
               <legend style={legendStyle}>Preferred days and time range</legend>
-              {dayPicker('preferredDays', new Set([...desiredDaysOff, ...draft.avoidedDays, ...draft.daysOff]))}
+              {dayPicker('preferredDays', new Set([...desiredDaysOff, ...draft.daysOff]))}
               <div style={fieldGridStyle}>
                 <label style={labelStyle}>
                   Start time
@@ -268,31 +253,6 @@ export default function StudentSchedulingPreferencesPage() {
                 </label>
               </div>
               <small style={hintStyle}>The selected time range applies to every preferred day checked above.</small>
-            </fieldset>
-
-            <fieldset style={fieldsetStyle}>
-              <legend style={legendStyle}>Avoided days and time range</legend>
-              {dayPicker('avoidedDays', new Set(draft.preferredDays))}
-              <label style={{ ...dayChoiceStyle, justifySelf: 'start' }}>
-                <input
-                  type="checkbox"
-                  checked={draft.useAvoidedTime}
-                  onChange={(event) => setDraft((current) => ({ ...current, useAvoidedTime: event.target.checked }))}
-                />
-                Avoid a time range
-              </label>
-              {draft.useAvoidedTime && (
-                <div style={fieldGridStyle}>
-                  <label style={labelStyle}>
-                    From
-                    <input type="time" value={draft.avoidedStart} onChange={(event) => setDraft((current) => ({ ...current, avoidedStart: event.target.value }))} style={inputStyle} />
-                  </label>
-                  <label style={labelStyle}>
-                    To
-                    <input type="time" value={draft.avoidedEnd} onChange={(event) => setDraft((current) => ({ ...current, avoidedEnd: event.target.value }))} style={inputStyle} />
-                  </label>
-                </div>
-              )}
             </fieldset>
 
             <fieldset style={fieldsetStyle}>
