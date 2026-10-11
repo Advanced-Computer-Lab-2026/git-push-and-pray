@@ -217,12 +217,15 @@ async function assertNoTimetableConflicts(offeringId, termId, instructors, slots
     }
   }
 
+  // Within the same offering, only flag room double-bookings.
+  // Instructor conflicts are intentionally ignored here — it is normal for the same
+  // instructor to teach the lecture, tutorial, and lab of the same course offering.
   for (let firstIndex = 0; firstIndex < slots.length; firstIndex += 1) {
     for (let secondIndex = firstIndex + 1; secondIndex < slots.length; secondIndex += 1) {
       const conflict = conflictForSlots(
         slots[firstIndex],
         slots[secondIndex],
-        assignedInstructors.length > 0,
+        false, // never treat instructor overlap as a conflict within the same offering
       );
       if (conflict) throw new AppError(conflict, 409);
     }
