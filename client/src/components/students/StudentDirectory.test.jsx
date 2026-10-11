@@ -16,10 +16,10 @@ const students = [
     email: 'mariam.hassan@student.guc.edu.eg',
     studentId: '64-12345',
     studentType: 'Normal Student',
-    advisorId: 'advisor-1',
+    advisorId: null,
     major: 'Computer Science',
     currentSemester: 6,
-    advisor: 'Dr. Salma Youssef',
+    advisor: null,
     workflowStatus: 'Schedule Assigned',
     blockingStep: 'None',
     academicStanding: 'Good Standing',
@@ -32,10 +32,10 @@ const students = [
     email: 'omar.adel@student.guc.edu.eg',
     studentId: '65-54321',
     studentType: 'Advising Student',
-    advisorId: null,
+    advisorId: 'advisor-1',
     major: 'Digital Media Engineering and Technology',
     currentSemester: 4,
-    advisor: null,
+    advisor: 'Dr. Salma Youssef',
     workflowStatus: 'Ready for Student Review',
     blockingStep: 'Student review',
     academicStanding: 'Probation',
@@ -83,7 +83,9 @@ describe('StudentDirectory', () => {
     expect(screen.getByRole('cell', { name: new Date(students[0].lastUpdatedAt).toLocaleString() })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Ready for Student Review' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Student review' })).toBeInTheDocument();
-    expect(screen.getByText('—')).toBeInTheDocument();
+    // Normal students have no advisor: their advisor cell is blank (Reqs 4, 6, 14).
+    const mariamRow = screen.getByRole('button', { name: 'View details for Mariam Hassan' }).closest('tr');
+    expect(within(mariamRow).getAllByRole('cell')[6]).toHaveTextContent(/^$/);
     expect(screen.getByText('Omar Adel')).toBeInTheDocument();
     expect(screen.getByText('65-54321')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Advising Student' })).toBeInTheDocument();
@@ -132,7 +134,7 @@ describe('StudentDirectory', () => {
 
   it.each([
     ['Student type', 'Normal Student', 'Mariam Hassan'],
-    ['Assigned advisor', 'advisor-1', 'Mariam Hassan'],
+    ['Assigned advisor', 'advisor-1', 'Omar Adel'],
     ['Major', 'Digital Media Engineering and Technology', 'Omar Adel'],
     ['Current semester', '4', 'Omar Adel'],
     ['Academic standing', 'Probation', 'Omar Adel'],
@@ -186,7 +188,7 @@ describe('StudentDirectory', () => {
     expect(within(details).getByText('mariam.hassan@student.guc.edu.eg')).toBeInTheDocument();
     expect(within(details).getByText('Good Standing')).toBeInTheDocument();
     expect(within(details).getByText('active')).toBeInTheDocument();
-    expect(within(details).getByText('Dr. Salma Youssef')).toBeInTheDocument();
+    expect(within(details).queryByText('Assigned advisor')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Close modal' }));
     expect(screen.queryByRole('dialog', { name: 'Mariam Hassan' })).not.toBeInTheDocument();
@@ -225,6 +227,32 @@ describe('StudentDirectory', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Unable to update account status.');
     expect(screen.getAllByText('active', { selector: '.student-account-status' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'View details for Mariam Hassan' })).toBeInTheDocument();
+  });
+
+  it('shows the assigned advisor in the details of an advising student', async () => {
+    getStudents.mockResolvedValue({ data: students });
+
+    render(<StudentDirectory />);
+    fireEvent.click(await screen.findByRole('button', { name: 'View details for Omar Adel' }));
+
+    const details = screen.getByRole('dialog', { name: 'Omar Adel' });
+    expect(within(details).getByText('Assigned advisor')).toBeInTheDocument();
+    expect(within(details).getByText('Dr. Salma Youssef')).toBeInTheDocument();
+  });
+
+  it('the Unassigned advisor filter lists advising students without an advisor, never normal students', async () => {
+    const unassigned = { ...students[1], id: 'student-3', fullName: 'Nour Ibrahim', studentId: '58-10004', advisorId: null, advisor: null };
+    getStudents.mockResolvedValue({ data: [...students, unassigned] });
+
+    render(<StudentDirectory />);
+    await screen.findByText('Nour Ibrahim');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filter by Assigned advisor' }), {
+      target: { value: '__unassigned__' },
+    });
+
+    expect(screen.getByText('Nour Ibrahim')).toBeInTheDocument();
+    expect(screen.queryByText('Mariam Hassan')).not.toBeInTheDocument();
+    expect(screen.queryByText('Omar Adel')).not.toBeInTheDocument();
   });
 
   it('visually distinguishes the inactive account status in the directory', async () => {

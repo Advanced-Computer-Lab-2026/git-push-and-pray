@@ -514,6 +514,19 @@ input, select, textarea {
   color: var(--text-muted);
 }
 
+/* Reqs 53-55: "← Back to …" link on the academic history and transcript pages */
+.records-back-link {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--primary);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.records-back-link:hover {
+  text-decoration: underline;
+}
+
 /* Layout safety: the page itself never scrolls sideways. Wide content (tables, schedules)
    scrolls inside its own container instead. The header layout lives in AppShell.css. */
 html,

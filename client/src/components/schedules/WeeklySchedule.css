@@ -24,6 +24,9 @@
 .weekly-search input[type='search']:focus { outline: none; border-color: var(--guc-blue); box-shadow: 0 0 0 3px #073b6b22; }
 .weekly-student { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; margin-bottom: 1rem; color: var(--muted); }
 .weekly-student strong { color: var(--guc-blue); font-size: 1.15rem; }
+/* Req 31: friendly empty state when no schedule is visible yet */
+.weekly-empty { padding: 1.5rem; border: 1px dashed var(--border, #cbd5e1); border-radius: 8px; text-align: center; }
+.weekly-empty p { margin: 0.25rem 0; }
 
 .weekly-courses { width: 100%; border-collapse: collapse; }
 .weekly-courses th { padding: 0.6rem; background: var(--guc-blue); color: #ffffff; text-align: left; font-size: 0.85rem; }

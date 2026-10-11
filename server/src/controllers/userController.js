@@ -1,6 +1,7 @@
 import User from '../models/User.js';
 import StudentProfile from '../models/StudentProfile.js';
 import { ROLES } from '../constants/roles.js';
+import { canHaveAdvisor } from '../utils/studentAdvisor.js';
 
 /**
  * Requirement 4: View Profile Information - Self Profile Endpoint
@@ -54,19 +55,24 @@ export async function getMyProfile(req, res, next) {
         major: studentProfile?.major || null,
         currentSemester: studentProfile?.currentSemester ?? null,
         academicStanding: studentProfile?.academicStanding || null,
-        assignedAdvisor: studentProfile?.advisor
-          ? {
-              id: studentProfile.advisor._id,
-              fullName: studentProfile.advisor.fullName,
-              email: studentProfile.advisor.email,
-            }
-          : null,
+        assignedAdvisor: assignedAdvisor(studentProfile, user.role),
         scheduleStatus: studentProfile?.workflowStatus || studentProfile?.scheduleStatus || null,
       },
     });
   } catch (error) {
     return next(error);
   }
+}
+
+// Only advising students have an assigned advisor (Reqs 4, 14, 15); a normal student's
+// profile never shows one, even if a stale reference is still stored.
+function assignedAdvisor(studentProfile, role) {
+  if (!canHaveAdvisor(role) || !studentProfile?.advisor) return null;
+  return {
+    id: studentProfile.advisor._id,
+    fullName: studentProfile.advisor.fullName,
+    email: studentProfile.advisor.email,
+  };
 }
 
 /**
@@ -129,13 +135,7 @@ export async function getUserProfileById(req, res, next) {
         major: studentProfile?.major || null,
         currentSemester: studentProfile?.currentSemester ?? null,
         academicStanding: studentProfile?.academicStanding || null,
-        assignedAdvisor: studentProfile?.advisor
-          ? {
-              id: studentProfile.advisor._id,
-              fullName: studentProfile.advisor.fullName,
-              email: studentProfile.advisor.email,
-            }
-          : null,
+        assignedAdvisor: assignedAdvisor(studentProfile, targetUser.role),
         scheduleStatus: studentProfile?.workflowStatus || studentProfile?.scheduleStatus || null,
       },
     });

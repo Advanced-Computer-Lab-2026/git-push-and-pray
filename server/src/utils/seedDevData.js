@@ -122,6 +122,11 @@ const OFFERING_SETS = [
     { code: 'CSEN 701', day: 0 }, { code: 'DMET 702', day: 1 }, { code: 'DMET 703', day: 2 },
     { code: 'DMET 704', day: 3 }, { code: 'DMET 706', day: null },
   ] },
+  // Semester 10 (curriculum sheet, offered in Spring) so seeded semester-10 students get a schedule (Req 31).
+  { major: 'CS', semester: 10, lectureGroups: 1, labDay: 5, courses: [
+    { code: 'HUMA 1001', day: 0 }, { code: 'CSEN 1001', day: 1 }, { code: 'CSEN 1003', day: 2 },
+    { code: 'CSEN 1002', day: null },
+  ] },
 ];
 const EXTRA_LECTURE_DAY = 5;
 const DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
@@ -134,7 +139,9 @@ const PERIODS = [
 ];
 const TUTORIAL_GROUPS = 30;
 const LAB_GROUPS = 12;
-const CAPACITY = { lecture: 400, tutorial: 40, lab: 60 };
+// Req 30 allows one study group per lecture group, so a tutorial seats a whole study group:
+// 60 seats lets every generated cohort (up to 158 students over 3 groups) get a schedule (Req 31).
+const CAPACITY = { lecture: 400, tutorial: 60, lab: 60 };
 
 const FIRST_NAMES = ['Ahmed', 'Mohamed', 'Omar', 'Youssef', 'Mariam', 'Nour', 'Salma', 'Hana', 'Karim', 'Laila', 'Ziad', 'Farida', 'Adam', 'Jana', 'Seif', 'Malak', 'Hamza', 'Rana', 'Ali', 'Dina'];
 const LAST_NAMES = ['Hassan', 'Ibrahim', 'Mostafa', 'Khaled', 'Adel', 'Samir', 'Fathy', 'Nabil', 'Gamal', 'Sherif', 'Fawzy', 'Tamer', 'Ashraf', 'Saad', 'Kamal', 'Lotfy', 'Reda', 'Hany', 'Magdy', 'Wael'];
@@ -188,7 +195,8 @@ const emailFor = (fullName) => `${fullName.toLowerCase().replace(/\s+/g, '.')}@s
 const standingFor = (gpa) => (gpa >= 3.7 ? 'Probation' : 'Good Standing');
 
 async function seedStudent(student, studentType, role, advisors, passwordHash) {
-  const advisor = student.advisor ? advisors[student.advisor - 1] : null;
+  // Reqs 4, 14, 15: only advising students ever get an advisor.
+  const advisor = role === ROLES.ADVISING_STUDENT && student.advisor ? advisors[student.advisor - 1] : null;
   const user = await seedUser(
     { fullName: student.fullName, email: emailFor(student.fullName), role, inactive: student.inactive, advisor },
     passwordHash,
