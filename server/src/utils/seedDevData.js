@@ -77,57 +77,50 @@ const ELECTIVES = [
 
 const SEED_TERM = {
   academicYear: '2026/2027',
-  season: 'Winter',
+  season: 'Spring',
   dates: {
-    termStart: new Date('2026-09-20T00:00:00.000Z'),
-    teachingStart: new Date('2026-09-27T00:00:00.000Z'),
-    teachingEnd: new Date('2027-01-07T00:00:00.000Z'),
-    advisingDeadline: new Date('2026-10-15T23:59:59.000Z'),
-    normalSwapDeadline: new Date('2026-10-08T23:59:59.000Z'),
-    termEnd: new Date('2027-01-31T23:59:59.000Z'),
+    termStart: new Date('2027-02-07T00:00:00.000Z'),
+    teachingStart: new Date('2027-02-14T00:00:00.000Z'),
+    teachingEnd: new Date('2027-05-27T00:00:00.000Z'),
+    advisingDeadline: new Date('2027-02-28T23:59:59.000Z'),
+    normalSwapDeadline: new Date('2027-02-21T23:59:59.000Z'),
+    termEnd: new Date('2027-06-30T23:59:59.000Z'),
   },
 };
 
 const OFFERING_SETS = [
-  {
-    major: 'CS',
-    semester: 5,
-    lectureGroups: 3,
-    labDay: 5,
-    courses: [
-      { code: 'MATH 501', day: 0 },
-      { code: 'CSEN 501', day: 1 },
-      { code: 'CSEN 503', day: 2 },
-      { code: 'CSEN 605', day: 3 },
-      { code: 'CSEN 502', day: 4, doubleLecture: true },
-    ],
-  },
-  {
-    major: 'CS',
-    semester: 3,
-    lectureGroups: 2,
-    labDay: 4,
-    courses: [
-      { code: 'MATH 301', day: 0 },
-      { code: 'PHYSt 301', day: 1 },
-      { code: 'ELCT 301', day: 2 },
-      { code: 'CSEN 301', day: 3 },
-      { code: 'PHYSp 301', day: null },
-    ],
-  },
-  {
-    major: 'DMET',
-    semester: 7,
-    lectureGroups: 2,
-    labDay: 4,
-    courses: [
-      { code: 'CSEN 701', day: 0 },
-      { code: 'DMET 702', day: 1 },
-      { code: 'DMET 703', day: 2 },
-      { code: 'DMET 704', day: 3 },
-      { code: 'DMET 706', day: null },
-    ],
-  },
+  { major: 'CS', semester: 1, lectureGroups: 3, labDay: 5, courses: [
+    { code: 'CSEN 102', day: 0 }, { code: 'MATH 103', day: 1 }, { code: 'CHEMt 102', day: 2 },
+    { code: 'PHYS 101', day: 3 }, { code: 'EDPT 201', day: 4 }, { code: 'CHEMp 102', day: null },
+  ] },
+  { major: 'CS', semester: 2, lectureGroups: 2, labDay: 5, courses: [
+    { code: 'MATH 203', day: 0 }, { code: 'PHYS 202', day: 1 }, { code: 'CSEN 202', day: 2 },
+    { code: 'ENGD 301', day: 3 }, { code: 'ELCT 201', day: 4 },
+  ] },
+  { major: 'CS', semester: 3, lectureGroups: 2, labDay: 5, courses: [
+    { code: 'MATH 301', day: 0 }, { code: 'PHYSt 301', day: 1 }, { code: 'ELCT 301', day: 2 },
+    { code: 'CSEN 301', day: 3 }, { code: 'PHYSp 301', day: null },
+  ] },
+  { major: 'CS', semester: 4, lectureGroups: 3, labDay: 'home', courses: [
+    { code: 'MATH 401', day: 0 }, { code: 'CSEN 403', day: 1 }, { code: 'CSIS 402', day: 2 },
+    { code: 'CSEN 401', day: 3 }, { code: 'ELCT 401', day: 4 }, { code: 'COMM 401', day: 5 },
+  ] },
+  { major: 'CS', semester: 5, lectureGroups: 3, labDay: 5, courses: [
+    { code: 'MATH 501', day: 0 }, { code: 'CSEN 501', day: 1 }, { code: 'CSEN 503', day: 2 },
+    { code: 'CSEN 605', day: 3 }, { code: 'CSEN 502', day: 4, doubleLecture: true },
+  ] },
+  { major: 'CS', semester: 6, lectureGroups: 2, labDay: 5, courses: [
+    { code: 'CSEN 601', day: 0 }, { code: 'CSEN 602', day: 1 }, { code: 'MNGT 601', day: 2 },
+    { code: 'CSEN 603', day: 3 }, { code: 'CSEN 604', day: 4 },
+  ] },
+  { major: 'CS', semester: 7, lectureGroups: 2, labDay: 5, courses: [
+    { code: 'CSEN 701', day: 0 }, { code: 'CSEN 703', day: 1 }, { code: 'CSEN 702', day: 2 },
+    { code: 'CSEN 704', day: null },
+  ] },
+  { major: 'DMET', semester: 7, lectureGroups: 2, labDay: 5, courses: [
+    { code: 'CSEN 701', day: 0 }, { code: 'DMET 702', day: 1 }, { code: 'DMET 703', day: 2 },
+    { code: 'DMET 704', day: 3 }, { code: 'DMET 706', day: null },
+  ] },
 ];
 const EXTRA_LECTURE_DAY = 5;
 const DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
@@ -138,9 +131,9 @@ const PERIODS = [
   ['13:45', '15:15'],
   ['15:45', '17:15'],
 ];
-const TUTORIAL_GROUPS = 6;
-const LAB_GROUPS = 6;
-const CAPACITY = { lecture: 250, tutorial: 70, lab: 70 };
+const TUTORIAL_GROUPS = 30;
+const LAB_GROUPS = 12;
+const CAPACITY = { lecture: 400, tutorial: 40, lab: 60 };
 
 const FIRST_NAMES = ['Ahmed', 'Mohamed', 'Omar', 'Youssef', 'Mariam', 'Nour', 'Salma', 'Hana', 'Karim', 'Laila', 'Ziad', 'Farida', 'Adam', 'Jana', 'Seif', 'Malak', 'Hamza', 'Rana', 'Ali', 'Dina'];
 const LAST_NAMES = ['Hassan', 'Ibrahim', 'Mostafa', 'Khaled', 'Adel', 'Samir', 'Fathy', 'Nabil', 'Gamal', 'Sherif', 'Fawzy', 'Tamer', 'Ashraf', 'Saad', 'Kamal', 'Lotfy', 'Reda', 'Hany', 'Magdy', 'Wael'];
@@ -148,6 +141,11 @@ const GENERATED_COHORTS = [
   { major: 'CS', semester: 5, count: 150, idPrefix: '58-3' },
   { major: 'CS', semester: 3, count: 90, idPrefix: '60-4' },
   { major: 'DMET', semester: 7, count: 60, idPrefix: '56-5' },
+  { major: 'CS', semester: 1, count: 90, idPrefix: '62-1' },
+  { major: 'CS', semester: 2, count: 90, idPrefix: '61-5' },
+  { major: 'CS', semester: 4, count: 90, idPrefix: '59-6' },
+  { major: 'CS', semester: 6, count: 90, idPrefix: '57-7' },
+  { major: 'CS', semester: 7, count: 60, idPrefix: '56-8' },
 ];
 
 const codeKeyOf = (code) => String(code).trim().replace(/\s+/g, ' ').toLowerCase();
@@ -278,6 +276,7 @@ async function seedTerm() {
 function buildSlots(course, config, set, labIndex) {
   const code = course.code.replace(/\s+/g, '');
   const groups = set.lectureGroups;
+  const freePeriods = PERIODS.slice(groups);
   const slots = [];
   if ((course.lectureHours || 0) > 0 && config.day !== null) {
     for (let group = 1; group <= groups; group += 1) {
@@ -290,44 +289,63 @@ function buildSlots(course, config, set, labIndex) {
   }
   if ((course.tutorialHours || 0) > 0 && config.day !== null) {
     for (let group = 1; group <= TUTORIAL_GROUPS; group += 1) {
-      const [startTime, endTime] = PERIODS[groups + ((group - 1) % (PERIODS.length - groups))];
+      const [startTime, endTime] = freePeriods[(group - 1) % freePeriods.length];
       slots.push({ componentType: 'tutorial', groupNumber: `T${group}`, day: DAYS[config.day], startTime, endTime, location: `C7.${code}.T${group}`, capacity: CAPACITY.tutorial });
     }
   }
   if ((course.labHours || 0) > 0) {
-    const periods = set.labDay === EXTRA_LECTURE_DAY ? PERIODS.slice(groups) : PERIODS;
+    const onHomeDay = set.labDay === 'home' && config.day !== null;
+    const hasDoubleLecture = set.courses.some((item) => item.doubleLecture);
+    const periods = onHomeDay || (set.labDay === EXTRA_LECTURE_DAY && hasDoubleLecture) ? freePeriods : PERIODS;
+    const day = onHomeDay ? DAYS[config.day] : DAYS[set.labDay === 'home' ? EXTRA_LECTURE_DAY : set.labDay];
     for (let group = 1; group <= LAB_GROUPS; group += 1) {
-      const [startTime, endTime] = periods[(labIndex + group - 1) % periods.length];
-      slots.push({ componentType: 'lab', groupNumber: `Lab${group}`, day: DAYS[set.labDay], startTime, endTime, location: `C6.${code}.Lab${group}`, capacity: CAPACITY.lab });
+      const [startTime, endTime] = periods[(onHomeDay ? group - 1 : labIndex + group - 1) % periods.length];
+      slots.push({ componentType: 'lab', groupNumber: `Lab${group}`, day, startTime, endTime, location: `C6.${code}.Lab${group}`, capacity: CAPACITY.lab });
     }
   }
   return slots;
 }
 
 async function seedOfferings(term) {
+  const plans = new Map();
   for (const set of OFFERING_SETS) {
     let labIndex = 0;
     for (const config of set.courses) {
-      await attempt(`offering ${config.code}`, async () => {
-        const course = await Course.findOne(courseFilter(config.code));
-        if (!course) {
-          summary.skipped.push(`offering ${config.code} (course ${config.code} not found)`);
-          return;
-        }
-        const slots = buildSlots(course, config, set, labIndex);
-        if (slots.some((slot) => slot.componentType === 'lab')) labIndex += 1;
-        const wasCreated = await upsertByFilter(CourseOffering, { course: course._id, term: term._id }, {
-          course: course._id,
-          term: term._id,
-          academicYear: term.academicYear,
-          instructors: [],
-          eligibleGroups: [`${set.major} ${set.semester}`],
-          published: true,
-          slots,
-        });
-        record(wasCreated, `offering ${config.code}`);
-      });
+      const label = `${set.major} ${set.semester}`;
+      if (plans.has(config.code)) {
+        plans.get(config.code).eligibleGroups.push(label);
+        continue;
+      }
+      plans.set(config.code, { config, set, labIndex, eligibleGroups: [label] });
+      if (config.labs !== false) labIndex += 1;
     }
+  }
+
+  const curriculum = JSON.parse(fs.readFileSync(path.join(__dirname, 'curriculumData.json'), 'utf-8'));
+  for (const [code, plan] of plans) {
+    await attempt(`offering ${code}`, async () => {
+      const course = await Course.findOne(courseFilter(code));
+      if (!course) {
+        summary.skipped.push(`offering ${code} (course ${code} not found)`);
+        return;
+      }
+      const hours = curriculum.find((item) => item.code === code) || course;
+      const slots = buildSlots({ code, lectureHours: hours.lectureHours, tutorialHours: hours.tutorialHours, labHours: hours.labHours }, plan.config, plan.set, plan.labIndex);
+      if (slots.length === 0) {
+        summary.skipped.push(`offering ${code} (no lecture, tutorial or lab hours)`);
+        return;
+      }
+      const wasCreated = await upsertByFilter(CourseOffering, { course: course._id, term: term._id }, {
+        course: course._id,
+        term: term._id,
+        academicYear: term.academicYear,
+        instructors: [],
+        eligibleGroups: plan.eligibleGroups,
+        published: true,
+        slots,
+      });
+      record(wasCreated, `offering ${code}`);
+    });
   }
 }
 

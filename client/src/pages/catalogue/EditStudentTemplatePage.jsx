@@ -16,12 +16,14 @@ export default function EditStudentTemplatePage() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [loadedCohort, setLoadedCohort] = useState('');
 
   useEffect(() => {
     async function load() {
       try {
         const template = await getTemplate(id);
-        const options = await getTemplateOptions(template.term._id);
+        const options = await getTemplateOptions(template.term._id, { major: template.major, semester: template.semester });
+        setLoadedCohort(`${template.major}|${template.semester}`);
         const templateOfferings = template.courses.map((course) => course.offering).filter(Boolean);
         const missing = templateOfferings.filter((own) => !options.offerings.some((offering) => offering._id === own._id));
         const selection = readTemplateSelection(template.courses);
@@ -39,6 +41,16 @@ export default function EditStudentTemplatePage() {
     }
     load();
   }, [id]);
+
+  useEffect(() => {
+    if (!term || !form.semester || `${form.major}|${form.semester}` === loadedCohort) return;
+    setLoadedCohort(`${form.major}|${form.semester}`);
+    setSelected({});
+    setTutorialNumber('');
+    getTemplateOptions(term._id, { major: form.major, semester: form.semester })
+      .then((data) => setOfferings(data.offerings))
+      .catch((error) => setMessage({ type: 'error', text: error.response?.data?.message || 'Could not load the courses for this semester.' }));
+  }, [term, form.major, form.semester, loadedCohort]);
 
   const selectedOfferings = offerings.filter((offering) => selected[offering._id]);
   const groupChoices = selectedOfferings.some((offering) => hasType(offering, 'lecture'))

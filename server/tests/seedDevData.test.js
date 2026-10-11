@@ -15,8 +15,10 @@ import CourseOffering from '../src/models/CourseOffering.js';
 import Schedule from '../src/models/Schedule.js';
 import StudentProfile from '../src/models/StudentProfile.js';
 import User from '../src/models/User.js';
+import { lectureGroupForTutorial, slotsOverlap } from '../src/services/scheduleTemplateService.js';
 
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const number = (groupNumber) => Number(String(groupNumber).match(/\d+/)[0]);
 
 function runSeed() {
   return spawnSync(process.execPath, ['src/utils/seedDevData.js'], {
@@ -29,6 +31,32 @@ function runSeed() {
 async function dropTestDatabase() {
   assert.ok(env.mongoDbName.startsWith('guc_test_'), `refusing to drop database "${env.mongoDbName}"`);
   await mongoose.connection.db.dropDatabase();
+}
+
+function buildTemplateCourses(offerings, group) {
+  const withTutorials = offerings.filter((offering) => offering.slots.some((slot) => slot.componentType === 'tutorial'));
+  const tutorials = [...new Set(withTutorials.flatMap((offering) => offering.slots
+    .filter((slot) => slot.componentType === 'tutorial')
+    .map((slot) => number(slot.groupNumber))))].sort((a, b) => a - b);
+  const tutorial = tutorials.find((candidate) => withTutorials.every((offering) => [null, group].includes(lectureGroupForTutorial(offering, candidate))));
+
+  const chosen = [];
+  return offerings.map((offering) => {
+    const fixed = offering.slots.filter((slot) =>
+      (slot.componentType === 'lecture' && number(slot.groupNumber) === group) ||
+      (slot.componentType === 'tutorial' && number(slot.groupNumber) === tutorial));
+    chosen.push(...fixed);
+    return { offering, fixed };
+  }).map(({ offering, fixed }) => {
+    const labGroups = [...new Set(offering.slots.filter((slot) => slot.componentType === 'lab').map((slot) => slot.groupNumber))];
+    const labGroup = labGroups.find((candidate) => {
+      const labSlots = offering.slots.filter((slot) => slot.groupNumber === candidate);
+      return labSlots.every((labSlot) => !chosen.some((other) => slotsOverlap(labSlot, other)));
+    });
+    const labSlots = labGroup ? offering.slots.filter((slot) => slot.groupNumber === labGroup) : [];
+    chosen.push(...labSlots);
+    return { offering: String(offering._id), slots: [...fixed, ...labSlots].map((slot) => String(slot._id)) };
+  });
 }
 
 describe('Dev seed script', () => {
@@ -54,16 +82,25 @@ describe('Dev seed script', () => {
     assert.equal(legacy.name, 'Physics (legacy record)');
   });
 
-  it('creates the staff, students, courses, electives, term and published offerings', async () => {
+  it('creates the staff, students of every semester, term and 30 tutorials split over the lecture groups', async () => {
     assert.equal(await User.countDocuments({ role: ROLES.ADMINISTRATOR }), 1);
     assert.equal(await User.countDocuments({ role: ROLES.COORDINATOR }), 1);
     assert.equal(await User.countDocuments({ role: ROLES.ADVISOR }), 5);
     assert.equal(await StudentProfile.countDocuments({ studentType: 'Advising Student' }), 14);
-    assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student' }), 316);
+    assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student' }), 736);
+    assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student', major: 'CS', currentSemester: 1 }), 90);
     assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student', major: 'CS', currentSemester: 5 }), 158);
     assert.ok((await Course.countDocuments({ courseType: 'elective' })) >= 10);
-    assert.ok(await AcademicTerm.exists({ academicYear: '2026/2027', season: 'Winter' }));
-    assert.equal(await CourseOffering.countDocuments({ published: true }), 15);
+    assert.ok(await AcademicTerm.exists({ academicYear: '2026/2027', season: 'Spring' }));
+    assert.equal(await CourseOffering.countDocuments({ published: true }), 40);
+
+    const math501 = (await CourseOffering.find().populate('course', 'code')).find((offering) => offering.course.code === 'MATH 501');
+    const tutorials = new Set(math501.slots.filter((slot) => slot.componentType === 'tutorial').map((slot) => slot.groupNumber));
+    assert.equal(tutorials.size, 30);
+    assert.equal(lectureGroupForTutorial(math501, 1), 1);
+    assert.equal(lectureGroupForTutorial(math501, 10), 1);
+    assert.equal(lectureGroupForTutorial(math501, 11), 2);
+    assert.equal(lectureGroupForTutorial(math501, 30), 3);
 
     const probation = await StudentProfile.findOne({ studentId: '52-10001' });
     assert.equal(probation.academicStanding, 'Probation');
@@ -79,52 +116,47 @@ describe('Dev seed script', () => {
     assert.deepEqual(afterCounts, before);
   });
 
-  it('every cohort can build a clash-free template for each lecture group, and no more groups than lectures', async () => {
-    const term = await AcademicTerm.findOne({ academicYear: '2026/2027', season: 'Winter' });
-    const allOfferings = await CourseOffering.find({ term: term._id });
+  it('every cohort can build a template for each of its lecture groups, and no more groups than lectures', async () => {
+    const term = await AcademicTerm.findOne({ academicYear: '2026/2027', season: 'Spring' });
     const coordinator = (method, url) => request(app)[method](url).set('x-role', ROLES.COORDINATOR);
-    const templateFor = (cohort, group, tutorial) => {
-      const offerings = allOfferings.filter((offering) => offering.eligibleGroups.includes(cohort));
-      const wanted = { lecture: `L${group}`, tutorial: `T${tutorial}`, lab: `Lab${tutorial}` };
-      return offerings.map((offering) => ({
-        offering: String(offering._id),
-        slots: offering.slots.filter((slot) => slot.groupNumber === wanted[slot.componentType]).map((slot) => String(slot._id)),
-      }));
-    };
-    const create = (major, semester, group, tutorial) =>
-      coordinator('post', '/api/schedule-templates').send({
-        term: String(term._id),
-        major,
-        semester,
-        groupNumber: group,
-        courses: templateFor(`${major} ${semester}`, group, tutorial),
-      });
+    const cohorts = [['CS', 1, 3], ['CS', 2, 2], ['CS', 3, 2], ['CS', 4, 3], ['CS', 5, 3], ['CS', 6, 2], ['CS', 7, 2], ['DMET', 7, 2]];
+    const created = {};
 
-    const templateIds = [];
-    for (let group = 1; group <= 3; group += 1) {
-      const response = await create('CS', 5, group, group);
-      assert.equal(response.status, 201, `CS 5 group ${group}: ${response.body.message}`);
-      templateIds.push(response.body.data._id);
-    }
-    const fourth = await create('CS', 5, 4, 4);
-    assert.equal(fourth.status, 400);
+    for (const [major, semester, lectureGroups] of cohorts) {
+      const options = await coordinator('get', `/api/schedule-templates/options?term=${term._id}&major=${major}&semester=${semester}`);
+      assert.equal(options.status, 200);
+      const offerings = await CourseOffering.find({ _id: { $in: options.body.data.offerings.map((offering) => offering._id) } });
+      assert.ok(offerings.length >= 4, `${major} ${semester} has only ${offerings.length} courses`);
 
-    for (const [major, semester] of [['CS', 3], ['DMET', 7]]) {
-      for (let group = 1; group <= 2; group += 1) {
-        const response = await create(major, semester, group, group + 2);
-        assert.equal(response.status, 201, `${major} ${semester} group ${group}: ${response.body.message}`);
+      for (let group = 1; group <= lectureGroups + 1; group += 1) {
+        const response = await coordinator('post', '/api/schedule-templates').send({
+          term: String(term._id),
+          major,
+          semester,
+          groupNumber: group,
+          courses: buildTemplateCourses(offerings, group),
+        });
+        if (group <= lectureGroups) {
+          assert.equal(response.status, 201, `${major} ${semester} group ${group}: ${response.body.message}`);
+          created[`${major} ${semester} ${group}`] = response.body.data._id;
+        } else {
+          assert.equal(response.status, 400, `${major} ${semester} group ${group} should not exist`);
+        }
       }
     }
 
-    const published = await coordinator('put', `/api/schedule-templates/${templateIds[0]}`).send({ published: true });
+    const semesterOne = await coordinator('get', `/api/schedule-templates/options?term=${term._id}&major=CS&semester=1`);
+    assert.ok(!semesterOne.body.data.offerings.some((offering) => offering.course.code === 'MATH 501'));
+
+    const templateId = created['CS 1 1'];
+    const published = await coordinator('put', `/api/schedule-templates/${templateId}`).send({ published: true });
     assert.equal(published.status, 200, published.body.message);
-
-    const students = await coordinator('get', `/api/schedule-templates/${templateIds[0]}/students`);
+    const students = await coordinator('get', `/api/schedule-templates/${templateId}/students`);
     assert.equal(students.status, 200);
-    assert.equal(students.body.data.length, 158);
+    assert.equal(students.body.data.length, 90);
 
-    const seif = students.body.data.find((student) => student.studentId === '58-20001');
-    const assigned = await coordinator('post', `/api/schedule-templates/${templateIds[0]}/assign`).send({ studentProfileId: seif._id });
+    const first = students.body.data.find((student) => student.accountStatus === 'active');
+    const assigned = await coordinator('post', `/api/schedule-templates/${templateId}/assign`).send({ studentProfileId: first._id });
     assert.equal(assigned.status, 200, assigned.body.message);
     assert.equal(await Schedule.countDocuments({ status: 'processed' }), 1);
   });

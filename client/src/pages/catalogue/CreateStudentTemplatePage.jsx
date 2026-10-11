@@ -25,13 +25,13 @@ export default function CreateStudentTemplatePage() {
     setSelected({});
     setOfferings([]);
     setTutorialNumber('');
-    if (!form.term) return;
+    if (!form.term || !form.semester) return;
     setLoadingCourses(true);
-    getTemplateOptions(form.term)
+    getTemplateOptions(form.term, { major: form.major, semester: form.semester })
       .then((data) => setOfferings(data.offerings))
       .catch((error) => setMessage({ type: 'error', text: error.response?.data?.message || 'Could not load the courses for this term.' }))
       .finally(() => setLoadingCourses(false));
-  }, [form.term]);
+  }, [form.term, form.major, form.semester]);
 
   const selectedOfferings = offerings.filter((offering) => selected[offering._id]);
   const groupChoices = selectedOfferings.some((offering) => hasType(offering, 'lecture'))

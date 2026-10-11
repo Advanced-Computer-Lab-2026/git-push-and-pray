@@ -18,7 +18,7 @@ import StudentSchedule from '../src/models/StudentSchedule.js';
 import User from '../src/models/User.js';
 
 const TEST_YEAR = '2098/2099';
-const COURSE_CODES = ['TPLT 101', 'TPLT 102', 'TPLT 103', 'TPLT 104', 'TPLT 105'];
+const COURSE_CODES = ['TPLT 101', 'TPLT 102', 'TPLT 103', 'TPLT 104', 'TPLT 105', 'TPLT 106'];
 const EMAIL_SUFFIX = '@student.tplt.test';
 
 const asCoordinator = (method, url) => request(app)[method](url).set('x-role', ROLES.COORDINATOR);
@@ -118,7 +118,8 @@ describe('Req 28-30: standard schedule templates', () => {
 
     const courses = {};
     for (const code of COURSE_CODES) {
-      courses[code] = await Course.create({ code, name: `Course ${code}`, creditHours: 4, courseType: 'core', faculty: 'MET' });
+      const cohort = code === 'TPLT 106' ? { major: 'CS', recommendedSemester: 3 } : { major: 'All', recommendedSemester: 5 };
+      courses[code] = await Course.create({ code, name: `Course ${code}`, creditHours: 4, courseType: 'core', faculty: 'MET', ...cohort });
     }
 
     data.math = await CourseOffering.create({
@@ -174,8 +175,15 @@ describe('Req 28-30: standard schedule templates', () => {
         slot('lecture', 'L1', 'Wednesday', '08:30', '10:00', 5),
         slot('lecture', 'L2', 'Wednesday', '10:15', '11:45', 5),
         slot('tutorial', 'T1', 'Wednesday', '12:00', '13:30', 1),
-        slot('tutorial', 'T2', 'Wednesday', '13:45', '15:15', 1),
+        slot('tutorial', 'T2', 'Wednesday', '13:45', '15:15', 5),
+        slot('lab', 'Lab1', 'Tuesday', '08:30', '10:00', 1),
       ],
+    });
+    data.semesterThree = await CourseOffering.create({
+      course: courses['TPLT 106']._id,
+      term: data.termA._id,
+      published: true,
+      slots: [slot('lecture', 'L1', 'Tuesday', '15:45', '17:15'), slot('tutorial', 'T1', 'Tuesday', '13:45', '15:15')],
     });
     data.otherTerm = await CourseOffering.create({
       course: courses['TPLT 101']._id,
@@ -204,12 +212,29 @@ describe('Req 28-30: standard schedule templates', () => {
       assert.equal(response.status, 403);
     });
 
-    it('lists terms and only the published offerings of the chosen term', async () => {
-      const response = await asCoordinator('get', `/api/schedule-templates/options?term=${data.termA._id}`);
+    it('lists terms and only the published offerings of the chosen term, major and semester', async () => {
+      const response = await asCoordinator('get', `/api/schedule-templates/options?term=${data.termA._id}&major=CS&semester=5`);
       assert.equal(response.status, 200);
       assert.ok(response.body.data.terms.some((term) => term._id === String(data.termA._id)));
       const codes = response.body.data.offerings.map((offering) => offering.course.code).sort();
       assert.deepEqual(codes, ['TPLT 101', 'TPLT 102', 'TPLT 103', 'TPLT 105']);
+
+      const semesterThree = await asCoordinator('get', `/api/schedule-templates/options?term=${data.termA._id}&major=CS&semester=3`);
+      assert.ok(semesterThree.body.data.offerings.some((offering) => offering.course.code === 'TPLT 106'));
+      const dmetThree = await asCoordinator('get', `/api/schedule-templates/options?term=${data.termA._id}&major=DMET&semester=3`);
+      assert.ok(!dmetThree.body.data.offerings.some((offering) => offering.course.code === 'TPLT 106'));
+    });
+
+    it('rejects a course that belongs to another semester', async () => {
+      const response = await createTemplate(1, [entry(data.semesterThree, ['lecture', 'L1'], ['tutorial', 'T1'])]);
+      assert.equal(response.status, 400);
+      assert.match(response.body.message, /not a CS semester 5 course/);
+    });
+
+    it('requires the tutorial group to belong to the chosen lecture group', async () => {
+      const response = await createTemplate(1, [entry(data.small, ['lecture', 'L1'], ['tutorial', 'T2'], ['lab', 'Lab1'])]);
+      assert.equal(response.status, 400);
+      assert.match(response.body.message, /belongs to lecture group 2/);
     });
 
     it('creates a valid template as an unpublished draft and copies it for the swap feature', async () => {
@@ -494,9 +519,9 @@ describe('Req 28-30: standard schedule templates', () => {
       assert.equal(await seatCount(data.math, 'tutorial', 'T2'), 1);
     });
 
-    it('does not count a moving student twice in a tutorial both groups share', async () => {
-      const groupA = await createTemplate(1, [entry(data.small, ['lecture', 'L1'], ['tutorial', 'T1'])], { major: 'DMET' });
-      const groupB = await createTemplate(2, [entry(data.small, ['lecture', 'L2'], ['tutorial', 'T1'])], { major: 'DMET' });
+    it('does not count a moving student twice in a lab both groups share', async () => {
+      const groupA = await createTemplate(1, [entry(data.small, ['lecture', 'L1'], ['tutorial', 'T1'], ['lab', 'Lab1'])], { major: 'DMET' });
+      const groupB = await createTemplate(2, [entry(data.small, ['lecture', 'L2'], ['tutorial', 'T2'], ['lab', 'Lab1'])], { major: 'DMET' });
       assert.equal(groupA.status, 201, groupA.body.message);
       assert.equal(groupB.status, 201, groupB.body.message);
       await publish(groupA.body.data._id);
@@ -504,7 +529,9 @@ describe('Req 28-30: standard schedule templates', () => {
       assert.equal((await assign(groupA.body.data._id, data.dmet)).status, 200);
       const moved = await assign(groupB.body.data._id, data.dmet);
       assert.equal(moved.status, 200, moved.body.message);
-      assert.equal(await seatCount(data.small, 'tutorial', 'T1'), 1);
+      assert.equal(await seatCount(data.small, 'lab', 'Lab1'), 1);
+      assert.equal(await seatCount(data.small, 'tutorial', 'T1'), 0);
+      assert.equal(await seatCount(data.small, 'tutorial', 'T2'), 1);
     });
 
     it('editing a template with students updates their schedules and seat counts', async () => {
@@ -536,9 +563,9 @@ describe('Req 28-30: standard schedule templates', () => {
       assert.equal((await assign(data.group1._id, data.n3)).status, 200);
       const tooSmall = await asCoordinator('put', `/api/schedule-templates/${data.group1._id}`).send({
         courses: [
-          entry(data.math, ['lecture', 'L1'], ['tutorial', 'T2']),
-          entry(data.cs, ['lecture', 'L1'], ['tutorial', 'T2'], ['lab', 'Lab1']),
-          entry(data.small, ['lecture', 'L1'], ['tutorial', 'T2']),
+          entry(data.math, ['lecture', 'L1'], ['tutorial', 'T1']),
+          entry(data.cs, ['lecture', 'L1'], ['tutorial', 'T1'], ['lab', 'Lab1']),
+          entry(data.small, ['lecture', 'L1'], ['tutorial', 'T1'], ['lab', 'Lab1']),
         ],
       });
       assert.equal(tooSmall.status, 409);
