@@ -1,16 +1,16 @@
 # Requirements-to-architecture mapping
 
-The supplied workbook contains 128 functional requirements. This skeleton preserves their module boundaries without implementing the workflows. The curriculum sheet identifies MET faculty and CS/DMET course data; it will be imported later rather than seeded now.
+The supplied workbook contains 128 functional requirements. This map preserves their module boundaries and records which workflows are implemented versus still planned. The curriculum sheet identifies MET faculty and CS/DMET course data; administrators can import catalogue rows through the course CSV import workflow.
 
 | Requirement area from workbook | Architectural location | Future implementation |
 | --- | --- | --- |
-| GUC identity, password reset, profiles, roles | `client/pages/PageCatalog.jsx`, `server/routes/auth`, `server/models/User.js`, `StudentProfile.js` | Authentication, OTP, profile views, RBAC |
-| Student directory and advisor assignment | `client` Students route, `server/routes/students`, `advisors` | Search, filters, accounts, advisor history |
-| Terms, catalogue, CS/DMET curriculum, offerings and slots | Catalogue route, `server/routes/terms,courses,offerings`, related models | CRUD, CSV import, slot capacity and publication |
+| GUC identity, password reset, profiles, roles | `client/src/pages`, `server/src/routes/auth.routes.js`, `server/src/models/User.js`, `StudentProfile.js` | Main-branch JWT authentication, OTP password reset, profile views and role-based access are implemented |
+| Student directory and advisor assignment | `client/src/components/students`, `client/src/pages/AdvisorStudents.jsx`, `server/src/routes/students.js`, `advisorRoutes.js` | Requirements 6–10 directory, search, combined filters, student details and reversible soft account activation/deactivation are implemented against `StudentProfile`/`User`. Requirements 50–53 add an advisor view of all advising students, cross-advisor ID/name/email search, combinable advisor/major/reason/schedule/request filters, and student details. Advisor assignment history is retained |
+| Terms, catalogue, CS/DMET curriculum, offerings and slots | Catalogue route, `server/src/routes/terms,courses,offerings,adminCourseRoutes.js`, related models | Requirement 128 administrator CSV import validates required columns and row values before any writes, reports row-level errors, and creates or updates courses by normalized course code. Slot capacity and publication remain planned |
 | Standard schedules and normal-student swaps | Schedules and Requests routes, `schedule-templates`, `schedules`, `swaps` APIs | Template assignment, eligibility and atomic exchanges |
 | Advising schedules and slot changes | Advising route, `advising`, `slot-change-requests` APIs, `Schedule.js` | Draft builder, validation, conflicts and transactions |
 | Academic history, preferences and mandatory-course decisions | Students/Advising routes, `mandatory-course-removals` API | Transcript, eligibility and approval workflow |
-| Extra-hours approvals, wallet and settlement | Finance route, `extra-hours-requests`, `financial-records` APIs | Pricing, payment gateway, wallet, refunds and receipts |
+| Extra-hours approvals, wallet and settlement | Finance route, `extra-hours-requests`, `financial-records` APIs | Requirement 89 wallet balance and transaction-history read API is implemented at `/api/advisor-wallet` (with `/api/view_advisor_wallet_bal_trans` retained as a compatibility alias) using `Wallet` and `WalletTransaction` models. Pricing, payment gateway, wallet funding/debits, refunds and receipts remain future work |
 | Graduation plans and exit exams | Graduation route, `graduation-plans`, `exit-exam-requests` APIs | Private drafts, review and acceptance |
 | Notifications, email, calendar OAuth and audit exports | Settings/Dashboard routes, `notifications`, `calendar-integrations`, `activity-history` APIs | Providers, event delivery and exports |
 
