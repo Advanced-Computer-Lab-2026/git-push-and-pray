@@ -1,0 +1,4 @@
+courseCode,name,creditHours,courseType,faculty,recommendedSemester,offeringSeason,prerequisites
+CSEN 901,New Algorithms Elective,3,elective,CS,,Winter,CSEN 902
+CSEN 902,Foundations of New Track,4,core,CS,1,Spring,
+HUMA 901,Technical Writing Lab,2,huma,MET,2,Summer,
