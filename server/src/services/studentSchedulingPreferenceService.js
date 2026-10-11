@@ -6,19 +6,16 @@ import LegacyStudentSchedulingPreference from '../models/StudentSchedulingPrefer
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 
-/**
- * Requirement 57: an Advising Student submits or updates scheduling preferences for a term,
- * before that term's advising deadline. Requirement 58 reads the same records, so what the
- * student saves is exactly what the Advisor or Coordinator sees.
- *
- * One record per student and term holds a priority-ordered list. Each priority may combine
- * preferred / avoided days, preferred / avoided time ranges, preferred groups, desired days
- * off and a note.
- */
-
-export const WEEKDAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
-const MAX_NOTE_LENGTH = 1000;
+const VALID_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'];
+const HARD_CONSTRAINTS = [
+  'Mandatory courses',
+  'Prerequisites',
+  'Published offerings',
+  'Capacity',
+  'Timetable-clash rules',
+  'Credit-hour limits',
+  'Approved extra-hour rules',
+];
 const FORBIDDEN_CONSTRAINT_TEXT = [
   'mandatory courses',
   'prerequisites',

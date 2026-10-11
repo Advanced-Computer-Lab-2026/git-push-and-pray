@@ -21,9 +21,7 @@ import RemoveAdvisor from '../pages/RemoveAdvisor';
 import AssignAdvisor from '../pages/AssignAdvisor';
 import ViewAdvisorFailedUnattendedCourses from '../pages/view_advisor_failed_unattended_courses';
 import ViewAdvisorWalletBalTrans from '../pages/view_advisor_wallet_bal_trans';
-import { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
-import AdvisingTab from '../pages/AdvisingTab';
-import StudentSchedulingPreferences from '../pages/StudentSchedulingPreferences';
+import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
 import AcademicHistoryPage from '../pages/AcademicHistory';
 import TranscriptPage from '../pages/TranscriptPage';
 import CourseDetails from '../pages/CourseDetails';
@@ -82,11 +80,10 @@ export default function AppRoutes() {
             <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
           </Route>
 
-          {/* Requirements 18-27: catalogue, terms and offerings (Administrators manage, Coordinators read) */}
-          <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR, ROLES.COORDINATOR]} />}>
-            <Route path="/catalogue" element={<CataloguePage />} />
-          </Route>
-          <Route path="/students" element={<StudentsPage />} />
+          <Route path="/catalogue/*" element={<CataloguePage />} />
+          <Route path="/students/*" element={<StudentsPage />} />
+          <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
+          <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
           <Route path="/schedules/*" element={<SchedulesTab />} />
           <Route path="/profile" element={<ProfilePage />} />
 
