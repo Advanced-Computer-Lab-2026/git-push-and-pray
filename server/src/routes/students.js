@@ -21,7 +21,12 @@ router.get('/', ...coordinatorOrAdmin, listStudents);
 router.get('/:id', requireAuth, getStudentById);
 
 // Update account status
-router.patch('/:id/account-status', ...coordinatorOrAdmin, updateStudentAccountStatus);
+router.patch(
+  '/:id/account-status',
+  requireAuth,
+  allowRoles(ROLES.ADMINISTRATOR),
+  updateStudentAccountStatus,
+);
 
 // Requirement 14: Assign / reassign advisor to student
 router.put('/:id/advisor', ...coordinatorOrAdmin, assignAdvisorToStudent);

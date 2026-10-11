@@ -16,5 +16,5 @@ export default function StudentsPage() {
   }
 
   // coordinator, advisor, administrator
-  return <StudentDirectory />;
+  return <StudentDirectory canManageAccounts={role === 'administrator'} />;
 }
