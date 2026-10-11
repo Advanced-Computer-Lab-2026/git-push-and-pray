@@ -23,7 +23,40 @@ function assertValidGroupNumber(groupNumber) {
   return number;
 }
 
-export async function validateTemplateCourses(termId, courses, templateGroupNumber) {
+// COHORT RULE: a normal student's standard template only contains courses of its major and semester.
+// A course fits when its recommended semester and major match, or when the offering explicitly lists
+// the cohort in its eligible groups (e.g. "DMET 7" for the shared course CSEN 701). Electives have no semester.
+const cohortLabel = (major, semester) => `${major} ${semester}`.toLowerCase().replace(/\s+/g, ' ');
+
+export function courseFitsCohort(offering, major, semester) {
+  const label = cohortLabel(major, semester);
+  if ((offering.eligibleGroups || []).some((group) => cohortLabel(...String(group).trim().split(/\s+/)) === label)) return true;
+  const course = offering.course || {};
+  const semesterFits = course.recommendedSemester == null
+    ? course.courseType === 'elective'
+    : Number(course.recommendedSemester) === Number(semester);
+  const majorFits = !course.major || ['all', 'met'].includes(String(course.major).toLowerCase()) || course.major === major;
+  return semesterFits && majorFits;
+}
+
+// TUTORIAL RULE: tutorial groups are split over the lecture groups in ascending order
+// (e.g. 3 lectures and 30 tutorials: T1-T10 -> L1, T11-T20 -> L2, T21-T30 -> L3).
+// Returns the lecture group a tutorial belongs to, or null when the offering has no such split.
+export function lectureGroupForTutorial(offering, tutorialNumber) {
+  const numbersOf = (type) => [...new Set(offering.slots
+    .filter((slot) => slot.componentType === type)
+    .map((slot) => groupNumberOf(slot.groupNumber))
+    .filter((number) => number !== null))].sort((a, b) => a - b);
+  const lectures = numbersOf('lecture');
+  const tutorials = numbersOf('tutorial');
+  if (lectures.length < 2 || tutorials.length < lectures.length) return null;
+  const index = tutorials.indexOf(Number(tutorialNumber));
+  if (index < 0) return null;
+  const perLecture = Math.ceil(tutorials.length / lectures.length);
+  return lectures[Math.min(Math.floor(index / perLecture), lectures.length - 1)];
+}
+
+export async function validateTemplateCourses(termId, courses, templateGroupNumber, cohort = null) {
   if (!Array.isArray(courses) || courses.length === 0) throw new AppError('A template must contain at least one course.', 400);
 
   const chosenSlots = [];
@@ -35,11 +68,14 @@ export async function validateTemplateCourses(termId, courses, templateGroupNumb
     if (seenOfferings.has(String(entry.offering))) throw new AppError('The same course was added twice.', 400);
     seenOfferings.add(String(entry.offering));
 // .populate('course', 'code name') replaces the course ID with the real code and name
-    const offering = await CourseOffering.findById(entry.offering).populate('course', 'code name');
+    const offering = await CourseOffering.findById(entry.offering).populate('course', 'code name major recommendedSemester courseType');
     if (!offering) throw new AppError('Course offering not found.', 404);
     const code = offering.course.code;
     if (String(offering.term) !== String(termId)) throw new AppError(`${code} is not offered in the selected term.`, 400);
     if (!offering.published) throw new AppError(`${code} is not published for this term.`, 400);
+    if (cohort && !courseFitsCohort(offering, cohort.major, cohort.semester)) {
+      throw new AppError(`${code} is not a ${cohort.major} semester ${cohort.semester} course.`, 400);
+    }
 
     const slots = (entry.slots || []).map((slotId) => offering.slots.id(slotId));
     if (slots.length === 0 || slots.some((slot) => !slot)) throw new AppError(`Select valid slots for ${code}.`, 400);
@@ -62,7 +98,13 @@ export async function validateTemplateCourses(termId, courses, templateGroupNumb
       if (type === 'lecture' && groupNumberOf(groupNumber) !== Number(templateGroupNumber)) {
         throw new AppError(`${code}: group ${templateGroupNumber} must use lecture group ${templateGroupNumber}.`, 400);
       }
-      if (type === 'tutorial') tutorialGroupsUsed.set(code, groupNumberOf(groupNumber));
+      if (type === 'tutorial') {
+        tutorialGroupsUsed.set(code, groupNumberOf(groupNumber));
+        const owner = lectureGroupForTutorial(offering, groupNumberOf(groupNumber));
+        if (owner !== null && owner !== Number(templateGroupNumber)) {
+          throw new AppError(`${code}: tutorial group ${groupNumber} belongs to lecture group ${owner}, not group ${templateGroupNumber}.`, 400);
+        }
+      }
     }
 
     for (const slot of slots) {
@@ -229,18 +271,20 @@ async function refreshStudentSchedules(template) {
 export async function createTemplate(data, userId) {
   if (!mongoose.isValidObjectId(data.term) || !(await AcademicTerm.exists({ _id: data.term }))) throw new AppError('Academic term not found.', 404);
   const groupNumber = assertValidGroupNumber(data.groupNumber);
-  await validateTemplateCourses(data.term, data.courses, groupNumber);
+  await validateTemplateCourses(data.term, data.courses, groupNumber, { major: data.major, semester: Number(data.semester) });
   // Same as before, but the try/catch now lives in saveTemplate (so update can reuse it).
   const saved = await saveTemplate(new ScheduleTemplate({ term: data.term, major: data.major, semester: data.semester, groupNumber, courses: data.courses, createdBy: userId }));
   await syncStandardGroup(saved);
   return saved;
 }
 
-export async function getTemplateOptions(termId) {
+export async function getTemplateOptions(termId, { major, semester } = {}) {
   const terms = await AcademicTerm.find().sort({ createdAt: -1 });
-  const offerings = termId && mongoose.isValidObjectId(termId)
-    ? await CourseOffering.find({ term: termId, published: true }).populate('course', 'code name creditHours')
+  let offerings = termId && mongoose.isValidObjectId(termId)
+    ? await CourseOffering.find({ term: termId, published: true }).populate('course', 'code name creditHours major recommendedSemester courseType')
     : [];
+  // Only show the courses of the chosen major and semester, so the list changes when the semester changes.
+  if (major && semester) offerings = offerings.filter((offering) => courseFitsCohort(offering, major, Number(semester)));
   return { terms, offerings };
 }
 export async function listTemplates({ term, major, semester } = {}) {
@@ -274,6 +318,11 @@ export async function updateTemplate(id, data) {
   const previousStandardKey = termSnapshot ? standardGroupKey(termSnapshot, template) : null;
   const groupNumber = data.groupNumber !== undefined ? assertValidGroupNumber(data.groupNumber) : template.groupNumber;
   const groupChanged = groupNumber !== template.groupNumber;
+  const cohort = {
+    major: data.major !== undefined ? data.major : template.major,
+    semester: data.semester !== undefined ? Number(data.semester) : template.semester,
+  };
+  const cohortChanged = cohort.major !== template.major || cohort.semester !== template.semester;
 
   if (hasStudents) {
     // Changing major/semester would make the assigned students no longer match this group.
@@ -287,14 +336,15 @@ export async function updateTemplate(id, data) {
   }
 
   if (data.courses !== undefined) {
-    await validateTemplateCourses(template.term, data.courses, groupNumber);
+    await validateTemplateCourses(template.term, data.courses, groupNumber, cohort);
     // Every assigned student needs a seat in every new slot. Their current schedules are
     // excluded from the count because they are about to be replaced.
     if (hasStudents) await checkSeats(data.courses, assignedSchedules.length, assignedSchedules.map((schedule) => schedule._id));
     template.courses = data.courses;
-  } else if (groupChanged || data.published === true) {
-    // A new group number means new lecture groups, and publishing re-checks that every offering is still published.
-    await validateTemplateCourses(template.term, template.courses, groupNumber);
+  } else if (groupChanged || cohortChanged || data.published === true) {
+    // A new group number means new lecture groups, a new major/semester means different courses,
+    // and publishing re-checks that every offering is still published.
+    await validateTemplateCourses(template.term, template.courses, groupNumber, cohort);
   }
   for (const field of EDITABLE_FIELDS) {
     if (data[field] !== undefined) template[field] = data[field];

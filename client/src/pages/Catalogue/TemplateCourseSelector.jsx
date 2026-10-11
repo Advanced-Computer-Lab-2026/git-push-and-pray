@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { allNumbers, commonNumbers, groupNumberOf, hasType } from './templateSlotGroups';
+import { allNumbers, commonNumbers, groupNumberOf, hasType, tutorialFitsLecture } from './templateSlotGroups';
 
 const slotSummary = (slot) => `${slot.day} ${slot.startTime}–${slot.endTime}`;
 
@@ -15,7 +15,8 @@ export default function TemplateCourseSelector({
   const tutorialOfferings = selectedOfferings.some((offering) => hasType(offering, 'tutorial'))
     ? selectedOfferings
     : offerings;
-  const tutorialChoices = commonNumbers(tutorialOfferings, 'tutorial');
+  const tutorialChoices = commonNumbers(tutorialOfferings, 'tutorial')
+    .filter((number) => tutorialFitsLecture(tutorialOfferings, number, groupNumber));
   const hasTutorials = offerings.some((offering) => hasType(offering, 'tutorial'));
 
   useEffect(() => {

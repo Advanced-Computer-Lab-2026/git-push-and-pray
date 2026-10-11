@@ -28,6 +28,26 @@ export function commonNumbers(offerings, type) {
   );
 }
 
+export function lectureGroupForTutorial(offering, tutorialNumber) {
+  const lectures = allNumbers([offering], 'lecture');
+  const tutorials = allNumbers([offering], 'tutorial');
+  if (lectures.length < 2 || tutorials.length < lectures.length) return null;
+  const index = tutorials.indexOf(Number(tutorialNumber));
+  if (index < 0) return null;
+  const perLecture = Math.ceil(tutorials.length / lectures.length);
+  return lectures[Math.min(Math.floor(index / perLecture), lectures.length - 1)];
+}
+
+export function tutorialFitsLecture(offerings, tutorialNumber, lectureNumber) {
+  if (!lectureNumber) return true;
+  return (offerings || [])
+    .filter((offering) => hasType(offering, 'tutorial'))
+    .every((offering) => {
+      const owner = lectureGroupForTutorial(offering, tutorialNumber);
+      return owner === null || owner === Number(lectureNumber);
+    });
+}
+
 function selectedLabNumber(selection) {
   if (selection && typeof selection === 'object') return selection.labNumber;
   return selection;
