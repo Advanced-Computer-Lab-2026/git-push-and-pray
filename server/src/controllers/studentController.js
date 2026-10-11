@@ -5,10 +5,13 @@ import StudentProfile, {
   closeAdvisorHistory,
   syncStudentSearchProfiles,
 } from '../models/StudentProfile.js';
+import Schedule from '../models/Schedule.js';
+import StudentSchedule from '../models/StudentSchedule.js';
 import User from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
 import { escapeRegex, GUC_EMAIL } from '../utils/validation.js';
+import { refreshWorkflowStatus } from '../services/workflowStatusService.js';
 
 const STUDENT_ROLES = [ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT];
 const STUDENT_TYPE_LABELS = {
@@ -35,10 +38,16 @@ const requireGucEmail = (email) => {
 const queryString = (value, fieldName) => {
   if (value === undefined || value === '') return '';
   if (typeof value !== 'string') throw new AppError(`${fieldName} must be a single value.`, 400);
-  return value.trim();
+  const normalized = value.trim();
+  return normalized.toLowerCase() === 'all' ? '' : normalized;
 };
 
 const exactMatch = (value) => new RegExp(`^${escapeRegex(value)}$`, 'i');
+const latestDate = (...values) => values
+  .filter(Boolean)
+  .map((value) => new Date(value))
+  .filter((value) => !Number.isNaN(value.getTime()))
+  .reduce((latest, value) => !latest || value > latest ? value : latest, null);
 
 /**
  * REQ 14: Assign or reassign an advisor to an advising student.
@@ -251,7 +260,6 @@ export async function listStudents(req, res, next) {
     if (major) profileQuery.major = exactMatch(major);
     if (semester) profileQuery.currentSemester = Number(semester);
     if (standing) profileQuery.academicStanding = exactMatch(standing);
-    if (workflowStatus) profileQuery.workflowStatus = exactMatch(workflowStatus);
     if (blockingStep) {
       if (blockingStep.toLowerCase() === 'none') {
         profileQuery.$and = [{
@@ -282,11 +290,34 @@ export async function listStudents(req, res, next) {
       profileQuery.$and = [...(profileQuery.$and || []), { $or: searchConditions }];
     }
 
+    const candidateProfileIds = await StudentProfile.distinct('_id', {
+      user: { $in: matchedUsers.map(({ _id }) => _id) },
+    });
+    if (candidateProfileIds.length > 0) {
+      await refreshWorkflowStatus(candidateProfileIds);
+    }
+    if (workflowStatus) profileQuery.workflowStatus = exactMatch(workflowStatus);
+
     const profiles = await StudentSearchProfile.find(profileQuery)
       .populate({ path: 'user', select: 'fullName email role accountStatus' })
       .populate({ path: 'advisor', select: 'fullName email' })
       .sort({ studentId: 1 })
       .lean();
+
+    const profileIds = profiles.map(({ _id }) => _id);
+    const [normalSchedules, studentSchedules] = profileIds.length > 0
+      ? await Promise.all([
+          Schedule.find({ student: { $in: profileIds } }).sort({ updatedAt: -1 }).lean(),
+          StudentSchedule.find({ studentProfile: { $in: profileIds } }).sort({ updatedAt: -1 }).lean(),
+        ])
+      : [[], []];
+    const schedulesByProfile = new Map();
+    for (const schedule of [...normalSchedules, ...studentSchedules]) {
+      const profileId = String(schedule.studentProfile || schedule.student);
+      const current = schedulesByProfile.get(profileId) || [];
+      current.push(schedule);
+      schedulesByProfile.set(profileId, current);
+    }
 
     const students = profiles
       .filter((profile) => {
@@ -296,32 +327,39 @@ export async function listStudents(req, res, next) {
         if (accountStatus && user.accountStatus !== accountStatus) return false;
         return true;
       })
-      .map((profile) => ({
-        id: String(profile._id),
-        userId: profile.user?._id ? String(profile.user._id) : null,
-        fullName: profile.user?.fullName || '',
-        email: profile.user?.email || '',
-        studentId: profile.studentId,
-        studentType: STUDENT_TYPE_LABELS[profile.user?.role] || profile.studentType || 'Normal Student',
-        major: profile.major || null,
-        currentSemester: profile.currentSemester ?? null,
-        advisor: profile.advisor?.fullName || null,
-        advisorEmail: profile.advisor?.email || null,
-        advisorId: profile.advisor ? String(profile.advisor._id) : null,
-        assignedAdvisor: profile.advisor
-          ? {
-              id: String(profile.advisor._id),
-              name: profile.advisor.fullName,
-              fullName: profile.advisor.fullName,
-              email: profile.advisor.email,
-            }
-          : null,
-        academicStanding: profile.academicStanding || null,
-        accountStatus: profile.user?.accountStatus || null,
-        workflowStatus: profile.workflowStatus || null,
-        blockingStep: profile.blockingStep || null,
-        lastUpdatedAt: profile.workflowUpdatedAt || profile.updatedAt || null,
-      }));
+      .map((profile) => {
+        const schedules = schedulesByProfile.get(String(profile._id)) || [];
+        return {
+          id: String(profile._id),
+          userId: profile.user?._id ? String(profile.user._id) : null,
+          fullName: profile.user?.fullName || '',
+          email: profile.user?.email || '',
+          studentId: profile.studentId,
+          studentType: STUDENT_TYPE_LABELS[profile.user?.role] || profile.studentType || 'Normal Student',
+          major: profile.major || null,
+          currentSemester: profile.currentSemester ?? null,
+          advisor: profile.advisor?.fullName || null,
+          advisorEmail: profile.advisor?.email || null,
+          advisorId: profile.advisor ? String(profile.advisor._id) : null,
+          assignedAdvisor: profile.advisor
+            ? {
+                id: String(profile.advisor._id),
+                name: profile.advisor.fullName,
+                fullName: profile.advisor.fullName,
+                email: profile.advisor.email,
+              }
+            : null,
+          academicStanding: profile.academicStanding || null,
+          accountStatus: profile.user?.accountStatus || null,
+          workflowStatus: profile.workflowStatus || null,
+          blockingStep: profile.blockingStep || null,
+          lastUpdatedAt: latestDate(
+            profile.updatedAt,
+            profile.workflowUpdatedAt,
+            ...schedules.map(({ updatedAt }) => updatedAt),
+          ),
+        };
+      });
 
     return success(res, students, 'Student directory retrieved');
   } catch (error) {
@@ -370,11 +408,14 @@ export async function updateStudentAccountStatus(req, res, next) {
 
 export async function getStudentById(req, res, next) {
   try {
+    const { id } = req.params;
+    if (id !== 'profile' && id !== 'me' && !mongoose.isValidObjectId(id) && !/^\d{2}-\d{5}$/.test(id)) {
+      throw new AppError('Student identifier is invalid.', 400);
+    }
     if (mongoose.connection.readyState !== 1) {
       throw new AppError('Database is not connected.', 503);
     }
 
-    const { id } = req.params;
     let profile = null;
 
     if (mongoose.isValidObjectId(id)) {

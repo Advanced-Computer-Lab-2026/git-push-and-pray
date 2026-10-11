@@ -37,7 +37,7 @@ const filterLabel = (student, key, value) => {
 
 // canChangeAccountStatus: only Administrators activate / deactivate accounts (Req 10).
 // canViewRecords: Coordinators may open advising students' academic records (Reqs 54-56).
-export default function StudentDirectory({ canChangeAccountStatus = true, canViewRecords = false }) {
+export default function StudentDirectory({ canChangeAccountStatus = false, canViewRecords = false }) {
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({});
@@ -95,6 +95,11 @@ export default function StudentDirectory({ canChangeAccountStatus = true, canVie
     setFilters((current) => ({ ...current, [key]: value }));
   };
 
+  const resetFilters = () => {
+    setSearch('');
+    setFilters({});
+  };
+
   const updateAccountStatus = async (student, accountStatus) => {
     const updated = await setStudentAccountStatus(student.id, accountStatus);
     setStudents((current) => current.map((entry) =>
@@ -143,6 +148,9 @@ export default function StudentDirectory({ canChangeAccountStatus = true, canVie
             </select>
           </label>
         ))}
+        <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>
+          Reset
+        </button>
       </div>
 
       {error && <p className="student-directory-message" role="alert">{error}</p>}
