@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { createResourceRouter } from './createResourceRouter.js';
 import authRouter from './auth.routes.js';
 import usersRouter from './users.routes.js';
 import notificationsRouter from './notifications.routes.js';
@@ -28,7 +27,6 @@ router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
 router.use('/mails', mailRoutes);
-router.use('/mail', mailRoutes);
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
 router.use('/offerings', offeringRoutes);
@@ -39,26 +37,14 @@ router.use('/advisor', advisorStudentRouter);
 router.use('/admin', adminCourseRouter);
 router.use('/advisors', advisorRouter);
 router.use('/advisor-courses', viewAdvisorFailedUnattendedCoursesRouter);
-router.use('/view_advisor_failed_unattended_courses', viewAdvisorFailedUnattendedCoursesRouter);
 router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
-router.use('/view_advisor_wallet_bal_trans', viewAdvisorWalletBalTransRouter);
 
-// Requirements 33, 34, 49: schedule routes must come before the placeholder list
+// Requirements 33, 34, 49: student schedule routes share the /schedules prefix
 router.use('/schedules', courseDetailsRoutes);
 router.use('/schedules', swapGroupsRoutes);
 router.use('/schedules', processedScheduleRoutes);
 router.use('/schedule-templates', scheduleTemplateRoutes);
 router.use('/weekly-schedules', weeklyScheduleRoutes);
-
-const placeholders = [
-  'swaps',
-  'slot-change-requests',
-  'mandatory-course-removals',
-  'extra-hours-requests',
-];
-placeholders.forEach((resource) => {
-  router.use(`/${resource}`, createResourceRouter(resource));
-});
 
 router.use(academicRecordsRoutes);
 

@@ -35,7 +35,9 @@ const filterLabel = (student, key, value) => {
   return value;
 };
 
-export default function StudentDirectory() {
+// canChangeAccountStatus: only Administrators activate / deactivate accounts (Req 10).
+// canViewRecords: Coordinators may open advising students' academic records (Reqs 54-56).
+export default function StudentDirectory({ canChangeAccountStatus = true, canViewRecords = false }) {
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({});
@@ -216,7 +218,8 @@ export default function StudentDirectory() {
       <StudentDetailsModal
         student={selectedStudent}
         onClose={() => setSelectedStudent(null)}
-        onAccountStatusChange={updateAccountStatus}
+        onAccountStatusChange={canChangeAccountStatus ? updateAccountStatus : null}
+        canViewRecords={canViewRecords}
       />
     </section>
   );

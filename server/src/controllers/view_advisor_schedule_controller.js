@@ -67,7 +67,7 @@ export async function getStudentPreferences(req, res) {
   }
   const studentFilter = studentFilters.length === 1 ? studentFilters[0] : { $or: studentFilters };
   const student = await StudentProfile.findOne(studentFilter)
-    .populate('user', 'role')
+    .populate('user', 'role fullName')
     .select('studentId user');
 
   if (!student || student.user?.role !== ROLES.ADVISING_STUDENT) {
@@ -97,6 +97,7 @@ export async function getStudentPreferences(req, res) {
     res,
     {
       studentId: student.studentId,
+      studentName: student.user?.fullName ?? null,
       termId: term._id,
       preferences,
       lastUpdatedAt,

@@ -55,7 +55,7 @@ test('wallet history returns balance and related refund/payment transactions', a
   try {
     const token = createMockToken({ role: 'advising-student', _id: studentId });
     const response = await request(app)
-      .get('/api/view_advisor_wallet_bal_trans')
+      .get('/api/advisor-wallet')
       .set('Authorization', `Bearer ${token}`);
 
     assert.equal(response.status, 200);
@@ -85,7 +85,7 @@ test('wallet history returns balance and related refund/payment transactions', a
 test('wallet history is restricted to advising students', async () => {
   const token = createMockToken({ role: 'normal-student', _id: '507f1f77bcf86cd799439011' });
   const response = await request(app)
-    .get('/api/view_advisor_wallet_bal_trans')
+    .get('/api/advisor-wallet')
     .set('Authorization', `Bearer ${token}`);
 
   assert.equal(response.status, 403);
@@ -95,7 +95,7 @@ test('wallet history is restricted to advising students', async () => {
 test('wallet history returns 503 when the database is disconnected', async () => {
   const token = createMockToken({ role: 'advising-student', _id: '507f1f77bcf86cd799439011' });
   const response = await request(app)
-    .get('/api/view_advisor_wallet_bal_trans')
+    .get('/api/advisor-wallet')
     .set('Authorization', `Bearer ${token}`);
 
   assert.equal(response.status, 503);
@@ -105,7 +105,7 @@ test('wallet history returns 503 when the database is disconnected', async () =>
 test('wallet history rejects an advising-student token without a user ID', async () => {
   const token = createMockToken({ role: 'advising-student' });
   const response = await request(app)
-    .get('/api/view_advisor_wallet_bal_trans')
+    .get('/api/advisor-wallet')
     .set('Authorization', `Bearer ${token}`);
 
   assert.equal(response.status, 401);
