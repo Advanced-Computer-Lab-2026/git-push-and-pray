@@ -8,6 +8,10 @@ import ProfilePage from '../pages/ProfilePage';
 import CataloguePage from '../pages/CataloguePage';
 import CreateCourseOffering from '../pages/Catalogue/CreateCourseOffering';
 import CreateStudentTemplatePage from '../pages/catalogue/CreateStudentTemplatePage';
+import AssignStudentsPage from '../pages/catalogue/AssignStudentsPage';
+import EditStudentTemplatePage from '../pages/catalogue/EditStudentTemplatePage';
+import TemplatesListPage from '../pages/catalogue/TemplatesListPage';
+import { NotFound, page } from '../pages/PageCatalog';
 import StudentsPage from '../pages/StudentsPage';
 import AdvisorStudents from '../pages/AdvisorStudents';
 import AdvisorStudentDetails from '../pages/AdvisorStudentDetails';
@@ -38,6 +42,8 @@ const Graduation = Placeholder('Graduation Planning', 'Graduation plans and exit
 const Settings = Placeholder('Settings', 'Account and system settings.');
 
 export default function AppRoutes() {
+  const Login = page('Login'); const Dashboard = page('Dashboard'); const Students = page('Students'); const Catalogue = page('Catalogue'); const Schedules = page('Schedules'); const Advising = page('Advising'); const Requests = page('Requests'); const Finance = page('Finance'); const Graduation = page('Graduation'); const Settings = page('Settings');
+  
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
