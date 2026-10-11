@@ -72,7 +72,10 @@ export default function AssignStudentsPage() {
                   <td>{student.studentId}</td>
                   <td>{student.fullName}</td>
                   <td>{student.email}</td>
-                  <td>{student.currentGroup ? `Group ${student.currentGroup.groupNumber}` : 'Not assigned'}{inactive && ' (inactive)'}</td>
+                  <td>
+                    {student.currentGroup ? `Group ${student.currentGroup.groupNumber}` : 'Not assigned'}{inactive && ' (inactive)'}
+                    {student.currentGroup && <> · <Link to={`/schedules?student=${student._id}`} className="table-link">View schedule</Link></>}
+                  </td>
                   <td>
                     <button type="button" className="btn-primary btn-small" disabled={!template.published || inThisGroup || inactive || assigningId !== null} onClick={() => handleAssign(student)}>
                       {assigningId === student._id ? 'Saving…' : label}

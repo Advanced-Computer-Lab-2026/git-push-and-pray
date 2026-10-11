@@ -8,7 +8,7 @@ export async function createTemplate(req, res) {
 }
 
 export async function getTemplateOptions(req, res) {
-  success(res, await templateService.getTemplateOptions(req.query.term));
+  success(res, await templateService.getTemplateOptions(req.query.term, { major: req.query.major, semester: req.query.semester }));
 }
 export async function listTemplates(req, res) {
   success(res, await templateService.listTemplates(req.query));

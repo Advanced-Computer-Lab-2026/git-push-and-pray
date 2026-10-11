@@ -49,6 +49,7 @@ export default function AppShell() {
                 <Link to="/advising" className="nav-link">Advising</Link>
                 <Link to="/advisors" className="nav-link">Advisor Management</Link>
                 <Link to="/advisors/courses" className="nav-link">Mandatory Courses</Link>
+                <Link to="/catalogue/templates" className="nav-link">Schedule Templates</Link>
               </>
             )}
             {role === 'advising-student' && (
