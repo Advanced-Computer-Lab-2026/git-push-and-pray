@@ -1,44 +1,38 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getTemplate, getTemplateOptions, updateTemplate } from '../../services/scheduleTemplateService';
+import TemplateCourseSelector from './TemplateCourseSelector';
+import { allNumbers, buildTemplateCourses, commonNumbers, groupNumberOf, hasType, readTemplateSelection } from './templateSlotGroups';
 import './ScheduleTemplates.css';
-
-const slotLabel = (slot) => `${slot.day} ${slot.startTime}–${slot.endTime} · ${slot.location}`;
 
 export default function EditStudentTemplatePage() {
   const { id } = useParams();
 
   const [term, setTerm] = useState(null);
   const [offerings, setOfferings] = useState([]);
-  const [form, setForm] = useState({ major: 'CS', semester: 1, groupNumber: 1, published: false });
+  const [form, setForm] = useState({ major: 'CS', semester: 1, groupNumber: '', published: false });
   const [selected, setSelected] = useState({});
+  const [tutorialNumber, setTutorialNumber] = useState('');
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [loadedCohort, setLoadedCohort] = useState('');
 
   useEffect(() => {
     async function load() {
       try {
         const template = await getTemplate(id);
-        const options = await getTemplateOptions(template.term._id);
-
+        const options = await getTemplateOptions(template.term._id, { major: template.major, semester: template.semester });
+        setLoadedCohort(`${template.major}|${template.semester}`);
         const templateOfferings = template.courses.map((course) => course.offering).filter(Boolean);
-        const missing = templateOfferings.filter((own) => !options.offerings.some((o) => o._id === own._id));
-
-        const initialSelected = {};
-        for (const course of template.courses) {
-          if (!course.offering) continue;
-          initialSelected[course.offering._id] = {};
-          for (const slotId of course.slots) {
-            const slot = course.offering.slots.find((s) => s._id === slotId);
-            if (slot) initialSelected[course.offering._id][slot.componentType] = slotId;
-          }
-        }
+        const missing = templateOfferings.filter((own) => !options.offerings.some((offering) => offering._id === own._id));
+        const selection = readTemplateSelection(template.courses);
 
         setTerm(template.term);
         setOfferings([...options.offerings, ...missing]);
-        setForm({ major: template.major, semester: template.semester, groupNumber: template.groupNumber, published: template.published });
-        setSelected(initialSelected);
+        setForm({ major: template.major, semester: template.semester, groupNumber: String(template.groupNumber), published: template.published });
+        setSelected(selection.selected);
+        setTutorialNumber(selection.tutorialNumber);
       } catch (error) {
         setMessage({ type: 'error', text: error.response?.data?.message || 'Could not load this template.' });
       } finally {
@@ -48,29 +42,34 @@ export default function EditStudentTemplatePage() {
     load();
   }, [id]);
 
+  useEffect(() => {
+    if (!term || !form.semester || `${form.major}|${form.semester}` === loadedCohort) return;
+    setLoadedCohort(`${form.major}|${form.semester}`);
+    setSelected({});
+    setTutorialNumber('');
+    getTemplateOptions(term._id, { major: form.major, semester: form.semester })
+      .then((data) => setOfferings(data.offerings))
+      .catch((error) => setMessage({ type: 'error', text: error.response?.data?.message || 'Could not load the courses for this semester.' }));
+  }, [term, form.major, form.semester, loadedCohort]);
+
+  const selectedOfferings = offerings.filter((offering) => selected[offering._id]);
+  const groupChoices = selectedOfferings.some((offering) => hasType(offering, 'lecture'))
+    ? commonNumbers(selectedOfferings, 'lecture')
+    : allNumbers(offerings, 'lecture');
+
+  useEffect(() => {
+    if (form.groupNumber && !groupChoices.includes(groupNumberOf(form.groupNumber))) {
+      setForm((current) => ({ ...current, groupNumber: '' }));
+    }
+  }, [form.groupNumber, groupChoices]);
+
   const updateField = (field) => (event) => setForm({ ...form, [field]: event.target.value });
-
-  const toggleCourse = (offeringId) => setSelected((prev) => {
-    const next = { ...prev };
-    if (next[offeringId]) delete next[offeringId];
-    else next[offeringId] = {};
-    return next;
-  });
-
-  const chooseSlot = (offeringId, type, slotId) => setSelected((prev) => ({
-    ...prev,
-    [offeringId]: { ...prev[offeringId], [type]: slotId },
-  }));
 
   async function handleSubmit(event) {
     event.preventDefault();
     setMessage(null);
 
-    const courses = Object.entries(selected).map(([offering, slots]) => ({
-      offering,
-      slots: Object.values(slots).filter(Boolean),
-    }));
-
+    const courses = buildTemplateCourses(offerings, selected, form.groupNumber, tutorialNumber);
     if (courses.length === 0) {
       setMessage({ type: 'error', text: 'A template must contain at least one course.' });
       return;
@@ -85,7 +84,7 @@ export default function EditStudentTemplatePage() {
         published: form.published,
         courses,
       });
-      setMessage({ type: 'success', text: 'Changes saved.' });
+      setMessage({ type: 'success', text: 'Changes saved. Students in this group have the updated schedule.' });
     } catch (error) {
       setMessage({ type: 'error', text: error.response?.data?.message || 'Could not save the changes.' });
     } finally {
@@ -122,8 +121,11 @@ export default function EditStudentTemplatePage() {
               <input type="number" min="1" max="10" value={form.semester} onChange={updateField('semester')} required />
             </label>
 
-            <label className="field">Group number
-              <input type="number" min="1" value={form.groupNumber} onChange={updateField('groupNumber')} required />
+            <label className="field">Group number (= lecture group)
+              <select value={form.groupNumber} onChange={updateField('groupNumber')} required>
+                <option value="">Select a group</option>
+                {groupChoices.map((number) => <option key={number} value={number}>Group {number}</option>)}
+              </select>
             </label>
           </div>
 
@@ -135,34 +137,14 @@ export default function EditStudentTemplatePage() {
           <h2 className="section-title">Courses</h2>
           {offerings.length === 0 && <p className="hint">No published courses in this term.</p>}
 
-          <div className="course-list">
-            {offerings.map((offering) => {
-              const types = [...new Set(offering.slots.map((slot) => slot.componentType))];
-              const isSelected = Boolean(selected[offering._id]);
-              return (
-                <div key={offering._id} className={`course-card ${isSelected ? 'selected' : ''}`}>
-                  <label className="course-toggle">
-                    <input type="checkbox" checked={isSelected} onChange={() => toggleCourse(offering._id)} />
-                    {offering.course.code} — {offering.course.name}
-                  </label>
-                  {isSelected && (
-                    <div className="slot-grid">
-                      {types.map((type) => (
-                        <label key={type} className="field">{type}
-                          <select value={selected[offering._id][type] || ''} onChange={(event) => chooseSlot(offering._id, type, event.target.value)} required>
-                            <option value="">Select a {type} slot</option>
-                            {offering.slots
-                              .filter((slot) => slot.componentType === type)
-                              .map((slot) => <option key={slot._id} value={slot._id}>{slotLabel(slot)}</option>)}
-                          </select>
-                        </label>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <TemplateCourseSelector
+            offerings={offerings}
+            selected={selected}
+            setSelected={setSelected}
+            groupNumber={form.groupNumber}
+            tutorialNumber={tutorialNumber}
+            setTutorialNumber={setTutorialNumber}
+          />
 
           <div className="actions">
             <Link to="/catalogue/templates" className="btn-secondary">Cancel</Link>
