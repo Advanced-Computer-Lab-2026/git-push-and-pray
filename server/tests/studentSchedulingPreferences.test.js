@@ -35,25 +35,21 @@ test('allows desired days off that are not preferred days', () => {
 
 test('rejects Friday as a preferred day or desired day off', () => {
   assert.throws(
-    () => parsePreferencePayload({
-      preferredSlots: [{ dayOfWeek: 'Friday', startTime: '09:00', endTime: '11:00' }],
-    }),
-    { message: 'Preferred slots require a valid weekday.' },
+    () => parsePreferencePayload({ preferences: [{ preferredDays: ['Friday'] }] }),
+    { message: 'Priority 1: "Friday" is not a valid day.' },
   );
   assert.throws(
-    () => parsePreferencePayload({
-      desiredDaysOff: [{ label: 'Friday' }],
-    }),
-    { message: 'Invalid day-off entry: Friday.' },
+    () => parsePreferencePayload({ preferences: [{ desiredDaysOff: ['Friday'] }] }),
+    { message: 'Priority 1: "Friday" is not a valid day.' },
   );
 });
 
 test('allows non-time preferences without requiring a preferred slot', () => {
-  const payload = parsePreferencePayload({
-    preferredGroups: [{ label: 'Group A', priority: 1 }],
+  const [preference] = parsePreferencePayload({
+    preferences: [{ preferredGroups: ['Group A'] }],
   });
 
-  assert.equal(preference.preferredDays.length, 0);
+  assert.deepEqual(preference.preferredDays, []);
   assert.deepEqual(preference.preferredGroups, ['Group A']);
 });
 
