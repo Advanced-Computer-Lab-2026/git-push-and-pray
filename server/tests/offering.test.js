@@ -11,9 +11,19 @@ import CourseOffering from '../src/models/CourseOffering.js';
 let testCourse;
 let testTerm;
 
+const validSlot = () => ({
+  componentType: 'lecture',
+  groupNumber: 'G1',
+  day: 'Sunday',
+  startTime: '08:30',
+  endTime: '10:00',
+  location: 'Hall C1',
+  capacity: 100,
+});
+
 before(async () => {
   if (mongoose.connection.readyState === 0) {
-    await mongoose.connect(env.mongoUri);
+    await mongoose.connect(env.mongoUri, { dbName: env.mongoDbName });
   }
 });
 
@@ -26,7 +36,14 @@ after(async () => {
 });
 
 beforeEach(async () => {
-  await CourseOffering.deleteMany({});
+  const oldTestCourses = await Course.find({ code: 'CSEN 102 TEST' }).select('_id');
+  const oldTestTerms = await AcademicTerm.find({ academicYear: '2026/2027 TEST' }).select('_id');
+  await CourseOffering.deleteMany({
+    $or: [
+      { course: { $in: oldTestCourses.map((course) => course._id) } },
+      { term: { $in: oldTestTerms.map((term) => term._id) } },
+    ],
+  });
   await Course.deleteMany({ code: 'CSEN 102 TEST' });
   await AcademicTerm.deleteMany({ academicYear: '2026/2027 TEST' });
 
@@ -151,7 +168,7 @@ test('Req 22 Dependency (Req 18): Rejects creation if Course does not exist in c
     .send({
       course: fakeCourseId,
       term: testTerm._id.toString(),
-      slots: [],
+      slots: [validSlot()],
     });
 
   assert.equal(response.status, 404);
@@ -167,7 +184,7 @@ test('Req 22 Dependency (Req 16): Rejects creation if Academic Term does not exi
     .send({
       course: testCourse._id.toString(),
       term: fakeTermId,
-      slots: [],
+      slots: [validSlot()],
     });
 
   assert.equal(response.status, 404);
@@ -178,7 +195,7 @@ test('Req 22: Rejects duplicate offering for same course in same academic term',
   const payload = {
     course: testCourse._id.toString(),
     term: testTerm._id.toString(),
-    slots: [],
+    slots: [validSlot()],
   };
 
   const firstResponse = await request(app)
@@ -253,12 +270,12 @@ test('Req 22: Retrieves course offerings list and single offering by id', async 
     ],
   });
 
-  const listRes = await request(app).get('/api/offerings');
+  const listRes = await request(app).get('/api/offerings').set('x-role', 'administrator');
   assert.equal(listRes.status, 200);
   assert.ok(Array.isArray(listRes.body.data));
   assert.ok(listRes.body.data.length >= 1);
 
-  const singleRes = await request(app).get(`/api/offerings/${created._id}`);
+  const singleRes = await request(app).get(`/api/offerings/${created._id}`).set('x-role', 'administrator');
   assert.equal(singleRes.status, 200);
   assert.equal(singleRes.body.data.course.code, 'CSEN 102 TEST');
 });
