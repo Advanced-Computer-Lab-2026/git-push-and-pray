@@ -1,19 +1,3 @@
-import { env } from '../config/env.js';
-import { AppError } from '../utils/AppError.js';
-
-export function requireAuth(req, res, next) {
-  if (!req.user && env.nodeEnv !== 'production' && req.headers['x-role']) {
-    req.user = {
-      role: req.headers['x-role'],
-      _id: req.headers['x-user-id'] || 'dev-user-id',
-    };
-  }
-
-  if (!req.user) {
-    return next(new AppError('Authentication is required.', 401));
-  }
-
-  return next();
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 import { verifyToken } from '../utils/token.js';
@@ -140,13 +124,22 @@ export async function authenticate(req, res, next) {
   } catch (error) {
     return next(error);
   }
-
-  if (!req.user) {
-    return next(new AppError('Authentication is required.', 401));
-  }
-
-  return next();
 }
 
-// Alias used by some route/controller files
-export const authenticate = requireAuth;
+export const requireAuth = authenticate;
+
+/**
+ * Role-based authorization middleware enforcing granular role guards.
+ * @param {...string} allowedRoles - List of allowed roles from ROLES constant.
+ */
+export function authorizeRoles(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: `Forbidden: Access restricted to [${allowedRoles.join(', ')}] roles.`,
+      });
+    }
+    return next();
+  };
+}

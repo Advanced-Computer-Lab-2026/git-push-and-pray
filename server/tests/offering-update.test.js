@@ -25,7 +25,7 @@ describe(
 
     before(async () => {
       if (mongoose.connection.readyState === 0) {
-        await mongoose.connect(env.mongoUri);
+        await mongoose.connect(env.mongoUri, { dbName: env.mongoDbName });
       }
     });
 
@@ -56,11 +56,13 @@ describe(
       instructor = await User.create({
         fullName: 'Requirement 25 Instructor',
         email: `req25-${suffix}@example.test`,
+        passwordHash: 'unused-test-hash',
         role: 'advisor',
       });
       secondInstructor = await User.create({
         fullName: 'Requirement 25 Second Instructor',
         email: `req25-second-${suffix}@example.test`,
+        passwordHash: 'unused-test-hash',
         role: 'advisor',
       });
       offering = await CourseOffering.create({

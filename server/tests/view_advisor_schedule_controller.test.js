@@ -134,13 +134,13 @@ test('Req 58 returns an empty preference list when the student has not submitted
 
 test('Req 58 route rejects unauthenticated and unauthorized users', () => {
   const middleware = allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR);
-  const unauthenticatedResponse = response();
-  middleware({}, unauthenticatedResponse, () => assert.fail('next should not run'));
-  assert.equal(unauthenticatedResponse.statusCode, 401);
+  let unauthenticatedError;
+  middleware({}, response(), (error) => { unauthenticatedError = error; });
+  assert.equal(unauthenticatedError?.statusCode, 401);
 
-  const unauthorizedResponse = response();
-  middleware({ user: { role: ROLES.ADVISING_STUDENT } }, unauthorizedResponse, () => assert.fail('next should not run'));
-  assert.equal(unauthorizedResponse.statusCode, 403);
+  let unauthorizedError;
+  middleware({ user: { role: ROLES.ADVISING_STUDENT } }, response(), (error) => { unauthorizedError = error; });
+  assert.equal(unauthorizedError?.statusCode, 403);
 
   for (const role of [ROLES.ADVISOR, ROLES.COORDINATOR]) {
     let nextCalled = false;
