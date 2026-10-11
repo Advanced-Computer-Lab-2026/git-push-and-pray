@@ -1,98 +1,119 @@
-// client/src/pages/AcademicHistoryPage.jsx
+// client/src/pages/AcademicHistory.jsx
+// Req 54: an Advising Student sees their own academic history; Advisors and Coordinators open
+// a student's history from that student's details (/academic-history/:studentId).
 import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { getAcademicHistory } from '../services/academicRecordsService';
+import { useAuth } from '../context/AuthContext';
+import { ROLES } from '../constants/roles';
+import './catalogue/ScheduleTemplates.css';
 
 export default function AcademicHistoryPage() {
-  // Testing dropdowns. Real app: the logged-in user decides these.
-  const [viewerId, setViewerId] = useState('6ac7de58425a7a55158e0f4e');
-  const [studentId, setStudentId] = useState('6ac7de58425a7a55158e0f4e');
+  const { studentId: routeStudentId } = useParams();
+  const { user } = useAuth();
+  const isAdvisingStudent = user?.role === ROLES.ADVISING_STUDENT;
+  const studentId = isAdvisingStudent ? user.id || user._id : routeStudentId;
 
   const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!studentId) {
+      setError('Open a student from the advising student list to view their academic history.');
+      return;
+    }
+    let active = true;
+    setLoading(true);
     setError('');
-    getAcademicHistory(studentId, viewerId)
-      .then(setData)
+    getAcademicHistory(studentId)
+      .then((history) => active && setData(history))
       .catch((err) => {
+        if (!active) return;
         setData(null);
         setError(err.message);
-      });
-  }, [studentId, viewerId]);
+      })
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [studentId]);
 
   return (
-    <div style={{ padding: '1.5rem' }}>
-      <h2>Academic History (Req 54)</h2>
+    <section className="page template-page">
+      <h1>{isAdvisingStudent ? 'My academic history' : 'Academic history'}</h1>
 
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-        <label>
-          Logged in as:{' '}
-          <select value={viewerId} onChange={(e) => setViewerId(e.target.value)}>
-            <option value="6ac7de58425a7a55158e0f4e">Student 64-15686</option>
-            <option value="6ac7de58425a7a55158e0f50">Student 64-82255</option>
-            <option value="6ac7de58425a7a55158e0f52">Student 64-12708</option>
-            <option value="6ac7de58425a7a55158e0f4c">Advisor (coordinator)</option>
-          </select>
-        </label>
-
-        <label>
-          Viewing student:{' '}
-          <select value={studentId} onChange={(e) => setStudentId(e.target.value)}>
-            <option value="6ac7de58425a7a55158e0f4e">Student 64-15686</option>
-            <option value="6ac7de58425a7a55158e0f50">Student 64-82255</option>
-            <option value="6ac7de58425a7a55158e0f52">Student 64-12708</option>
-          </select>
-        </label>
-      </div>
-
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {loading && <p className="hint">Loading academic history…</p>}
+      {error && <p className="alert error">{error}</p>}
 
       {data && (
         <>
-          <p>
-            <strong>Advisor:</strong> {data.advisor?.fullName || 'None'} &nbsp;|&nbsp;
-            <strong>Major:</strong> {data.major} &nbsp;|&nbsp;
-            <strong>GPA:</strong> {data.gpa} &nbsp;|&nbsp;
-            <strong>Completed hours:</strong> {data.completedHours} &nbsp;|&nbsp;
-            <strong>Current semester:</strong> {data.currentSemester}
+          <p className="hint">
+            {!isAdvisingStudent && data.fullName ? `${data.fullName} · ` : ''}
+            {data.studentNumber ? `${data.studentNumber} · ` : ''}
+            Major: {data.major || '—'} · Current semester: {data.currentSemester ?? '—'} · GPA:{' '}
+            {data.gpa ?? '—'} · Completed hours: {data.completedHours} · Advisor:{' '}
+            {data.advisor?.fullName || 'Not assigned'}
           </p>
 
-          <h3>Completed courses</h3>
-          <Table rows={data.completed} showGrade />
+          <div className="actions">
+            <Link
+              to={isAdvisingStudent ? '/transcript' : `/transcript/${studentId}`}
+              className="btn-secondary"
+            >
+              View transcript by academic year
+            </Link>
+          </div>
 
-          <h3>Current courses</h3>
-          <Table rows={data.current} />
+          <h2>Completed courses</h2>
+          <CourseTable
+            rows={data.completed}
+            columns={['Code', 'Name', 'Credit hours', 'Grade', 'Term']}
+            render={(row) => [row.code, row.name, row.creditHours, row.grade || '—', row.term]}
+          />
 
-          <h3>Remaining courses</h3>
-          <Table rows={data.remaining} showTerm={false} />
+          <h2>Current courses</h2>
+          <CourseTable
+            rows={data.current}
+            columns={['Code', 'Name', 'Credit hours', 'Term']}
+            render={(row) => [row.code, row.name, row.creditHours, row.term]}
+          />
+
+          <h2>Remaining courses</h2>
+          <CourseTable
+            rows={data.remaining}
+            columns={['Code', 'Name', 'Credit hours', 'Prerequisites', 'Offering season']}
+            render={(row) => [
+              row.code,
+              row.name,
+              row.creditHours,
+              row.prerequisites?.length ? row.prerequisites.map((p) => p.code).join(', ') : 'None',
+              row.offeringSeasons?.length ? row.offeringSeasons.join(', ') : '—',
+            ]}
+          />
         </>
       )}
-    </div>
+    </section>
   );
 }
 
-// Small table used for all three lists
-function Table({ rows, showGrade = false, showTerm = true }) {
-  if (!rows || rows.length === 0) return <p>None</p>;
+function CourseTable({ rows, columns, render }) {
+  if (!rows || rows.length === 0) return <p className="hint">None</p>;
   return (
-    <table border="1" cellPadding="6" style={{ borderCollapse: 'collapse', marginBottom: '1rem' }}>
+    <table>
       <thead>
         <tr>
-          <th>Code</th>
-          <th>Name</th>
-          <th>Credit hours</th>
-          {showGrade && <th>Grade</th>}
-          {showTerm && <th>Term</th>}
+          {columns.map((column) => (
+            <th key={column}>{column}</th>
+          ))}
         </tr>
       </thead>
       <tbody>
-        {rows.map((r) => (
-          <tr key={`${r.code}-${r.term || ''}`}>
-            <td>{r.code}</td>
-            <td>{r.name}</td>
-            <td>{r.creditHours}</td>
-            {showGrade && <td>{r.grade}</td>}
-            {showTerm && <td>{r.term}</td>}
+        {rows.map((row, index) => (
+          <tr key={`${row.code}-${row.term || index}`}>
+            {render(row).map((cell, cellIndex) => (
+              <td key={columns[cellIndex]}>{cell}</td>
+            ))}
           </tr>
         ))}
       </tbody>

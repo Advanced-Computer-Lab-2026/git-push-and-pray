@@ -1,0 +1,54 @@
+.my-advisor-card {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 560px;
+}
+
+.my-advisor-card:hover {
+  transform: none;
+}
+
+.my-advisor-card h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.my-advisor-details {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.my-advisor-details dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.my-advisor-details dd {
+  margin: 0.15rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.my-advisor-details a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.my-advisor-empty {
+  color: var(--text-muted);
+}
+
+.my-advisor-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--danger, #b91c1c);
+}

@@ -86,6 +86,18 @@ export default function AdvisorStudentDetails() {
       <header style={{ marginBottom: '2rem', borderBottom: '2px solid #eee', paddingBottom: '1rem' }}>
         <h1 style={{ margin: 0, fontSize: '1.8rem' }}>{student.fullName}</h1>
         <p style={{ margin: '0.5rem 0 0 0', color: '#666' }}>Student ID: {student.studentId}</p>
+        {/* Reqs 54-56, 58: records available to Advisors for any advising student */}
+        <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1rem' }} aria-label="Student records">
+          {student.userId && (
+            <>
+              <Link to={`/academic-history/${student.userId}`} className="btn-secondary">Academic history</Link>
+              <Link to={`/transcript/${student.userId}`} className="btn-secondary">Transcript</Link>
+            </>
+          )}
+          <Link to={`/advising?studentId=${encodeURIComponent(student.studentId)}`} className="btn-secondary">
+            Scheduling preferences
+          </Link>
+        </nav>
       </header>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>

@@ -48,6 +48,12 @@ export async function sendMail({
     readAt: null,
   });
 
+  // No SMTP provider yet: the delivered mail is also printed to the server console.
+  console.log(`\n================== [GUC DISPATCH: ${String(type).toUpperCase()}] ==================`);
+  console.log(`✉️  Recipient: ${recipientEmail}`);
+  console.log(`📌  Subject:   ${subject}`);
+  console.log(`${body}\n`);
+
   return mail;
 }
 

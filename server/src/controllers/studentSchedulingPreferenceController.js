@@ -1,43 +1,24 @@
 import { success } from '../utils/apiResponse.js';
 import {
-  submitStudentSchPref as submitStudentSchPrefService,
-  listStudentSchPref as listStudentSchPrefService,
-  getStudentSchPref as getStudentSchPrefService,
-  updateStudentSchPref as updateStudentSchPrefService,
+  getMyPreferences,
+  listPreferenceTerms,
+  saveMyPreferences,
 } from '../services/studentSchedulingPreferenceService.js';
 
-export async function submitStudentSchPref(req, res, next) {
+const respond = (handler) => async (req, res, next) => {
   try {
-    const result = await submitStudentSchPrefService(req);
+    const result = await handler(req);
     return success(res, result.data, result.message, result.statusCode);
   } catch (error) {
-    next(error);
+    return next(error);
   }
-}
+};
 
-export async function listStudentSchPref(req, res, next) {
-  try {
-    const result = await listStudentSchPrefService(req);
-    return success(res, result.data, result.message, result.statusCode);
-  } catch (error) {
-    next(error);
-  }
-}
+// Req 57: terms the advising student can submit preferences for, with their deadlines
+export const listStudentSchPrefTerms = respond(listPreferenceTerms);
 
-export async function getStudentSchPref(req, res, next) {
-  try {
-    const result = await getStudentSchPrefService(req);
-    return success(res, result.data, result.message, result.statusCode);
-  } catch (error) {
-    next(error);
-  }
-}
+// Req 57: the student's own preferences for ?termId=
+export const getStudentSchPref = respond(getMyPreferences);
 
-export async function updateStudentSchPref(req, res, next) {
-  try {
-    const result = await updateStudentSchPrefService(req);
-    return success(res, result.data, result.message, result.statusCode);
-  } catch (error) {
-    next(error);
-  }
-}
+// Req 57: submit or update preferences for body.termId before the advising deadline
+export const saveStudentSchPref = respond(saveMyPreferences);
