@@ -18,6 +18,7 @@ import viewAdvisorWalletBalTransRouter from './view_advisor_wallet_bal_trans.js'
 import courseDetailsRoutes from './courseDetailsRoutes.js';
 import swapGroupsRoutes from './swapGroupsRoutes.js';
 import processedScheduleRoutes from './processedScheduleRoutes.js';
+import scheduleTemplateRoutes from './scheduleTemplateRoutes.js';
 
 const router = Router();
 
@@ -42,9 +43,9 @@ router.use('/view_advisor_wallet_bal_trans', viewAdvisorWalletBalTransRouter);
 router.use('/schedules', courseDetailsRoutes);
 router.use('/schedules', swapGroupsRoutes);
 router.use('/schedules', processedScheduleRoutes);
+router.use('/schedule-templates', scheduleTemplateRoutes);
 
 const placeholders = [
-  'schedule-templates',
   'swaps',
   'slot-change-requests',
   'mandatory-course-removals',

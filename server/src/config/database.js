@@ -8,7 +8,7 @@ export async function connectDatabase() {
     dns.setServers(env.mongoDnsServers);
   }
   await mongoose.connect(env.mongoUri, {
-    dbName: 'test',
+    dbName: env.mongoDbName,
     serverSelectionTimeoutMS: 10000,
   });
   await syncAllStudentSearchProfiles();
