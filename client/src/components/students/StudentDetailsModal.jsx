@@ -22,6 +22,8 @@ const detailFields = [
   ['Blocking step', 'blockingStep'],
 ];
 
+const DIRECTORY_BACK = { back: { to: '/students', label: 'Back to Student Directory' } };
+
 export default function StudentDetailsModal({
   student,
   onClose,
@@ -49,7 +51,8 @@ export default function StudentDetailsModal({
     <Modal isOpen={Boolean(student)} onClose={onClose} title={student?.fullName || 'Student details'}>
       {student && (
         <dl className="student-details-list">
-          {detailFields.map(([label, field]) => (
+          {/* Normal students have no advisor (Reqs 4, 6, 14), so the field is hidden for them */}
+          {detailFields.filter(([, field]) => field !== 'advisor' || student.studentType === 'Advising Student').map(([label, field]) => (
             <div className="student-details-item" key={field}>
               <dt>{label}</dt>
               <dd>
@@ -88,8 +91,8 @@ export default function StudentDetailsModal({
       {/* Reqs 54-56: Coordinators may open any advising student's academic records */}
       {student && canViewRecords && student.studentType === 'Advising Student' && student.userId && (
         <nav className="student-record-links" aria-label="Student records">
-          <Link to={`/academic-history/${student.userId}`} className="btn-secondary">Academic history</Link>
-          <Link to={`/transcript/${student.userId}`} className="btn-secondary">Transcript</Link>
+          <Link to={`/academic-history/${student.userId}`} state={DIRECTORY_BACK} className="btn-secondary">Academic history</Link>
+          <Link to={`/transcript/${student.userId}`} state={DIRECTORY_BACK} className="btn-secondary">Transcript</Link>
         </nav>
       )}
       {student && onAccountStatusChange && (

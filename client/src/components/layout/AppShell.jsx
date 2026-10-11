@@ -32,7 +32,7 @@ const ROLE_LINKS = {
     { to: '/advisors/courses', label: 'Mandatory Courses' },
   ],
   [ROLES.COORDINATOR]: [
-    { to: '/students', label: 'Students' },
+    { to: '/students', label: 'Students', match: ['/students', '/academic-history', '/transcript'] },
     { to: '/schedules', label: 'Schedules' },
     { to: '/catalogue', label: 'Catalogue', exclude: ['/catalogue/templates'] },
     { to: '/catalogue/templates', label: 'Schedule Templates' },

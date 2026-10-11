@@ -22,9 +22,13 @@ const filterFields = [
 ];
 
 const UNASSIGNED = '__unassigned__';
+// Reqs 4, 6, 14: only advising students have an advisor; a normal student's advisor cell is blank.
+const ADVISING_STUDENT = 'Advising Student';
+const hasAdvisorField = (student) => student.studentType === ADVISING_STUDENT;
 
 const filterValue = (student, key) => {
-  if (key === 'advisor') return student.advisorId || student.advisor || UNASSIGNED;
+  // Normal students are not "unassigned": they have no advisor field, so advisor filters skip them.
+  if (key === 'advisor') return hasAdvisorField(student) ? student.advisorId || student.advisor || UNASSIGNED : '';
   if (key === 'blockingStep') return student.blockingStep || 'None';
   return student[key] == null ? '' : String(student[key]);
 };
@@ -195,7 +199,7 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
                   <td>{student.studentType || '—'}</td>
                   <td>{student.major || '—'}</td>
                   <td>{student.currentSemester ?? '—'}</td>
-                  <td>{student.advisor || '—'}</td>
+                  <td>{hasAdvisorField(student) ? student.advisor || 'Unassigned' : ''}</td>
                   <td>{student.workflowStatus || '—'}</td>
                   <td>{student.blockingStep || '—'}</td>
                   <td>

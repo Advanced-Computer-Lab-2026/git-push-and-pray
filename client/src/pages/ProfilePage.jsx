@@ -164,31 +164,33 @@ export default function ProfilePage() {
               </span>
             </div>
 
-            {/* Assigned Academic Advisor Box */}
-            <div className="advisor-card-box">
-              <div className="advisor-meta">
-                <span className="field-label" style={{ color: '#90CAF9' }}>Assigned Faculty Advisor</span>
-                {data.assignedAdvisor ? (
-                  <>
-                    <span className="advisor-name">{data.assignedAdvisor.fullName}</span>
-                    <span className="advisor-email">{data.assignedAdvisor.email}</span>
-                  </>
-                ) : (
-                  <span className="advisor-name" style={{ color: '#627080' }}>
-                    No advisor assigned currently
-                  </span>
+            {/* Assigned Academic Advisor Box: advising students only (normal students have no advisor) */}
+            {data.role === 'advising-student' && (
+              <div className="advisor-card-box">
+                <div className="advisor-meta">
+                  <span className="field-label" style={{ color: '#90CAF9' }}>Assigned Faculty Advisor</span>
+                  {data.assignedAdvisor ? (
+                    <>
+                      <span className="advisor-name">{data.assignedAdvisor.fullName}</span>
+                      <span className="advisor-email">{data.assignedAdvisor.email}</span>
+                    </>
+                  ) : (
+                    <span className="advisor-name" style={{ color: '#627080' }}>
+                      No advisor assigned currently
+                    </span>
+                  )}
+                </div>
+                {data.assignedAdvisor && (
+                  <a
+                    href={`mailto:${data.assignedAdvisor.email}`}
+                    className="advisor-contact-btn"
+                  >
+                    <span>✉️</span>
+                    <span>Contact Advisor</span>
+                  </a>
                 )}
               </div>
-              {data.assignedAdvisor && (
-                <a
-                  href={`mailto:${data.assignedAdvisor.email}`}
-                  className="advisor-contact-btn"
-                >
-                  <span>✉️</span>
-                  <span>Contact Advisor</span>
-                </a>
-              )}
-            </div>
+            )}
           </div>
         </div>
       )}

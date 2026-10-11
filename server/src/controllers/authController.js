@@ -6,6 +6,7 @@ import { generateToken, verifyToken } from '../utils/token.js';
 import { isValidGucEmail, validateRoleDomain } from '../utils/domainValidator.js';
 import { mailService } from '../services/mailService.js';
 import { env } from '../config/env.js';
+import { presentProfileAdvisor } from '../utils/studentAdvisor.js';
 
 /**
  * Handles user login with strict GUC institutional domain validation and role status verification.
@@ -95,7 +96,10 @@ export async function login(req, res, next) {
     // 10. Fetch student profile if applicable
     let studentDetails = null;
     if (user.role === 'normal-student' || user.role === 'advising-student') {
-      studentDetails = await StudentProfile.findOne({ user: user._id }).populate('advisor', 'fullName email');
+      studentDetails = presentProfileAdvisor(
+        await StudentProfile.findOne({ user: user._id }).populate('advisor', 'fullName email'),
+        user.role,
+      );
     }
 
     return res.status(200).json({
@@ -124,7 +128,10 @@ export async function getMe(req, res, next) {
     const user = req.user;
     let studentDetails = null;
     if (user.role === 'normal-student' || user.role === 'advising-student') {
-      studentDetails = await StudentProfile.findOne({ user: user._id }).populate('advisor', 'fullName email');
+      studentDetails = presentProfileAdvisor(
+        await StudentProfile.findOne({ user: user._id }).populate('advisor', 'fullName email'),
+        user.role,
+      );
     }
 
     return res.status(200).json({

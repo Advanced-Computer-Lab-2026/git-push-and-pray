@@ -59,3 +59,16 @@ Returns only the logged-in student's own advisor: `{ "advisor": { "fullName", "e
 | 6 | no token | `401` |
 
 In the app, advising students see this under the **Advising** tab ("My assigned advisor").
+
+## Test data scripts (dev database)
+
+Run from the repository root. Every script is safe to re-run (no duplicates) and never deletes data unless stated.
+
+| Script | Purpose |
+| --- | --- |
+| `npm run seed:records --workspace=@guc-schedule/server` | Reqs 54-56: academic history and transcripts (with First/Second Makeup results) for `ahmed.hassan` and `salma.youssef`. |
+| `npm run seed:notifications --workspace=@guc-schedule/server` | Req 5: 6-7 dummy notifications per role (tagged `dummySeed: "req5-dummy-notifications"`). Add `-- --reset` to restore their read/unread states, `-- --remove` to delete them. Mails are not touched. |
+| `npm run cleanup:normal-advisors --workspace=@guc-schedule/server` | Reqs 4, 6, 14, 15: lists normal students linked to an advisor (profile, advisor history, user fields). Dry run by default; `-- --apply` removes the links and prints the after-state. |
+| `npm run seed:schedules --workspace=@guc-schedule/server` | Req 31: assigns every seeded normal student to a published standard schedule group of Spring 2026/2027 through the Req 30 mechanism, and seeds one advising student per schedule state. Dry run by default; `-- --apply` writes. |
+
+Accounts used for testing: `seif.ashraf@student.guc.edu.eg` (normal student), `ahmed.hassan@student.guc.edu.eg` (advising, Draft), `salma.youssef@student.guc.edu.eg` (advising, Ready for Student Review), `youssef.ali@student.guc.edu.eg` (advising, Processed), `nour.ibrahim@student.guc.edu.eg` (advising, no schedule), `seed.advisor1@guc.edu.eg`, `seed.coordinator@guc.edu.eg`, `seed.admin@guc.edu.eg`.

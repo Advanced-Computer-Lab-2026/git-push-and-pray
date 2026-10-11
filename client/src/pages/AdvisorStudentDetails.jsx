@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useLocation, useSearchParams } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 
 const Badge = ({ status }) => {
@@ -27,6 +27,8 @@ const Badge = ({ status }) => {
 export default function AdvisorStudentDetails() {
   const { studentId } = useParams();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const backToList = `/advisor/students${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -62,21 +64,25 @@ export default function AdvisorStudentDetails() {
     return (
       <div style={{ padding: '2rem', textAlign: 'center' }}>
         <h2>Error</h2>
-        <p>{error === 'Student not found' ? 'Student not found' : error}</p>
-        {error === 'Student not found' && (
-          <Link to="/advisor/students" style={{ color: '#0066cc' }}>Return to students list</Link>
-        )}
+        <p>{error}</p>
+        {/* Every error (not only "Student not found") offers a way back */}
+        <Link to={backToList} style={{ color: '#0066cc' }}>Return to students list</Link>
       </div>
     );
   }
 
   if (!student) return null;
 
+  // Reqs 54-55: the records pages link back to these details (keeping the list's filters).
+  const recordsState = {
+    back: { to: `${location.pathname}${location.search}`, label: 'Back to student details' },
+  };
+
   return (
     <div style={{ padding: '2rem' }}>
       <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
         <Link
-          to={`/advisor/students${searchParams.toString() ? '?' + searchParams.toString() : ''}`}
+          to={backToList}
           style={{ color: '#0066cc', textDecoration: 'none', fontSize: '0.9rem' }}
         >
           ← Back to students
@@ -90,8 +96,8 @@ export default function AdvisorStudentDetails() {
         <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1rem' }} aria-label="Student records">
           {student.userId && (
             <>
-              <Link to={`/academic-history/${student.userId}`} className="btn-secondary">Academic history</Link>
-              <Link to={`/transcript/${student.userId}`} className="btn-secondary">Transcript</Link>
+              <Link to={`/academic-history/${student.userId}`} state={recordsState} className="btn-secondary">Academic history</Link>
+              <Link to={`/transcript/${student.userId}`} state={recordsState} className="btn-secondary">Transcript</Link>
             </>
           )}
           <Link to={`/advising?studentId=${encodeURIComponent(student.studentId)}`} className="btn-secondary">
