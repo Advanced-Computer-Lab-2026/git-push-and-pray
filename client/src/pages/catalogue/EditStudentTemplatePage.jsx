@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getTemplate, getTemplateOptions, updateTemplate } from '../../services/scheduleTemplateService';
 import TemplateCourseSelector from './TemplateCourseSelector';
-import { allNumbers, buildTemplateCourses, commonNumbers, hasType, readTemplateSelection } from './templateSlotGroups';
+import { allNumbers, buildTemplateCourses, commonNumbers, groupNumberOf, hasType, readTemplateSelection } from './templateSlotGroups';
 import './ScheduleTemplates.css';
 
 export default function EditStudentTemplatePage() {
@@ -44,6 +44,12 @@ export default function EditStudentTemplatePage() {
   const groupChoices = selectedOfferings.some((offering) => hasType(offering, 'lecture'))
     ? commonNumbers(selectedOfferings, 'lecture')
     : allNumbers(offerings, 'lecture');
+
+  useEffect(() => {
+    if (form.groupNumber && !groupChoices.includes(groupNumberOf(form.groupNumber))) {
+      setForm((current) => ({ ...current, groupNumber: '' }));
+    }
+  }, [form.groupNumber, groupChoices]);
 
   const updateField = (field) => (event) => setForm({ ...form, [field]: event.target.value });
 
