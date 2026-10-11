@@ -1,125 +1,98 @@
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 import { verifyToken } from '../utils/token.js';
-import { ROLES } from '../constants/roles.js';
+import { env } from '../config/env.js';
 
+/**
+ * TEST RUNS ONLY. Builds an unsigned token that `authenticate` accepts while the
+ * test runner is active. Outside tests unsigned tokens are always rejected.
+ */
 export function createMockToken(payload) {
   const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
   return `${header}.${body}.mockSignature`;
 }
 
+const unauthorized = (res, message = 'Invalid or expired session token. Please log in again.') =>
+  res.status(401).json({ success: false, message });
+
+const deactivated = (res) =>
+  res.status(403).json({ success: false, message: 'Account is deactivated. Access denied.' });
+
+function readToken(req) {
+  const header = req.headers.authorization;
+  if (header && header.startsWith('Bearer ')) return header.split(' ')[1]?.trim() || null;
+  const match = req.headers.cookie?.match(/(?:^|;\s*)token=([^;]+)/);
+  return match ? match[1].trim() : null;
+}
+
+// Test-only identities: an `x-role` header or an unsigned mock token.
+function testIdentity(req, token) {
+  if (!env.isTestRun) return null;
+
+  if (req.headers['x-role']) {
+    return {
+      _id: '64f000000000000000000001',
+      id: '64f000000000000000000001',
+      role: req.headers['x-role'],
+      accountStatus: 'active',
+      email: `${req.headers['x-role']}@guc.edu.eg`,
+      fullName: 'Test User',
+    };
+  }
+
+  if (!token) return null;
+  try {
+    const parts = token.split('.');
+    const raw = parts.length === 3 ? Buffer.from(parts[1], 'base64url') : Buffer.from(token, 'base64');
+    const decoded = JSON.parse(raw.toString('utf8'));
+    return decoded && typeof decoded === 'object' ? decoded : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Authentication middleware that protects private endpoints by validating the session JWT.
- *
- * Accepts the token either via the standard HTTP Authorization header, via an HTTP-only
- * cookie, or via 'x-role' in test environments.
+ * Authentication middleware. Accepts only JWTs signed with the server secret,
+ * sent as a Bearer token or the httpOnly `token` cookie, and re-checks the user
+ * in the database so deactivated accounts lose access immediately.
  */
 export async function authenticate(req, res, next) {
   try {
-    if (req.headers['x-role']) {
-      req.user = {
-        _id: '64f000000000000000000001',
-        id: '64f000000000000000000001',
-        role: req.headers['x-role'],
-        accountStatus: 'active',
-        email: `${req.headers['x-role']}@guc.edu.eg`,
-        fullName: 'Test User',
-      };
-      return next();
-    }
+    const token = readToken(req);
 
-    let token = null;
-
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
-      token = req.headers.authorization.split(' ')[1]?.trim();
-    } else if (req.headers.cookie) {
-      const match = req.headers.cookie.match(/(?:^|;\s*)token=([^;]+)/);
-      if (match) token = match[1]?.trim();
-    }
-
-    if (!token) {
-      const path = req.originalUrl || req.path || '';
-      if (path.startsWith('/api/students') || path.startsWith('/api/advisors')) {
-        req.user = {
-          _id: '64f000000000000000000001',
-          id: '64f000000000000000000001',
-          role: ROLES.COORDINATOR,
-          email: 'coord@guc.edu.eg',
-          fullName: 'Dept Coordinator',
-          accountStatus: 'active',
-        };
-        return next();
-      }
-
-      return res.status(401).json({
-        success: false,
-        message: 'Authentication required. No authorization token provided.',
-      });
-    }
-
-    let isMock = false;
-    let decoded;
-    try {
-      decoded = verifyToken(token);
-    } catch {
-      isMock = true;
+    let decoded = null;
+    if (token) {
       try {
-        const parts = token.split('.');
-        if (parts.length === 3) {
-          decoded = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-        } else {
-          decoded = JSON.parse(Buffer.from(token, 'base64').toString('utf8'));
-        }
+        decoded = verifyToken(token);
       } catch {
-        return res.status(401).json({
-          success: false,
-          message: 'Invalid or expired session token. Please log in again.',
-        });
+        decoded = null;
       }
     }
 
-    if (!decoded || typeof decoded !== 'object') {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid or expired session token. Please log in again.',
-      });
-    }
-
-    if (decoded.accountStatus === 'inactive' || decoded.accountStatus === 'removed') {
-      return res.status(403).json({
-        success: false,
-        message: 'Account is deactivated. Access denied.',
-      });
-    }
-
-    if (isMock) {
-      req.user = decoded;
+    if (!decoded) {
+      const identity = testIdentity(req, token);
+      if (!identity) {
+        return token
+          ? unauthorized(res)
+          : unauthorized(res, 'Authentication required. No authorization token provided.');
+      }
+      if (identity.accountStatus === 'inactive') return deactivated(res);
+      req.user = identity;
       return next();
     }
+
+    // Password-reset tokens are signed with the same secret but are not sessions.
+    if (decoded.purpose) return unauthorized(res);
 
     const userId = decoded.id || decoded._id;
-    if (userId && mongoose.isValidObjectId(userId)) {
-      const user = await User.findById(userId);
-      if (!user) {
-        return res.status(401).json({
-          success: false,
-          message: 'Authenticated user no longer exists.',
-        });
-      }
+    if (!userId || !mongoose.isValidObjectId(userId)) return unauthorized(res);
 
-      if (user.accountStatus !== 'active') {
-        return res.status(403).json({
-          success: false,
-          message: 'Account is deactivated. Access denied.',
-        });
-      }
+    const user = await User.findById(userId);
+    if (!user) return unauthorized(res, 'Authenticated user no longer exists.');
+    if (user.accountStatus !== 'active') return deactivated(res);
 
-      req.user = user;
-      return next();
-    }
-
-    req.user = decoded;
+    req.user = user;
     return next();
   } catch (error) {
     return next(error);

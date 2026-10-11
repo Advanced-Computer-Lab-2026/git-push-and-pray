@@ -1,14 +1,13 @@
 // client/src/services/academicRecordsService.js
-// Calls the back end. The page never calls localhost:5000 directly.
-const API = 'http://localhost:5000/api';
+import { apiClient } from './apiClient';
 
-// For testing: sends the logged-in user's ID to the back end as ?as=
-// Later, replace this with the real login token.
-export async function getAcademicHistory(studentId, viewerId) {
-  const response = await fetch(
-    `${API}/students/${studentId}/academic-history?as=${viewerId}`
-  );
-  const json = await response.json();
-  if (!json.success) throw new Error(json.message);
-  return json.data;
+// Req 54: academic history of a student (studentId = the student's user id).
+export async function getAcademicHistory(studentId) {
+  try {
+    const { data } = await apiClient.get(`/students/${studentId}/academic-history`);
+    if (!data.success) throw new Error(data.message);
+    return data.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || error.message || 'Could not load the academic history.');
+  }
 }

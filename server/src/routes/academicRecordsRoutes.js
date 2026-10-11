@@ -2,14 +2,18 @@ import { Router } from 'express';
 import { getAcademicHistory } from '../controllers/academicRecordsController.js';
 import {
   getTranscriptYears, getTranscript, downloadTranscriptPdf,} from '../controllers/transcriptController.js';
-
+import { ROLES } from '../constants/roles.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
+import { allowRoles } from '../middleware/roleMiddleware.js';
 
 const router = Router();
 
-router.get('/students/:studentId/academic-history', getAcademicHistory);
-router.get('/students/:studentId/transcript-years', requireAuth, getTranscriptYears);
-router.get('/students/:studentId/transcript', requireAuth, getTranscript);
-router.get('/students/:studentId/transcript/pdf', downloadTranscriptPdf);
+// Reqs 54-56: Advising Students (own records only), Advisors and Coordinators.
+const recordViewers = [requireAuth, allowRoles(ROLES.ADVISING_STUDENT, ROLES.ADVISOR, ROLES.COORDINATOR)];
+
+router.get('/students/:studentId/academic-history', ...recordViewers, getAcademicHistory);
+router.get('/students/:studentId/transcript-years', ...recordViewers, getTranscriptYears);
+router.get('/students/:studentId/transcript', ...recordViewers, getTranscript);
+router.get('/students/:studentId/transcript/pdf', ...recordViewers, downloadTranscriptPdf);
 
 export default router;

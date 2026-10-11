@@ -12,7 +12,6 @@ import CreateStudentTemplatePage from '../pages/catalogue/CreateStudentTemplateP
 import AssignStudentsPage from '../pages/catalogue/AssignStudentsPage';
 import EditStudentTemplatePage from '../pages/catalogue/EditStudentTemplatePage';
 import TemplatesListPage from '../pages/catalogue/TemplatesListPage';
-import { NotFound, page } from '../pages/PageCatalog';
 import StudentsPage from '../pages/StudentsPage';
 import AdvisorStudents from '../pages/AdvisorStudents';
 import AdvisorStudentDetails from '../pages/AdvisorStudentDetails';
@@ -22,7 +21,9 @@ import RemoveAdvisor from '../pages/RemoveAdvisor';
 import AssignAdvisor from '../pages/AssignAdvisor';
 import ViewAdvisorFailedUnattendedCourses from '../pages/view_advisor_failed_unattended_courses';
 import ViewAdvisorWalletBalTrans from '../pages/view_advisor_wallet_bal_trans';
-import AdvisingPreferencesPage from '../pages/view_advisor_schedule_page';
+import { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
+import AdvisingTab from '../pages/AdvisingTab';
+import StudentSchedulingPreferences from '../pages/StudentSchedulingPreferences';
 import AcademicHistoryPage from '../pages/AcademicHistory';
 import TranscriptPage from '../pages/TranscriptPage';
 import CourseDetails from '../pages/CourseDetails';
@@ -33,19 +34,7 @@ import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
 
-const Placeholder = (title, description) => () => (
-  <PlaceholderPage title={title} description={description} />
-);
-
-const Schedules = Placeholder('Schedules', 'Weekly schedules, registered courses, standard groups, and exports.');
-const Requests = Placeholder('Requests', 'Swaps, slot changes, mandatory-course removals, and extra-hours requests.');
-const Finance = Placeholder('Finance', 'Tuition fee schedules, payment records, and financial standing.');
-const Graduation = Placeholder('Graduation Planning', 'Graduation plans and exit-exam requests.');
-const Settings = Placeholder('Settings', 'Account and system settings.');
-
 export default function AppRoutes() {
-  const Login = page('Login'); const Dashboard = page('Dashboard'); const Students = page('Students'); const Catalogue = page('Catalogue'); const Schedules = page('Schedules'); const Advising = page('Advising'); const Requests = page('Requests'); const Finance = page('Finance'); const Graduation = page('Graduation'); const Settings = page('Settings');
-  
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -61,26 +50,45 @@ export default function AppRoutes() {
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/mails" element={<MailsPage />} />
 
-          {/* Requirements 33, 34, 49: student schedule pages */}
-          <Route path="/my-courses" element={<CourseDetails />} />
-          <Route path="/swap-groups" element={<SwapGroups />} />
-          <Route path="/my-schedule" element={<ProcessedSchedule />} />
+          {/* Requirements 33, 49: student schedule pages */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT]} />}>
+            <Route path="/my-courses" element={<CourseDetails />} />
+            <Route path="/my-schedule" element={<ProcessedSchedule />} />
+          </Route>
 
-          {/* Requirements 54, 55, 56: academic history and transcript, any logged-in user */}
-          <Route path="/academic-history" element={<AcademicHistoryPage />} />
-          <Route path="/academic-history/:studentId" element={<AcademicHistoryPage />} />
-          <Route path="/transcript" element={<TranscriptPage />} />
-          <Route path="/transcript/:studentId" element={<TranscriptPage />} />
+          {/* Requirement 34: whole-schedule swap groups (normal students) */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.NORMAL_STUDENT]} />}>
+            <Route path="/swap-groups" element={<SwapGroups />} />
+          </Route>
 
-          <Route path="/catalogue/*" element={<CataloguePage />} />
-          <Route path="/students/*" element={<StudentsPage />} />
-          <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
+          {/* Requirements 54, 55, 56: advising students (own records), advisors and coordinators */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT, ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
+            <Route path="/academic-history" element={<AcademicHistoryPage />} />
+            <Route path="/academic-history/:studentId" element={<AcademicHistoryPage />} />
+            <Route path="/transcript" element={<TranscriptPage />} />
+            <Route path="/transcript/:studentId" element={<TranscriptPage />} />
+          </Route>
+
+          {/* Requirement 57: advising students submit scheduling preferences */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
+            <Route path="/preferences" element={<StudentSchedulingPreferences />} />
+          </Route>
+
+          {/* Advising tab: Req 58 preference lookup for advisors/coordinators, Req 15 "my advisor" for advising students */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADVISING_STUDENT]} />}>
+            <Route path="/advising" element={<AdvisingTab />} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
+            <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
+          </Route>
+
+          {/* Requirements 18-27: catalogue, terms and offerings (Administrators manage, Coordinators read) */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR, ROLES.COORDINATOR]} />}>
+            <Route path="/catalogue" element={<CataloguePage />} />
+          </Route>
+          <Route path="/students" element={<StudentsPage />} />
           <Route path="/schedules/*" element={<SchedulesTab />} />
-          <Route path="/requests/*" element={<Requests />} />
-          <Route path="/finance/*" element={<Finance />} />
-          <Route path="/graduation/*" element={<Graduation />} />
           <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/settings" element={<Settings />} />
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
             <Route path="/catalogue/offerings/new" element={<CreateCourseOffering />} />
@@ -94,11 +102,8 @@ export default function AppRoutes() {
 
           <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR]} />}>
             <Route path="/advisors" element={<AddAdvisor />} />
-            <Route path="/advisors/add" element={<AddAdvisor />} />
             <Route path="/add-advisor" element={<AddAdvisor />} />
-            <Route path="/advisors/remove" element={<RemoveAdvisor />} />
             <Route path="/remove-advisor" element={<RemoveAdvisor />} />
-            <Route path="/advisors/assign" element={<AssignAdvisor />} />
             <Route path="/assign-advisor" element={<AssignAdvisor />} />
             <Route path="/catalogue/templates" element={<TemplatesListPage />} />
             <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
@@ -112,7 +117,6 @@ export default function AppRoutes() {
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
             <Route path="/wallet" element={<ViewAdvisorWalletBalTrans />} />
-            <Route path="/advisors/wallet" element={<ViewAdvisorWalletBalTrans />} />
           </Route>
         </Route>
       </Route>

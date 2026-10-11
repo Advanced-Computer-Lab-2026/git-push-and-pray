@@ -4,6 +4,8 @@ import { ROLES } from '../constants/roles.js';
 import {
   listStudents,
   getStudentById,
+  getMyStudentProfile,
+  getMyAdvisor,
   updateStudentAccountStatus,
   assignAdvisorToStudent,
 } from '../controllers/studentController.js';
@@ -12,20 +14,24 @@ import { allowRoles } from '../middleware/roleMiddleware.js';
 
 const router = Router();
 const coordinatorOrAdmin = [requireAuth, allowRoles(ROLES.COORDINATOR, ROLES.ADMINISTRATOR)];
+const administratorOnly = [requireAuth, allowRoles(ROLES.ADMINISTRATOR)];
+const coordinatorOnly = [requireAuth, allowRoles(ROLES.COORDINATOR)];
+const studentsOnly = [requireAuth, allowRoles(ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT)];
 
-// Requirement 15 / Profile lookup
-router.get('/profile', requireAuth, getStudentById);
+// Req 4 / Req 15: the logged-in student's own profile and assigned advisor
+router.get('/profile', ...studentsOnly, getMyStudentProfile);
 
-// Student directory list and detail
+// Req 15: the logged-in advising student's own assigned advisor (name and GUC email only)
+router.get('/me/advisor', requireAuth, allowRoles(ROLES.ADVISING_STUDENT), getMyAdvisor);
+
+// Reqs 6-9: student directory list and detail
 router.get('/', ...coordinatorOrAdmin, listStudents);
-router.get('/:id', requireAuth, getStudentById);
+router.get('/:id', ...coordinatorOrAdmin, getStudentById);
 
-// Update account status
-router.patch('/:id/account-status', ...coordinatorOrAdmin, updateStudentAccountStatus);
+// Req 10: activate / deactivate an account
+router.patch('/:id/account-status', ...administratorOnly, updateStudentAccountStatus);
 
-// Requirement 14: Assign / reassign advisor to student
-router.put('/:id/advisor', ...coordinatorOrAdmin, assignAdvisorToStudent);
-router.patch('/:id/advisor', ...coordinatorOrAdmin, assignAdvisorToStudent);
-router.post('/:id/advisor', ...coordinatorOrAdmin, assignAdvisorToStudent);
+// Req 14: Assign / reassign advisor to an advising student
+router.put('/:id/advisor', ...coordinatorOnly, assignAdvisorToStudent);
 
 export default router;

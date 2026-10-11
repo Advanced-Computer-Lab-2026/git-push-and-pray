@@ -4,7 +4,11 @@ import Course from '../models/Course.js';
 import CourseOffering from '../models/CourseOffering.js';
 import Schedule from '../models/Schedule.js';
 import User from '../models/User.js';
+import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
+
+// Teaching staff that may be assigned as instructors.
+const STAFF_ROLES = [ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR];
 
 const offeringPopulation = [
   { path: 'course', select: 'code name creditHours courseType faculty major recommendedSemester offeringSeasons' },
@@ -213,6 +217,21 @@ async function assertNoTimetableConflicts(offeringId, termId, instructors, slots
   }
 }
 
+// Req 27: unpublishing is blocked while an active or processed schedule uses the offering.
+async function assertCanUnpublish(offering) {
+  const hasActiveOrProcessedSchedule = await Schedule.exists({
+    status: { $in: [/^active$/i, /^processed$/i] },
+    entries: { $elemMatch: { courseOffering: offering._id } },
+  });
+
+  if (hasActiveOrProcessedSchedule) {
+    throw new AppError(
+      'Course offering cannot be unpublished while it is used by an active or processed schedule.',
+      409,
+    );
+  }
+}
+
 async function validateOfferingReferences(offering, updates) {
   if (updates.course !== undefined) {
     const courseExists = await Course.exists({ _id: updates.course });
@@ -228,7 +247,7 @@ async function validateOfferingReferences(offering, updates) {
   }
 
   if (updates.instructors !== undefined && updates.instructors.length > 0) {
-    const existingCount = await User.countDocuments({ _id: { $in: updates.instructors } });
+    const existingCount = await User.countDocuments({ _id: { $in: updates.instructors }, role: { $in: STAFF_ROLES } });
     if (existingCount !== new Set(updates.instructors.map(String)).size) {
       throw new AppError('One or more referenced instructors do not exist.', 404);
     }
@@ -259,7 +278,7 @@ export const offeringService = {
     }
 
     if (instructors.length) {
-      const instructorCount = await User.countDocuments({ _id: { $in: instructors } });
+      const instructorCount = await User.countDocuments({ _id: { $in: instructors }, role: { $in: STAFF_ROLES } });
       if (instructorCount !== instructors.length) {
         throw new AppError('One or more selected instructors were not found.', 400);
       }
@@ -302,7 +321,10 @@ export const offeringService = {
       AcademicTerm.find()
         .select('academicYear season dates status')
         .sort({ 'dates.termStart': -1 }),
-      User.find().select('fullName email role').sort({ fullName: 1 }),
+      // Instructors are teaching staff; students are never offered as instructors.
+      User.find({ role: { $in: STAFF_ROLES } })
+        .select('fullName email role')
+        .sort({ fullName: 1 }),
     ]);
 
     return { courses, terms, instructors };
@@ -352,19 +374,7 @@ export const offeringService = {
       return offering.populate(offeringPopulation);
     }
 
-    if (!published) {
-      const hasActiveOrProcessedSchedule = await Schedule.exists({
-        status: { $in: [/^active$/i, /^processed$/i] },
-        entries: { $elemMatch: { courseOffering: offering._id } },
-      });
-
-      if (hasActiveOrProcessedSchedule) {
-        throw new AppError(
-          'Course offering cannot be unpublished while it is used by an active or processed schedule.',
-          409,
-        );
-      }
-    }
+    if (!published) await assertCanUnpublish(offering);
 
     const updatedOffering = await CourseOffering.findOneAndUpdate(
       { _id: offering._id, published: offering.published },
@@ -500,7 +510,10 @@ export const offeringService = {
     if (updates.eligibleGroups !== undefined) {
       offering.eligibleGroups = updates.eligibleGroups.map((group) => group.trim()).filter(Boolean);
     }
-    if (updates.published !== undefined) offering.published = updates.published;
+    if (updates.published !== undefined) {
+      if (offering.published && updates.published === false) await assertCanUnpublish(offering);
+      offering.published = updates.published;
+    }
 
     const duplicate = await CourseOffering.exists({
       _id: { $ne: offering._id },

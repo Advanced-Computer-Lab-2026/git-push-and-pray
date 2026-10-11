@@ -1,24 +1,21 @@
 import { apiClient } from './apiClient';
 
-export const DEFAULT_WEEKDAY = 'Monday';
-export const DEFAULT_SLOT = { dayOfWeek: DEFAULT_WEEKDAY, startTime: '09:00', endTime: '11:00', isAvailable: true };
+export const DEFAULT_TIME_RANGE = { start: '09:00', end: '11:00' };
 
-export async function submitStudentSchedulingPreferences(payload) {
-  const { data } = await apiClient.post('/student-scheduling-preferences', payload);
+// Req 57: terms the advising student can plan for, each with its advising deadline
+export async function listPreferenceTerms() {
+  const { data } = await apiClient.get('/student-scheduling-preferences/terms');
   return data;
 }
 
-export async function listStudentSchedulingPreferences(filters = {}) {
-  const { data } = await apiClient.get('/student-scheduling-preferences', { params: filters });
+// Req 57: the student's saved preferences for one term
+export async function getMySchedulingPreferences(termId) {
+  const { data } = await apiClient.get('/student-scheduling-preferences', { params: { termId } });
   return data;
 }
 
-export async function getStudentSchedulingPreference(id) {
-  const { data } = await apiClient.get(`/student-scheduling-preferences/${id}`);
-  return data;
-}
-
-export async function updateStudentSchedulingPreference(id, payload) {
-  const { data } = await apiClient.put(`/student-scheduling-preferences/${id}`, payload);
+// Req 57: submit or update preferences for a term (before its advising deadline)
+export async function saveMySchedulingPreferences(termId, preferences) {
+  const { data } = await apiClient.put('/student-scheduling-preferences', { termId, preferences });
   return data;
 }

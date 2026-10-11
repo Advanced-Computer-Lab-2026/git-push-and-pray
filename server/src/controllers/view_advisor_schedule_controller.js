@@ -29,7 +29,7 @@ export async function getStudentPreferences(req, res) {
     ? { _id: studentId }
     : { studentId: studentId.trim() };
   const student = await StudentProfile.findOne(studentFilter)
-    .populate('user', 'role')
+    .populate('user', 'role fullName')
     .select('studentId user');
 
   if (!student || student.user?.role !== ROLES.ADVISING_STUDENT) {
@@ -52,6 +52,7 @@ export async function getStudentPreferences(req, res) {
     res,
     {
       studentId: student.studentId,
+      studentName: student.user?.fullName ?? null,
       termId: term._id,
       preferences,
       lastUpdatedAt: record?.updatedAt ?? null,
