@@ -11,10 +11,11 @@ import Course from '../models/Course.js';
 import CourseOffering from '../models/CourseOffering.js';
 import StudentProfile, { syncAllStudentSearchProfiles } from '../models/StudentProfile.js';
 import User from '../models/User.js';
+import { rebuildWorkflowFromStoredStatus } from '../services/workflowStatusService.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const SEED_PASSWORD = 'Seed@2026';
+export const SEED_PASSWORD = 'password123';
 
 const STAFF = [
   { fullName: 'Seed Administrator', email: 'seed.admin@guc.edu.eg', role: ROLES.ADMINISTRATOR },
@@ -235,6 +236,7 @@ async function seedCourses() {
         recommendedSemester: course.recommendedSemester || 1,
         offeringSeasons: course.offeringSeasons || ['Winter', 'Spring'],
         prerequisites: (course.rawPrereqs || []).map((code) => String(code).trim().replace(/\s+/g, ' ')),
+        ...(course.additionalCohorts ? { additionalCohorts: course.additionalCohorts } : {}),
       });
       record(wasCreated, `course ${course.code}`);
     });
@@ -439,6 +441,8 @@ async function seedDevData() {
   await seedCourses();
   const term = await attempt(`term ${SEED_TERM.season} ${SEED_TERM.academicYear}`, seedTerm);
   if (term) await seedOfferings(term);
+  // Req 6: turn the seeded demo statuses into workflow actions and recalculate them.
+  await attempt('workflow statuses', () => rebuildWorkflowFromStoredStatus());
   await attempt('student search profiles', syncAllStudentSearchProfiles);
 
   console.info(`\nCreated ${summary.created.length}:`);

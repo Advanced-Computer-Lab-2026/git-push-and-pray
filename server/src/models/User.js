@@ -31,9 +31,11 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+    // Advisor membership in the advising system (Reqs 11, 12):
+    // 'pending' = advisor account not added yet, 'active' = added, 'removed' = removed by a Coordinator.
     advisingStatus: {
       type: String,
-      enum: ['active', 'removed'],
+      enum: ['pending', 'active', 'removed'],
       default: 'active',
     },
     removedAt: {

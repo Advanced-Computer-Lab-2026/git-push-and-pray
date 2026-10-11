@@ -1,29 +1,14 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { getTranscriptYears, getTranscript, downloadTranscriptPdf } from '../services/transcriptService';
+import { useAuth } from '../context/AuthContext';
+import { ROLES } from '../constants/roles';
 
 const SEASONS_ORDER = ['Winter', 'Spring', 'Summer', 'First Makeup', 'Second Makeup'];
 
-function getLoggedInUser() {
-  try {
-    const userStr = localStorage.getItem('user');
-    if (userStr) return JSON.parse(userStr);
-    const token = localStorage.getItem('token');
-    if (token) {
-      const parts = token.split('.');
-      if (parts.length >= 2) {
-        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-        return payload;
-      }
-    }
-  } catch {
-    // ignore
-  }
-  return null;
-}
-
 export default function TranscriptPage() {
   const { studentId: routeStudentId } = useParams();
+  const { user } = useAuth();
   const [years, setYears] = useState([]);
   const [selectedYear, setSelectedYear] = useState('');
   const [transcriptData, setTranscriptData] = useState(null);
@@ -33,14 +18,11 @@ export default function TranscriptPage() {
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState('');
 
+  // Advising students see their own transcript; Advisors/Coordinators open a student from their pages.
   const targetStudentId = useMemo(() => {
-    if (routeStudentId) return routeStudentId;
-    const loggedInUser = getLoggedInUser();
-    if (loggedInUser && loggedInUser.role === 'advising-student') {
-      return loggedInUser.id || loggedInUser._id;
-    }
-    return null;
-  }, [routeStudentId]);
+    if (user?.role === ROLES.ADVISING_STUDENT) return user.id || user._id;
+    return routeStudentId || null;
+  }, [routeStudentId, user]);
 
   // Load available academic years
   useEffect(() => {

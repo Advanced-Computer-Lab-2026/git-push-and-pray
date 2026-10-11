@@ -1,8 +1,7 @@
 import { apiClient } from './apiClient';
 
-const administratorRequestConfig = import.meta.env.DEV
-  ? { headers: { 'x-role': 'administrator' } }
-  : {};
+// Requests carry the signed-in user's session token (apiClient); the server checks the role.
+const administratorRequestConfig = {};
 
 export const offeringService = {
   async getFormOptions() {

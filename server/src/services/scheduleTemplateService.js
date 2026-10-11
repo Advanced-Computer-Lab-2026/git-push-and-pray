@@ -6,8 +6,9 @@ import { AppError } from '../utils/AppError.js';
 import { ROLES } from '../constants/roles.js';
 import Schedule from '../models/Schedule.js';
 import StandardScheduleGroup from '../models/StandardScheduleGroup.js';
-import StudentProfile, { syncStudentSearchProfiles } from '../models/StudentProfile.js';
+import StudentProfile from '../models/StudentProfile.js';
 import StudentSchedule from '../models/StudentSchedule.js';
+import { recordWorkflowAction } from './workflowStatusService.js';
 
 export const slotsOverlap = (a, b) => a.day === b.day && a.startTime < b.endTime && b.startTime < a.endTime;
 
@@ -32,6 +33,7 @@ export function courseFitsCohort(offering, major, semester) {
   const label = cohortLabel(major, semester);
   if ((offering.eligibleGroups || []).some((group) => cohortLabel(...String(group).trim().split(/\s+/)) === label)) return true;
   const course = offering.course || {};
+  if ((course.additionalCohorts || []).some((cohort) => cohortLabel(cohort.major, cohort.semester) === label)) return true;
   const semesterFits = course.recommendedSemester == null
     ? course.courseType === 'elective'
     : Number(course.recommendedSemester) === Number(semester);
@@ -68,7 +70,7 @@ export async function validateTemplateCourses(termId, courses, templateGroupNumb
     if (seenOfferings.has(String(entry.offering))) throw new AppError('The same course was added twice.', 400);
     seenOfferings.add(String(entry.offering));
 // .populate('course', 'code name') replaces the course ID with the real code and name
-    const offering = await CourseOffering.findById(entry.offering).populate('course', 'code name major recommendedSemester courseType');
+    const offering = await CourseOffering.findById(entry.offering).populate('course', 'code name major recommendedSemester courseType additionalCohorts');
     if (!offering) throw new AppError('Course offering not found.', 404);
     const code = offering.course.code;
     if (String(offering.term) !== String(termId)) throw new AppError(`${code} is not offered in the selected term.`, 400);
@@ -255,8 +257,8 @@ async function writeStudentSchedule(profile, template) {
     },
     { upsert: true, runValidators: true, setDefaultsOnInsert: true },
   );
-  await StudentProfile.updateOne({ _id: profile._id }, { workflowStatus: 'Schedule Assigned', workflowUpdatedAt: new Date() });
-  await syncStudentSearchProfiles([await StudentProfile.findById(profile._id).lean()]);
+  // Req 6: the status is calculated from this completed action, not written directly.
+  await recordWorkflowAction(profile._id, 'schedule_assigned', { term: template.term });
 }
 
 // After a template edit, every assigned student's processed schedule gets the new courses/times.
@@ -281,7 +283,7 @@ export async function createTemplate(data, userId) {
 export async function getTemplateOptions(termId, { major, semester } = {}) {
   const terms = await AcademicTerm.find().sort({ createdAt: -1 });
   let offerings = termId && mongoose.isValidObjectId(termId)
-    ? await CourseOffering.find({ term: termId, published: true }).populate('course', 'code name creditHours major recommendedSemester courseType')
+    ? await CourseOffering.find({ term: termId, published: true }).populate('course', 'code name creditHours major recommendedSemester courseType additionalCohorts')
     : [];
   // Only show the courses of the chosen major and semester, so the list changes when the semester changes.
   if (major && semester) offerings = offerings.filter((offering) => courseFitsCohort(offering, major, Number(semester)));

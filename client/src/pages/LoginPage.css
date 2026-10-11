@@ -246,6 +246,9 @@
 }
 
 .demo-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: rgba(22, 46, 147, 0.35);
   border: 1px solid rgba(47, 47, 228, 0.4);
   color: #E3F2FD;

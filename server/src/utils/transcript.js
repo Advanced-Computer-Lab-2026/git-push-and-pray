@@ -2,6 +2,10 @@ import Enrollment from '../models/Enrollment.js';
 
 export const SEASONS_ORDER = ['Winter', 'Spring', 'Summer', 'First Makeup', 'Second Makeup'];
 
+// GUC failing letter grades: F (fail) and FA (failed due to absence).
+const FAILING_GRADES = new Set(['F', 'FA']);
+export const isFailingGrade = (grade) => FAILING_GRADES.has(String(grade || '').trim().toUpperCase());
+
 /**
  * Builds a structured transcript for a student and academic year.
  * Returns completed enrollments grouped by season in exact order:

@@ -27,17 +27,25 @@ export async function getTranscriptYears(studentId) {
  */
 // Downloads the transcript PDF for a student and year.
 export async function downloadTranscriptPdf(studentId, year) {
-  const response = await fetch(
-    `http://localhost:5000/api/students/${studentId}/transcript/pdf?year=${encodeURIComponent(year)}`,
-    { credentials: 'include' }
-  );
-
-  if (!response.ok) {
-    const json = await response.json().catch(() => ({}));
-    throw new Error(json.message || 'Could not download the transcript.');
+  let blob;
+  try {
+    const response = await apiClient.get(`/students/${studentId}/transcript/pdf`, {
+      params: { year },
+      responseType: 'blob',
+    });
+    blob = response.data;
+  } catch (error) {
+    // Error bodies arrive as a Blob too; read the JSON message out of it.
+    const text = await error.response?.data?.text?.().catch(() => '');
+    let message = '';
+    try {
+      message = JSON.parse(text || '{}').message;
+    } catch {
+      message = '';
+    }
+    throw new Error(message || 'Could not download the transcript.');
   }
 
-  const blob = await response.blob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
