@@ -18,7 +18,12 @@ export async function getStudents(criteria = {}) {
         search: String(search || '').trim(),
         ...otherFilters,
         assignedAdvisor: advisor ?? assignedAdvisor,
-      }).filter(([, value]) => value !== undefined && value !== null && value !== ''),
+      }).filter(([, value]) =>
+        value !== undefined &&
+        value !== null &&
+        value !== '' &&
+        String(value).trim().toLowerCase() !== 'all',
+      ),
     );
   } else {
     params = criteria || {};
@@ -78,8 +83,6 @@ export async function getStudentProfile() {
   const { data } = await apiClient.get('/students/profile');
   return data;
 }
-
-
 /**
  * Req 15: the logged-in advising student's assigned advisor ({ advisor: { fullName, email } | null }).
  * @returns {Promise<Object>}
