@@ -109,6 +109,7 @@ export default function AppRoutes() {
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
+            <Route path="/wallet" element={<ViewAdvisorWalletBalTrans />} />
             <Route path="/advisors/wallet" element={<ViewAdvisorWalletBalTrans />} />
           </Route>
         </Route>
