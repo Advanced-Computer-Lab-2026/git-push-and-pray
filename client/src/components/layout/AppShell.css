@@ -82,6 +82,24 @@
   box-shadow: 0 0 12px var(--primary-glow);
 }
 
+.mails-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.nav-mail-badge {
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  line-height: 1.2;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
+  letter-spacing: -0.01em;
+}
+
 .user-profile-controls {
   display: flex;
   align-items: center;

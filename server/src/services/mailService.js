@@ -1,4 +1,55 @@
 import crypto from 'node:crypto';
+import Mail from '../models/Mail.js';
+
+/**
+ * Single place mail is sent and persisted to the database (Requirement 13).
+ *
+ * @param {Object} options
+ * @param {Object|string} options.recipient - Recipient user doc, or { user, email }
+ * @param {string} [options.sender='GUC Advising System']
+ * @param {string} options.subject
+ * @param {string} options.body
+ * @param {string} options.type - 'advisor_added' | 'advisor_removed'
+ * @param {Object} options.triggeredBy - { user, fullName }
+ * @param {Date} [options.sentAt]
+ * @returns {Promise<import('mongoose').Document>}
+ */
+export async function sendMail({
+  recipient,
+  sender = 'GUC Advising System',
+  subject,
+  body,
+  type,
+  triggeredBy,
+  sentAt = new Date(),
+}) {
+  const recipientUser = recipient?.user || recipient?._id || recipient?.id;
+  const recipientEmail = recipient?.email ? String(recipient.email).trim().toLowerCase() : '';
+
+  const triggeredByUser = triggeredBy?.user || triggeredBy?._id || triggeredBy?.id;
+  const triggeredByName = triggeredBy?.fullName || triggeredBy?.name || 'Coordinator';
+
+  const mail = await Mail.create({
+    recipient: {
+      user: recipientUser,
+      email: recipientEmail,
+    },
+    sender: sender || 'GUC Advising System',
+    subject,
+    body,
+    type,
+    triggeredBy: {
+      user: triggeredByUser,
+      fullName: triggeredByName,
+      name: triggeredByName,
+    },
+    sentAt,
+    read: false,
+    readAt: null,
+  });
+
+  return mail;
+}
 
 /**
  * Mail & OTP Dispatcher Service
@@ -38,4 +89,6 @@ export const mailService = {
 
     return true;
   },
+
+  sendMail,
 };
