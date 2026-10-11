@@ -46,4 +46,3 @@ export async function deleteCourse(req, res, next) {
   }
 }
 
-export { validateCourseImport, importCourses } from './courseImportController.js';
