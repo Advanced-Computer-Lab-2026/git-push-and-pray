@@ -8,6 +8,7 @@ import viewAdvisorFailedUnattendedCoursesRouter from './view_advisor_failed_unat
 import academicRecordsRoutes from './academicRecordsRoutes.js';
 import courseDetailsRoutes from './courseDetailsRoutes.js';
 import swapGroupsRoutes from './swapGroupsRoutes.js';
+import processedScheduleRoutes from './processedScheduleRoutes.js';
 
 const router = Router();
 
@@ -24,6 +25,7 @@ router.use(academicRecordsRoutes);
 router.use('/students', viewAdvisorFailedUnattendedCoursesRouter);
 router.use('/schedules', courseDetailsRoutes);
 router.use('/schedules', swapGroupsRoutes);
+router.use('/schedules', processedScheduleRoutes);
 
 // Placeholder routes for modules not built yet.
 // 'students', 'advisors', 'terms', 'courses' and 'advising' are not listed here
