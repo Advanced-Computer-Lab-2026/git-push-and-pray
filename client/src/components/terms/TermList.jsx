@@ -26,9 +26,11 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
             Requirements 16.0 & 17.0: Define terms, teaching intervals, and advising/swap deadlines.
           </p>
         </div>
-        <button type="button" className="btn-primary" onClick={onAddNew}>
-          + Create Academic Term
-        </button>
+        {onAddNew && (
+          <button type="button" className="btn-primary" onClick={onAddNew}>
+            + Create Academic Term
+          </button>
+        )}
       </div>
 
       {(!terms || terms.length === 0) ? (
@@ -36,9 +38,11 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
           <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem', marginBottom: '1rem' }}>
             No academic terms created yet.
           </p>
-          <button type="button" className="btn-primary" style={{ margin: '0 auto' }} onClick={onAddNew}>
-            + Create First Academic Term
-          </button>
+          {onAddNew && (
+            <button type="button" className="btn-primary" style={{ margin: '0 auto' }} onClick={onAddNew}>
+              + Create First Academic Term
+            </button>
+          )}
         </div>
       ) : (
         <div className="cards-grid">
@@ -59,6 +63,7 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
                       </Badge>
                     </div>
                   </div>
+                  {onEdit && onDelete && (
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button
                       type="button"
@@ -77,6 +82,7 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
                       Delete
                     </button>
                   </div>
+                  )}
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.88rem' }}>

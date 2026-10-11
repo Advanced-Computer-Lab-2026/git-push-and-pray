@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { ADVISING_STUDENT_STATUSES, NORMAL_STUDENT_STATUSES } from '../constants/workflow.js';
 
 /**
  * Sub-schema tracking the history of advisor assignments for a student.
@@ -18,9 +19,31 @@ const advisorHistorySchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // Why the assignment ended: 'reassigned' or 'advisor_removed'
+    reason: {
+      type: String,
+      trim: true,
+    },
   },
   { _id: false }
 );
+
+/**
+ * Ends the open history entry of an advisor on a profile document (Reqs 12, 14).
+ * Profiles created before history was recorded get a closed entry with an unknown start.
+ */
+export function closeAdvisorHistory(profile, advisorId, at, reason) {
+  if (!Array.isArray(profile.advisorHistory)) profile.advisorHistory = [];
+  const open = [...profile.advisorHistory]
+    .reverse()
+    .find((entry) => String(entry.advisor) === String(advisorId) && !entry.removedAt);
+  if (open) {
+    open.removedAt = at;
+    open.reason = reason;
+  } else {
+    profile.advisorHistory.push({ advisor: advisorId, assignedAt: null, removedAt: at, reason });
+  }
+}
 
 /**
  * StudentProfile Model
@@ -88,39 +111,24 @@ const studentProfileSchema = new mongoose.Schema(
       // Reference to the assigned faculty advisor (when applicable)
     },
     advisorHistory: [advisorHistorySchema],
+    // Mirrors the calculated workflow status (Req 6); legacy values are kept for old records.
     scheduleStatus: {
       type: String,
       enum: [
-        'Draft',
-        'Pending Advisor Review',
-        'Approved',
-        'Registered',
-        'Not Started',
-        'Ready for Student Review',
-        'Processed',
-        'Reopened',
+        ...new Set([
+          ...NORMAL_STUDENT_STATUSES,
+          ...ADVISING_STUDENT_STATUSES,
+          'Pending Advisor Review',
+          'Approved',
+          'Registered',
+        ]),
       ],
-      default: 'Draft',
+      default: 'Not Started',
     },
+    // Calculated from WorkflowAction records by workflowStatusService (Req 6). Never set by hand.
     workflowStatus: {
       type: String,
-      enum: [
-        'Schedule Assigned',
-        'Swap Request Open',
-        'Swap Completed',
-        'Swap Withdrawn',
-        'Swap Expired',
-        'Not Started',
-        'Draft',
-        'Ready for Student Review',
-        'Change Request Pending',
-        'Pending Approval',
-        'Awaiting Payment Choice',
-        'Deferred to Next Installment',
-        'Ready to Process',
-        'Processed',
-        'Reopened',
-      ],
+      enum: [...NORMAL_STUDENT_STATUSES, ...ADVISING_STUDENT_STATUSES, null],
     },
     blockingStep: {
       type: String,

@@ -49,11 +49,11 @@ export async function getMyProfile(req, res, next) {
       data: {
         ...commonData,
         isStudent: true,
-        studentId: studentProfile?.studentId || 'Pending Assignment',
+        studentId: studentProfile?.studentId || null,
         studentType: studentProfile?.studentType || (user.role === ROLES.ADVISING_STUDENT ? 'Advising' : 'Normal'),
-        major: studentProfile?.major || 'General Engineering & Computing',
-        currentSemester: studentProfile?.currentSemester || 1,
-        academicStanding: studentProfile?.academicStanding || 'Good Standing',
+        major: studentProfile?.major || null,
+        currentSemester: studentProfile?.currentSemester ?? null,
+        academicStanding: studentProfile?.academicStanding || null,
         assignedAdvisor: studentProfile?.advisor
           ? {
               id: studentProfile.advisor._id,
@@ -61,7 +61,7 @@ export async function getMyProfile(req, res, next) {
               email: studentProfile.advisor.email,
             }
           : null,
-        scheduleStatus: studentProfile?.scheduleStatus || 'Draft',
+        scheduleStatus: studentProfile?.workflowStatus || studentProfile?.scheduleStatus || null,
       },
     });
   } catch (error) {
@@ -81,8 +81,8 @@ export async function getUserProfileById(req, res, next) {
     const requestedId = req.params.id;
     const currentUserId = req.user._id.toString();
 
-    // Strict privacy verification: Only allow self-inspection (or Administrator oversight)
-    if (requestedId !== currentUserId && req.user.role !== ROLES.ADMINISTRATOR) {
+    // Strict privacy verification: every role may only inspect its own profile (Req 4)
+    if (requestedId !== currentUserId) {
       return res.status(403).json({
         success: false,
         message: 'Access restricted: You are strictly restricted to viewing only your own profile information.',
@@ -124,11 +124,11 @@ export async function getUserProfileById(req, res, next) {
       data: {
         ...commonData,
         isStudent: true,
-        studentId: studentProfile?.studentId || 'Pending Assignment',
+        studentId: studentProfile?.studentId || null,
         studentType: studentProfile?.studentType || (targetUser.role === ROLES.ADVISING_STUDENT ? 'Advising' : 'Normal'),
-        major: studentProfile?.major || 'General Engineering & Computing',
-        currentSemester: studentProfile?.currentSemester || 1,
-        academicStanding: studentProfile?.academicStanding || 'Good Standing',
+        major: studentProfile?.major || null,
+        currentSemester: studentProfile?.currentSemester ?? null,
+        academicStanding: studentProfile?.academicStanding || null,
         assignedAdvisor: studentProfile?.advisor
           ? {
               id: studentProfile.advisor._id,
@@ -136,10 +136,11 @@ export async function getUserProfileById(req, res, next) {
               email: studentProfile.advisor.email,
             }
           : null,
-        scheduleStatus: studentProfile?.scheduleStatus || 'Draft',
+        scheduleStatus: studentProfile?.workflowStatus || studentProfile?.scheduleStatus || null,
       },
     });
   } catch (error) {
     return next(error);
   }
 }
+

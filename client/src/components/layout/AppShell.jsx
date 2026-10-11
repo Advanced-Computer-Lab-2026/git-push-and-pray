@@ -1,24 +1,81 @@
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
 import { MailProvider, useMail } from '../../context/MailContext';
 import NotificationBell from '../notifications/NotificationBell';
+import { ROLES } from '../../constants/roles';
 import './AppShell.css';
 
-function MailsNavLink() {
+// Each role only sees the pages it is allowed to use, in the order it uses them.
+// `match` lists every path that belongs to a tab; `exclude` lists sub-paths owned by another tab.
+const ROLE_LINKS = {
+  [ROLES.NORMAL_STUDENT]: [
+    { to: '/schedules', label: 'My Schedule' },
+    { to: '/my-courses', label: 'Course Details' },
+    { to: '/swap-groups', label: 'Swap Groups' },
+    { to: '/my-schedule', label: 'Print Schedule' },
+  ],
+  [ROLES.ADVISING_STUDENT]: [
+    { to: '/schedules', label: 'My Schedule' },
+    { to: '/my-courses', label: 'Course Details' },
+    { to: '/my-schedule', label: 'Print Schedule' },
+    { to: '/advising', label: 'Advising' },
+    { to: '/preferences', label: 'Preferences' },
+    { to: '/academic-history', label: 'Academic History' },
+    { to: '/transcript', label: 'Transcript' },
+    { to: '/wallet', label: 'My Wallet' },
+  ],
+  [ROLES.ADVISOR]: [
+    { to: '/advisor/students', label: 'Advisees', match: ['/advisor/students', '/academic-history', '/transcript'] },
+    { to: '/schedules', label: 'Schedules' },
+    { to: '/advising', label: 'Advising' },
+    { to: '/advisors/courses', label: 'Mandatory Courses' },
+  ],
+  [ROLES.COORDINATOR]: [
+    { to: '/students', label: 'Students' },
+    { to: '/schedules', label: 'Schedules' },
+    { to: '/catalogue', label: 'Catalogue', exclude: ['/catalogue/templates'] },
+    { to: '/catalogue/templates', label: 'Schedule Templates' },
+    {
+      to: '/advisors',
+      label: 'Advisor Management',
+      match: ['/advisors', '/add-advisor', '/remove-advisor', '/assign-advisor'],
+      exclude: ['/advisors/courses'],
+    },
+    { to: '/advising', label: 'Advising' },
+    { to: '/advisors/courses', label: 'Mandatory Courses' },
+  ],
+  [ROLES.ADMINISTRATOR]: [
+    { to: '/students', label: 'Students' },
+    { to: '/schedules', label: 'Schedules' },
+    { to: '/catalogue', label: 'Catalogue & Terms' },
+    { to: '/admin/courses/import', label: 'Import Courses' },
+  ],
+};
+
+const COMMON_START = [{ to: '/dashboard', label: 'Dashboard' }];
+const COMMON_END = [
+  { to: '/notifications', label: 'Notifications' },
+  { to: '/mails', label: 'Mails', isMail: true },
+  { to: '/profile', label: 'Profile' },
+];
+
+const within = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
+const isActive = (pathname, link) =>
+  (link.match || [link.to]).some((path) => within(pathname, path)) &&
+  !(link.exclude || []).some((path) => within(pathname, path));
+
+function MailsBadge() {
   const { unreadCount } = useMail();
-  return (
-    <Link to="/mails" className="nav-link mails-nav-link" title="Institutional Mails">
-      <span>Mails</span>
-      {unreadCount > 0 && <span className="nav-mail-badge">{unreadCount}</span>}
-    </Link>
-  );
+  return unreadCount > 0 ? <span className="nav-mail-badge">{unreadCount}</span> : null;
 }
 
 export default function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const role = user?.role?.toLowerCase();
+  const links = [...COMMON_START, ...(ROLE_LINKS[role] || []), ...COMMON_END];
 
   const handleLogout = async () => {
     await logout();
@@ -32,69 +89,52 @@ export default function AppShell() {
           <header className="app-header">
             <div className="app-brand">
               <Link to="/dashboard" className="brand-link">
-                <span>🏛️ GUC Schedule Portal</span>
+                <span aria-hidden="true">🏛️</span>
+                <span>GUC Schedule Portal</span>
               </Link>
-              <span className="brand-badge">Sprint 1</span>
+            </div>
+
+            <div className="user-profile-controls">
+              <NotificationBell />
+              {user && (
+                <Link to="/profile" className="user-badge-info" title="View profile details">
+                  <span className="user-name-text">{user.fullName || user.email}</span>
+                  <span className="user-role-tag">{user.role?.replace('-', ' ')}</span>
+                </Link>
+              )}
+              <button
+                type="button"
+                className="logout-action-btn"
+                onClick={handleLogout}
+                title="Log out and terminate active session"
+              >
+                <span aria-hidden="true">⎋</span>
+                <span className="logout-label">Sign Out</span>
+              </button>
             </div>
 
             <nav className="app-nav" aria-label="Main navigation">
-              <Link to="/dashboard" className="nav-link">Dashboard</Link>
-              <Link to="/notifications" className="nav-link">Notifications</Link>
-              <MailsNavLink />
-              <Link to="/students" className="nav-link">Students</Link>
-            <Link to="/schedules" className="nav-link">Schedules</Link>
-            <Link to="/catalogue" className="nav-link">Catalogue</Link>
-            <Link to="/requests" className="nav-link">Requests</Link>
-            <Link to="/finance" className="nav-link">Finance</Link>
-            <Link to="/graduation" className="nav-link">Graduation</Link>
-            {role === 'advisor' && (
-              <>
-                <Link to="/advisor/students" className="nav-link">Advisees</Link>
-                <Link to="/advising" className="nav-link">Advising</Link>
-                <Link to="/advisors/courses" className="nav-link">Mandatory Courses</Link>
-              </>
-            )}
-            {role === 'administrator' && (
-              <Link to="/admin/courses/import" className="nav-link">Import Courses</Link>
-            )}
-            {role === 'coordinator' && (
-              <>
-                <Link to="/advising" className="nav-link">Advising</Link>
-                <Link to="/advisors" className="nav-link">Advisor Management</Link>
-                <Link to="/advisors/courses" className="nav-link">Mandatory Courses</Link>
-                <Link to="/catalogue/templates" className="nav-link">Schedule Templates</Link>
-              </>
-            )}
-            {role === 'advising-student' && (
-              <Link to="/wallet" className="nav-link">My Wallet</Link>
-            )}
-            <Link to="/settings" className="nav-link">Profile & Settings</Link>
-          </nav>
+              {links.map((link) => {
+                const active = isActive(pathname, link);
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className={`nav-link${link.isMail ? ' mails-nav-link' : ''}${active ? ' active' : ''}`}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <span>{link.label}</span>
+                    {link.isMail && <MailsBadge />}
+                  </Link>
+                );
+              })}
+            </nav>
+          </header>
 
-          <div className="user-profile-controls">
-            <NotificationBell />
-            {user && (
-              <Link to="/settings" className="user-badge-info" title="View profile details">
-                <span className="user-name-text">{user.fullName || user.email}</span>
-                <span className="user-role-tag">{user.role?.replace('-', ' ')}</span>
-              </Link>
-            )}
-            <button
-              type="button"
-              className="logout-action-btn"
-              onClick={handleLogout}
-              title="Log out and terminate active session"
-            >
-              <span aria-hidden="true">⎋</span>
-              <span>Sign Out</span>
-            </button>
-          </div>
-        </header>
-
-        <main className="app-main">
-          <Outlet />
-        </main>
-      </div>
+          <main className="app-main">
+            <Outlet />
+          </main>
+        </div>
       </MailProvider>
     </NotificationProvider>
   );

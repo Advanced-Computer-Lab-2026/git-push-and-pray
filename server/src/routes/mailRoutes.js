@@ -16,10 +16,8 @@ router.use(authenticate);
 // Unread count quick endpoint
 router.get('/unread-count', getUnreadCount);
 
-// Bulk mark-all-read endpoints (supported via PATCH, PUT, and POST)
+// Bulk mark-all-read
 router.patch('/mark-all-read', markAllMailsRead);
-router.put('/mark-all-read', markAllMailsRead);
-router.post('/mark-all-read', markAllMailsRead);
 
 // List user's mails, newest first
 router.get('/', getMails);
@@ -27,8 +25,5 @@ router.get('/', getMails);
 // Single mail endpoints
 router.get('/:id', getMailById);
 router.patch('/:id/read', markMailRead);
-router.put('/:id/read', markMailRead);
-router.post('/:id/read', markMailRead);
-router.patch('/:id', markMailRead);
 
 export default router;

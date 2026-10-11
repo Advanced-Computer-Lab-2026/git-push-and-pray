@@ -3,6 +3,7 @@ import StudentProfile from '../models/StudentProfile.js';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 import { ROLES } from '../constants/roles.js';
+import { ADVISING_STUDENT_STATUSES } from '../constants/workflow.js';
 
 const FILTER_VOCABULARIES = {
   major: ['CS', 'DMET'],
@@ -13,16 +14,8 @@ const FILTER_VOCABULARIES = {
     'undeclared CS or DMET major',
     'transfer from another major/university'
   ],
-  scheduleStatus: [
-    'Draft',
-    'Pending Advisor Review',
-    'Approved',
-    'Registered',
-    'Not Started',
-    'Ready for Student Review',
-    'Processed',
-    'Reopened',
-  ],
+  // Req 52: advising-student schedule statuses (calculated by the Req 6 workflow)
+  scheduleStatus: [...ADVISING_STUDENT_STATUSES],
   pendingRequestType: ['Slot Change', 'Mandatory Course Removal', 'Extra Hours', 'Exit Exam', 'Graduation Plan']
 };
 
@@ -64,7 +57,8 @@ export const advisorController = {
       const match = {};
       if (major) match.major = major;
       if (advisingReason) match.advisingReason = advisingReason;
-      if (scheduleStatus) match.scheduleStatus = scheduleStatus;
+      // An advising student's schedule status is the calculated workflow status (Req 6)
+      if (scheduleStatus) match.workflowStatus = scheduleStatus;
       if (pendingRequestType) match.pendingRequestTypes = { $all: [pendingRequestType] };
 
       if (advisorId) {
@@ -136,7 +130,7 @@ export const advisorController = {
             major: 1,
             currentSemester: 1,
             advisingReason: 1,
-            scheduleStatus: 1,
+            scheduleStatus: { $ifNull: ['$workflowStatus', '$scheduleStatus'] },
             advisor: {
               id: '$advisorDetails._id',
               fullName: '$advisorDetails.fullName',
@@ -256,6 +250,7 @@ export const advisorController = {
       res.status(200).json({
         success: true,
         data: {
+          userId: user._id,
           studentId: profile.studentId,
           fullName: user.fullName,
           email: user.email,
@@ -271,7 +266,7 @@ export const advisorController = {
             email: advisor.email
           } : null,
           advisingReason: profile.advisingReason,
-          scheduleStatus: profile.scheduleStatus,
+          scheduleStatus: profile.workflowStatus || profile.scheduleStatus,
           workflowStatus: profile.workflowStatus,
           blockingStep: profile.blockingStep,
           lastUpdatedAt: profile.workflowUpdatedAt || profile.updatedAt,

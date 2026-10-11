@@ -15,6 +15,12 @@ const courseSchema = new mongoose.Schema(
     faculty: { type: String, enum: ALLOWED_FACULTIES },
     major: { type: String, trim: true, default: 'All' },
     recommendedSemester: { type: Number, default: null },
+    // Other major/semester cohorts that also take this course, e.g. DMET 502 is a 5th-semester
+    // DMET course and a 7th-semester CS course in the MET/DMET curriculum sheet.
+    additionalCohorts: {
+      type: [new mongoose.Schema({ major: String, semester: Number }, { _id: false })],
+      default: undefined,
+    },
     offeringSeason: { type: String },
     offeringSeasons: [String],
     prerequisites: [{ type: String }],

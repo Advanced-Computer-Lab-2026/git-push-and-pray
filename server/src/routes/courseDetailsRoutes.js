@@ -3,20 +3,14 @@ import { getMyCourseDetails, getMySchedule } from '../controllers/courseDetailsC
 import { requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
 import { ROLES } from '../constants/roles.js';
-import { errorResponse } from '../utils/apiResponse.js';
 
 const router = Router();
 
-const requireStudentIdentity = (req, res, next) => {
-  if (!req.user?.id) {
-    return errorResponse(res, 'Authentication is required.', 401);
-  }
+// Guards are attached per route: several routers share the /schedules prefix, and a
+// router-level guard would also run for (and block) the other routers' paths.
+const students = [requireAuth, allowRoles(ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT)];
 
-  return allowRoles(ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT)(req, res, next);
-};
-
-router.use(requireAuth, requireStudentIdentity);
-router.get('/me', getMySchedule);
-router.get('/me/courses/:courseCode', getMyCourseDetails);
+router.get('/me', ...students, getMySchedule);
+router.get('/me/courses/:courseCode', ...students, getMyCourseDetails);
 
 export default router;
