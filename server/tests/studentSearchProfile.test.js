@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import User from '../src/models/User.js';
+import Schedule from '../src/models/Schedule.js';
+import StudentSchedule from '../src/models/StudentSchedule.js';
 import StudentProfile, {
   StudentSearchProfile,
   syncStudentSearchProfiles,
@@ -12,6 +14,14 @@ test('student directory search filters and reads the search profile collection',
   const oldReadyState = mongoose.connection.readyState;
   const oldUserFind = User.find;
   const oldProfileFind = StudentSearchProfile.find;
+  const oldScheduleFind = Schedule.find;
+  const oldStudentScheduleFind = StudentSchedule.find;
+  // listStudents also reads the students' schedules for "last updated".
+  const noSchedules = () => ({ sort() { return this; }, lean: async () => [] });
+  const oldDistinct = StudentProfile.distinct;
+  StudentProfile.distinct = async () => [];
+  Schedule.find = noSchedules;
+  StudentSchedule.find = noSchedules;
   const studentUser = {
     _id: '64f000000000000000000002',
     fullName: 'Mariam Hassan',
@@ -74,6 +84,9 @@ test('student directory search filters and reads the search profile collection',
   } finally {
     User.find = oldUserFind;
     StudentSearchProfile.find = oldProfileFind;
+    StudentProfile.distinct = oldDistinct;
+    Schedule.find = oldScheduleFind;
+    StudentSchedule.find = oldStudentScheduleFind;
     mongoose.connection.readyState = oldReadyState;
   }
 });
