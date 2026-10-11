@@ -279,6 +279,30 @@ describe(
       assert.match(response.body.message, /instructor.*overlapping/i);
     });
 
+    it('ignores stale instructor references when checking conflicts between offerings', async () => {
+      const staleInstructorId = new mongoose.Types.ObjectId();
+      await CourseOffering.updateOne(
+        { _id: offering._id },
+        { $set: { instructors: [staleInstructorId] } },
+      );
+      await createOtherOffering(
+        {
+          day: 'Monday',
+          startTime: '09:30',
+          endTime: '10:30',
+          location: 'Room C',
+        },
+        [staleInstructorId],
+      );
+
+      const response = await request(app)
+        .put(`/api/offerings/${offering._id}/slots/${offering.slots[0]._id}`)
+        .set('x-role', 'administrator')
+        .send({ startTime: '09:15', endTime: '10:15' });
+
+      assert.equal(response.status, 200);
+    });
+
     it('rejects changing offering instructors when it creates a timetable conflict', async () => {
       await createOtherOffering(
         {
@@ -329,6 +353,26 @@ describe(
 
       assert.equal(response.status, 409);
       assert.match(response.body.message, /instructor.*overlapping/i);
+    });
+
+    it('ignores stale instructor references when checking groups in one offering', async () => {
+      await CourseOffering.updateOne(
+        { _id: offering._id },
+        { $set: { instructors: [new mongoose.Types.ObjectId()] } },
+      );
+      const secondSlot = offering.slots[1];
+
+      const response = await request(app)
+        .put(`/api/offerings/${offering._id}/slots/${secondSlot._id}`)
+        .set('x-role', 'administrator')
+        .send({
+          day: 'Monday',
+          startTime: '09:30',
+          endTime: '09:45',
+          location: 'Room D',
+        });
+
+      assert.equal(response.status, 200);
     });
 
     it('rejects changing a course to one already offered in the same term', async () => {

@@ -14,7 +14,7 @@ import User from '../models/User.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const SEED_PASSWORD = 'Seed@2026';
+export const SEED_PASSWORD = 'password123';
 
 const STAFF = [
   { fullName: 'Seed Administrator', email: 'seed.admin@guc.edu.eg', role: ROLES.ADMINISTRATOR },

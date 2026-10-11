@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import Badge from '../common/Badge';
 import Modal from '../common/Modal';
 import CreateOfferingForm from './CreateOfferingForm';
@@ -365,6 +366,8 @@ function SlotForm({ slot, onCancel, onSave }) {
 }
 
 export default function OfferingManagement({ terms, termsLoading }) {
+  const { user } = useAuth();
+  const canManageOfferings = user?.role === 'administrator';
   const [offerings, setOfferings] = useState([]);
   const [courses, setCourses] = useState([]);
   const [instructors, setInstructors] = useState([]);
@@ -372,8 +375,15 @@ export default function OfferingManagement({ terms, termsLoading }) {
   const [selectedOffering, setSelectedOffering] = useState(null);
   const [editingOffering, setEditingOffering] = useState(null);
   const [editingSlot, setEditingSlot] = useState(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [deleteCandidate, setDeleteCandidate] = useState(null);
+  const [deleteError, setDeleteError] = useState('');
+  const [slotDeleteCandidate, setSlotDeleteCandidate] = useState(null);
+  const [slotDeleteError, setSlotDeleteError] = useState('');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deletingSlot, setDeletingSlot] = useState(false);
   const [error, setError] = useState('');
   const [editorError, setEditorError] = useState('');
 
@@ -384,7 +394,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
   }, [selectedTermId, terms]);
 
   const loadOfferings = useCallback(async () => {
-    if (!selectedTermId) {
+    if (!canManageOfferings || !selectedTermId) {
       setOfferings([]);
       return;
     }
@@ -407,6 +417,8 @@ export default function OfferingManagement({ terms, termsLoading }) {
   }, [loadOfferings]);
 
   useEffect(() => {
+    if (!canManageOfferings) return undefined;
+
     let isCurrent = true;
 
     async function loadOptions() {
@@ -428,7 +440,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
     return () => {
       isCurrent = false;
     };
-  }, []);
+  }, [canManageOfferings]);
 
   async function loadOfferingDetails(offeringId) {
     try {
@@ -470,7 +482,64 @@ export default function OfferingManagement({ terms, termsLoading }) {
     }
   }
 
+  async function handleCreatedOffering(created) {
+    const createdTermId = created.term?._id || created.term || selectedTermId;
+    setShowCreateForm(false);
+    if (String(createdTermId) !== String(selectedTermId)) {
+      setSelectedTermId(createdTermId);
+    } else {
+      await loadOfferings();
+    }
+  }
+
+  async function handleDeleteOffering() {
+    if (!deleteCandidate) return;
+
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await offeringService.deleteOffering(deleteCandidate._id);
+      setDeleteCandidate(null);
+      if (selectedOffering?._id === deleteCandidate._id) setSelectedOffering(null);
+      await loadOfferings();
+    } catch (deleteOfferingError) {
+      setDeleteError(getErrorMessage(deleteOfferingError, 'Failed to delete course offering.'));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  async function handleDeleteSlot() {
+    if (!slotDeleteCandidate) return;
+
+    setDeletingSlot(true);
+    setSlotDeleteError('');
+    try {
+      await offeringService.deleteSlot(
+        slotDeleteCandidate.offeringId,
+        slotDeleteCandidate.slot._id,
+      );
+      const offeringId = slotDeleteCandidate.offeringId;
+      setSlotDeleteCandidate(null);
+      await Promise.all([loadOfferings(), loadOfferingDetails(offeringId)]);
+    } catch (deleteSlotError) {
+      setSlotDeleteError(getErrorMessage(deleteSlotError, 'Failed to delete teaching group.'));
+    } finally {
+      setDeletingSlot(false);
+    }
+  }
+
   const currentTerm = terms.find((term) => term._id === selectedTermId);
+
+  if (!canManageOfferings) {
+    return (
+      <section className="offering-browser">
+        <div className="offering-alert" role="status">
+          Only administrators can manage course offerings.
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="offering-browser">
@@ -479,22 +548,32 @@ export default function OfferingManagement({ terms, termsLoading }) {
           <h2>Course Offerings</h2>
           <p>Choose a term to view and update its offerings or teaching groups.</p>
         </div>
-        <div className="offering-term-picker">
-          <label htmlFor="offering-term">Academic term</label>
-          <select
-            id="offering-term"
-            className="filter-select"
-            value={selectedTermId}
-            onChange={(event) => setSelectedTermId(event.target.value)}
+        <div className="offering-header-actions">
+          <div className="offering-term-picker">
+            <label htmlFor="offering-term">Academic term</label>
+            <select
+              id="offering-term"
+              className="filter-select"
+              value={selectedTermId}
+              onChange={(event) => setSelectedTermId(event.target.value)}
+              disabled={termsLoading || terms.length === 0}
+            >
+              <option value="">Select a term</option>
+              {terms.map((term) => (
+                <option key={term._id} value={term._id}>
+                  {getTermLabel(term)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => setShowCreateForm(true)}
             disabled={termsLoading || terms.length === 0}
           >
-            <option value="">Select a term</option>
-            {terms.map((term) => (
-              <option key={term._id} value={term._id}>
-                {getTermLabel(term)}
-              </option>
-            ))}
-          </select>
+            + Create offering
+          </button>
         </div>
       </header>
 
@@ -597,6 +676,17 @@ export default function OfferingManagement({ terms, termsLoading }) {
                           }}
                         >
                           Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-danger btn-sm"
+                          aria-label={`Delete ${offering.course?.code || 'course offering'} offering`}
+                          onClick={() => {
+                            setDeleteError('');
+                            setDeleteCandidate(offering);
+                          }}
+                        >
+                          Delete
                         </button>
                       </div>
                     </td>
@@ -711,13 +801,26 @@ export default function OfferingManagement({ terms, termsLoading }) {
                           <dd>{slot.assignedStudentsCount || 0}</dd>
                         </div>
                       </dl>
-                      <button
-                        type="button"
-                        className="btn-secondary btn-sm offering-slot-edit"
-                        onClick={() => setEditingSlot({ offeringId: selectedOffering._id, slot })}
-                      >
-                        Edit group
-                      </button>
+                      <div className="offering-slot-actions">
+                        <button
+                          type="button"
+                          className="btn-secondary btn-sm"
+                          onClick={() => setEditingSlot({ offeringId: selectedOffering._id, slot })}
+                        >
+                          Edit group
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-danger btn-sm"
+                          aria-label={`Delete ${slot.componentType} group ${slot.groupNumber}`}
+                          onClick={() => {
+                            setSlotDeleteError('');
+                            setSlotDeleteCandidate({ offeringId: selectedOffering._id, slot });
+                          }}
+                        >
+                          Delete group
+                        </button>
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -727,6 +830,102 @@ export default function OfferingManagement({ terms, termsLoading }) {
             </section>
           </div>
         )}
+      </Modal>
+
+      <Modal
+        isOpen={showCreateForm}
+        onClose={() => setShowCreateForm(false)}
+        title="Create course offering"
+      >
+        <CreateOfferingForm
+          initialTermId={selectedTermId}
+          onCreated={handleCreatedOffering}
+          onCancel={() => setShowCreateForm(false)}
+        />
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(slotDeleteCandidate)}
+        onClose={() => {
+          if (!deletingSlot) setSlotDeleteCandidate(null);
+        }}
+        title={`Delete ${slotDeleteCandidate?.slot.componentType || 'teaching'} group`}
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setSlotDeleteCandidate(null)}
+              disabled={deletingSlot}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={handleDeleteSlot}
+              disabled={deletingSlot}
+            >
+              {deletingSlot ? 'Deleting…' : 'Delete group'}
+            </button>
+          </>
+        }
+      >
+        {slotDeleteError && (
+          <div className="offering-alert" role="alert">
+            {slotDeleteError}
+          </div>
+        )}
+        <p>
+          Delete the {slotDeleteCandidate?.slot.componentType} group{' '}
+          <strong>{slotDeleteCandidate?.slot.groupNumber}</strong> from{' '}
+          <strong>{selectedOffering?.course?.code || 'this offering'}</strong>?
+        </p>
+        <p className="offering-delete-warning">
+          A group cannot be deleted while students are assigned to it or have it in their schedules.
+        </p>
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(deleteCandidate)}
+        onClose={() => {
+          if (!deleting) setDeleteCandidate(null);
+        }}
+        title="Delete course offering"
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setDeleteCandidate(null)}
+              disabled={deleting}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={handleDeleteOffering}
+              disabled={deleting}
+            >
+              {deleting ? 'Deleting…' : 'Delete permanently'}
+            </button>
+          </>
+        }
+      >
+        {deleteError && (
+          <div className="offering-alert" role="alert">
+            {deleteError}
+          </div>
+        )}
+        <p>
+          Delete the offering for{' '}
+          <strong>{deleteCandidate?.course?.code || 'this course'}?</strong>
+        </p>
+        <p className="offering-delete-warning">
+          Offerings cannot be deleted while students are assigned to their groups or have them in
+          their schedules.
+        </p>
       </Modal>
 
       <Modal

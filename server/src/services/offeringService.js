@@ -188,13 +188,29 @@ async function assertNoTimetableConflicts(offeringId, termId, instructors, slots
     _id: { $ne: offeringId },
   }).select('instructors slots');
 
+  const instructorIds = [
+    ...new Set(
+      [...instructors, ...otherOfferings.flatMap((offering) => offering.instructors || [])]
+        .map(String),
+    ),
+  ];
+  const existingInstructorIds = instructorIds.length
+    ? new Set((await User.distinct('_id', { _id: { $in: instructorIds } })).map(String))
+    : new Set();
+  const assignedInstructors = instructors.filter((instructor) =>
+    existingInstructorIds.has(instructor.toString()),
+  );
+
   for (const offering of otherOfferings) {
+    const existingInstructors = (offering.instructors || []).filter((instructor) =>
+      existingInstructorIds.has(instructor.toString()),
+    );
     for (const candidateSlot of slots) {
       for (const existingSlot of offering.slots) {
         const conflict = conflictForSlots(
           candidateSlot,
           existingSlot,
-          hasSharedInstructor(instructors, offering.instructors || []),
+          hasSharedInstructor(assignedInstructors, existingInstructors),
         );
         if (conflict) throw new AppError(conflict, 409);
       }
@@ -206,7 +222,7 @@ async function assertNoTimetableConflicts(offeringId, termId, instructors, slots
       const conflict = conflictForSlots(
         slots[firstIndex],
         slots[secondIndex],
-        instructors.length > 0,
+        assignedInstructors.length > 0,
       );
       if (conflict) throw new AppError(conflict, 409);
     }
