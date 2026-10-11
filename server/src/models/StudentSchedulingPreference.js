@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const VALID_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const VALID_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'];
 
 const slotSchema = new mongoose.Schema(
   {

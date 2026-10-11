@@ -42,7 +42,7 @@ async function checkTranscriptAccess(req, res, studentId) {
 
 /**
  * GET /students/:studentId/transcript-years
- * Returns a sorted list of distinct academicYear values for completed or registered enrollments.
+ * Returns a sorted list of distinct academicYear values for completed enrollments.
  */
 export async function getTranscriptYears(req, res) {
   try {
@@ -53,7 +53,7 @@ export async function getTranscriptYears(req, res) {
     const enrollments = (
       await Enrollment.find({
         student: studentId,
-        status: { $in: ['completed', 'registered'] },
+        status: 'completed',
       }).populate('term', 'academicYear')
     ).filter((e) => e.term && e.term.academicYear);
 
@@ -84,7 +84,7 @@ export async function getTranscript(req, res) {
 
     const seasonGroups = await buildTranscript(studentId, year);
     if (!seasonGroups || seasonGroups.length === 0) {
-      return errorResponse(res, 'No completed results found for this academic year.', 404);
+      return errorResponse(res, 'No completed results for this academic year.', 404);
     }
 
     return success(res, seasonGroups, 'Transcript retrieved.');
@@ -112,7 +112,7 @@ export async function downloadTranscriptPdf(req, res) {
     const { targetProfile } = access;
     const seasonGroups = await buildTranscript(studentId, year);
     if (!seasonGroups || seasonGroups.length === 0) {
-      return errorResponse(res, 'No completed results found for this academic year.', 404);
+      return errorResponse(res, 'No completed results for this academic year.', 404);
     }
 
     const displayStudentId = targetProfile.studentId || studentId;
@@ -177,4 +177,3 @@ export async function downloadTranscriptPdf(req, res) {
     }
   }
 }
-

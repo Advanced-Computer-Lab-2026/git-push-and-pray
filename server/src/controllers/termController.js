@@ -1,5 +1,14 @@
 import AcademicTerm from '../models/AcademicTerm.js';
+import CourseOffering from '../models/CourseOffering.js';
+import ScheduleTemplate from '../models/ScheduleTemplate.js';
+import StudentSchedule from '../models/StudentSchedule.js';
 import { success, errorResponse } from '../utils/apiResponse.js';
+
+const TERM_STATUSES = ['Upcoming', 'Active', 'Completed'];
+const invalidStatus = (status) =>
+  status !== undefined && !TERM_STATUSES.includes(status)
+    ? `Status must be one of: ${TERM_STATUSES.join(', ')}.`
+    : null;
 
 function validateTermDates(dates) {
   if (!dates) return 'Term dates object is required.';
@@ -42,6 +51,9 @@ export async function createTerm(req, res) {
 
     if (!academicYear || !season) {
       return errorResponse(res, 'Academic year and season are required.', 400);
+    }
+    if (invalidStatus(status)) {
+      return errorResponse(res, invalidStatus(status), 400);
     }
 
     const dateValidationError = validateTermDates(dates);
@@ -106,6 +118,10 @@ export async function updateTerm(req, res) {
       return errorResponse(res, 'Academic term not found.', 404);
     }
 
+    if (invalidStatus(status)) {
+      return errorResponse(res, invalidStatus(status), 400);
+    }
+
     if (dates) {
       const dateValidationError = validateTermDates(dates);
       if (dateValidationError) {
@@ -139,6 +155,19 @@ export async function updateTerm(req, res) {
 // Delete academic term
 export async function deleteTerm(req, res) {
   try {
+    const [hasOfferings, hasTemplates, hasSchedules] = await Promise.all([
+      CourseOffering.exists({ term: req.params.id }),
+      ScheduleTemplate.exists({ term: req.params.id }),
+      StudentSchedule.exists({ termId: req.params.id }),
+    ]);
+    if (hasOfferings || hasTemplates || hasSchedules) {
+      return errorResponse(
+        res,
+        'This term has course offerings, schedule templates or student schedules and cannot be deleted.',
+        409,
+      );
+    }
+
     const term = await AcademicTerm.findByIdAndDelete(req.params.id);
     if (!term) {
       return errorResponse(res, 'Academic term not found.', 404);

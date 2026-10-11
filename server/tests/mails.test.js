@@ -196,6 +196,7 @@ test('Requirement 13: Mail system and Advisor notifications', async (t) => {
     assert.equal(res.body.mails.length, 2);
     // Newest first: removed mail should be first, then added mail
     assert.equal(res.body.mails[0].type, 'advisor_removed');
+    assert.equal(String(res.body.mails[0]._id), removedMailId);
     assert.equal(res.body.mails[1].type, 'advisor_added');
   });
 

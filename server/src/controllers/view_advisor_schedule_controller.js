@@ -1,10 +1,45 @@
 import mongoose from 'mongoose';
 import AcademicTerm from '../models/AcademicTerm.js';
 import SchedulingPreference from '../models/view_advisor_schedule_model.js';
+import StudentSchedulingPreference from '../models/StudentSchedulingPreference.js';
 import StudentProfile from '../models/StudentProfile.js';
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
+
+function toAdvisorPreferences(record) {
+  const priorities = new Map();
+  const getPriority = (priority) => {
+    const rank = Number(priority) || 1;
+    if (!priorities.has(rank)) {
+      priorities.set(rank, {
+        priority: rank,
+        preferredDays: [],
+        preferredTimeRanges: [],
+        preferredGroups: [],
+        desiredDaysOff: [],
+      });
+    }
+    return priorities.get(rank);
+  };
+
+  for (const slot of record.preferredSlots || []) {
+    const preference = getPriority(slot.priority);
+    preference.preferredDays.push(slot.dayOfWeek);
+    preference.preferredTimeRanges.push({ start: slot.startTime, end: slot.endTime });
+  }
+  for (const group of record.preferredGroups || []) {
+    getPriority(group.priority).preferredGroups.push(group.label);
+  }
+  for (const dayOff of record.desiredDaysOff || []) {
+    getPriority(dayOff.priority).desiredDaysOff.push(dayOff.label);
+  }
+  if (record.notes) {
+    getPriority(record.notesPriority).note = record.notes;
+  }
+
+  return [...priorities.values()].sort((first, second) => first.priority - second.priority);
+}
 
 // Req 58: return the latest saved preferences for an advising student and term.
 export async function getStudentPreferences(req, res) {
@@ -24,12 +59,15 @@ export async function getStudentPreferences(req, res) {
     throw new AppError('Academic term not found.', 404);
   }
 
-  // Accept the Mongo profile ID or the university student ID used by staff.
-  const studentFilter = mongoose.isObjectIdOrHexString(studentId)
-    ? { _id: studentId }
-    : { studentId: studentId.trim() };
+  // Accept the university student ID, StudentProfile ID, or linked User ID.
+  const studentIdentifier = studentId.trim();
+  const studentFilters = [{ studentId: studentIdentifier }];
+  if (mongoose.isObjectIdOrHexString(studentIdentifier)) {
+    studentFilters.push({ _id: studentIdentifier }, { user: studentIdentifier });
+  }
+  const studentFilter = studentFilters.length === 1 ? studentFilters[0] : { $or: studentFilters };
   const student = await StudentProfile.findOne(studentFilter)
-    .populate('user', 'role')
+    .populate('user', 'role fullName')
     .select('studentId user');
 
   if (!student || student.user?.role !== ROLES.ADVISING_STUDENT) {
@@ -43,19 +81,29 @@ export async function getStudentPreferences(req, res) {
     .sort({ updatedAt: -1, createdAt: -1 })
     .lean();
 
-  // Return an empty list when no preferences exist so draft creation can continue.
-  const preferences = [...(record?.preferences ?? [])].sort(
-    (first, second) => first.priority - second.priority
-  );
+  const studentPreferences = record
+    ? null
+    : await StudentSchedulingPreference.findOne({ student: student.user._id })
+        .sort({ updatedAt: -1, createdAt: -1 })
+        .lean();
+  const preferences = record
+    ? [...(record.preferences ?? [])].sort((first, second) => first.priority - second.priority)
+    : studentPreferences
+      ? toAdvisorPreferences(studentPreferences)
+      : [];
+  const lastUpdatedAt = record?.updatedAt ?? studentPreferences?.updatedAt ?? null;
 
   return success(
     res,
     {
       studentId: student.studentId,
+      studentName: student.user?.fullName ?? null,
       termId: term._id,
       preferences,
-      lastUpdatedAt: record?.updatedAt ?? null,
+      lastUpdatedAt,
     },
-    record ? 'Scheduling preferences retrieved successfully.' : 'No scheduling preferences have been submitted.'
+    record || studentPreferences
+      ? 'Scheduling preferences retrieved successfully.'
+      : 'No scheduling preferences have been submitted.'
   );
 }

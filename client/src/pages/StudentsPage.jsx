@@ -1,20 +1,27 @@
+import { Navigate } from 'react-router-dom';
 import StudentDirectory from '../components/students/StudentDirectory';
-import StudentSchedulingPreferences from './StudentSchedulingPreferences';
 import { useAuth } from '../context/AuthContext';
+import { ROLES } from '../constants/roles';
 
 /**
  * StudentsPage — role-aware:
- *  - Coordinators / Advisors / Administrators see the full Student Directory
- *  - Advising Students see their own Scheduling Preferences form
+ *  - Coordinators / Administrators see the full Student Directory (Reqs 6-10)
+ *  - Advisors use their advising student list (Reqs 50-53)
+ *  - Advising Students are sent to their Scheduling Preferences (Req 57)
+ *  - Normal Students have no student directory
  */
 export default function StudentsPage() {
   const { user } = useAuth();
   const role = user?.role || '';
 
-  if (role === 'advising-student' || role === 'normal-student') {
-    return <StudentSchedulingPreferences />;
-  }
+  if (role === ROLES.ADVISING_STUDENT) return <Navigate to="/preferences" replace />;
+  if (role === ROLES.ADVISOR) return <Navigate to="/advisor/students" replace />;
+  if (role === ROLES.NORMAL_STUDENT) return <Navigate to="/unauthorized" replace />;
 
-  // coordinator, advisor, administrator
-  return <StudentDirectory canManageAccounts={role === 'administrator'} />;
+  return (
+    <StudentDirectory
+      canChangeAccountStatus={role === ROLES.ADMINISTRATOR}
+      canViewRecords={role === ROLES.COORDINATOR}
+    />
+  );
 }

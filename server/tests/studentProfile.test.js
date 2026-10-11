@@ -128,7 +128,7 @@ test('getStudentById returns null advisor when student has no advisor assigned',
 });
 
 test('student profile endpoint reports database error when disconnected', async () => {
-  const res = await request(app).get('/api/students/profile');
+  const res = await request(app).get('/api/students/profile').set('x-role', 'advising-student');
   assert.equal(res.status, 503);
   assert.equal(res.body.success, false);
 });
