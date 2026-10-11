@@ -1,0 +1,36 @@
+{
+  "term": { "academicYear": "2026/2027", "season": "Spring" },
+  "normal": {
+    "major": "CS",
+    "semester": 5,
+    "courses": [
+      { "code": "MATH 501", "offering": "6acb6aca25c592b1f2460886" },
+      { "code": "CSEN 501", "offering": "6acb6acb25c592b1f24608ab" },
+      { "code": "CSEN 503", "offering": "6acb6acb25c592b1f24608dc" },
+      { "code": "CSEN 605", "offering": "6acb6acb25c592b1f2460901" },
+      { "code": "CSEN 502", "offering": "6acb6acc25c592b1f2460926" }
+    ],
+    "groups": [
+      { "groupNumber": 1, "students": ["58-30068", "58-30069"] },
+      { "groupNumber": 2, "students": ["58-30070"] }
+    ]
+  },
+  "advisingStudents": [
+    {
+      "studentId": "52-10006",
+      "courses": ["6acb6ad025c592b1f2460a38", "6acb6acf25c592b1f24609f0", "6acb6acf25c592b1f2460a14"]
+    },
+    {
+      "studentId": "52-10009",
+     "courses": ["6acb6ad025c592b1f2460a38", "6acb6acf25c592b1f24609f0", "6acb6acf25c592b1f2460a14"]
+    },
+    {
+      "studentId": "55-10008",
+      "courses": ["6acb6ad025c592b1f2460a38", "6acb6acf25c592b1f24609f0", "6acb6acf25c592b1f2460a14"]
+    },
+    {
+      "studentId": "46-10007",
+      "courses": []
+    }
+  ]
+}
