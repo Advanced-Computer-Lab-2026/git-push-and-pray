@@ -41,6 +41,7 @@ export async function seedCurriculum() {
           major: c.major || 'All',
           recommendedSemester: c.recommendedSemester || 1,
           offeringSeasons: c.offeringSeasons || ['Winter', 'Spring'],
+          ...(c.additionalCohorts ? { additionalCohorts: c.additionalCohorts } : {}),
           description: `${c.faculty} ${c.courseType.toUpperCase()} course for Semester ${c.recommendedSemester}.`,
         },
         { upsert: true, new: true, setDefaultsOnInsert: true }

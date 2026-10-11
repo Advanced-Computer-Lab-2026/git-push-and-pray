@@ -12,7 +12,8 @@ import OfferingManagement from '../components/offerings/OfferingManagement';
 
 export default function CataloguePage() {
   const { user } = useAuth();
-  const canManageCourses = ['administrator', 'coordinator'].includes(user?.role);
+  // Reqs 16-27: only Administrators change the catalogue, terms and offerings; others read them.
+  const canManageCourses = user?.role === 'administrator';
   const [activeTab, setActiveTab] = useState('courses'); // 'courses' | 'terms' | 'offerings'
 
   // Courses state
@@ -190,13 +191,15 @@ export default function CataloguePage() {
         >
           🗓 Academic Terms & Deadlines ({terms.length})
         </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
-          onClick={() => setActiveTab('offerings')}
-        >
-          📋 Course Offerings (Req 23)
-        </button>
+        {canManageCourses && (
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
+            onClick={() => setActiveTab('offerings')}
+          >
+            📋 Course Offerings (Req 23)
+          </button>
+        )}
       </div>
 
       {/* Tab 1: Course Catalogue */}
@@ -263,15 +266,15 @@ export default function CataloguePage() {
           ) : (
             <TermList
               terms={terms}
-              onEdit={handleOpenEditTerm}
-              onDelete={handleDeleteTerm}
-              onAddNew={handleOpenAddTerm}
+              onEdit={canManageCourses ? handleOpenEditTerm : undefined}
+              onDelete={canManageCourses ? handleDeleteTerm : undefined}
+              onAddNew={canManageCourses ? handleOpenAddTerm : undefined}
             />
           )}
         </div>
       )}
 
-      {activeTab === 'offerings' && (
+      {activeTab === 'offerings' && canManageCourses && (
         <OfferingManagement terms={terms} termsLoading={termsLoading} />
       )}
 

@@ -1,15 +1,25 @@
 import mongoose from 'mongoose';
-import AcademicTerm from '../models/AcademicTerm.js';
 import CourseAttendance from '../models/view_advisor_failed_unattended_courses_attendance_model.js';
-import Course from '../models/Course.js';
 import CourseRecord from '../models/view_advisor_failed_unattended_courses_course_record_model.js';
 import StudentProfile from '../models/StudentProfile.js';
 import '../models/User.js';
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 
+// Student IDs use the XX-XXXX format with 4 or 5 trailing digits (e.g. 64-1234, 64-12345).
 const isStudentIdentifier = (id) =>
-  mongoose.isValidObjectId(id) || /^\d{2}-\d{5}$/.test(id);
+  mongoose.isValidObjectId(id) || /^\d{2}-\d{4,5}$/.test(id);
+
+const ATTEMPT_ORDER = { regular: 0, 'first-makeup': 1, 'second-makeup': 2 };
+const attemptTime = (record) => [
+  new Date(record.term?.dates?.termStart || 0).getTime(),
+  ATTEMPT_ORDER[record.attemptType] ?? 0,
+];
+const compareAttempts = (first, second) => {
+  const [firstTime, firstAttempt] = attemptTime(first);
+  const [secondTime, secondAttempt] = attemptTime(second);
+  return firstTime - secondTime || firstAttempt - secondAttempt;
+};
 
 const findStudent = (id) =>
   StudentProfile.findOne(
@@ -56,6 +66,16 @@ export async function getMandatoryCourseCandidates(id) {
     if (!mandatoryReasons.length || approvedRemovals.has(String(record.course._id))) continue;
 
     const courseId = String(record.course._id);
+    // Attempts are processed oldest first: a later graded attempt without failure or
+    // non-attendance means the course was passed and is no longer a candidate.
+    if (!mandatoryReasons.length) {
+      if (record.gradePercentage !== null && record.gradePercentage !== undefined) {
+        candidatesByCourse.delete(courseId);
+      }
+      continue;
+    }
+    if (approvedRemovals.has(courseId)) continue;
+
     const candidate = candidatesByCourse.get(courseId) || {
       ...record.course,
       mandatoryReasons: [],

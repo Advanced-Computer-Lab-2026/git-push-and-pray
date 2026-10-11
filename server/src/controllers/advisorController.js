@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import User from '../models/User.js';
-import StudentProfile, { syncStudentSearchProfiles } from '../models/StudentProfile.js';
+import StudentProfile, { closeAdvisorHistory, syncStudentSearchProfiles } from '../models/StudentProfile.js';
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
@@ -37,21 +37,21 @@ const findAdvisorByGucEmail = async (rawEmail) => {
     throw new AppError('No GUC account found for this email.', 404);
   }
 
-  // Reject users whose role is not advisor (Coordinator, Administrator, student)
-  if (user.role !== ROLES.ADVISOR || user.email === 'coord@guc.edu.eg' || user.email.includes('student')) {
-    throw new AppError('This user is not an advisor.', 400);
+  // Only advisor accounts can join the advising system. Coordinators and Administrators keep
+  // their own role (an account has exactly one role), and students can never be advisors.
+  if (user.role !== ROLES.ADVISOR) {
+    const roleLabel = String(user.role || 'unknown').replace('-', ' ');
+    throw new AppError(`This account belongs to a ${roleLabel}, not an advisor.`, 400);
   }
 
   return user;
 };
 
-// Helper to determine advising status from user document
-const getAdvisingStatus = (user) => {
-  if (user.advisingStatus === 'removed' || (user.removedAt && user.advisingStatus !== 'active')) {
-    return 'removed';
-  }
-  return 'active';
-};
+// Accounts saved before advisingStatus existed have no value and count as active.
+const getAdvisingStatus = (user) => user.advisingStatus || 'active';
+
+// Req 11: what "Add advisor" does for the selected account
+const ADD_ACTIONS = { pending: 'add', removed: 'reactivate', active: null };
 
 // REQ 11: Name preview lookup
 // Returns only the full name, email and current advising status
@@ -66,6 +66,7 @@ export async function lookupAdvisor(req, res, next) {
         fullName: user.fullName,
         email: user.email,
         advisingStatus,
+        action: ADD_ACTIONS[advisingStatus] ?? null,
       },
       'Advisor candidate found'
     );
@@ -83,8 +84,9 @@ export async function addAdvisor(req, res, next) {
     if (currentStatus === 'active') {
       throw new AppError('This advisor is already active.', 409);
     }
+    const action = ADD_ACTIONS[currentStatus];
 
-    // Switch the advisor's membership in the advising system to active
+    // New advisors join the advising system; removed advisors are re-activated.
     user.advisingStatus = 'active';
     user.removedAt = null;
     user.removedBy = null;
@@ -109,7 +111,7 @@ export async function addAdvisor(req, res, next) {
         },
         sender: 'GUC Advising System',
         subject: 'You have been added to the advising system',
-        body: `Dear ${user.fullName},\n\nYou have been added to the advising system as an active advisor.\n\nAction Date/Time: ${actionTime}\nCoordinator: ${coordinatorName}\n\nYou can now log in, access assigned student profiles, and manage academic advising schedules.\n\nBest regards,\nGUC Advising System`,
+        body: `Dear ${user.fullName},\n\nYou have been ${action === 'reactivate' ? 're-added' : 'added'} to the advising system as an active advisor.\n\nAction Date/Time: ${actionTime}\nCoordinator: ${coordinatorName}\n\nYou can now log in, access assigned student profiles, and manage academic advising schedules.\n\nBest regards,\nGUC Advising System`,
         type: 'advisor_added',
         triggeredBy: {
           user: coordinatorId,
@@ -128,9 +130,10 @@ export async function addAdvisor(req, res, next) {
         email: user.email,
         role: user.role,
         advisingStatus: 'active',
+        action,
         mailWarning,
       },
-      'Advisor added successfully',
+      action === 'reactivate' ? 'Advisor re-activated successfully' : 'Advisor added successfully',
       200
     );
   } catch (error) {
@@ -152,6 +155,9 @@ export async function removeAdvisor(req, res, next) {
     if (currentStatus === 'removed') {
       throw new AppError('This advisor has already been removed.', 400);
     }
+    if (currentStatus === 'pending') {
+      throw new AppError('This advisor has not been added to the advising system.', 400);
+    }
 
     // Soft-remove: set advisingStatus to removed plus removedAt and removedBy.
     // Never delete the advisor from users collection. Never touch schedule activity history.
@@ -164,27 +170,15 @@ export async function removeAdvisor(req, res, next) {
     // Decision: Do not block removal, and do not delete student schedules or requests.
     // Clear their current advisor (set to null) while preserving an advisor-history record
     // on StudentProfile so Requirement 14 can audit past advising relationships.
-    const assignedProfiles = await StudentProfile.find({ advisor: user._id })
-      .select('_id')
-      .lean();
-    const assignedProfileIds = assignedProfiles.map(({ _id }) => _id);
-
-    await StudentProfile.updateMany(
-      { _id: { $in: assignedProfileIds } },
-      {
-        $push: {
-          advisorHistory: {
-            advisor: user._id,
-            unassignedAt: user.removedAt,
-            reason: 'advisor_removed',
-          },
-        },
-        $set: {
-          advisor: null,
-        },
-      }
-    );
-    const updatedProfiles = await StudentProfile.find({ _id: { $in: assignedProfileIds } }).lean();
+    const assignedProfiles = await StudentProfile.find({ advisor: user._id });
+    for (const profile of assignedProfiles) {
+      closeAdvisorHistory(profile, user._id, user.removedAt, 'advisor_removed');
+      profile.advisor = null;
+      await profile.save();
+    }
+    const updatedProfiles = await StudentProfile.find({
+      _id: { $in: assignedProfiles.map(({ _id }) => _id) },
+    }).lean();
     await syncStudentSearchProfiles(updatedProfiles);
 
     // Req 13: send removed email
@@ -243,19 +237,14 @@ export async function listAdvisors(req, res, next) {
       throw new AppError('Database is not connected.', 503);
     }
 
-    // List must only handle role = advisor and exclude Dept Coordinator and removed advisors
-    const filter = {
-      role: ROLES.ADVISOR,
-      email: { $ne: 'coord@guc.edu.eg', $not: /student/i },
-    };
-
+    // Active advisors only, unless the caller also asks for removed / not-yet-added advisors
+    const filter = { role: ROLES.ADVISOR };
     if (req.query.includeRemoved !== 'true') {
-      filter.advisingStatus = { $ne: 'removed' };
-      filter.removedAt = null;
+      filter.advisingStatus = { $nin: ['removed', 'pending'] };
     }
 
     const advisors = await User.find(filter)
-      .select('fullName email role advisingStatus removedAt removedBy')
+      .select('fullName email role accountStatus advisingStatus removedAt removedBy')
       .sort({ fullName: 1 });
 
     return success(res, advisors, 'Advisors retrieved successfully');

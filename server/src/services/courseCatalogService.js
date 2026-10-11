@@ -18,7 +18,8 @@ function isObjectId(value) {
   return mongoose.Types.ObjectId.isValid(value);
 }
 
-async function hydratePrerequisites(courses) {
+// Prerequisites may be stored as course codes or course ids; both resolve to course documents.
+export async function hydratePrerequisites(courses) {
   const references = [...new Set(courses.flatMap((course) => course.prerequisites || []).map(String))];
   if (references.length === 0) return courses.map((course) => ({ ...course, prerequisites: [] }));
 
@@ -182,8 +183,22 @@ export const courseCatalogService = {
     const current = await Course.findById(id);
     if (!current) throw new AppError('Course not found.', 404);
     const values = await normalizeCourseInput(data, id);
+    const previousCodeKey = current.codeKey || toCodeKey(current.code);
     try {
       await Course.updateOne({ _id: id }, { $set: values }, { runValidators: true });
+
+      // Prerequisites are stored by code, so a renamed course must be renamed in its dependents too.
+      if (values.codeKey !== previousCodeKey) {
+        const dependents = await Course.find({ _id: { $ne: id } }, 'prerequisites').lean();
+        for (const dependent of dependents) {
+          const prerequisites = (dependent.prerequisites || []).map((reference) =>
+            !isObjectId(reference) && toCodeKey(reference) === previousCodeKey ? values.code : reference
+          );
+          if (prerequisites.some((reference, index) => reference !== dependent.prerequisites[index])) {
+            await Course.updateOne({ _id: dependent._id }, { $set: { prerequisites } });
+          }
+        }
+      }
       return this.getCourseById(id);
     } catch (error) {
       handleValidationError(error);

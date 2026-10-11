@@ -26,20 +26,25 @@ export default function AssignAdvisor() {
 
   // Table filters & search
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterRole, setFilterRole] = useState('all'); // 'all', 'advising', 'unassigned', 'assigned'
+  const [filterRole, setFilterRole] = useState('all'); // 'all', 'unassigned', 'assigned'
 
   // Fetch both students and advisors
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       setDataError('');
+      // Req 14: advisors are assigned to advising students only, and only active advisors can be chosen.
       const [studentsRes, advisorsRes] = await Promise.all([
-        listStudents(),
+        listStudents({ studentType: 'advising-student' }),
         listAdvisors(),
       ]);
 
-      setStudents(studentsRes?.data || []);
-      setAdvisors(advisorsRes?.data || []);
+      setStudents((studentsRes?.data || []).filter((s) => s.studentType === 'Advising Student'));
+      setAdvisors(
+        (advisorsRes?.data || []).filter(
+          (a) => (a.advisingStatus || 'active') === 'active' && a.accountStatus !== 'inactive',
+        ),
+      );
     } catch (err) {
       setDataError(apiMessage(err, 'Failed to load students or advisors.'));
     } finally {
@@ -54,12 +59,7 @@ export default function AssignAdvisor() {
   // Selected student object
   const selectedStudent = useMemo(() => {
     if (!selectedStudentId) return null;
-    return students.find(
-      (s) =>
-        s._id === selectedStudentId ||
-        s.studentId === selectedStudentId ||
-        s.user?._id === selectedStudentId
-    ) || null;
+    return students.find((s) => s.id === selectedStudentId || s.studentId === selectedStudentId) || null;
   }, [students, selectedStudentId]);
 
   // Selected advisor object
@@ -73,31 +73,28 @@ export default function AssignAdvisor() {
   // Reassignment logic checks
   const isAlreadyAssigned = useMemo(() => {
     if (!selectedStudent || !selectedAdvisor) return false;
-    const currentAdvisorId = selectedStudent.advisor?._id || selectedStudent.advisor;
-    return currentAdvisorId && currentAdvisorId.toString() === selectedAdvisor._id.toString();
+    const currentAdvisorId = selectedStudent.advisorId;
+    return Boolean(currentAdvisorId) && String(currentAdvisorId) === String(selectedAdvisor._id);
   }, [selectedStudent, selectedAdvisor]);
 
   const isReassigning = useMemo(() => {
     if (!selectedStudent || !selectedAdvisor) return false;
-    const currentAdvisorId = selectedStudent.advisor?._id || selectedStudent.advisor;
-    return Boolean(currentAdvisorId) && !isAlreadyAssigned;
+    return Boolean(selectedStudent.advisorId) && !isAlreadyAssigned;
   }, [selectedStudent, selectedAdvisor, isAlreadyAssigned]);
 
   // Filtered student list for directory table
   const filteredStudents = useMemo(() => {
     return students.filter((s) => {
-      const name = (s.user?.fullName || '').toLowerCase();
-      const email = (s.user?.email || '').toLowerCase();
+      const name = (s.fullName || '').toLowerCase();
+      const email = (s.email || '').toLowerCase();
       const id = (s.studentId || '').toLowerCase();
       const query = searchTerm.trim().toLowerCase();
 
       const matchesSearch = !query || name.includes(query) || email.includes(query) || id.includes(query);
       if (!matchesSearch) return false;
 
-      const isAdvisingStudent = s.user?.role === 'advising-student' || s.studentType === 'advising';
-      const hasAdvisor = Boolean(s.advisor);
+      const hasAdvisor = Boolean(s.advisorId);
 
-      if (filterRole === 'advising') return isAdvisingStudent;
       if (filterRole === 'unassigned') return !hasAdvisor;
       if (filterRole === 'assigned') return hasAdvisor;
 
@@ -107,8 +104,7 @@ export default function AssignAdvisor() {
 
   // Handle student quick select from directory
   const handleSelectStudent = (student) => {
-    const sId = student._id || student.studentId;
-    setSelectedStudentId(sId);
+    setSelectedStudentId(student.id);
     setSelectedAdvisorId('');
     setConfirmed(false);
     setSubmitError('');
@@ -126,13 +122,13 @@ export default function AssignAdvisor() {
     setSuccessMessage('');
 
     try {
-      const targetId = selectedStudent._id || selectedStudent.studentId;
+      const targetId = selectedStudent.id;
       const res = await assignAdvisor(targetId, {
         advisorId: selectedAdvisor._id,
         advisorEmail: selectedAdvisor.email,
       });
 
-      const studentName = selectedStudent.user?.fullName || selectedStudent.studentId;
+      const studentName = selectedStudent.fullName || selectedStudent.studentId;
       const advisorName = selectedAdvisor.fullName || selectedAdvisor.email;
 
       setSuccessMessage(
@@ -309,15 +305,12 @@ export default function AssignAdvisor() {
                     color: 'var(--text-body)',
                   }}
                 >
-                  <option value="">-- Choose a student --</option>
+                  <option value="">-- Choose an advising student --</option>
                   {students.map((s) => {
-                    const sid = s._id || s.studentId;
-                    const name = s.user?.fullName || s.studentId;
-                    const currentAdv = s.advisor?.fullName ? `(Advisor: ${s.advisor.fullName})` : '(Unassigned)';
-                    const roleBadge = s.user?.role === 'advising-student' ? '[Advising]' : '';
+                    const currentAdv = s.assignedAdvisor?.fullName ? `(Advisor: ${s.assignedAdvisor.fullName})` : '(Unassigned)';
                     return (
-                      <option key={sid} value={sid}>
-                        {s.studentId} - {name} {roleBadge} {currentAdv}
+                      <option key={s.id} value={s.id}>
+                        {s.studentId} - {s.fullName} {currentAdv}
                       </option>
                     );
                   })}
@@ -337,13 +330,13 @@ export default function AssignAdvisor() {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                       <strong style={{ fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                        {selectedStudent.user?.fullName || 'Student'}
+                        {selectedStudent.fullName || 'Student'}
                       </strong>
                       <span
                         className="badge"
                         style={{
-                          background: selectedStudent.user?.role === 'advising-student' ? '#eff6ff' : '#f1f5f9',
-                          color: selectedStudent.user?.role === 'advising-student' ? '#1d4ed8' : '#475569',
+                          background: '#eff6ff',
+                          color: '#1d4ed8',
                           border: '1px solid #bfdbfe',
                           padding: '0.2rem 0.5rem',
                           borderRadius: 4,
@@ -351,25 +344,26 @@ export default function AssignAdvisor() {
                           fontWeight: 600,
                         }}
                       >
-                        {selectedStudent.user?.role === 'advising-student' ? 'Advising Student' : 'Normal Student'}
+                        Advising Student
                       </span>
                     </div>
 
                     <div style={{ color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
-                      <strong>ID:</strong> {selectedStudent.studentId} • <strong>Email:</strong> {selectedStudent.user?.email || 'N/A'}
+                      <strong>ID:</strong> {selectedStudent.studentId} • <strong>Email:</strong> {selectedStudent.email || 'N/A'}
                     </div>
 
                     {selectedStudent.major && (
                       <div style={{ color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
-                        <strong>Major:</strong> {selectedStudent.major} {selectedStudent.faculty ? `(${selectedStudent.faculty})` : ''}
+                        <strong>Major:</strong> {selectedStudent.major}
+                        {selectedStudent.currentSemester ? ` • Semester ${selectedStudent.currentSemester}` : ''}
                       </div>
                     )}
 
                     <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed var(--border-subtle, #cbd5e1)' }}>
                       <strong>Current Advisor: </strong>
-                      {selectedStudent.advisor ? (
+                      {selectedStudent.assignedAdvisor ? (
                         <span style={{ color: '#047857', fontWeight: 600 }}>
-                          {selectedStudent.advisor.fullName || selectedStudent.advisor.email || 'Assigned'} ({selectedStudent.advisor.email})
+                          {selectedStudent.assignedAdvisor.fullName} ({selectedStudent.assignedAdvisor.email})
                         </span>
                       ) : (
                         <span style={{ color: '#b45309', fontWeight: 600 }}>
@@ -377,25 +371,10 @@ export default function AssignAdvisor() {
                         </span>
                       )}
                     </div>
-
-                    {/* Advisor History List */}
-                    {selectedStudent.advisorHistory && selectedStudent.advisorHistory.length > 0 && (
-                      <div style={{ marginTop: '0.5rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                        <strong>Past Advisors ({selectedStudent.advisorHistory.length}):</strong>
-                        <ul style={{ margin: '0.25rem 0 0 1.25rem', padding: 0 }}>
-                          {selectedStudent.advisorHistory.slice(-3).map((h, idx) => (
-                            <li key={idx}>
-                              {h.advisor?.fullName || h.advisor?.email || 'Past Advisor'} 
-                              {h.unassignedAt ? ` (until ${new Date(h.unassignedAt).toLocaleDateString()})` : ''}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <p style={{ marginTop: '0.5rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                    Pick a student or choose one from the student list below.
+                    Pick an advising student or choose one from the list below.
                   </p>
                 )}
               </div>
@@ -476,7 +455,7 @@ export default function AssignAdvisor() {
                       </div>
                     ) : isReassigning ? (
                       <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 6, color: '#92400e', fontSize: '0.82rem' }}>
-                        🔄 <strong>Reassignment:</strong> This will replace <em>{selectedStudent.advisor?.fullName || 'the current advisor'}</em> with <em>{selectedAdvisor.fullName}</em> and log the transition in student history.
+                        🔄 <strong>Reassignment:</strong> This will replace <em>{selectedStudent.assignedAdvisor?.fullName || 'the current advisor'}</em> with <em>{selectedAdvisor.fullName}</em> and log the transition in student history.
                       </div>
                     ) : (
                       <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 6, color: '#1e40af', fontSize: '0.82rem' }}>
@@ -513,7 +492,7 @@ export default function AssignAdvisor() {
                 <span>
                   I confirm {isReassigning ? 'reassigning' : 'assigning'} advisor{' '}
                   <strong>{selectedAdvisor?.fullName || 'selected advisor'}</strong> to{' '}
-                  <strong>{selectedStudent?.user?.fullName || selectedStudent?.studentId || 'selected student'}</strong>.
+                  <strong>{selectedStudent?.fullName || selectedStudent?.studentId || 'selected student'}</strong>.
                 </span>
               </label>
 
@@ -568,10 +547,10 @@ export default function AssignAdvisor() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
             <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-              Student Directory & Current Advisors
+              Advising Students & Current Advisors
             </h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-              Showing {filteredStudents.length} of {students.length} students. Click &quot;Assign&quot; or &quot;Reassign&quot; to quickly update any student.
+              Showing {filteredStudents.length} of {students.length} advising students. Click &quot;Assign&quot; or &quot;Reassign&quot; to quickly update any student.
             </p>
           </div>
 
@@ -626,7 +605,6 @@ export default function AssignAdvisor() {
           <div style={{ display: 'flex', gap: '0.35rem' }}>
             {[
               { id: 'all', label: 'All' },
-              { id: 'advising', label: 'Advising Students' },
               { id: 'unassigned', label: 'Unassigned' },
               { id: 'assigned', label: 'Assigned' },
             ].map((tab) => (
@@ -658,9 +636,9 @@ export default function AssignAdvisor() {
               <tr style={{ background: 'var(--bg-primary, #f8fafc)', borderBottom: '2px solid var(--border-subtle, #e2e8f0)' }}>
                 <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Student ID</th>
                 <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Full Name</th>
-                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Role</th>
+                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Major</th>
                 <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Current Advisor</th>
-                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>History</th>
+                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Semester</th>
                 <th style={{ padding: '0.75rem 1rem', textAlign: 'right', color: 'var(--text-primary)' }}>Action</th>
               </tr>
             </thead>
@@ -668,17 +646,16 @@ export default function AssignAdvisor() {
               {filteredStudents.length === 0 ? (
                 <tr>
                   <td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                    No students found matching your search and filter criteria.
+                    No advising students found matching your search and filter criteria.
                   </td>
                 </tr>
               ) : (
                 filteredStudents.map((s) => {
-                  const sid = s._id || s.studentId;
-                  const isSelected = selectedStudentId === sid;
-                  const hasAdvisor = Boolean(s.advisor);
+                  const isSelected = selectedStudentId === s.id;
+                  const hasAdvisor = Boolean(s.advisorId);
                   return (
                     <tr
-                      key={sid}
+                      key={s.id}
                       style={{
                         borderBottom: '1px solid var(--border-subtle, #e2e8f0)',
                         background: isSelected ? 'rgba(33, 150, 243, 0.08)' : 'transparent',
@@ -689,27 +666,16 @@ export default function AssignAdvisor() {
                         {s.studentId}
                       </td>
                       <td style={{ padding: '0.75rem 1rem' }}>
-                        <div>{s.user?.fullName || 'N/A'}</div>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{s.user?.email || ''}</div>
+                        <div>{s.fullName || 'N/A'}</div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{s.email || ''}</div>
                       </td>
                       <td style={{ padding: '0.75rem 1rem' }}>
-                        <span
-                          style={{
-                            padding: '0.2rem 0.5rem',
-                            borderRadius: 4,
-                            fontSize: '0.75rem',
-                            fontWeight: 600,
-                            background: s.user?.role === 'advising-student' ? '#eff6ff' : '#f1f5f9',
-                            color: s.user?.role === 'advising-student' ? '#1d4ed8' : '#475569',
-                          }}
-                        >
-                          {s.user?.role === 'advising-student' ? 'Advising Student' : 'Normal Student'}
-                        </span>
+                        {s.major || '—'}
                       </td>
                       <td style={{ padding: '0.75rem 1rem' }}>
                         {hasAdvisor ? (
                           <span style={{ color: '#047857', fontWeight: 600 }}>
-                            {s.advisor.fullName || s.advisor.email || 'Assigned'}
+                            {s.assignedAdvisor?.fullName || s.advisor || 'Assigned'}
                           </span>
                         ) : (
                           <span style={{ color: '#b45309', fontWeight: 500 }}>
@@ -718,7 +684,7 @@ export default function AssignAdvisor() {
                         )}
                       </td>
                       <td style={{ padding: '0.75rem 1rem', color: 'var(--text-muted)' }}>
-                        {s.advisorHistory?.length ? `${s.advisorHistory.length} previous` : '—'}
+                        {s.currentSemester ?? '—'}
                       </td>
                       <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
                         <button

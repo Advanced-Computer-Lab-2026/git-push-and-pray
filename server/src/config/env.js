@@ -18,6 +18,16 @@ const testDatabaseName = `guc_test_${path
   .replace(/\.test\.[cm]?js$/, '')
   .replace(/[^a-zA-Z0-9_]/g, '_') || 'run'}`;
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+if (!process.env.JWT_SECRET) {
+  if (nodeEnv === 'production') {
+    throw new Error('JWT_SECRET must be set in production.');
+  }
+  if (!isTestRun) {
+    console.warn('[env] JWT_SECRET is not set; using an insecure development secret. Set it in server/.env.');
+  }
+}
+
 export const env = Object.freeze({
   port: Number(process.env.PORT || 5000),
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/guc_schedule_management',
@@ -28,7 +38,7 @@ export const env = Object.freeze({
     .map((server) => server.trim())
     .filter(Boolean),
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
-  nodeEnv: process.env.NODE_ENV || 'development',
-  jwtSecret: process.env.JWT_SECRET || 'git-push-and-pray-secret-key-2026',
+  nodeEnv,
+  jwtSecret: process.env.JWT_SECRET || 'insecure-development-secret-change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
 });

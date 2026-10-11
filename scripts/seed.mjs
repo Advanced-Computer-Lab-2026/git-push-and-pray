@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ROLES } from '../server/src/constants/roles.js';
 import { connectDatabase } from '../server/src/config/database.js';
@@ -17,6 +18,7 @@ import SchedulingPreference from '../server/src/models/view_advisor_schedule_mod
 import Wallet from '../server/src/models/Wallet.js';
 import WalletTransaction from '../server/src/models/WalletTransaction.js';
 import { toCodeKey } from '../server/src/services/courseImportService.js';
+import { rebuildWorkflowFromStoredStatus } from '../server/src/services/workflowStatusService.js';
 
 const DEMO_PASSWORD = process.env.SEED_DEFAULT_PASSWORD || 'Password123!';
 const SEED_NAMESPACE = 'demo.seed';
@@ -180,20 +182,17 @@ async function seedProfiles(accounts) {
       currentSemester: ((number - 1) % 10) + 1,
       gpa: Number((2.0 + (number % 18) / 10).toFixed(2)),
       academicStanding: ['Good Standing', 'Academic Warning', 'Probation'][number % 3],
-      advisor: accounts.get(advisorKey)._id,
+      // Req 14: only advising students have an advisor
+      advisor: advising ? accounts.get(advisorKey)._id : null,
       scheduleStatus: SCHEDULE_STATES[(number - 1) % SCHEDULE_STATES.length],
       workflowStatus,
       blockingStep: number % 4 === 0 ? null : `Review step ${((number - 1) % 5) + 1}`,
       workflowUpdatedAt: daysAgo(number * 3),
       advisingReason: advising ? ADVISING_REASONS[(number - 1) % ADVISING_REASONS.length] : null,
       pendingRequestTypes: advising && number % 3 !== 0 ? [REQUEST_TYPES[pending]] : [],
-      advisorHistory: [
-        {
-          advisor: accounts.get(advisorKey)._id,
-          assignedAt: daysAgo(60 + number),
-          removedAt: null,
-        },
-      ],
+      advisorHistory: advising
+        ? [{ advisor: accounts.get(advisorKey)._id, assignedAt: daysAgo(60 + number), removedAt: null }]
+        : [],
     };
 
     const result = await StudentProfile.updateOne(
@@ -208,17 +207,45 @@ async function seedProfiles(accounts) {
   return { profiles, inserted };
 }
 
+// Courses that exist in the MET/DMET curriculum sheet always use the sheet's data.
+const CURRICULUM_BY_CODE = new Map(
+  JSON.parse(readFileSync(new URL('../server/src/utils/curriculumData.json', import.meta.url), 'utf8'))
+    .map((course) => [toCodeKey(course.code), course]),
+);
+
+function courseValues(course) {
+  const sheet = CURRICULUM_BY_CODE.get(toCodeKey(course.code));
+  if (!sheet) return { ...course, offeringSeasons: [course.offeringSeason] };
+  return {
+    code: sheet.code,
+    name: sheet.name,
+    creditHours: sheet.creditHours,
+    lectureHours: sheet.lectureHours,
+    tutorialHours: sheet.tutorialHours,
+    labHours: sheet.labHours,
+    courseType: sheet.courseType,
+    faculty: sheet.faculty,
+    major: sheet.major,
+    recommendedSemester: sheet.recommendedSemester,
+    offeringSeasons: sheet.offeringSeasons,
+    offeringSeason: sheet.offeringSeasons[0],
+    prerequisites: sheet.rawPrereqs,
+    ...(sheet.additionalCohorts ? { additionalCohorts: sheet.additionalCohorts } : {}),
+  };
+}
+
 async function seedCourses() {
   const courses = new Map();
   const inserted = { Course: 0 };
   for (const course of COURSE_DATA) {
     const codeKey = toCodeKey(course.code);
-    const result = await upsert(Course, { codeKey }, {
-      ...course,
-      codeKey,
-      offeringSeasons: [course.offeringSeason],
-    });
-    inserted.Course += result;
+    // Insert-only: an existing catalogue course is never overwritten by demo data.
+    const result = await Course.updateOne(
+      { codeKey },
+      { $setOnInsert: { ...courseValues(course), codeKey } },
+      { upsert: true, runValidators: true },
+    );
+    inserted.Course += result.upsertedCount;
     courses.set(course.code, await Course.findOne({ codeKey }));
   }
   return { courses, inserted };
@@ -595,6 +622,9 @@ export async function seedDatabase({ dryRun = process.argv.includes('--dry-run')
     Object.assign(inserted, userSeed.inserted);
     const profileSeed = await seedProfiles(userSeed.accounts);
     Object.assign(inserted, profileSeed.inserted);
+    // Req 6: statuses are calculated from workflow actions, so the seeded demo statuses are
+    // rebuilt as actions (replacing these students' earlier actions) and recalculated.
+    await rebuildWorkflowFromStoredStatus([...profileSeed.profiles.values()].map((profile) => profile._id));
     const courseSeed = await seedCourses();
     Object.assign(inserted, courseSeed.inserted);
     const termSeed = await seedTerms();
