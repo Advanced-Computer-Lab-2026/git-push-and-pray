@@ -304,7 +304,8 @@ export default function AdvisorStudents() {
                   <tr key={student.studentId} style={{ borderBottom: '1px solid #eee' }}>
                     <td style={{ padding: '10px' }}>{student.studentId}</td>
                     <td style={{ padding: '10px' }}>
-                      <Link to={`/advisor/students/${student.studentId}`} style={{ color: '#0066cc', textDecoration: 'none', fontWeight: 'bold' }}>
+                      {/* Req 53: the list's search/filters ride along so "Back to students" restores them */}
+                      <Link to={`/advisor/students/${encodeURIComponent(student.studentId)}${searchParams.toString() ? `?${searchParams}` : ''}`} style={{ color: '#0066cc', textDecoration: 'none', fontWeight: 'bold' }}>
                         {student.fullName}
                       </Link>
                     </td>

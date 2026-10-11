@@ -8,7 +8,11 @@
     "start": "node src/server.js",
     "lint": "eslint src tests",
     "test": "node --test",
-    "seed:dev": "node src/utils/seedDevData.js"
+    "seed:dev": "node src/utils/seedDevData.js",
+    "seed:records": "node scripts/seedAcademicRecords.mjs",
+    "seed:notifications": "node scripts/seedDummyNotifications.mjs",
+    "cleanup:normal-advisors": "node scripts/cleanupNormalStudentAdvisors.mjs",
+    "seed:schedules": "node scripts/seedStudentSchedules.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -2,10 +2,11 @@
 // Req 54: an Advising Student sees their own academic history; Advisors and Coordinators open
 // a student's history from that student's details (/academic-history/:studentId).
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { getAcademicHistory } from '../services/academicRecordsService';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
+import RecordsBackLink, { useBackHere } from '../components/students/RecordsBackLink';
 import './catalogue/ScheduleTemplates.css';
 
 export default function AcademicHistoryPage() {
@@ -13,16 +14,15 @@ export default function AcademicHistoryPage() {
   const { user } = useAuth();
   const isAdvisingStudent = user?.role === ROLES.ADVISING_STUDENT;
   const studentId = isAdvisingStudent ? user.id || user._id : routeStudentId;
+  const backHere = useBackHere('Back to academic history');
+  const listPath = user?.role === ROLES.COORDINATOR ? '/students' : '/advisor/students';
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!studentId) {
-      setError('Open a student from the advising student list to view their academic history.');
-      return;
-    }
+    if (!studentId) return undefined;
     let active = true;
     setLoading(true);
     setError('');
@@ -39,9 +39,20 @@ export default function AcademicHistoryPage() {
     };
   }, [studentId]);
 
+  // An advising student only has their own history (Req 54): /academic-history/<other id> goes
+  // to /academic-history instead of showing their own data under someone else's URL.
+  if (isAdvisingStudent && routeStudentId) return <Navigate to="/academic-history" replace />;
+
   return (
     <section className="page template-page">
+      <RecordsBackLink />
       <h1>{isAdvisingStudent ? 'My academic history' : 'Academic history'}</h1>
+
+      {!studentId && (
+        <p className="hint">
+          Open a student from the <Link to={listPath}>student list</Link> to view their academic history.
+        </p>
+      )}
 
       {loading && <p className="hint">Loading academic history…</p>}
       {error && <p className="alert error">{error}</p>}
@@ -59,6 +70,7 @@ export default function AcademicHistoryPage() {
           <div className="actions">
             <Link
               to={isAdvisingStudent ? '/transcript' : `/transcript/${studentId}`}
+              state={{ back: backHere }}
               className="btn-secondary"
             >
               View transcript by academic year
