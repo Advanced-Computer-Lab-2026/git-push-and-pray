@@ -147,6 +147,33 @@ const studentSearchProfileSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+const normalWorkflowStatuses = new Set([
+  'Schedule Assigned',
+  'Swap Request Open',
+  'Swap Completed',
+  'Swap Withdrawn',
+  'Swap Expired',
+]);
+const advisingWorkflowStatuses = new Set([
+  'Not Started',
+  'Draft',
+  'Ready for Student Review',
+  'Change Request Pending',
+  'Pending Approval',
+  'Awaiting Payment Choice',
+  'Deferred to Next Installment',
+  'Ready to Process',
+  'Processed',
+  'Reopened',
+]);
+
+studentProfileSchema.path('workflowStatus').validate(function validateWorkflowStatus(value) {
+  if (!value) return true;
+  const studentType = String(this.studentType || '').trim().toLowerCase();
+  const isAdvisingStudent = studentType.includes('advising');
+  return (isAdvisingStudent ? advisingWorkflowStatuses : normalWorkflowStatuses).has(value);
+}, 'Workflow status is not valid for this student type.');
+
 const StudentProfile =
   mongoose.models.StudentProfile || mongoose.model('StudentProfile', studentProfileSchema);
 

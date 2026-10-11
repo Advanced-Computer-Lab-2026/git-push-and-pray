@@ -35,7 +35,7 @@ const filterLabel = (student, key, value) => {
   return value;
 };
 
-export default function StudentDirectory() {
+export default function StudentDirectory({ canManageAccounts = false }) {
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({});
@@ -93,6 +93,11 @@ export default function StudentDirectory() {
     setFilters((current) => ({ ...current, [key]: value }));
   };
 
+  const resetFilters = () => {
+    setSearch('');
+    setFilters({});
+  };
+
   const updateAccountStatus = async (student, accountStatus) => {
     const updated = await setStudentAccountStatus(student.id, accountStatus);
     setStudents((current) => current.map((entry) =>
@@ -141,6 +146,9 @@ export default function StudentDirectory() {
             </select>
           </label>
         ))}
+        <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>
+          Reset
+        </button>
       </div>
 
       {error && <p className="student-directory-message" role="alert">{error}</p>}
@@ -217,6 +225,7 @@ export default function StudentDirectory() {
         student={selectedStudent}
         onClose={() => setSelectedStudent(null)}
         onAccountStatusChange={updateAccountStatus}
+        canManageAccounts={canManageAccounts}
       />
     </section>
   );
