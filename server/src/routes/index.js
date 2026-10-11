@@ -19,6 +19,7 @@ import courseDetailsRoutes from './courseDetailsRoutes.js';
 import swapGroupsRoutes from './swapGroupsRoutes.js';
 import processedScheduleRoutes from './processedScheduleRoutes.js';
 import scheduleTemplateRoutes from './scheduleTemplateRoutes.js';
+import weeklyScheduleRoutes from './weeklyScheduleRoutes.js';
 
 const router = Router();
 
@@ -44,6 +45,7 @@ router.use('/schedules', courseDetailsRoutes);
 router.use('/schedules', swapGroupsRoutes);
 router.use('/schedules', processedScheduleRoutes);
 router.use('/schedule-templates', scheduleTemplateRoutes);
+router.use('/weekly-schedules', weeklyScheduleRoutes);
 
 const placeholders = [
   'swaps',
