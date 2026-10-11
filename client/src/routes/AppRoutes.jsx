@@ -22,7 +22,7 @@ import RemoveAdvisor from '../pages/RemoveAdvisor';
 import AssignAdvisor from '../pages/AssignAdvisor';
 import ViewAdvisorFailedUnattendedCourses from '../pages/view_advisor_failed_unattended_courses';
 import ViewAdvisorWalletBalTrans from '../pages/view_advisor_wallet_bal_trans';
-import AdvisingPreferencesPage from '../pages/view_advisor_schedule_page';
+import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
 import AcademicHistoryPage from '../pages/AcademicHistory';
 import TranscriptPage from '../pages/TranscriptPage';
 import CourseDetails from '../pages/CourseDetails';
@@ -74,6 +74,7 @@ export default function AppRoutes() {
 
           <Route path="/catalogue/*" element={<CataloguePage />} />
           <Route path="/students/*" element={<StudentsPage />} />
+          <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
           <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
           <Route path="/schedules/*" element={<SchedulesTab />} />
           <Route path="/requests/*" element={<Requests />} />

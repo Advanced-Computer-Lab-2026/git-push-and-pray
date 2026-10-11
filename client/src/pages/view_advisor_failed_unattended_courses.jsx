@@ -5,9 +5,6 @@ import '../styles/view_advisor_failed_unattended_courses_styles.css';
 const apiMessage = (error) =>
   error.response?.data?.message || 'Could not load mandatory-course candidates. Please try again.';
 
-const formatPercent = (value) =>
-  value === null || value === undefined ? 'Not available' : `${Number(value).toFixed(2)}%`;
-
 function CandidateCard({ course }) {
   return (
     <article className="candidate-card">
@@ -21,41 +18,25 @@ function CandidateCard({ course }) {
         </span>
       </div>
 
-      <div className="candidate-reasons" aria-label="Mandatory reasons">
-        {course.mandatoryReasons.map((reason) => (
-          <span className={`candidate-reason candidate-reason-${reason}`} key={reason}>
-            {reason === 'failed' ? 'Failed' : 'Unattended'}
-          </span>
-        ))}
-      </div>
-
       <div className="candidate-attempts">
         {course.records.map((record, index) => (
           <section
             className="candidate-attempt"
             key={`${record.term._id || record.term.academicYear}-${record.attemptType}-${index}`}
+            aria-label={`${record.term.season} ${record.term.academicYear} course status`}
           >
-            <div className="candidate-attempt-heading">
-              <h3>
-                {record.term.season} {record.term.academicYear}
-              </h3>
-              <span>{record.attemptType.replaceAll('-', ' ')}</span>
-            </div>
-
-            <div className="candidate-metrics">
-              <div className="candidate-metric">
-                <span>Attendance</span>
-                <strong>{formatPercent(record.attendancePercentage)}</strong>
-                {record.totalSessions > 0 && (
-                  <small>
-                    {record.attendedSessions} of {record.totalSessions} sessions
-                  </small>
-                )}
-              </div>
-              <div className="candidate-metric">
-                <span>Grade</span>
-                <strong>{formatPercent(record.gradePercentage)}</strong>
-              </div>
+            <span className="candidate-attempt-term">
+              {record.term.season} {record.term.academicYear}
+            </span>
+            <span className="candidate-attempt-type">
+              {record.attemptType.replaceAll('-', ' ')}
+            </span>
+            <div className="candidate-reasons" aria-label="Course status">
+              {record.mandatoryReasons.map((reason) => (
+                <span className={`candidate-reason candidate-reason-${reason}`} key={reason}>
+                  {reason === 'failed' ? 'Failed' : 'Unattended'}
+                </span>
+              ))}
             </div>
           </section>
         ))}
@@ -112,7 +93,7 @@ export default function MandatoryCourseCandidates() {
             type="text"
             value={studentId}
             onChange={(event) => setStudentId(event.target.value)}
-            placeholder="e.g. 64-12345"
+            placeholder="Enter GUC student ID, e.g. 64-12345"
             autoComplete="off"
             aria-describedby="candidate-student-id-help"
           />
@@ -121,7 +102,7 @@ export default function MandatoryCourseCandidates() {
           </button>
         </div>
         <small id="candidate-student-id-help">
-          Enter the student ID or a student profile ID.
+          Enter the GUC student ID shown in the student record.
         </small>
       </form>
 

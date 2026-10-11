@@ -5,7 +5,7 @@ import {
   submitStudentSchedulingPreferences,
 } from '../services/studentSchedulingPreferenceService';
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'];
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const emptyDraft = () => ({
