@@ -7,7 +7,7 @@ import {
   listAdvisors,
 } from '../controllers/advisorController.js';
 import { createPlaceholderController } from '../controllers/placeholderController.js';
-import { requireAuth } from '../middleware/authMiddleware.js';
+import { authenticate as requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
 
 const router = Router();

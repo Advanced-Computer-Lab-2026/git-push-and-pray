@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { courseService } from '../services/courseService';
 import { termService } from '../services/termService';
 import CourseFilters from '../components/courses/CourseFilters';
@@ -7,9 +8,12 @@ import CourseModal from '../components/courses/CourseModal';
 import CourseDetailModal from '../components/courses/CourseDetailModal';
 import TermList from '../components/terms/TermList';
 import TermModal from '../components/terms/TermModal';
+import OfferingBrowser from '../components/offerings/OfferingBrowser';
 
 export default function CataloguePage() {
-  const [activeTab, setActiveTab] = useState('courses'); // 'courses' | 'terms'
+  const { user } = useAuth();
+  const canManageCourses = ['administrator', 'coordinator'].includes(user?.role);
+  const [activeTab, setActiveTab] = useState('courses'); // 'courses' | 'terms' | 'offerings'
 
   // Courses state
   const [courses, setCourses] = useState([]);
@@ -164,7 +168,8 @@ export default function CataloguePage() {
         <div className="page-title-group">
           <h1>Curriculum & Terms Management</h1>
           <p className="page-subtitle">
-            Administer course catalogue (Req 18-21) and academic term dates & advising deadlines (Req 16-17).
+            Administer course catalogue (Req 18-21) and academic term dates & advising deadlines
+            (Req 16-17).
           </p>
         </div>
       </div>
@@ -185,6 +190,13 @@ export default function CataloguePage() {
         >
           🗓 Academic Terms & Deadlines ({terms.length})
         </button>
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
+          onClick={() => setActiveTab('offerings')}
+        >
+          📋 Course Offerings (Req 23)
+        </button>
       </div>
 
       {/* Tab 1: Course Catalogue */}
@@ -197,7 +209,15 @@ export default function CataloguePage() {
           />
 
           {coursesError && (
-            <div style={{ padding: '1rem', background: '#ffebee', color: '#c62828', borderRadius: '10px', marginBottom: '1.5rem' }}>
+            <div
+              style={{
+                padding: '1rem',
+                background: '#ffebee',
+                color: '#c62828',
+                borderRadius: '10px',
+                marginBottom: '1.5rem',
+              }}
+            >
               {coursesError}
             </div>
           )}
@@ -211,9 +231,9 @@ export default function CataloguePage() {
               courses={courses}
               totalCount={allCourses.length || courses.length}
               onViewDetails={handleViewCourseDetails}
-              onEdit={handleOpenEditCourse}
-              onDelete={handleDeleteCourse}
-              onAddNew={handleOpenAddCourse}
+              onEdit={canManageCourses ? handleOpenEditCourse : undefined}
+              onDelete={canManageCourses ? handleDeleteCourse : undefined}
+              onAddNew={canManageCourses ? handleOpenAddCourse : undefined}
             />
           )}
         </div>
@@ -223,7 +243,15 @@ export default function CataloguePage() {
       {activeTab === 'terms' && (
         <div>
           {termsError && (
-            <div style={{ padding: '1rem', background: '#ffebee', color: '#c62828', borderRadius: '10px', marginBottom: '1.5rem' }}>
+            <div
+              style={{
+                padding: '1rem',
+                background: '#ffebee',
+                color: '#c62828',
+                borderRadius: '10px',
+                marginBottom: '1.5rem',
+              }}
+            >
               {termsError}
             </div>
           )}
@@ -243,6 +271,10 @@ export default function CataloguePage() {
         </div>
       )}
 
+      {activeTab === 'offerings' && (
+        <OfferingManagement terms={terms} termsLoading={termsLoading} />
+      )}
+
       {/* Modals */}
       <CourseModal
         isOpen={isCourseModalOpen}
@@ -256,7 +288,7 @@ export default function CataloguePage() {
         isOpen={Boolean(selectedCourseForDetail)}
         onClose={() => setSelectedCourseForDetail(null)}
         course={selectedCourseForDetail}
-        onEdit={handleOpenEditCourse}
+        onEdit={canManageCourses ? handleOpenEditCourse : undefined}
       />
 
       <TermModal
