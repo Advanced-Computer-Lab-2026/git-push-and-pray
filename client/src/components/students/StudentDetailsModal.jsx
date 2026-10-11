@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import Modal from '../common/Modal';
 
 const formatDate = (value) => {
@@ -21,7 +22,12 @@ const detailFields = [
   ['Blocking step', 'blockingStep'],
 ];
 
-export default function StudentDetailsModal({ student, onClose, onAccountStatusChange, canManageAccounts }) {
+export default function StudentDetailsModal({
+  student,
+  onClose,
+  onAccountStatusChange,
+  canViewRecords = false,
+}) {
   const [updating, setUpdating] = useState(false);
   const [confirmingDeactivation, setConfirmingDeactivation] = useState(false);
   const [error, setError] = useState('');
@@ -79,7 +85,14 @@ export default function StudentDetailsModal({ student, onClose, onAccountStatusC
           </div>
         </dl>
       )}
-      {student && canManageAccounts && (
+      {/* Reqs 54-56: Coordinators may open any advising student's academic records */}
+      {student && canViewRecords && student.studentType === 'Advising Student' && student.userId && (
+        <nav className="student-record-links" aria-label="Student records">
+          <Link to={`/academic-history/${student.userId}`} className="btn-secondary">Academic history</Link>
+          <Link to={`/transcript/${student.userId}`} className="btn-secondary">Transcript</Link>
+        </nav>
+      )}
+      {student && onAccountStatusChange && (
         <div className="student-account-actions">
           {error && <p role="alert">{error}</p>}
           {confirmingDeactivation ? (

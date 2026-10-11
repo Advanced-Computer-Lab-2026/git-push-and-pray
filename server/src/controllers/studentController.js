@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { ROLES } from '../constants/roles.js';
 import StudentProfile, {
   StudentSearchProfile,
+  closeAdvisorHistory,
   syncStudentSearchProfiles,
 } from '../models/StudentProfile.js';
 import Schedule from '../models/Schedule.js';
@@ -10,6 +11,7 @@ import User from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
 import { escapeRegex, GUC_EMAIL } from '../utils/validation.js';
+import { refreshWorkflowStatus } from '../services/workflowStatusService.js';
 
 const STUDENT_ROLES = [ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT];
 const STUDENT_TYPE_LABELS = {
@@ -24,20 +26,6 @@ const STUDENT_TYPE_ROLES = Object.fromEntries(
 );
 const ACCOUNT_STATUSES = ['active', 'inactive'];
 const UNASSIGNED = '__unassigned__';
-const NORMAL_WORKFLOW_DEFAULT = 'Schedule Assigned';
-const ADVISING_WORKFLOW_DEFAULT = 'Not Started';
-const ADVISING_WORKFLOW_STATUSES = new Set([
-  'Not Started',
-  'Draft',
-  'Ready for Student Review',
-  'Change Request Pending',
-  'Pending Approval',
-  'Awaiting Payment Choice',
-  'Deferred to Next Installment',
-  'Ready to Process',
-  'Processed',
-  'Reopened',
-]);
 
 const normalizeEmail = (value) => String(value || '').trim().toLowerCase();
 
@@ -59,24 +47,7 @@ const latestDate = (...values) => values
   .filter(Boolean)
   .map((value) => new Date(value))
   .filter((value) => !Number.isNaN(value.getTime()))
-  .sort((first, second) => second.getTime() - first.getTime())[0] || null;
-
-function deriveWorkflowStatus(profile, role, schedules) {
-  const isAdvisingStudent = role === ROLES.ADVISING_STUDENT;
-  if (isAdvisingStudent) {
-    return ADVISING_WORKFLOW_STATUSES.has(profile.workflowStatus)
-      ? profile.workflowStatus
-      : ADVISING_WORKFLOW_STATUSES.has(profile.scheduleStatus)
-        ? profile.scheduleStatus
-        : ADVISING_WORKFLOW_DEFAULT;
-  }
-
-  const scheduleStatuses = schedules.map((schedule) => schedule.status);
-  for (const status of ['Swap Request Open', 'Swap Completed', 'Swap Withdrawn', 'Swap Expired']) {
-    if (scheduleStatuses.includes(status)) return status;
-  }
-  return NORMAL_WORKFLOW_DEFAULT;
-}
+  .reduce((latest, value) => !latest || value > latest ? value : latest, null);
 
 /**
  * REQ 14: Assign or reassign an advisor to an advising student.
@@ -128,20 +99,18 @@ export async function assignAdvisorToStudent(req, res, next) {
     }
 
     // Ensure the user actually has the "Advisor" role
-    if (
-      advisorUser.role !== ROLES.ADVISOR ||
-      advisorUser.email === 'coord@guc.edu.eg' ||
-      advisorUser.email.includes('student')
-    ) {
+    if (advisorUser.role !== ROLES.ADVISOR) {
       throw new AppError('The selected user is not an advisor.', 400);
     }
 
-    // Check advisor status
-    if (
-      advisorUser.advisingStatus === 'removed' ||
-      (advisorUser.removedAt && advisorUser.advisingStatus !== 'active')
-    ) {
-      throw new AppError('This advisor has been removed from advising.', 400);
+    // Only advisors that are active members of the advising system can be assigned (Reqs 11, 12)
+    if (advisorUser.advisingStatus && advisorUser.advisingStatus !== 'active') {
+      throw new AppError(
+        advisorUser.advisingStatus === 'removed'
+          ? 'This advisor has been removed from advising.'
+          : 'This advisor has not been added to the advising system yet.',
+        400,
+      );
     }
 
     if (advisorUser.accountStatus === 'inactive') {
@@ -183,31 +152,14 @@ export async function assignAdvisorToStudent(req, res, next) {
       studentUser = await User.findById(profile.user);
     }
 
-    // If Student User found, ensure not staff
-    if (studentUser) {
-      if (
-        studentUser.role === ROLES.COORDINATOR ||
-        studentUser.role === ROLES.ADVISOR
-      ) {
-        throw new AppError('Cannot assign an advisor to staff accounts.', 400);
-      }
+    // Req 14: advisors are assigned to advising students only. Normal students and
+    // non-student accounts are rejected even when the caller bypasses the UI.
+    if (studentUser && studentUser.role !== ROLES.ADVISING_STUDENT) {
+      throw new AppError('Advisors can only be assigned to advising students.', 400);
     }
 
-    // If Student User exists without a StudentProfile yet, provision one
-    if (!profile && studentUser) {
-      profile = await StudentProfile.create({
-        user: studentUser._id,
-        studentId: studentUser.email ? studentUser.email.split('@')[0] : studentUser._id.toString(),
-        studentType: studentUser.role === ROLES.ADVISING_STUDENT ? 'advising' : 'normal',
-        advisor: null,
-        advisorHistory: [],
-        major: 'Computer Science',
-        currentSemester: 1,
-      });
-    }
-
-    if (!profile) {
-      throw new AppError('Student profile not found.', 404);
+    if (!profile || !studentUser) {
+      throw new AppError('Advising student not found.', 404);
     }
 
     // 3. Handle Assignment / Reassignment
@@ -216,18 +168,11 @@ export async function assignAdvisorToStudent(req, res, next) {
       previousAdvisorId && previousAdvisorId.toString() === advisorUser._id.toString();
 
     if (!isAlreadyAssigned) {
-      if (previousAdvisorId) {
-        if (!Array.isArray(profile.advisorHistory)) {
-          profile.advisorHistory = [];
-        }
-        profile.advisorHistory.push({
-          advisor: previousAdvisorId,
-          assignedAt: profile.updatedAt || new Date(),
-          unassignedAt: new Date(),
-          reason: 'reassigned',
-        });
-      }
-
+      // Reassignment only changes the advisor; schedules, requests and plans stay untouched.
+      // The history keeps one entry per assignment period.
+      const now = new Date();
+      if (previousAdvisorId) closeAdvisorHistory(profile, previousAdvisorId, now, 'reassigned');
+      profile.advisorHistory.push({ advisor: advisorUser._id, assignedAt: now, removedAt: null });
       profile.advisor = advisorUser._id;
       await profile.save();
 
@@ -302,20 +247,15 @@ export async function listStudents(req, res, next) {
       role: { $in: studentType ? [STUDENT_TYPE_ROLES[studentType.toLowerCase()]] : STUDENT_ROLES },
     };
     if (accountStatus) userQuery.accountStatus = accountStatus;
-    if (search) {
-      const searchRegex = new RegExp(escapeRegex(search), 'i');
-      userQuery.$or = [{ fullName: searchRegex }, { email: searchRegex }];
-    }
 
+    // Users allowed by the type/account filters; the text search is applied separately
+    // so a student-ID match is not lost when the text also matches someone's name or email.
     const matchedUsers = await User.find(userQuery).select('_id').lean();
-    if (matchedUsers.length === 0 && !search) {
+    if (matchedUsers.length === 0) {
       return success(res, [], 'Student directory retrieved');
     }
 
-    const profileQuery = {};
-    if (matchedUsers.length > 0) {
-      profileQuery.user = { $in: matchedUsers.map(({ _id }) => _id) };
-    }
+    const profileQuery = { user: { $in: matchedUsers.map(({ _id }) => _id) } };
 
     if (major) profileQuery.major = exactMatch(major);
     if (semester) profileQuery.currentSemester = Number(semester);
@@ -339,12 +279,24 @@ export async function listStudents(req, res, next) {
 
     if (search) {
       const searchRegex = new RegExp(escapeRegex(search), 'i');
+      const textMatches = await User.find({
+        ...userQuery,
+        $or: [{ fullName: searchRegex }, { email: searchRegex }],
+      }).select('_id').lean();
       const searchConditions = [{ studentId: searchRegex }];
-      if (matchedUsers.length > 0) {
-        searchConditions.push({ user: { $in: matchedUsers.map(({ _id }) => _id) } });
+      if (textMatches.length > 0) {
+        searchConditions.push({ user: { $in: textMatches.map(({ _id }) => _id) } });
       }
       profileQuery.$and = [...(profileQuery.$and || []), { $or: searchConditions }];
     }
+
+    const candidateProfileIds = await StudentProfile.distinct('_id', {
+      user: { $in: matchedUsers.map(({ _id }) => _id) },
+    });
+    if (candidateProfileIds.length > 0) {
+      await refreshWorkflowStatus(candidateProfileIds);
+    }
+    if (workflowStatus) profileQuery.workflowStatus = exactMatch(workflowStatus);
 
     const profiles = await StudentSearchProfile.find(profileQuery)
       .populate({ path: 'user', select: 'fullName email role accountStatus' })
@@ -379,6 +331,7 @@ export async function listStudents(req, res, next) {
         const schedules = schedulesByProfile.get(String(profile._id)) || [];
         return {
           id: String(profile._id),
+          userId: profile.user?._id ? String(profile.user._id) : null,
           fullName: profile.user?.fullName || '',
           email: profile.user?.email || '',
           studentId: profile.studentId,
@@ -398,7 +351,7 @@ export async function listStudents(req, res, next) {
             : null,
           academicStanding: profile.academicStanding || null,
           accountStatus: profile.user?.accountStatus || null,
-          workflowStatus: deriveWorkflowStatus(profile, profile.user?.role, schedules),
+          workflowStatus: profile.workflowStatus || null,
           blockingStep: profile.blockingStep || null,
           lastUpdatedAt: latestDate(
             profile.updatedAt,
@@ -406,8 +359,7 @@ export async function listStudents(req, res, next) {
             ...schedules.map(({ updatedAt }) => updatedAt),
           ),
         };
-      })
-      .filter((student) => !workflowStatus || student.workflowStatus?.toLowerCase() === workflowStatus.toLowerCase());
+      });
 
     return success(res, students, 'Student directory retrieved');
   } catch (error) {
@@ -466,32 +418,13 @@ export async function getStudentById(req, res, next) {
 
     let profile = null;
 
-    if (id === 'profile' || id === 'me') {
-      if (req.user?._id) {
-        profile = await StudentProfile.findOne({ user: req.user._id });
-      }
-      if (!profile && req.user?.email) {
-        const studentUser = await User.findOne({ email: req.user.email });
-        if (studentUser) {
-          profile = await StudentProfile.findOne({ user: studentUser._id });
-        }
-      }
-      if (!profile) {
-        const advisingUser = await User.findOne({ role: ROLES.ADVISING_STUDENT });
-        if (advisingUser) {
-          profile = await StudentProfile.findOne({ user: advisingUser._id });
-        }
-        if (!profile) {
-          profile = await StudentProfile.findOne({});
-        }
-      }
-    } else if (mongoose.isValidObjectId(id)) {
+    if (mongoose.isValidObjectId(id)) {
       profile = await StudentProfile.findOne({
         $or: [{ _id: id }, { user: id }],
       });
     }
 
-    if (!profile && id !== 'profile' && id !== 'me') {
+    if (!profile) {
       profile = await StudentProfile.findOne({ studentId: id });
     }
 
@@ -499,47 +432,109 @@ export async function getStudentById(req, res, next) {
       throw new AppError('Student profile not found.', 404);
     }
 
-    const populated = await StudentProfile.findById(profile._id)
-      .populate({ path: 'user', select: 'fullName email role accountStatus' })
-      .populate({ path: 'advisor', select: 'fullName email role advisingStatus' });
+    return success(res, await presentStudentProfile(profile._id), 'Student profile retrieved');
+  } catch (error) {
+    return next(error);
+  }
+}
 
-    const advisorData = populated.advisor
-      ? {
-          id: String(populated.advisor._id),
-          _id: String(populated.advisor._id),
-          name: populated.advisor.fullName,
-          fullName: populated.advisor.fullName,
-          email: populated.advisor.email,
-        }
+/**
+ * Req 4 / Req 15: the logged-in student's own profile, including the assigned advisor.
+ * Route: GET /api/students/profile
+ */
+export async function getMyStudentProfile(req, res, next) {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      throw new AppError('Database is not connected.', 503);
+    }
+
+    const userId = req.user?._id || req.user?.id;
+    const profile = userId && mongoose.isValidObjectId(String(userId))
+      ? await StudentProfile.findOne({ user: userId })
       : null;
+    if (!profile) {
+      throw new AppError('No student profile was found for this account.', 404);
+    }
 
-    const studentData = {
-      id: String(populated._id),
-      _id: String(populated._id),
-      studentId: populated.studentId,
-      studentType:
-        populated.studentType ||
-        (populated.user?.role === ROLES.ADVISING_STUDENT ? 'Advising Student' : 'Normal Student'),
-      faculty: populated.faculty || null,
-      major: populated.major || null,
-      currentSemester: populated.currentSemester ?? null,
-      gpa: populated.gpa ?? null,
-      academicStanding: populated.academicStanding || null,
-      workflowStatus: populated.workflowStatus || null,
-      blockingStep: populated.blockingStep || null,
-      fullName: populated.user?.fullName || null,
-      name: populated.user?.fullName || null,
-      email: populated.user?.email || null,
-      accountStatus: populated.user?.accountStatus || null,
-      role: populated.user?.role || null,
-      advisor: advisorData,
-      assignedAdvisor: advisorData,
-      advisorName: populated.advisor?.fullName || null,
-      advisorEmail: populated.advisor?.email || null,
-      advisorHistory: populated.advisorHistory || [],
-    };
+    return success(res, await presentStudentProfile(profile._id), 'Student profile retrieved');
+  } catch (error) {
+    return next(error);
+  }
+}
 
-    return success(res, studentData, 'Student profile retrieved');
+async function presentStudentProfile(profileId) {
+  const populated = await StudentProfile.findById(profileId)
+    .populate({ path: 'user', select: 'fullName email role accountStatus' })
+    .populate({ path: 'advisor', select: 'fullName email role advisingStatus' });
+
+  const advisorData = populated.advisor
+    ? {
+        id: String(populated.advisor._id),
+        _id: String(populated.advisor._id),
+        name: populated.advisor.fullName,
+        fullName: populated.advisor.fullName,
+        email: populated.advisor.email,
+      }
+    : null;
+
+  return {
+    id: String(populated._id),
+    _id: String(populated._id),
+    userId: populated.user?._id ? String(populated.user._id) : null,
+    studentId: populated.studentId,
+    studentType:
+      populated.studentType ||
+      (populated.user?.role === ROLES.ADVISING_STUDENT ? 'Advising Student' : 'Normal Student'),
+    faculty: populated.faculty || null,
+    major: populated.major || null,
+    currentSemester: populated.currentSemester ?? null,
+    gpa: populated.gpa ?? null,
+    academicStanding: populated.academicStanding || null,
+    workflowStatus: populated.workflowStatus || null,
+    blockingStep: populated.blockingStep || null,
+    fullName: populated.user?.fullName || null,
+    name: populated.user?.fullName || null,
+    email: populated.user?.email || null,
+    accountStatus: populated.user?.accountStatus || null,
+    role: populated.user?.role || null,
+    advisor: advisorData,
+    assignedAdvisor: advisorData,
+    advisorName: populated.advisor?.fullName || null,
+    advisorEmail: populated.advisor?.email || null,
+    advisorHistory: populated.advisorHistory || [],
+    lastUpdatedAt: populated.workflowUpdatedAt || populated.updatedAt || null,
+  };
+}
+
+/**
+ * Req 15: the logged-in advising student's own assigned advisor (full name and GUC email only).
+ * Route: GET /api/students/me/advisor
+ * A removed advisor (Req 12) is no longer the student's advisor, so the student sees none.
+ */
+export async function getMyAdvisor(req, res, next) {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      throw new AppError('Database is not connected.', 503);
+    }
+
+    const userId = req.user?._id || req.user?.id;
+    const profile = userId && mongoose.isValidObjectId(String(userId))
+      ? await StudentProfile.findOne({ user: userId }).populate('advisor', 'fullName email role advisingStatus')
+      : null;
+    if (!profile) {
+      throw new AppError('No student profile was found for this account.', 404);
+    }
+
+    const assigned = profile.advisor;
+    const isCurrentAdvisor =
+      assigned && assigned.role === ROLES.ADVISOR && (assigned.advisingStatus || 'active') === 'active';
+    const advisor = isCurrentAdvisor ? { fullName: assigned.fullName, email: assigned.email } : null;
+
+    return success(
+      res,
+      { advisor },
+      advisor ? 'Assigned advisor retrieved' : 'No advisor has been assigned to you yet.',
+    );
   } catch (error) {
     return next(error);
   }

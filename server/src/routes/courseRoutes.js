@@ -7,26 +7,18 @@ import {
   deleteCourse,
   getCourseById,
   getCourses,
-  importCourses,
   updateCourse,
-  validateCourseImport,
 } from '../controllers/courseController.js';
 
 const router = Router();
-const catalogueManagers = [requireAuth, allowRoles(ROLES.ADMINISTRATOR, ROLES.COORDINATOR)];
+// Reqs 18, 20, 21: only Administrators change the catalogue; every signed-in role may read it.
+// CSV import (Req 128) lives under /api/admin/courses/import.
+const catalogueManagers = [requireAuth, allowRoles(ROLES.ADMINISTRATOR)];
 
 router.get('/', requireAuth, getCourses);
 router.post('/', ...catalogueManagers, createCourse);
 router.get('/:id', requireAuth, getCourseById);
 router.put('/:id', ...catalogueManagers, updateCourse);
 router.delete('/:id', ...catalogueManagers, deleteCourse);
-
-router.post(
-  '/import/validate',
-  requireAuth,
-  allowRoles(ROLES.ADMINISTRATOR),
-  validateCourseImport,
-);
-router.post('/import', requireAuth, allowRoles(ROLES.ADMINISTRATOR), importCourses);
 
 export default router;

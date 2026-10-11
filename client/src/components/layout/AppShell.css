@@ -11,13 +11,19 @@
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Two rows: brand + user controls on top, the tab row underneath.
+   Tabs wrap onto extra lines instead of pushing the page into horizontal scrolling. */
 .app-header {
   background: var(--header-bg);
   border-bottom: 2px solid var(--header-border);
-  padding: 0.85rem 2rem;
-  display: flex;
+  padding: 0.75rem 2rem 0.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'brand user'
+    'nav nav';
   align-items: center;
-  justify-content: space-between;
+  gap: 0.6rem 1rem;
   box-shadow: var(--shadow-sm);
   position: sticky;
   top: 0;
@@ -26,9 +32,11 @@
 }
 
 .app-brand {
+  grid-area: brand;
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .brand-link {
@@ -55,9 +63,14 @@
 }
 
 .app-nav {
+  grid-area: nav;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  min-width: 0;
 }
 
 .nav-link {
@@ -65,10 +78,13 @@
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 500;
-  padding: 0.5rem 1rem;
+  padding: 0.45rem 0.85rem;
   border-radius: var(--radius-sm);
   transition: var(--transition-normal);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .nav-link:hover {
@@ -101,9 +117,11 @@
 }
 
 .user-profile-controls {
+  grid-area: user;
   display: flex;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
 }
 
 .user-badge-info {
@@ -111,12 +129,17 @@
   flex-direction: column;
   align-items: flex-end;
   text-decoration: none;
+  min-width: 0;
 }
 
 .user-name-text {
   font-size: 0.85rem;
   font-weight: 600;
   color: #ffffff;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-role-tag {
@@ -155,6 +178,7 @@
   flex: 1;
   max-width: 1300px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
   padding: 2rem 1.5rem;
   box-sizing: border-box;
@@ -163,30 +187,34 @@
 /* Responsive */
 @media (max-width: 900px) {
   .app-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.75rem 1rem;
-    padding: 0.85rem 1rem;
+    padding: 0.75rem 1rem 0.5rem;
   }
 
   .brand-link {
     font-size: 1rem;
   }
 
-  .brand-badge {
+  .user-profile-controls {
+    gap: 0.6rem;
+  }
+
+  .user-name-text {
+    max-width: 140px;
+  }
+
+  .app-main {
+    padding: 1.5rem 1rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .user-badge-info,
+  .logout-label {
     display: none;
   }
 
-  .app-nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
-    justify-content: flex-start;
-    overflow-x: auto;
-  }
-
-  .user-profile-controls {
-    grid-column: 2;
-    grid-row: 1;
+  .nav-link {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.85rem;
   }
 }

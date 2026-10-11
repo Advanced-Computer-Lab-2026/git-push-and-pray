@@ -165,45 +165,42 @@ export default function LoginPage() {
             <button
               type="button"
               className="demo-pill-btn"
-              onClick={() => handleQuickFill('karim.normal@student.guc.edu.eg', 'Password123!')}
+              onClick={() => handleQuickFill('seed.coordinator@guc.edu.eg', 'password123')}
             >
-              Normal Student
+              <span aria-hidden="true">🧭</span>
+              <span>Coordinator</span>
             </button>
             <button
               type="button"
               className="demo-pill-btn"
-              onClick={() => handleQuickFill('nour.advising@student.guc.edu.eg', 'Password123!')}
+              onClick={() => handleQuickFill('seed.admin@guc.edu.eg', 'password123')}
             >
-              Advising Student
+              <span aria-hidden="true">🛡️</span>
+              <span>Admin</span>
             </button>
             <button
               type="button"
               className="demo-pill-btn"
-              onClick={() => handleQuickFill('dr.sherif@guc.edu.eg', 'Password123!')}
+              onClick={() => handleQuickFill('advisor@guc.edu.eg', 'password123')}
             >
-              Advisor
+              <span aria-hidden="true">📋</span>
+              <span>Advisor</span>
             </button>
             <button
               type="button"
               className="demo-pill-btn"
-              onClick={() => handleQuickFill('dr.mona@guc.edu.eg', 'Password123!')}
+              onClick={() => handleQuickFill('alice@student.guc.edu.eg', 'password123')}
             >
-              Coordinator
+              <span aria-hidden="true">🎓</span>
+              <span>Student / Alice</span>
             </button>
             <button
               type="button"
               className="demo-pill-btn"
-              onClick={() => handleQuickFill('admin.guc@guc.edu.eg', 'Password123!')}
+              onClick={() => handleQuickFill('normal@student.guc.edu.eg', 'password123')}
             >
-              Administrator
-            </button>
-            <button
-              type="button"
-              className="demo-pill-btn inactive"
-              onClick={() => handleQuickFill('tarek.inactive@student.guc.edu.eg', 'Password123!')}
-              title="Click to test inactive account rejection (403)"
-            >
-              Inactive (Test 403)
+              <span aria-hidden="true">👤</span>
+              <span>Normal Student</span>
             </button>
           </div>
         </div>

@@ -11,3 +11,51 @@ The API endpoint is
 limited to authenticated Advisors and Coordinators. Each preference is returned
 in priority order with its days, time ranges, groups, requested days off, and
 optional note, along with the last-updated timestamp.
+
+## Requirements 14 and 15: Postman checks
+
+Base URL `http://localhost:5000/api`. Log in first with `POST /auth/login`
+(`{ "email": "...", "password": "Seed@2026" }` for the accounts created by
+`npm run seed:dev --workspace=@guc-schedule/server`) and send the returned token as
+`Authorization: Bearer <token>`.
+
+Seeded accounts used below:
+
+| Account | Role | Notes |
+| --- | --- | --- |
+| `seed.coordinator@guc.edu.eg` | Coordinator | assigns advisors |
+| `seed.advisor1@guc.edu.eg` | Advisor | Mona Adel, active |
+| `ahmed.hassan@student.guc.edu.eg` | Advising student `52-10001` | advisor: Mona Adel |
+| `nour.ibrahim@student.guc.edu.eg` | Advising student `58-10004` | no advisor |
+| `seif.ashraf@student.guc.edu.eg` | Normal student `58-20001` | must never get an advisor |
+
+### Req 14 — `PUT /students/:id/advisor` (Coordinator only)
+
+`:id` is the student-profile id, user id or student ID (e.g. `58-10004`).
+Body: `{ "advisorEmail": "seed.advisor1@guc.edu.eg" }` or `{ "advisorId": "<advisor user id>" }`.
+
+| # | As | Request | Expected |
+| --- | --- | --- | --- |
+| 1 | Coordinator | `PUT /students/58-10004/advisor` with an active advisor | `200`, "Advisor assigned successfully.", `data.advisor` set; persists in `studentprofiles` |
+| 2 | Coordinator | `PUT /students/52-10001/advisor` with a different active advisor | `200`, "Advisor reassigned successfully."; the previous advisor stays in `advisorHistory` with `removedAt` and `reason: "reassigned"` |
+| 3 | Coordinator | `PUT /students/58-20001/advisor` (normal student) | `400`, "Advisors can only be assigned to advising students." |
+| 4 | Coordinator | `PUT /students/<coordinator user id>/advisor` (not a student) | `400`, same message |
+| 5 | Coordinator | `PUT /students/99-99999/advisor` (unknown) | `404`, "Advising student not found." |
+| 6 | Coordinator | body with a removed advisor's email | `400`, "This advisor has been removed from advising." |
+| 7 | Administrator / Advisor / student | any of the above | `403` |
+| 8 | no token | any of the above | `401` |
+
+### Req 15 — `GET /students/me/advisor` (Advising students only)
+
+Returns only the logged-in student's own advisor: `{ "advisor": { "fullName", "email" } }`, or `{ "advisor": null }`.
+
+| # | As | Expected |
+| --- | --- | --- |
+| 1 | `ahmed.hassan@student.guc.edu.eg` | `200`, `{ "advisor": { "fullName": "Mona Adel", "email": "seed.advisor1@guc.edu.eg" } }` |
+| 2 | `nour.ibrahim@student.guc.edu.eg` | `200`, `{ "advisor": null }`, message "No advisor has been assigned to you yet." |
+| 3 | an advising student whose advisor was removed (Req 12) | `200`, `{ "advisor": null }` |
+| 4 | `seif.ashraf@student.guc.edu.eg` (normal student) | `403` |
+| 5 | Advisor / Coordinator / Administrator | `403` |
+| 6 | no token | `401` |
+
+In the app, advising students see this under the **Advising** tab ("My assigned advisor").

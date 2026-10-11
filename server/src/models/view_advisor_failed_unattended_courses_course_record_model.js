@@ -29,6 +29,10 @@ const courseRecordSchema = new mongoose.Schema(
       max: 100,
       default: null,
     },
+    mandatoryReasons: {
+      type: [{ type: String, enum: ['failed', 'unattended'] }],
+      default: [],
+    },
   },
   { timestamps: true },
 );

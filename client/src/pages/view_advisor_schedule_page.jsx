@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { advisingService } from '../services/view_advisor_schedule_service';
 import { termService } from '../services/termService';
 
@@ -22,12 +22,28 @@ function getErrorMessage(error) {
   return error.response?.data?.message || error.message || 'Could not load advising preferences.';
 }
 
+// The term in progress, otherwise the next upcoming term, otherwise the most recent one.
+function defaultTerm(terms) {
+  const now = Date.now();
+  const time = (value) => (value ? new Date(value).getTime() : NaN);
+  return (
+    terms.find((term) => time(term.dates?.termStart) <= now && now <= time(term.dates?.termEnd)) ||
+    [...terms].reverse().find((term) => time(term.dates?.termStart) > now) ||
+    terms[0] ||
+    null
+  );
+}
+
+const termLabel = (term) => [term?.season, term?.academicYear].filter(Boolean).join(' ');
+
 export default function AdvisingPreferencesPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [terms, setTerms] = useState([]);
   const [activeTerm, setActiveTerm] = useState(null);
   const [termsLoading, setTermsLoading] = useState(true);
   const [termsError, setTermsError] = useState('');
-  const [studentId, setStudentId] = useState('');
+  const [studentId, setStudentId] = useState(() => searchParams.get('studentId') || '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -36,13 +52,16 @@ export default function AdvisingPreferencesPage() {
 
     async function loadTerms() {
       try {
-        const response = await termService.getTerms({ status: 'Active' });
-        const term = response.data?.[0];
+        // Terms come newest first
+        const response = await termService.getTerms();
+        const list = response.data || [];
         if (isMounted) {
+          setTerms(list);
+          const term = defaultTerm(list);
           if (term) {
             setActiveTerm(term);
           } else {
-            setTermsError('There is no active academic term available.');
+            setTermsError('No academic terms are available yet.');
           }
         }
       } catch (loadError) {
@@ -61,14 +80,16 @@ export default function AdvisingPreferencesPage() {
     setError('');
 
     if (!studentId.trim() || !activeTerm?._id) {
-      setError('Enter a student ID. Preferences require an active academic term.');
+      setError('Enter a student ID and choose an academic term.');
       return;
     }
 
     try {
       setLoading(true);
       const response = await advisingService.getStudentPreferences(studentId.trim(), activeTerm._id);
-      navigate('/advising/preferences', { state: { result: response.data } });
+      navigate('/advising/preferences', {
+        state: { result: { ...response.data, termLabel: termLabel(activeTerm) } },
+      });
     } catch (loadError) {
       setError(getErrorMessage(loadError));
     } finally {
@@ -101,17 +122,31 @@ export default function AdvisingPreferencesPage() {
         <form onSubmit={handleSubmit}>
           <div className="advising-preferences-fields">
             <div className="form-group">
+              <label htmlFor="advising-term">Academic term</label>
+              <select
+                id="advising-term"
+                className="form-control"
+                value={activeTerm?._id || ''}
+                onChange={(event) => setActiveTerm(terms.find((term) => term._id === event.target.value) || null)}
+                disabled={termsLoading || terms.length === 0}
+              >
+                {terms.map((term) => (
+                  <option key={term._id} value={term._id}>{termLabel(term)}</option>
+                ))}
+              </select>
+            </div>
+            <div className="form-group">
               <label htmlFor="advising-student-id">Student ID</label>
               <input
                 id="advising-student-id"
                 className="form-control"
                 value={studentId}
                 onChange={(event) => setStudentId(event.target.value)}
-                placeholder="Enter GUC student ID or profile ID"
+                placeholder="Enter the student's GUC student ID"
                 autoComplete="off"
                 required
               />
-              <small className="muted">Use the ID shown in the student record.</small>
+              <small className="muted">Use the student ID from the student record, not a preference record ID.</small>
             </div>
           </div>
 
@@ -163,7 +198,10 @@ export function SchedulePreferencesPage() {
       <section className="card advising-preferences-result" aria-live="polite">
         <div className="advising-result-header">
           <div>
-            <p className="eyebrow">{result.studentName ? `${result.studentName} · ` : ''}Student {result.studentId}</p>
+            <p className="eyebrow">
+              {result.studentName ? `${result.studentName} · ` : ''}Student {result.studentId}
+              {result.termLabel ? ` · ${result.termLabel}` : ''}
+            </p>
             <h2>Submitted preferences</h2>
           </div>
           <span className={`badge ${result.preferences.length ? 'badge-active' : 'badge-upcoming'}`}>
