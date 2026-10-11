@@ -27,6 +27,7 @@ import TranscriptPage from '../pages/TranscriptPage';
 import CourseDetails from '../pages/CourseDetails';
 import SwapGroups from '../pages/SwapGroups';
 import ProcessedSchedule from '../pages/ProcessedSchedule';
+import SchedulesTab from '../pages/SchedulesTab';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -72,7 +73,7 @@ export default function AppRoutes() {
           <Route path="/catalogue/*" element={<CataloguePage />} />
           <Route path="/students/*" element={<StudentsPage />} />
           <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
-          <Route path="/schedules/*" element={<Schedules />} />
+          <Route path="/schedules/*" element={<SchedulesTab />} />
           <Route path="/requests/*" element={<Requests />} />
           <Route path="/finance/*" element={<Finance />} />
           <Route path="/graduation/*" element={<Graduation />} />

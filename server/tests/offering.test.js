@@ -172,7 +172,7 @@ test('Req 22 Dependency (Req 18): Rejects creation if Course does not exist in c
     });
 
   assert.equal(response.status, 404);
-  assert.match(response.body.message, /Referenced course does not exist/);
+  assert.match(response.body.message, /Course not found in the catalogue/);
 });
 
 test('Req 22 Dependency (Req 16): Rejects creation if Academic Term does not exist', async () => {
@@ -188,7 +188,7 @@ test('Req 22 Dependency (Req 16): Rejects creation if Academic Term does not exi
     });
 
   assert.equal(response.status, 404);
-  assert.match(response.body.message, /Referenced academic term does not exist/);
+  assert.match(response.body.message, /Academic term not found/);
 });
 
 test('Req 22: Rejects duplicate offering for same course in same academic term', async () => {
