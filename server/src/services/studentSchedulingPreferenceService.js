@@ -7,6 +7,8 @@ import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 
 const VALID_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'];
+const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+const MAX_NOTE_LENGTH = 1000;
 const HARD_CONSTRAINTS = [
   'Mandatory courses',
   'Prerequisites',
@@ -32,7 +34,7 @@ function dayList(values, label, position) {
   if (values === undefined) return [];
   if (!Array.isArray(values)) throw new AppError(`Priority ${position}: ${label} must be a list.`, 400);
   const days = [...new Set(values.map(text).filter(Boolean))];
-  const invalid = days.find((day) => !WEEKDAYS.includes(day));
+  const invalid = days.find((day) => !VALID_WEEKDAYS.includes(day));
   if (invalid) throw new AppError(`Priority ${position}: "${invalid}" is not a valid day.`, 400);
   return days;
 }
