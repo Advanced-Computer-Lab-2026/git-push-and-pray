@@ -329,20 +329,24 @@ async function seedOfferings(accounts, courses, terms) {
     const course = courses.get(courseData.code);
     for (const term of terms.values()) {
       const advisor = accounts.get(`advisor${(index % 3) + 1}`);
-      const result = await upsert(
-        CourseOffering,
+      // Insert-only: overwriting an existing offering would replace its slots (new slot ids) and
+      // orphan every schedule template and processed schedule built on them (Reqs 28-31).
+      const result = await CourseOffering.updateOne(
         { course: course._id, term: term._id },
         {
-          course: course._id,
-          term: term._id,
-          academicYear: term.academicYear,
-          instructors: [advisor._id],
-          eligibleGroups: ['CS', 'DMET'],
-          published: index % 4 !== 0,
-          slots: offeringSlots(index),
+          $setOnInsert: {
+            course: course._id,
+            term: term._id,
+            academicYear: term.academicYear,
+            instructors: [advisor._id],
+            eligibleGroups: ['CS', 'DMET'],
+            published: index % 4 !== 0,
+            slots: offeringSlots(index),
+          },
         },
+        { upsert: true, runValidators: true },
       );
-      inserted.CourseOffering += result;
+      inserted.CourseOffering += result.upsertedCount;
       offerings.set(`${courseData.code}:${term.season}`, await CourseOffering.findOne({
         course: course._id,
         term: term._id,

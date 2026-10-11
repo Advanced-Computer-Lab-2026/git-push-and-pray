@@ -8,6 +8,13 @@ import './catalogue/ScheduleTemplates.css';
 
 const errorText = (error, fallback) => error.response?.data?.message || fallback;
 
+// Req 31: why a schedule is not shown yet, per viewer.
+function emptyHint(role, isStudent) {
+  if (role === ROLES.ADVISING_STUDENT) return 'Your advisor\'s draft appears here once it is ready for your review.';
+  if (isStudent) return 'Your schedule appears here once you are assigned to a standard schedule group.';
+  return 'This student has no draft or processed schedule yet.';
+}
+
 export default function WeeklySchedulePage() {
   const { user } = useAuth();
   const role = user?.role?.toLowerCase();
@@ -104,7 +111,13 @@ export default function WeeklySchedulePage() {
 
           {data.schedule
             ? <WeeklySchedule schedule={data.schedule} />
-            : <p className="hint">{isStudent ? 'Your schedule is not available yet.' : 'This student has no schedule yet.'}</p>}
+            : (
+              // Req 31: a friendly empty state, never an error or a blank page.
+              <div className="weekly-empty" role="status">
+                <p><strong>No schedule available yet</strong></p>
+                <p className="hint">{emptyHint(role, isStudent)}</p>
+              </div>
+            )}
 
           {isStudent && data.schedule && (
             <Link to="/my-schedule" className="btn-secondary">Print or download as PDF</Link>

@@ -92,7 +92,8 @@ describe('Dev seed script', () => {
     assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student', major: 'CS', currentSemester: 5 }), 158);
     assert.ok((await Course.countDocuments({ courseType: 'elective' })) >= 10);
     assert.ok(await AcademicTerm.exists({ academicYear: '2026/2027', season: 'Spring' }));
-    assert.equal(await CourseOffering.countDocuments({ published: true }), 40);
+    // 40 cohort offerings + 4 CS semester-10 offerings (HUMA 1001, CSEN 1001-1003)
+    assert.equal(await CourseOffering.countDocuments({ published: true }), 44);
 
     const math501 = (await CourseOffering.find().populate('course', 'code')).find((offering) => offering.course.code === 'MATH 501');
     const tutorials = new Set(math501.slots.filter((slot) => slot.componentType === 'tutorial').map((slot) => slot.groupNumber));

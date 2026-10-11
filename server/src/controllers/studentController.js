@@ -11,6 +11,7 @@ import User from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
 import { escapeRegex, GUC_EMAIL } from '../utils/validation.js';
+import { canHaveAdvisor } from '../utils/studentAdvisor.js';
 import { refreshWorkflowStatus } from '../services/workflowStatusService.js';
 
 const STUDENT_ROLES = [ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT];
@@ -246,6 +247,9 @@ export async function listStudents(req, res, next) {
     const userQuery = {
       role: { $in: studentType ? [STUDENT_TYPE_ROLES[studentType.toLowerCase()]] : STUDENT_ROLES },
     };
+    // The advisor filter (including "Unassigned") only applies to advising students:
+    // normal students have no advisor, so they are never "unassigned" either.
+    if (advisor) userQuery.role.$in = userQuery.role.$in.filter(canHaveAdvisor);
     if (accountStatus) userQuery.accountStatus = accountStatus;
 
     // Users allowed by the type/account filters; the text search is applied separately
@@ -329,6 +333,8 @@ export async function listStudents(req, res, next) {
       })
       .map((profile) => {
         const schedules = schedulesByProfile.get(String(profile._id)) || [];
+        // Normal students have no advisor: their advisor fields are always empty.
+        const advisorUser = canHaveAdvisor(profile.user?.role) ? profile.advisor : null;
         return {
           id: String(profile._id),
           userId: profile.user?._id ? String(profile.user._id) : null,
@@ -338,15 +344,15 @@ export async function listStudents(req, res, next) {
           studentType: STUDENT_TYPE_LABELS[profile.user?.role] || profile.studentType || 'Normal Student',
           major: profile.major || null,
           currentSemester: profile.currentSemester ?? null,
-          advisor: profile.advisor?.fullName || null,
-          advisorEmail: profile.advisor?.email || null,
-          advisorId: profile.advisor ? String(profile.advisor._id) : null,
-          assignedAdvisor: profile.advisor
+          advisor: advisorUser?.fullName || null,
+          advisorEmail: advisorUser?.email || null,
+          advisorId: advisorUser ? String(advisorUser._id) : null,
+          assignedAdvisor: advisorUser
             ? {
-                id: String(profile.advisor._id),
-                name: profile.advisor.fullName,
-                fullName: profile.advisor.fullName,
-                email: profile.advisor.email,
+                id: String(advisorUser._id),
+                name: advisorUser.fullName,
+                fullName: advisorUser.fullName,
+                email: advisorUser.email,
               }
             : null,
           academicStanding: profile.academicStanding || null,
@@ -467,13 +473,16 @@ async function presentStudentProfile(profileId) {
     .populate({ path: 'user', select: 'fullName email role accountStatus' })
     .populate({ path: 'advisor', select: 'fullName email role advisingStatus' });
 
-  const advisorData = populated.advisor
+  // Normal students have no advisor and no advisor history (Reqs 4, 14, 15).
+  const advising = canHaveAdvisor(populated.user?.role);
+  const advisorUser = advising ? populated.advisor : null;
+  const advisorData = advisorUser
     ? {
-        id: String(populated.advisor._id),
-        _id: String(populated.advisor._id),
-        name: populated.advisor.fullName,
-        fullName: populated.advisor.fullName,
-        email: populated.advisor.email,
+        id: String(advisorUser._id),
+        _id: String(advisorUser._id),
+        name: advisorUser.fullName,
+        fullName: advisorUser.fullName,
+        email: advisorUser.email,
       }
     : null;
 
@@ -499,9 +508,9 @@ async function presentStudentProfile(profileId) {
     role: populated.user?.role || null,
     advisor: advisorData,
     assignedAdvisor: advisorData,
-    advisorName: populated.advisor?.fullName || null,
-    advisorEmail: populated.advisor?.email || null,
-    advisorHistory: populated.advisorHistory || [],
+    advisorName: advisorUser?.fullName || null,
+    advisorEmail: advisorUser?.email || null,
+    advisorHistory: advising ? populated.advisorHistory || [] : [],
     lastUpdatedAt: populated.workflowUpdatedAt || populated.updatedAt || null,
   };
 }

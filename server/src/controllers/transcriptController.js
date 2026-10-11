@@ -1,10 +1,10 @@
 import PDFDocument from 'pdfkit';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 import StudentProfile from '../models/StudentProfile.js';
-import Enrollment from '../models/Enrollment.js';
 import { canViewStudent } from '../utils/access.js';
 import { success, errorResponse } from '../utils/apiResponse.js';
-import { buildTranscript } from '../utils/transcript.js';
+import { buildTranscript, listTranscriptYears } from '../utils/transcript.js';
 
 /**
  * Resolves viewer and checks access permission against the target student.
@@ -12,6 +12,11 @@ import { buildTranscript } from '../utils/transcript.js';
 async function checkTranscriptAccess(req, res, studentId) {
   if (!req.user) {
     return { error: errorResponse(res, 'Authentication required.', 401) };
+  }
+
+  // A malformed id used to reach findById and fail with a 500 (CastError).
+  if (!mongoose.isValidObjectId(studentId)) {
+    return { error: errorResponse(res, 'Student not found.', 404) };
   }
 
   const viewerId = req.user.id || req.user._id;
@@ -28,13 +33,14 @@ async function checkTranscriptAccess(req, res, studentId) {
     return { error: errorResponse(res, 'Student not found.', 404) };
   }
 
+  // Permission is checked before the profile lookup so a refused viewer learns nothing more.
+  if (!canViewStudent(viewer, targetUser)) {
+    return { error: errorResponse(res, 'You are not allowed to view this student\'s transcript.', 403) };
+  }
+
   const targetProfile = await StudentProfile.findOne({ user: studentId });
   if (!targetProfile) {
     return { error: errorResponse(res, 'Student profile not found.', 404) };
-  }
-
-  if (!canViewStudent(viewer, targetUser)) {
-    return { error: errorResponse(res, 'You are not allowed to view this student\'s transcript.', 403) };
   }
 
   return { viewer, targetUser, targetProfile };
@@ -42,7 +48,8 @@ async function checkTranscriptAccess(req, res, studentId) {
 
 /**
  * GET /students/:studentId/transcript-years
- * Returns a sorted list of distinct academicYear values for completed enrollments.
+ * Returns the sorted academic years the student has results in
+ * (completed enrollments and graded regular/makeup course records).
  */
 export async function getTranscriptYears(req, res) {
   try {
@@ -50,17 +57,7 @@ export async function getTranscriptYears(req, res) {
     const access = await checkTranscriptAccess(req, res, studentId);
     if (access.error) return;
 
-    const enrollments = (
-      await Enrollment.find({
-        student: studentId,
-        status: 'completed',
-      }).populate('term', 'academicYear')
-    ).filter((e) => e.term && e.term.academicYear);
-
-    const yearsSet = new Set(enrollments.map((e) => e.term.academicYear));
-    const sortedYears = Array.from(yearsSet).sort((a, b) => a.localeCompare(b));
-
-    return success(res, sortedYears, 'Transcript years retrieved.');
+    return success(res, await listTranscriptYears(studentId), 'Transcript years retrieved.');
   } catch (err) {
     return errorResponse(res, err.message || 'Failed to retrieve transcript years.', 500);
   }
@@ -68,7 +65,8 @@ export async function getTranscriptYears(req, res) {
 
 /**
  * GET /students/:studentId/transcript?year=2025/2026
- * Returns completed enrollments for that academic year grouped by season.
+ * Returns that academic year's results grouped by season
+ * (Winter, Spring, Summer, First Makeup, Second Makeup).
  */
 export async function getTranscript(req, res) {
   try {

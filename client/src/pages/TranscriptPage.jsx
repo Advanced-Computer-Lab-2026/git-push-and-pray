@@ -1,8 +1,9 @@
 import { useEffect, useState, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { getTranscriptYears, getTranscript, downloadTranscriptPdf } from '../services/transcriptService';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
+import RecordsBackLink from '../components/students/RecordsBackLink';
 
 const SEASONS_ORDER = ['Winter', 'Spring', 'Summer', 'First Makeup', 'Second Makeup'];
 
@@ -26,27 +27,28 @@ export default function TranscriptPage() {
 
   // Load available academic years
   useEffect(() => {
+    let active = true;
     setError('');
     setYears([]);
     setSelectedYear('');
     setTranscriptData(null);
 
-    if (!targetStudentId) {
-      setError('No student specified. Please select a student or log in as an advising student.');
-      return;
-    }
+    if (!targetStudentId) return undefined;
 
     setLoadingYears(true);
     getTranscriptYears(targetStudentId)
       .then((data) => {
-        setYears(data || []);
+        if (active) setYears(data || []);
       })
       .catch((err) => {
-        setError(err.message || 'Failed to load transcript years.');
+        if (active) setError(err.message || 'Failed to load transcript years.');
       })
       .finally(() => {
-        setLoadingYears(false);
+        if (active) setLoadingYears(false);
       });
+    return () => {
+      active = false;
+    };
   }, [targetStudentId]);
 
   // Load transcript when year is selected
@@ -105,9 +107,22 @@ export default function TranscriptPage() {
     setDownloading(false);
   }
 }
+  // An advising student only has their own transcript (Req 55): /transcript/<other id> goes to
+  // /transcript instead of showing their own data under someone else's URL.
+  if (user?.role === ROLES.ADVISING_STUDENT && routeStudentId) return <Navigate to="/transcript" replace />;
+
   return (
     <div style={{ padding: '1.5rem', maxWidth: '900px' }}>
+      <RecordsBackLink />
       <h2>Academic Transcript</h2>
+
+      {!targetStudentId && (
+        <p>
+          Open a student from the{' '}
+          <Link to={user?.role === ROLES.COORDINATOR ? '/students' : '/advisor/students'}>student list</Link>{' '}
+          to view their transcript.
+        </p>
+      )}
 
       <div style={{ marginBottom: '1.5rem' }}>
         <label htmlFor="transcript-year-select" style={{ marginRight: '0.75rem', fontWeight: 600 }}>
@@ -120,7 +135,8 @@ export default function TranscriptPage() {
             setTranscriptData(null);
             setSelectedYear(e.target.value);
           }}
-          style={{ padding: '0.4rem 0.8rem', minWidth: '220px' }}
+          disabled={!targetStudentId || loadingYears}
+          style={{ padding: '0.4rem 0.8rem', minWidth: '220px', maxWidth: '100%' }}
         >
           {years.length === 0 ? (
             <option value="">No attended academic years yet</option>
@@ -200,8 +216,8 @@ export default function TranscriptPage() {
                 </tr>
               </thead>
               <tbody>
-                {section.courses.map((course) => (
-                  <tr key={course.code}>
+                {section.courses.map((course, index) => (
+                  <tr key={`${course.code}-${index}`}>
                     <td>{course.code}</td>
                     <td>{course.name}</td>
                     <td>{course.creditHours}</td>
