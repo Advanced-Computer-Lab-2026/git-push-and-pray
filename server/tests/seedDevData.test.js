@@ -85,8 +85,8 @@ describe('Dev seed script', () => {
   it('creates the staff, students of every semester, term and 30 tutorials split over the lecture groups', async () => {
     assert.equal(await User.countDocuments({ role: ROLES.ADMINISTRATOR }), 1);
     assert.equal(await User.countDocuments({ role: ROLES.COORDINATOR }), 1);
-    assert.equal(await User.countDocuments({ role: ROLES.ADVISOR }), 5);
-    assert.equal(await StudentProfile.countDocuments({ studentType: 'Advising Student' }), 14);
+    assert.equal(await User.countDocuments({ role: ROLES.ADVISOR }), 6);
+    assert.equal(await StudentProfile.countDocuments({ studentType: 'Advising Student' }), 15);
     assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student' }), 736);
     assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student', major: 'CS', currentSemester: 1 }), 90);
     assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student', major: 'CS', currentSemester: 5 }), 158);
@@ -106,6 +106,22 @@ describe('Dev seed script', () => {
     const probation = await StudentProfile.findOne({ studentId: '52-10001' });
     assert.equal(probation.academicStanding, 'Probation');
     assert.equal(probation.advisingReason, 'probation');
+
+    const adham = await User.findOne({ email: 'adham.abdelkareem@student.guc.edu.eg' }).select('+passwordHash');
+    assert.equal(adham.fullName, 'Adham Abdelkareem');
+    assert.equal(adham.role, ROLES.ADVISING_STUDENT);
+    assert.equal(adham.accountStatus, 'active');
+    assert.equal(await adham.comparePassword('password123'), true);
+    const adhamProfile = await StudentProfile.findOne({ user: adham._id });
+    assert.equal(adhamProfile.studentType, 'Advising Student');
+    assert.equal(adhamProfile.advisor, null);
+
+    const hadwa = await User.findOne({ email: 'hadwa.hassan@guc.edu.eg' }).select('+passwordHash');
+    assert.equal(hadwa.fullName, 'Hadwa Hassan');
+    assert.equal(hadwa.role, ROLES.ADVISOR);
+    assert.equal(hadwa.accountStatus, 'active');
+    assert.equal(hadwa.advisingStatus, 'pending');
+    assert.equal(await hadwa.comparePassword('password123'), true);
   });
 
   it('can be run again without creating duplicates', async () => {

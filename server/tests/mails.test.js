@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import nodemailer from 'nodemailer';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
@@ -9,7 +10,7 @@ import { connectDatabase } from '../src/config/database.js';
 import User from '../src/models/User.js';
 import Mail from '../src/models/Mail.js';
 import { ROLES } from '../src/constants/roles.js';
-import { sendMail } from '../src/services/mailService.js';
+import { sendMail, sendRealEmail } from '../src/services/mailService.js';
 
 const makeToken = (user) =>
   jwt.sign(
@@ -47,6 +48,38 @@ test('Requirement 13: Mail system and Advisor notifications', async (t) => {
     await connectDatabase();
   }
 
+  const originalMailEnv = Object.fromEntries([
+    'SMTP_HOST',
+    'SMTP_PORT',
+    'SMTP_USER',
+    'SMTP_PASS',
+    'MAIL_FROM_NAME',
+    'ADVISOR_MAIL_REAL_ALLOWLIST',
+  ].map((key) => [key, process.env[key]]));
+  t.after(() => {
+    for (const [key, value] of Object.entries(originalMailEnv)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  Object.assign(process.env, {
+    SMTP_HOST: 'smtp.test.invalid',
+    SMTP_PORT: '465',
+    SMTP_USER: 'sender@example.test',
+    SMTP_PASS: 'mock-secret',
+    MAIL_FROM_NAME: 'GUC Advising System',
+    ADVISOR_MAIL_REAL_ALLOWLIST: 'hadwa.hassan@guc.edu.eg',
+  });
+  const smtpMessages = [];
+  let smtpShouldFail = false;
+  t.mock.method(nodemailer, 'createTransport', () => ({
+    sendMail: async (message) => {
+      if (smtpShouldFail) throw new Error('Mock SMTP failure with private details');
+      smtpMessages.push(message);
+    },
+    close() {},
+  }));
+
   const coordinatorId = new mongoose.Types.ObjectId();
   const coordinatorUser = await User.create({
     _id: coordinatorId,
@@ -59,10 +92,10 @@ test('Requirement 13: Mail system and Advisor notifications', async (t) => {
   const coordToken = makeToken(coordinatorUser);
 
   const advisorId = new mongoose.Types.ObjectId();
-  const advisorEmail = `adv.${Date.now()}@guc.edu.eg`;
+  const advisorEmail = 'hadwa.hassan@guc.edu.eg';
   const advisorUser = await User.create({
     _id: advisorId,
-    fullName: 'Prof. Advisor Test',
+    fullName: 'Hadwa Hassan',
     email: advisorEmail,
     role: ROLES.ADVISOR,
     accountStatus: 'active',
@@ -72,12 +105,14 @@ test('Requirement 13: Mail system and Advisor notifications', async (t) => {
   const advToken = makeToken(advisorUser);
 
   const otherAdvisorId = new mongoose.Types.ObjectId();
+  const otherAdvisorEmail = `other.${Date.now()}@guc.edu.eg`;
   const otherAdvisor = await User.create({
     _id: otherAdvisorId,
     fullName: 'Dr. Other Advisor',
-    email: `other.${Date.now()}@guc.edu.eg`,
+    email: otherAdvisorEmail,
     role: ROLES.ADVISOR,
     accountStatus: 'active',
+    advisingStatus: 'pending',
     passwordHash: 'hashedpassword',
   });
   const otherToken = makeToken(otherAdvisor);
@@ -126,6 +161,14 @@ test('Requirement 13: Mail system and Advisor notifications', async (t) => {
     assert.ok(mail.body.includes(coordinatorUser.fullName), "Body must state Coordinator's full name");
     assert.equal(mail.triggeredBy.fullName, coordinatorUser.fullName);
     assert.equal(mail.read, false);
+    assert.equal(smtpMessages.length, 1);
+    assert.equal(smtpMessages[0].to, advisorEmail);
+    assert.equal(smtpMessages[0].subject, mail.subject);
+    assert.equal(smtpMessages[0].text, mail.body);
+    assert.deepEqual(smtpMessages[0].from, {
+      name: 'GUC Advising System',
+      address: 'sender@example.test',
+    });
     addedMailId = mail._id.toString();
   });
 
@@ -150,7 +193,83 @@ test('Requirement 13: Mail system and Advisor notifications', async (t) => {
     assert.ok(mail.body.includes(advisorUser.fullName), 'Body must address advisor by full name');
     assert.ok(mail.body.includes(coordinatorUser.fullName), "Body must state Coordinator's full name");
     assert.equal(mail.read, false);
+    assert.equal(smtpMessages.length, 2);
+    assert.equal(smtpMessages[1].to, advisorEmail);
+    assert.equal(smtpMessages[1].subject, mail.subject);
+    assert.equal(smtpMessages[1].text, mail.body);
     removedMailId = mail._id.toString();
+  });
+
+  await t.test('Adham is not eligible for Req 13 real mail; SMTP failure warns without breaking Add Advisor', async () => {
+    const originalAddedMail = await Mail.findOne({
+      'recipient.user': advisorUser._id,
+      type: 'advisor_added',
+    }).select('_id');
+    const originalRemovedMail = await Mail.findOne({
+      'recipient.user': advisorUser._id,
+      type: 'advisor_removed',
+    }).select('_id');
+    const notAllowed = await sendRealEmail({
+      feature: 'advisor',
+      recipient: 'adham.abdelkareem@student.guc.edu.eg',
+      subject: 'Not a Req 13 recipient',
+      body: 'Not sent',
+    });
+    assert.equal(notAllowed, false);
+    assert.equal(smtpMessages.length, 2);
+
+    smtpShouldFail = true;
+    try {
+      const res = await request(app)
+        .post('/api/advisors')
+        .set('Authorization', 'Bearer ' + coordToken)
+        .send({ email: advisorEmail });
+
+      assert.equal(res.status, 200);
+      assert.equal(res.body.success, true);
+      assert.equal(res.body.data.advisingStatus, 'active');
+      assert.equal(res.body.data.mailWarning, true);
+      const failedAddedMail = await Mail.findOne({
+        'recipient.user': advisorUser._id,
+        type: 'advisor_added',
+        _id: { $ne: originalAddedMail._id },
+      }).select('_id');
+
+      const removeRes = await request(app)
+        .delete('/api/advisors')
+        .set('Authorization', 'Bearer ' + coordToken)
+        .send({ email: advisorEmail });
+      assert.equal(removeRes.status, 200);
+      assert.equal(removeRes.body.success, true);
+      assert.equal(removeRes.body.data.advisingStatus, 'removed');
+      assert.equal(removeRes.body.data.mailWarning, true);
+
+      const failedRemovedMail = await Mail.findOne({
+        'recipient.user': advisorUser._id,
+        type: 'advisor_removed',
+        _id: { $ne: originalRemovedMail._id },
+      }).select('_id');
+      await Mail.deleteMany({ _id: { $in: [failedAddedMail._id, failedRemovedMail._id] } });
+    } finally {
+      smtpShouldFail = false;
+    }
+  });
+
+  await t.test('non-allowlisted advisors still receive only their in-app Mail document', async () => {
+    const res = await request(app)
+      .post('/api/advisors')
+      .set('Authorization', 'Bearer ' + coordToken)
+      .send({ email: otherAdvisorEmail });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true);
+    assert.equal(res.body.data.mailWarning, false);
+
+    const mail = await Mail.findOne({
+      'recipient.user': otherAdvisor._id,
+      type: 'advisor_added',
+    });
+    assert.ok(mail);
+    assert.equal(smtpMessages.length, 2);
   });
 
   await t.test('Failure path: mail creation error does not roll back advisor removal and returns mailWarning: true', async () => {

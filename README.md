@@ -60,6 +60,71 @@ Returns only the logged-in student's own advisor: `{ "advisor": { "fullName", "e
 
 In the app, advising students see this under the **Advising** tab ("My assigned advisor").
 
+## Req 2 and Req 13 — allowlisted real email
+
+Real email is opt-in per feature. Req 2 may send OTP mail only to
+`adham.abdelkareem@student.guc.edu.eg` and `hadwa.hassan@guc.edu.eg`. Req 13 may
+send advisor-added/removed mail only to `hadwa.hassan@guc.edu.eg`. All advisor
+messages are still stored in the in-app **Mails** tab. Other OTP and advisor
+recipients keep the existing behavior. SMTP must be fully configured as well as
+the matching feature allowlist before a real send is attempted.
+
+Copy `.env.example` settings into the existing `server/.env` file (retain any
+other local settings already there). For Gmail, add:
+
+```dotenv
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=adhamalaa20052005@gmail.com
+SMTP_PASS=<your Gmail App Password>
+MAIL_FROM_NAME=GUC Advising System
+OTP_REAL_EMAIL_ALLOWLIST=adham.abdelkareem@student.guc.edu.eg,hadwa.hassan@guc.edu.eg
+ADVISOR_MAIL_REAL_ALLOWLIST=hadwa.hassan@guc.edu.eg
+```
+
+Replace the `SMTP_PASS` placeholder with an App Password created for the sender
+Gmail account; do not commit `server/.env`. Port `465` uses secure SMTP; `587`
+uses STARTTLS. The sender address is `SMTP_USER`, and the visible sender name is
+`MAIL_FROM_NAME`.
+
+Seed both demo accounts with the existing password-hashing method by running
+from the repository root:
+
+```sh
+npm run seed:dev --workspace=@guc-schedule/server
+```
+
+The script is safe to rerun and does not create another Coordinator. Adham is
+seeded as an advising student without an advisor. Hadwa's GUC account is active
+for login and password reset, while her separate advising-system status starts
+as pending so the Coordinator can add her.
+
+Automated coverage includes:
+
+1. Both Req 2 allowlisted addresses use the mocked SMTP transport and the OTP is
+   present only in the mail body, not console output.
+2. The Req 13 allowlist sends only Hadwa's advisor message; Adham and other
+   addresses are not sent real advisor mail.
+3. Missing SMTP configuration does not attempt a send and falls back to the
+   existing OTP console behavior.
+4. Mocked SMTP failure does not block the OTP flow or Req 13 advisor addition;
+   Req 13 returns `mailWarning: true` while retaining its normal in-app Mail
+   behavior.
+
+Manual verification (use a test inbox you can access):
+
+1. Start the server and client after adding the local SMTP settings, then log in
+   as the existing seeded Coordinator (`seed.coordinator@guc.edu.eg` in the
+   current dev seed; if your database already has `coord@guc.edu.eg`, continue
+   using that account). Add `hadwa.hassan@guc.edu.eg`, then remove her. Confirm
+   both in-app Mail documents remain visible in Hadwa's **Mails** tab and check
+   her inbox and spam folder for the added and removed messages.
+2. Use **Forgot password** for `adham.abdelkareem@student.guc.edu.eg`, retrieve
+   the OTP from the real email, and complete the reset.
+3. Repeat **Forgot password** for `hadwa.hassan@guc.edu.eg` and complete the
+   reset with her real OTP. Her account must still be able to log in while her
+   advising status is pending or removed.
+
 ## Test data scripts (dev database)
 
 Run from the repository root. Every script is safe to re-run (no duplicates) and never deletes data unless stated.
