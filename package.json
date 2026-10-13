@@ -12,7 +12,8 @@
     "server": "npm run dev --workspace=@guc-schedule/server",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "seed:fresh": "node server/scripts/seedSprint1.mjs"
   },
   "devDependencies": {
     "jest": "^30.5.2",
