@@ -1,0 +1,133 @@
+.slot-page {
+  display: grid;
+  gap: 1.25rem;
+  color: var(--text-body);
+}
+
+.slot-page .slot-back {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.slot-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.slot-panel {
+  padding: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.slot-panel h2 {
+  font-size: 1.1rem;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+
+.slot-course-list {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.slot-course-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-surface);
+  color: var(--text-body);
+  cursor: pointer;
+}
+
+.slot-course-btn:hover,
+.slot-course-btn:focus-visible {
+  border-color: var(--primary);
+}
+
+.slot-course-btn[aria-current='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--text-inverse);
+}
+
+.slot-course-btn small {
+  display: block;
+  opacity: 0.85;
+}
+
+.slot-type-title {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+  text-transform: capitalize;
+}
+
+.slot-table-wrap {
+  overflow-x: auto;
+}
+
+.slot-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.slot-table th,
+.slot-table td {
+  padding: 0.6rem 0.65rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.slot-table tr.is-assigned {
+  background: var(--badge-core-bg);
+}
+
+.slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.slot-feedback {
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--border-subtle);
+}
+
+.slot-feedback.is-error {
+  border-color: #dc2626;
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.slot-feedback.is-success {
+  border-color: #16a34a;
+  color: #166534;
+  background: #dcfce7;
+}
+
+.slot-muted {
+  color: var(--text-muted);
+}
+
+@media (max-width: 800px) {
+  .slot-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
