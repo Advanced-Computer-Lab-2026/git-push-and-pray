@@ -30,6 +30,7 @@ import CourseDetails from '../pages/CourseDetails';
 import SwapGroups from '../pages/SwapGroups';
 import ProcessedSchedule from '../pages/ProcessedSchedule';
 import SchedulesTab from '../pages/SchedulesTab';
+import SlotManagement from '../pages/SlotManagement';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -112,6 +113,8 @@ export default function AppRoutes() {
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
             <Route path="/advisors/courses" element={<ViewAdvisorFailedUnattendedCourses />} />
+            {/* Requirements 75-78: slot management in a student's draft schedule */}
+            <Route path="/slot-management/:studentId" element={<SlotManagement />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
