@@ -211,3 +211,13 @@
     gap: 0.45rem;
   }
 }
+
+.candidate-feedback-success {
+  border: 1px solid #16a34a;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.candidate-removal {
+  margin-top: 0.85rem;
+}
