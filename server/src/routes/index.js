@@ -20,6 +20,7 @@ import swapGroupsRoutes from './swapGroupsRoutes.js';
 import processedScheduleRoutes from './processedScheduleRoutes.js';
 import scheduleTemplateRoutes from './scheduleTemplateRoutes.js';
 import weeklyScheduleRoutes from './weeklyScheduleRoutes.js';
+import slotAssignmentRoutes from './slotAssignmentRoutes.js';
 
 const router = Router();
 
@@ -45,6 +46,8 @@ router.use('/schedules', swapGroupsRoutes);
 router.use('/schedules', processedScheduleRoutes);
 router.use('/schedule-templates', scheduleTemplateRoutes);
 router.use('/weekly-schedules', weeklyScheduleRoutes);
+// Requirements 75-78: slot management in a student's draft schedule
+router.use('/slot-management', slotAssignmentRoutes);
 
 router.use(academicRecordsRoutes);
 
