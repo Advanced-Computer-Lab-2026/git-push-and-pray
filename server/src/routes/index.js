@@ -22,6 +22,7 @@ import scheduleTemplateRoutes from './scheduleTemplateRoutes.js';
 import weeklyScheduleRoutes from './weeklyScheduleRoutes.js';
 import slotAssignmentRoutes from './slotAssignmentRoutes.js';
 import scheduleWorkflowRoutes from './scheduleWorkflowRoutes.js';
+import mandatoryRemovalRequestRoutes from './mandatoryRemovalRequestRoutes.js';
 
 const router = Router();
 
@@ -39,6 +40,8 @@ router.use('/advisor', advisorStudentRouter);
 router.use('/admin', adminCourseRouter);
 router.use('/advisors', advisorRouter);
 router.use('/advisor-courses', viewAdvisorFailedUnattendedCoursesRouter);
+// Requirement 64: advisor requests removal of a mandatory course
+router.use('/advisor-courses', mandatoryRemovalRequestRoutes);
 router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
 
 // Requirements 33, 34, 49: student schedule routes share the /schedules prefix
