@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Modal from '../components/common/Modal';
 import Badge from '../components/common/Badge';
 import {
@@ -105,6 +105,7 @@ export default function SlotManagement() {
 
   const slots = course?.slots ?? [];
   const courses = draft?.courses ?? [];
+  const editable = draft?.schedule?.editable !== false;
 
   return (
     <div className="slot-page">
@@ -119,7 +120,18 @@ export default function SlotManagement() {
             {draft ? `Draft schedule of ${draft.student.fullName}` : 'Assign, change or remove lecture, tutorial and lab slots.'}
           </p>
         </div>
+        {draft && (
+          <Link to={`/schedule-validation/${studentId}`} className="btn-secondary">
+            Validate &amp; status
+          </Link>
+        )}
       </header>
+
+      {!editable && (
+        <p role="status" className="slot-feedback">
+          This schedule is {draft.schedule.status.replace(/_/g, ' ')}, so its slots are read-only. Reopen it to make changes.
+        </p>
+      )}
 
       {loading && <p role="status">Loading draft schedule…</p>}
       {error && <p role="alert" className="slot-feedback is-error">{error}</p>}
@@ -203,7 +215,7 @@ export default function SlotManagement() {
                                       <button
                                         type="button"
                                         className="btn-danger btn-sm"
-                                        disabled={busy}
+                                        disabled={busy || !editable}
                                         onClick={() => setConfirm({ action: 'remove', current: slot })}
                                       >
                                         Remove
@@ -213,7 +225,7 @@ export default function SlotManagement() {
                                     <button
                                       type="button"
                                       className="btn-secondary btn-sm"
-                                      disabled={busy || slot.full}
+                                      disabled={busy || !editable || slot.full}
                                       onClick={() => setConfirm({ action: 'change', current, next: slot })}
                                     >
                                       Change to this
@@ -222,7 +234,7 @@ export default function SlotManagement() {
                                     <button
                                       type="button"
                                       className="btn-primary btn-sm"
-                                      disabled={busy || slot.full}
+                                      disabled={busy || !editable || slot.full}
                                       onClick={() => runAction(() => assignSlot(studentId, offeringId, slot.id), 'Slot assigned.')}
                                     >
                                       Assign

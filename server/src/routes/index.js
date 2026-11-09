@@ -21,6 +21,7 @@ import processedScheduleRoutes from './processedScheduleRoutes.js';
 import scheduleTemplateRoutes from './scheduleTemplateRoutes.js';
 import weeklyScheduleRoutes from './weeklyScheduleRoutes.js';
 import slotAssignmentRoutes from './slotAssignmentRoutes.js';
+import scheduleWorkflowRoutes from './scheduleWorkflowRoutes.js';
 
 const router = Router();
 
@@ -48,6 +49,8 @@ router.use('/schedule-templates', scheduleTemplateRoutes);
 router.use('/weekly-schedules', weeklyScheduleRoutes);
 // Requirements 75-78: slot management in a student's draft schedule
 router.use('/slot-management', slotAssignmentRoutes);
+// Requirements 79-82: validation and status workflow of a student's draft schedule
+router.use('/schedule-workflow', scheduleWorkflowRoutes);
 
 router.use(academicRecordsRoutes);
 

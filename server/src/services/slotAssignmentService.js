@@ -3,6 +3,7 @@ import CourseOffering from '../models/CourseOffering.js';
 import Schedule from '../models/Schedule.js';
 import StudentProfile from '../models/StudentProfile.js';
 import User from '../models/User.js';
+import { SCHEDULE_STATUSES } from '../constants/scheduleStatus.js';
 import { AppError } from '../utils/AppError.js';
 
 // Reqs 75-78: list, assign, change and remove lecture/tutorial/lab slots in a student's draft schedule.
@@ -63,12 +64,19 @@ async function loadContext(studentId) {
   ]);
   if (!user || !profile) throw new AppError('Student not found.', 404);
 
-  const schedule = await Schedule.findOne({ student: profile._id, status: DRAFT_STATUS })
+  const schedule = await Schedule.findOne({ student: profile._id, status: { $in: SCHEDULE_STATUSES } })
     .sort({ updatedAt: -1 })
     .lean();
   if (!schedule) throw new AppError('This student has no draft schedule.', 404);
   return { user, schedule };
 }
+
+// Reqs 80-82: slots can only change while the schedule is a draft (reopen a processed one first).
+const assertEditable = (schedule) => {
+  if (schedule.status !== DRAFT_STATUS) {
+    throw new AppError(`The schedule is "${schedule.status}" and can no longer be edited. Reopen it first.`, 409);
+  }
+};
 
 const findEntry = (schedule, offeringId) =>
   (schedule.entries || []).find((entry) => String(entry.courseOffering) === String(offeringId));
@@ -104,7 +112,7 @@ export async function getDraftSchedule(studentId) {
 
   return {
     student: { id: String(user._id), fullName: user.fullName, email: user.email },
-    schedule: { id: String(schedule._id), status: schedule.status },
+    schedule: { id: String(schedule._id), status: schedule.status, editable: schedule.status === DRAFT_STATUS },
     courses,
   };
 }
@@ -168,6 +176,7 @@ function releaseSeat(offeringId, slotId) {
 // Guards the schedule write against a concurrent change to the same schedule (optimistic version check).
 const versionFilter = (schedule) => ({
   _id: schedule._id,
+  status: DRAFT_STATUS,
   __v: schedule.__v === undefined ? { $exists: false } : schedule.__v,
 });
 
@@ -176,6 +185,7 @@ async function prepare(studentId, offeringId, slotId, replacingId = null) {
   const offeringOid = toObjectId(offeringId, 'offering');
   const slotOid = toObjectId(slotId, 'slot');
   const { schedule } = await loadContext(studentId);
+  assertEditable(schedule);
   const entry = findEntry(schedule, offeringOid);
   if (!entry) throw new AppError('That course is not in the student\'s draft schedule.', 404);
 
@@ -285,11 +295,12 @@ export async function removeSlot(studentId, offeringId, slotId) {
   const offeringOid = toObjectId(offeringId, 'offering');
   const slotOid = toObjectId(slotId, 'slot');
   const { schedule } = await loadContext(studentId);
+  assertEditable(schedule);
   const entry = findEntry(schedule, offeringOid);
   if (!entry) throw new AppError('That course is not in the student\'s draft schedule.', 404);
 
   const result = await Schedule.updateOne(
-    { _id: schedule._id, entries: { $elemMatch: { _id: entry._id, assignedSlots: slotOid } } },
+    { _id: schedule._id, status: DRAFT_STATUS, entries: { $elemMatch: { _id: entry._id, assignedSlots: slotOid } } },
     { $pull: { 'entries.$.assignedSlots': slotOid }, $inc: { __v: 1 } },
   );
   if (result.modifiedCount !== 1) throw new AppError('That slot is not assigned to the student.', 404);

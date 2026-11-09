@@ -77,6 +77,9 @@ function present(profile, schedule) {
           term: schedule.term,
           groupNumber: schedule.groupNumber ?? null,
           status: schedule.status,
+          // Reqs 80-82: this view is read-only; slot-change requests are only open before processing.
+          readOnly: true,
+          slotChangeRequestsOpen: schedule.status === 'Ready for Student Review',
           totalCreditHours: (schedule.courses || []).reduce((total, course) => total + (Number(course.creditHours) || 0), 0),
           courses: (schedule.courses || []).map((course) => ({ courseCode: course.courseCode, courseName: course.courseName, creditHours: course.creditHours })),
           week,
