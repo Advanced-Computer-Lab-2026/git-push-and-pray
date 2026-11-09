@@ -1,11 +1,16 @@
 import { useState } from 'react';
+import RemovalRequestModal from '../components/advising/RemovalRequestModal';
+import Badge from '../components/common/Badge';
+import { ROLES } from '../constants/roles';
+import { useAuth } from '../context/AuthContext';
 import { getMandatoryCourseCandidates } from '../services/view_advisor_failed_unattended_courses_service';
+import { getRemovalRequests } from '../services/mandatoryRemovalService';
 import '../styles/view_advisor_failed_unattended_courses_styles.css';
 
 const apiMessage = (error) =>
   error.response?.data?.message || 'Could not load mandatory-course candidates. Please try again.';
 
-function CandidateCard({ course }) {
+function CandidateCard({ course, pending, canRequest, onRequest }) {
   return (
     <article className="candidate-card">
       <div className="candidate-card-heading">
@@ -41,6 +46,18 @@ function CandidateCard({ course }) {
           </section>
         ))}
       </div>
+
+      {(pending || canRequest) && (
+        <div className="candidate-removal">
+          {pending ? (
+            <Badge variant="upcoming">Removal request pending</Badge>
+          ) : (
+            <button type="button" className="btn-secondary btn-sm" onClick={() => onRequest(course)}>
+              Request removal
+            </button>
+          )}
+        </div>
+      )}
     </article>
   );
 }
@@ -50,6 +67,11 @@ export default function MandatoryCourseCandidates() {
   const [result, setResult] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const { user } = useAuth();
+  const isAdvisor = user?.role === ROLES.ADVISOR;
+  const [pendingCourseIds, setPendingCourseIds] = useState(new Set());
+  const [requestCourse, setRequestCourse] = useState(null);
+  const [requestNotice, setRequestNotice] = useState('');
 
   const onSubmit = async (event) => {
     event.preventDefault();
@@ -66,6 +88,14 @@ export default function MandatoryCourseCandidates() {
     try {
       const response = await getMandatoryCourseCandidates(normalizedId);
       setResult(response.data);
+      setRequestNotice('');
+      // Req 64: courses that already have a pending removal request (advisors only)
+      if (isAdvisor) {
+        const requests = await getRemovalRequests(response.data.student.id).catch(() => null);
+        setPendingCourseIds(
+          new Set((requests?.data.requests || []).filter((item) => item.status === 'Pending').map((item) => item.courseId)),
+        );
+      }
     } catch (error) {
       setErrorMessage(apiMessage(error));
     } finally {
@@ -124,10 +154,25 @@ export default function MandatoryCourseCandidates() {
             </span>
           </div>
 
+          {requestNotice && (
+            <p className="candidate-feedback candidate-feedback-success" role="status">
+              {requestNotice}
+            </p>
+          )}
+
           {candidates.length ? (
             <div className="candidate-list">
               {candidates.map((course) => (
-                <CandidateCard course={course} key={course._id} />
+                <CandidateCard
+                  course={course}
+                  key={course._id}
+                  pending={pendingCourseIds.has(String(course._id))}
+                  canRequest={isAdvisor}
+                  onRequest={(selected) => {
+                    setRequestNotice('');
+                    setRequestCourse(selected);
+                  }}
+                />
               ))}
             </div>
           ) : (
@@ -140,6 +185,19 @@ export default function MandatoryCourseCandidates() {
             </div>
           )}
         </section>
+      )}
+
+      {requestCourse && result && (
+        <RemovalRequestModal
+          studentId={result.student.id}
+          course={requestCourse}
+          onClose={() => setRequestCourse(null)}
+          onSubmitted={(request) => {
+            setPendingCourseIds((current) => new Set(current).add(String(request.courseId)));
+            setRequestNotice(`Removal request for ${requestCourse.code} submitted. It is now pending.`);
+            setRequestCourse(null);
+          }}
+        />
       )}
     </section>
   );
