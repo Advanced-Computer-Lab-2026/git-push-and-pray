@@ -31,7 +31,7 @@ export function ErrorState({ title = 'Something went wrong', message, onRetry })
 // Skeleton rows: `lines` placeholder bars announced once as "Loading".
 export function LoadingSkeleton({ lines = 4, label = 'Loading' }) {
   return (
-    <div className="skeleton-group" role="status" aria-live="polite" aria-busy="true">
+    <div className="skeleton-group" aria-live="polite" aria-busy="true">
       <span className="visually-hidden">{label}…</span>
       {Array.from({ length: lines }, (_, index) => (
         <div key={index} className="skeleton-line" style={{ width: `${100 - (index % 3) * 12}%` }} aria-hidden="true" />

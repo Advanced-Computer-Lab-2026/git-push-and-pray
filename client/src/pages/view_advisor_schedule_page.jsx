@@ -109,7 +109,7 @@ export default function AdvisingPreferencesPage() {
         </div>
       </header>
 
-      <section className="card advising-preferences-search">
+      <section className="advising-preferences-search">
         <div>
           <h2>Find preferences</h2>
           <p className="muted">
@@ -195,7 +195,7 @@ export function SchedulePreferencesPage() {
         </button>
       </header>
 
-      <section className="card advising-preferences-result" aria-live="polite">
+      <section className="advising-preferences-result" aria-live="polite">
         <div className="advising-result-header">
           <div>
             <p className="eyebrow">

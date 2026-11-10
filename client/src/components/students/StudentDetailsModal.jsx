@@ -48,7 +48,7 @@ export default function StudentDetailsModal({
   };
 
   return (
-    <Modal isOpen={Boolean(student)} onClose={onClose} title={student?.fullName || 'Student details'}>
+    <Modal isOpen={Boolean(student)} onClose={onClose} title={student?.fullName || 'Student details'} variant="side">
       {student && (
         <dl className="student-details-list">
           {/* Normal students have no advisor (Reqs 4, 6, 14), so the field is hidden for them */}

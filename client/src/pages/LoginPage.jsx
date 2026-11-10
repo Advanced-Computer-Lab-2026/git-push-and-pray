@@ -1,8 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
 import './LoginPage.css';
+
+const DOMAIN_MESSAGE =
+  'Invalid email domain. Institutional email must end with @student.guc.edu.eg or @guc.edu.eg.';
+
+const DEMO_ACCOUNTS = [
+  { label: 'Coordinator', email: 'seed.coordinator@guc.edu.eg' },
+  { label: 'Admin', email: 'seed.admin@guc.edu.eg' },
+  { label: 'Advisor', email: 'advisor@guc.edu.eg' },
+  { label: 'Student / Alice', email: 'alice@student.guc.edu.eg' },
+  { label: 'Normal Student', email: 'normal@student.guc.edu.eg' },
+];
+
+const validateEmail = (value) => {
+  const trimmed = value.trim().toLowerCase();
+  if (!trimmed) return 'Enter your GUC email.';
+  if (!trimmed.endsWith('@student.guc.edu.eg') && !trimmed.endsWith('@guc.edu.eg')) return DOMAIN_MESSAGE;
+  return '';
+};
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -14,34 +32,37 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successBanner, setSuccessBanner] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({ email: '', password: '' });
 
   // Requirement 2: Password Reset Modal State
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
 
+  useEffect(() => {
+    document.title = 'Sign in · GUC Schedule Portal';
+  }, []);
+
   // Real-time institutional domain detection
   const isStudentDomain = email.trim().toLowerCase().endsWith('@student.guc.edu.eg');
   const isStaffDomain = email.trim().toLowerCase().endsWith('@guc.edu.eg') && !isStudentDomain;
-  const hasDomainAttempt = email.includes('@') && !isStudentDomain && !isStaffDomain;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
     setSuccessBanner('');
 
-    if (!email || !password) {
-      setErrorMessage('Please provide both GUC email and password.');
-      return;
-    }
-
-    const trimmedEmail = email.trim().toLowerCase();
-    if (!trimmedEmail.endsWith('@student.guc.edu.eg') && !trimmedEmail.endsWith('@guc.edu.eg')) {
-      setErrorMessage('Invalid email domain. Institutional email must end with @student.guc.edu.eg or @guc.edu.eg.');
+    const nextErrors = {
+      email: validateEmail(email),
+      password: password ? '' : 'Enter your password.',
+    };
+    setFieldErrors(nextErrors);
+    if (nextErrors.email || nextErrors.password) {
+      document.getElementById(nextErrors.email ? 'email' : 'password')?.focus();
       return;
     }
 
     setLoading(true);
     try {
-      const result = await login(trimmedEmail, password);
+      const result = await login(email.trim().toLowerCase(), password);
       if (result.success) {
         navigate('/dashboard');
       } else {
@@ -55,9 +76,10 @@ export default function LoginPage() {
   };
 
   // Quick-fill helper for verifying pre-seeded accounts across all roles
-  const handleQuickFill = (demoEmail, demoPassword) => {
+  const handleQuickFill = (demoEmail) => {
     setEmail(demoEmail);
-    setPassword(demoPassword);
+    setPassword('password123');
+    setFieldErrors({ email: '', password: '' });
     setErrorMessage('');
     setSuccessBanner('');
   };
@@ -75,137 +97,99 @@ export default function LoginPage() {
 
   return (
     <div className="login-container">
-      <div className="login-card">
-        <div className="login-header">
-          <div className="login-badge">German University in Cairo</div>
-          <h1 className="login-title">Schedule Portal</h1>
-          <p className="login-subtitle">Sign in to access advising, courses, and timetable records</p>
-        </div>
+      <aside className="login-brand" aria-hidden="true">
+        <span className="login-brand-mark">G</span>
+        <p className="login-brand-title">German University in Cairo</p>
+        <p className="login-brand-text">Advising, courses and timetables in one place.</p>
+      </aside>
 
-        {successBanner && (
-          <div className="login-alert login-alert-success" role="status">
-            <span>✓</span>
-            <span>{successBanner}</span>
-          </div>
-        )}
+      <main className="login-panel">
+        <div className="login-card">
+          <header className="login-header">
+            <span className="login-brand-mark is-small" aria-hidden="true">G</span>
+            <h1 className="login-title">Sign in</h1>
+            <p className="login-subtitle">Use your GUC account to open the Schedule Portal.</p>
+          </header>
 
-        {errorMessage && (
-          <div className="login-alert login-alert-error" role="alert">
-            <span>⚠️</span>
-            <span>{errorMessage}</span>
-          </div>
-        )}
+          {successBanner && (
+            <div className="login-alert login-alert-success" role="status">{successBanner}</div>
+          )}
+          {errorMessage && (
+            <div className="login-alert login-alert-error" role="alert">{errorMessage}</div>
+          )}
 
-        <form onSubmit={handleSubmit} className="login-form">
-          <div className="form-group">
-            <div className="form-label-row">
-              <label htmlFor="email" className="form-label">GUC Email Address</label>
-              {isStudentDomain && <span className="domain-pill domain-pill-student">Student Domain</span>}
-              {isStaffDomain && <span className="domain-pill domain-pill-staff">Staff / Admin Domain</span>}
-            </div>
-            <div className="input-wrapper">
+          <form onSubmit={handleSubmit} className="login-form" noValidate>
+            <div className="login-field">
+              <div className="form-label-row">
+                <label htmlFor="email" className="form-label">GUC email</label>
+                {isStudentDomain && <span className="domain-pill">Student</span>}
+                {isStaffDomain && <span className="domain-pill">Staff</span>}
+              </div>
               <input
                 id="email"
                 type="email"
                 className="form-input"
-                placeholder="name@student.guc.edu.eg or name@guc.edu.eg"
+                placeholder="name@student.guc.edu.eg"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => email && setFieldErrors((current) => ({ ...current, email: validateEmail(email) }))}
                 autoComplete="email"
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                 required
               />
+              {fieldErrors.email && <p id="email-error" className="login-field-error" role="alert">{fieldErrors.email}</p>}
             </div>
-            {hasDomainAttempt && (
-              <small style={{ color: '#fca5a5', fontSize: '11px', marginTop: '2px' }}>
-                Note: Must end with @student.guc.edu.eg or @guc.edu.eg
-              </small>
-            )}
-          </div>
 
-          <div className="form-group">
-            <div className="form-label-row">
-              <label htmlFor="password" className="form-label">Password</label>
-              <button
-                type="button"
-                className="forgot-link-btn"
-                onClick={() => setIsForgotModalOpen(true)}
-              >
-                Forgot Password?
-              </button>
+            <div className="login-field">
+              <div className="form-label-row">
+                <label htmlFor="password" className="form-label">Password</label>
+                <button type="button" className="forgot-link-btn" onClick={() => setIsForgotModalOpen(true)}>
+                  Forgot password?
+                </button>
+              </div>
+              <div className="input-wrapper">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  className="form-input"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'password-error' : undefined}
+                  required
+                />
+                <button
+                  type="button"
+                  className="toggle-pwd-btn"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label="Toggle password visibility"
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              {fieldErrors.password && <p id="password-error" className="login-field-error" role="alert">{fieldErrors.password}</p>}
             </div>
-            <div className="input-wrapper">
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                className="form-input"
-                placeholder="••••••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
-              <button
-                type="button"
-                className="toggle-pwd-btn"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label="Toggle password visibility"
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
+
+            <button type="submit" className="submit-btn" disabled={loading}>
+              {loading ? 'Authenticating...' : 'Sign In'}
+            </button>
+          </form>
+
+          <details className="demo-section">
+            <summary>Quick test accounts</summary>
+            <div className="demo-pills">
+              {DEMO_ACCOUNTS.map((account) => (
+                <button key={account.email} type="button" className="demo-pill-btn" onClick={() => handleQuickFill(account.email)}>
+                  {account.label}
+                </button>
+              ))}
             </div>
-          </div>
-
-          <button type="submit" className="submit-btn" disabled={loading}>
-            {loading ? 'Authenticating...' : 'Sign In'}
-          </button>
-        </form>
-
-        <div className="demo-section">
-          <div className="demo-title">Quick Test Accounts (Pre-Seeded)</div>
-          <div className="demo-pills">
-            <button
-              type="button"
-              className="demo-pill-btn"
-              onClick={() => handleQuickFill('seed.coordinator@guc.edu.eg', 'password123')}
-            >
-              <span aria-hidden="true">🧭</span>
-              <span>Coordinator</span>
-            </button>
-            <button
-              type="button"
-              className="demo-pill-btn"
-              onClick={() => handleQuickFill('seed.admin@guc.edu.eg', 'password123')}
-            >
-              <span aria-hidden="true">🛡️</span>
-              <span>Admin</span>
-            </button>
-            <button
-              type="button"
-              className="demo-pill-btn"
-              onClick={() => handleQuickFill('advisor@guc.edu.eg', 'password123')}
-            >
-              <span aria-hidden="true">📋</span>
-              <span>Advisor</span>
-            </button>
-            <button
-              type="button"
-              className="demo-pill-btn"
-              onClick={() => handleQuickFill('alice@student.guc.edu.eg', 'password123')}
-            >
-              <span aria-hidden="true">🎓</span>
-              <span>Student / Alice</span>
-            </button>
-            <button
-              type="button"
-              className="demo-pill-btn"
-              onClick={() => handleQuickFill('normal@student.guc.edu.eg', 'password123')}
-            >
-              <span aria-hidden="true">👤</span>
-              <span>Normal Student</span>
-            </button>
-          </div>
+          </details>
         </div>
-      </div>
+      </main>
 
       {/* Requirement 2: Forgot Password Modal */}
       <ForgotPasswordModal

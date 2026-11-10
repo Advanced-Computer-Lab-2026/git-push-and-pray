@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import WeeklySchedule from '../components/schedules/WeeklySchedule';
+import DataTable from '../components/common/DataTable';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States';
 import { ROLES } from '../constants/roles';
 import { useAuth } from '../context/AuthContext';
 import { getMyWeeklySchedule, getStudentWeeklySchedule, searchStudentsForSchedule } from '../services/weeklyScheduleService';
@@ -64,6 +66,21 @@ export default function WeeklySchedulePage() {
     setSearchParams({ student: studentId });
   };
 
+  const columns = [
+    { key: 'studentId', header: 'Student ID' },
+    { key: 'fullName', header: 'Name' },
+    { key: 'studentType', header: 'Type' },
+    { key: 'major', header: 'Major' },
+    { key: 'currentSemester', header: 'Semester' },
+    {
+      key: 'action',
+      header: 'Action',
+      render: (student) => (
+        <button type="button" className="btn-primary btn-sm" onClick={() => openStudent(student._id)}>View schedule</button>
+      ),
+    },
+  ];
+
   return (
     <section className="page template-page">
       <h1>{isStudent ? 'My weekly schedule' : 'Student weekly schedule'}</h1>
@@ -71,34 +88,16 @@ export default function WeeklySchedulePage() {
       {!isStudent && (
         <div className="weekly-search">
           <label className="field">Find a student (ID, name or GUC email)
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="e.g. 58-30001 or Ahmed" />
+            <input type="search" className="form-control" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="e.g. 58-30001 or Ahmed" />
           </label>
-          {results.length > 0 && (
-            <table>
-              <thead>
-                <tr><th>Student ID</th><th>Name</th><th>Type</th><th>Major</th><th>Semester</th><th></th></tr>
-              </thead>
-              <tbody>
-                {results.map((student) => (
-                  <tr key={student._id}>
-                    <td>{student.studentId}</td>
-                    <td>{student.fullName}</td>
-                    <td>{student.studentType}</td>
-                    <td>{student.major}</td>
-                    <td>{student.currentSemester}</td>
-                    <td><button type="button" className="btn-primary btn-small" onClick={() => openStudent(student._id)}>View schedule</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          {results.length > 0 && <DataTable columns={columns} rows={results} getRowKey={(student) => student._id} caption="Matching students" pageSize={5} />}
           {search.trim().length >= 2 && results.length === 0 && <p className="hint">No matching students you are allowed to view.</p>}
           {!selectedId && search.trim().length < 2 && <p className="hint">Type at least 2 characters to search.</p>}
         </div>
       )}
 
-      {error && <p className="alert error">{error}</p>}
-      {loading && <p className="hint">Loading schedule…</p>}
+      {error && <ErrorState title="Schedule unavailable" message={error} />}
+      {loading && <LoadingSkeleton lines={5} label="Loading schedule" />}
 
       {!loading && data && (
         <>
@@ -107,21 +106,17 @@ export default function WeeklySchedulePage() {
             <span>{data.student.studentId}</span>
             <span>{data.student.studentType}</span>
             <span>{data.student.major} · semester {data.student.currentSemester}</span>
+            {isStudent && data.schedule && (
+              <Link to="/my-schedule" className="btn-secondary btn-sm">Print or download as PDF</Link>
+            )}
           </div>
 
           {data.schedule
             ? <WeeklySchedule schedule={data.schedule} />
             : (
               // Req 31: a friendly empty state, never an error or a blank page.
-              <div className="weekly-empty" role="status">
-                <p><strong>No schedule available yet</strong></p>
-                <p className="hint">{emptyHint(role, isStudent)}</p>
-              </div>
+              <EmptyState title="No schedule available yet" description={emptyHint(role, isStudent)} />
             )}
-
-          {isStudent && data.schedule && (
-            <Link to="/my-schedule" className="btn-secondary">Print or download as PDF</Link>
-          )}
         </>
       )}
     </section>

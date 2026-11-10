@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useNotifications } from '../context/NotificationContext';
+import { EmptyState, LoadingSkeleton } from '../components/common/States';
 import './NotificationsPage.css';
 
 const CATEGORY_LABELS = {
@@ -15,6 +17,10 @@ function formatDate(dateInput) {
 }
 
 export default function NotificationsPage() {
+  useEffect(() => {
+    document.title = 'Notifications · GUC Schedule';
+  }, []);
+
   // These actions update the same provider as the bell, so its unread badge stays in sync.
   const {
     notifications,
@@ -30,7 +36,6 @@ export default function NotificationsPage() {
     <section className="notifications-page" aria-labelledby="notifications-heading">
       <header className="notifications-page-header">
         <div>
-          <p className="notifications-eyebrow">Your updates</p>
           <h1 id="notifications-heading">Notifications</h1>
           <p className="notifications-summary" aria-live="polite">
             {unreadCount === 0 ? 'You are all caught up.' : `${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`}
@@ -54,12 +59,9 @@ export default function NotificationsPage() {
       )}
 
       {loading ? (
-        <p className="notifications-state" role="status">Loading notifications...</p>
+        <LoadingSkeleton lines={5} label="Loading notifications" />
       ) : notifications.length === 0 ? (
-        <div className="notifications-state">
-          <span aria-hidden="true">📭</span>
-          <p>You have no notifications yet.</p>
-        </div>
+        <EmptyState title="You have no notifications yet." description="New updates about your schedule and advising appear here." />
       ) : (
         <ul className="notifications-list">
           {notifications.map((notification) => (

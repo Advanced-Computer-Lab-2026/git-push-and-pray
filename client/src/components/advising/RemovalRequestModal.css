@@ -1,45 +1,10 @@
-.removal-form {
-  display: grid;
-  gap: 1rem;
-}
-
-.removal-categories {
-  display: grid;
-  gap: 0.6rem;
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-
-.removal-categories legend {
-  font-weight: 700;
-  margin-bottom: 0.4rem;
-}
-
-.removal-category {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md, 8px);
-  cursor: pointer;
-}
-
-.removal-category small {
-  display: block;
-  color: var(--text-muted);
-}
-
-.removal-error {
-  margin-top: 0.35rem;
-  color: #991b1b;
-  font-size: 0.9rem;
-}
-
-.removal-error-box {
-  padding: 0.6rem 0.8rem;
-  border: 1px solid #dc2626;
-  border-radius: var(--radius-md, 8px);
-  background: #fee2e2;
-}
+/* Removal request: short focused form inside the shared dialog. */
+.removal-form { display: grid; gap: var(--space-4); }
+.removal-categories { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.removal-categories legend { margin-bottom: var(--space-2); font-weight: 600; font-size: var(--text-sm); color: var(--text-primary); }
+.removal-category { display: flex; align-items: flex-start; gap: var(--space-3); min-height: var(--touch-min); padding: var(--space-2) var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer; }
+.removal-category:has(input:checked) { border-color: var(--primary); background: var(--info-bg); }
+.removal-category input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.removal-category small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
+.removal-error { color: var(--error); font-weight: 600; font-size: var(--text-sm); }
+.removal-error-box { padding: var(--space-3); border: 1px solid var(--error-border); border-radius: var(--radius-sm); background: var(--error-bg); }

@@ -193,7 +193,7 @@
 .breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1); font-size: var(--text-sm); color: var(--text-muted); }
 .breadcrumbs li + li::before { content: '/'; margin-right: var(--space-1); color: var(--border-strong); }
 .breadcrumbs a { color: var(--primary); }
-.breadcrumbs a:hover { text-decoration: underline; }
+@media (hover: hover) { .breadcrumbs a:hover { text-decoration: underline; } }
 .breadcrumbs [aria-current='page'] { color: var(--text-primary); font-weight: 600; }
 
 .app-main {
@@ -228,3 +228,8 @@
   .breadcrumbs,
   .offline-banner { display: none !important; }
 }
+
+/* 44px tap targets without changing the compact layout */
+.brand-link { min-height: var(--touch-min); }
+.breadcrumbs a { position: relative; }
+.breadcrumbs a::after { content: ''; position: absolute; inset: -12px -6px; }

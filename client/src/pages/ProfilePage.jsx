@@ -1,19 +1,37 @@
 import { useState, useEffect } from 'react';
 import { userService } from '../services/userService';
 import { useAuth } from '../context/AuthContext';
+import StatusChip from '../components/common/StatusChip';
+import { ErrorState, LoadingSkeleton } from '../components/common/States';
 import './ProfilePage.css';
 
 /**
  * Requirement 4: View Profile Information Page
- * 
- * Educational note:
- * - Common Attributes: Full Name, GUC Email, and assigned Role are displayed for all authenticated users.
- * - Student-Specific Attributes: Student ID, Student Type, Major, Current Semester,
- *   Academic Standing, Assigned Advisor, and Schedule Status are rendered exclusively for Normal
- *   and Advising students.
- * - Strict Privacy: Queries the backend /users/profile/me endpoint, binding identity directly to
- *   the authenticated JWT session so users cannot inspect or tamper with other profiles.
+ *
+ * - Common attributes (name, GUC email, role) for every authenticated user.
+ * - Student-only attributes (ID, type, major, semester, standing, advisor, schedule status).
+ * - Reads /users/profile/me, so identity is bound to the authenticated session.
+ * There is no profile-update endpoint, so the page is read-only by design.
  */
+const getInitials = (name) => {
+  if (!name) return 'U';
+  return name
+    .split(' ')
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+};
+
+function Field({ label, children }) {
+  return (
+    <div className="profile-field">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
 export default function ProfilePage() {
   const { user: authUser } = useAuth();
   const [profile, setProfile] = useState(null);
@@ -38,194 +56,96 @@ export default function ProfilePage() {
   };
 
   useEffect(() => {
+    document.title = 'Profile · GUC Schedule';
     fetchProfile();
   }, []);
 
-  const getInitials = (name) => {
-    if (!name) return 'U';
-    return name
-      .split(' ')
-      .map((part) => part[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase();
-  };
-
   if (loading) {
     return (
-      <div className="profile-container" style={{ textAlign: 'center', padding: '60px 0' }}>
-        <p style={{ color: '#90CAF9', fontSize: '16px' }}>Loading profile information...</p>
-      </div>
+      <section className="profile-container">
+        <LoadingSkeleton lines={6} label="Loading profile information" />
+      </section>
     );
   }
 
   if (error) {
     return (
-      <div className="profile-container">
-        <div className="login-alert login-alert-error" style={{ margin: '20px 0' }}>
-          <span>⚠️</span>
-          <span>{error}</span>
-        </div>
-        <button
-          type="button"
-          className="submit-btn"
-          style={{ width: '180px' }}
-          onClick={fetchProfile}
-        >
-          Retry
-        </button>
-      </div>
+      <section className="profile-container">
+        <ErrorState title="Profile unavailable" message={error} onRetry={fetchProfile} />
+      </section>
     );
   }
 
   const data = profile || authUser;
+  const isAdvising = data.role === 'advising-student';
+  const good = data.academicStanding?.toLowerCase().includes('good');
 
   return (
-    <div className="profile-container">
-      {/* 1. Common Profile Header (All Users) */}
-      <div className="profile-header-card">
-        <div className="profile-avatar-circle">
-          {getInitials(data.fullName)}
-        </div>
+    <section className="profile-container">
+      <header className="profile-header">
+        <span className="profile-avatar-circle" aria-hidden="true">{getInitials(data.fullName)}</span>
         <div className="profile-header-info">
           <h1 className="profile-name">{data.fullName}</h1>
-          <div className="profile-email">
-            <span>✉️</span>
-            <span>{data.email}</span>
-          </div>
-          <div className="profile-badge-row">
-            <span className="role-badge">
-              {data.role ? data.role.replace('-', ' ') : 'GUC Member'}
-            </span>
-            <span className="status-badge status-active">
-              ● Active Account
-            </span>
-          </div>
+          <p className="profile-email">{data.email}</p>
+          <p className="profile-chips">
+            <StatusChip tone="info">{data.role ? data.role.replace('-', ' ') : 'GUC Member'}</StatusChip>
+            <StatusChip tone="success">Active account</StatusChip>
+          </p>
         </div>
-      </div>
+        {data.assignedAdvisor && isAdvising && (
+          <a href={`mailto:${data.assignedAdvisor.email}`} className="btn-secondary profile-cta">
+            Contact advisor
+          </a>
+        )}
+      </header>
 
-      {/* 2. Student-Specific Academic Details (Normal Students & Advising Students) */}
-      {data.isStudent && (
-        <div className="profile-section-card">
-          <div className="section-title-row">
-            <h2 className="section-title">
-              <span>🎓</span>
-              <span>Academic Record & Advising Status</span>
-            </h2>
-            <span className="role-badge" style={{ borderColor: '#2196F3', color: '#90CAF9' }}>
-              {data.role === 'advising-student' ? 'Advising' : 'Normal'} Track
-            </span>
-          </div>
-
-          <div className="profile-grid">
-            <div className="profile-field-item">
-              <span className="field-label">Student ID</span>
-              <span className="field-value field-value-highlight">
-                {data.studentId || 'Not assigned'}
-              </span>
-            </div>
-
-            <div className="profile-field-item">
-              <span className="field-label">Student Classification</span>
-              <span className="field-value">
-                {data.role === 'advising-student' ? 'Advising Student' : 'Normal Student'}
-              </span>
-            </div>
-
-            <div className="profile-field-item">
-              <span className="field-label">Major & Department</span>
-              <span className="field-value">{data.major || 'Not set'}</span>
-            </div>
-
-            <div className="profile-field-item">
-              <span className="field-label">Current Academic Semester</span>
-              <span className="field-value">{data.currentSemester ? `Semester ${data.currentSemester}` : 'Not set'}</span>
-            </div>
-
-            <div className="profile-field-item">
-              <span className="field-label">Academic Standing</span>
-              <div>
-                <span
-                  className={`standing-badge ${
-                    data.academicStanding?.toLowerCase().includes('good')
-                      ? 'standing-good'
-                      : 'standing-probation'
-                  }`}
-                >
-                  {data.academicStanding || 'Not set'}
-                </span>
-              </div>
-            </div>
-
-            <div className="profile-field-item">
-              <span className="field-label">Schedule Registration Status</span>
-              <span className="field-value" style={{ color: '#90CAF9', fontWeight: 600 }}>
-                {data.scheduleStatus || 'Not started'}
-              </span>
-            </div>
-
-            {/* Assigned Academic Advisor Box: advising students only (normal students have no advisor) */}
-            {data.role === 'advising-student' && (
-              <div className="advisor-card-box">
-                <div className="advisor-meta">
-                  <span className="field-label" style={{ color: '#90CAF9' }}>Assigned Faculty Advisor</span>
-                  {data.assignedAdvisor ? (
-                    <>
-                      <span className="advisor-name">{data.assignedAdvisor.fullName}</span>
-                      <span className="advisor-email">{data.assignedAdvisor.email}</span>
-                    </>
-                  ) : (
-                    <span className="advisor-name" style={{ color: '#627080' }}>
-                      No advisor assigned currently
-                    </span>
-                  )}
-                </div>
-                {data.assignedAdvisor && (
-                  <a
-                    href={`mailto:${data.assignedAdvisor.email}`}
-                    className="advisor-contact-btn"
-                  >
-                    <span>✉️</span>
-                    <span>Contact Advisor</span>
-                  </a>
+      {data.isStudent ? (
+        <>
+          <section className="profile-section" aria-labelledby="profile-academic">
+            <h2 id="profile-academic">Academic record</h2>
+            <dl className="profile-list">
+              <Field label="Student ID">{data.studentId || 'Not assigned'}</Field>
+              <Field label="Classification">{isAdvising ? 'Advising student' : 'Normal student'}</Field>
+              <Field label="Major">{data.major || 'Not set'}</Field>
+              <Field label="Current semester">{data.currentSemester ? `Semester ${data.currentSemester}` : 'Not set'}</Field>
+              <Field label="Academic standing">
+                {data.academicStanding ? (
+                  <StatusChip tone={good ? 'success' : 'warning'}>{data.academicStanding}</StatusChip>
+                ) : (
+                  'Not set'
                 )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+              </Field>
+              <Field label="Schedule status">{data.scheduleStatus || 'Not started'}</Field>
+            </dl>
+          </section>
 
-      {/* 3. Staff / Administrator Details Card (Advisor, Coordinator, Administrator) */}
-      {!data.isStudent && (
-        <div className="profile-section-card">
-          <div className="section-title-row">
-            <h2 className="section-title">
-              <span>🏛️</span>
-              <span>Institutional Staff Details</span>
-            </h2>
-          </div>
-          <div className="profile-grid">
-            <div className="profile-field-item">
-              <span className="field-label">Assigned Role</span>
-              <span className="field-value field-value-highlight" style={{ textTransform: 'capitalize' }}>
-                {data.role?.replace('-', ' ')}
-              </span>
-            </div>
-            <div className="profile-field-item">
-              <span className="field-label">Institutional Domain</span>
-              <span className="field-value">GUC Staff (@guc.edu.eg)</span>
-            </div>
-            <div className="profile-field-item">
-              <span className="field-label">Account Verification</span>
-              <span className="field-value" style={{ color: '#6ee7b7' }}>Active & Verified</span>
-            </div>
-            <div className="profile-field-item">
-              <span className="field-label">Advising Access Scope</span>
-              <span className="field-value">Departmental Timetable & Advising Portal</span>
-            </div>
-          </div>
-        </div>
+          {isAdvising && (
+            <section className="profile-section" aria-labelledby="profile-advisor">
+              <h2 id="profile-advisor">Faculty advisor</h2>
+              {data.assignedAdvisor ? (
+                <dl className="profile-list">
+                  <Field label="Name">{data.assignedAdvisor.fullName}</Field>
+                  <Field label="Email">
+                    <a href={`mailto:${data.assignedAdvisor.email}`}>{data.assignedAdvisor.email}</a>
+                  </Field>
+                </dl>
+              ) : (
+                <p className="muted">No advisor assigned currently.</p>
+              )}
+            </section>
+          )}
+        </>
+      ) : (
+        <section className="profile-section" aria-labelledby="profile-staff">
+          <h2 id="profile-staff">Institutional details</h2>
+          <dl className="profile-list">
+            <Field label="Assigned role"><span className="profile-role">{data.role?.replace('-', ' ')}</span></Field>
+            <Field label="Institutional domain">GUC staff (@guc.edu.eg)</Field>
+            <Field label="Account verification">Active and verified</Field>
+            <Field label="Access scope">Departmental timetable and advising portal</Field>
+          </dl>
+        </section>
       )}
-    </div>
+    </section>
   );
 }

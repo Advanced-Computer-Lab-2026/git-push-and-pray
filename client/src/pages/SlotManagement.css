@@ -1,133 +1,102 @@
-.slot-page {
-  display: grid;
-  gap: 1.25rem;
-  color: var(--text-body);
-}
+/* Slot management: course list + slot picker + live draft calendar. Sections and dividers, not cards. */
+
+.slot-page { display: grid; gap: var(--space-4); color: var(--text-body); min-width: 0; }
 
 .slot-page .slot-back {
   justify-self: start;
+  min-height: var(--touch-min);
   padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
   color: var(--primary);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
-.slot-layout {
-  display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: start;
-}
-
-.slot-panel {
-  padding: 1.25rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-}
-
-.slot-panel h2 {
-  font-size: 1.1rem;
-  color: var(--text-primary);
-  margin-bottom: 0.75rem;
-}
-
-.slot-course-list {
-  display: grid;
-  gap: 0.5rem;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.slot-course-btn {
-  width: 100%;
-  text-align: left;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md, 8px);
-  background: var(--bg-surface);
-  color: var(--text-body);
-  cursor: pointer;
-}
-
-.slot-course-btn:hover,
-.slot-course-btn:focus-visible {
-  border-color: var(--primary);
-}
-
-.slot-course-btn[aria-current='true'] {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--text-inverse);
-}
-
-.slot-course-btn small {
-  display: block;
-  opacity: 0.85;
-}
-
-.slot-type-title {
-  margin: 1rem 0 0.5rem;
-  font-size: 1rem;
-  text-transform: capitalize;
-}
-
-.slot-table-wrap {
-  overflow-x: auto;
-}
-
-.slot-table {
-  width: 100%;
-  min-width: 560px;
-  border-collapse: collapse;
-}
-
-.slot-table th,
-.slot-table td {
-  padding: 0.6rem 0.65rem;
-  text-align: left;
-  border-bottom: 1px solid var(--border-subtle);
-  vertical-align: middle;
-}
-
-.slot-table tr.is-assigned {
-  background: var(--badge-core-bg);
-}
-
-.slot-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
+.slot-muted { color: var(--text-muted); font-size: var(--text-sm); }
 
 .slot-feedback {
-  padding: 0.7rem 0.9rem;
-  border-radius: var(--radius-md, 8px);
-  border: 1px solid var(--border-subtle);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  color: var(--info);
+  font-size: var(--text-sm);
+}
+.slot-feedback.is-error { border-color: var(--error-border); color: var(--error); background: var(--error-bg); }
+.slot-feedback.is-success { border-color: var(--success-border); color: var(--success); background: var(--success-bg); }
+
+/* Narrow screens: tabs choose between the picker and the calendar */
+.slot-page .slot-panes { margin-bottom: 0; }
+.slot-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; min-width: 0; }
+.slot-layout.pane-slots .slot-col-preview,
+.slot-layout.pane-preview .slot-col-courses,
+.slot-layout.pane-preview .slot-col-slots { display: none; }
+
+.slot-col { min-width: 0; }
+.slot-col h2 { font-size: var(--text-lg); color: var(--text-primary); margin-bottom: var(--space-3); }
+
+@media (min-width: 1360px) {
+  .slot-page .slot-panes { display: none; }
+  .slot-layout { grid-template-columns: 230px minmax(0, 1fr) 330px; }
+  .slot-layout.pane-slots .slot-col-preview,
+  .slot-layout.pane-preview .slot-col-courses,
+  .slot-layout.pane-preview .slot-col-slots { display: block; }
+  .slot-col-preview { position: sticky; top: calc(var(--topbar-h) + var(--space-4)); }
+  .slot-col-courses { border-right: 1px solid var(--border-subtle); padding-right: var(--space-4); }
 }
 
-.slot-feedback.is-error {
-  border-color: #dc2626;
-  color: #991b1b;
-  background: #fee2e2;
+/* Course list: wraps as chips on phones, stacked list on desktop */
+.slot-course-list { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; }
+.slot-course-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: var(--touch-min);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-body);
+  text-align: left;
+}
+.slot-course-btn[aria-current='true'] { background: var(--info-bg); border-color: var(--primary); box-shadow: inset 3px 0 0 var(--primary); }
+.slot-course-name { max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); }
+.slot-course-btn small { color: var(--text-muted); font-size: var(--text-xs); }
+@media (hover: hover) { .slot-course-btn:hover { border-color: var(--primary); } }
+@media (min-width: 1360px) {
+  .slot-course-list { flex-direction: column; flex-wrap: nowrap; gap: var(--space-1); }
+  .slot-course-btn { width: 100%; border-color: transparent; background: none; }
+  .slot-course-name { max-width: 100%; }
+  .slot-course-btn[aria-current='true'] { border-color: var(--info-border); background: var(--info-bg); }
 }
 
-.slot-feedback.is-success {
-  border-color: #16a34a;
-  color: #166534;
-  background: #dcfce7;
-}
+/* Slot picker */
+.slot-type-block + .slot-type-block { margin-top: var(--space-5); }
+.slot-type-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-2); font-size: var(--text-base); text-transform: capitalize; color: var(--text-primary); }
+.slot-type-state { font-size: var(--text-xs); font-weight: 500; text-transform: none; color: var(--text-muted); }
 
-.slot-muted {
-  color: var(--text-muted);
-}
+.slot-table-wrap { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); overflow: hidden; }
+.app-main .slot-table { display: table; width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.slot-table th,
+.slot-table td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: middle; }
+.slot-table thead th { background: var(--neutral-bg); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em; position: static; }
+.slot-table tbody tr.is-assigned { background: var(--info-bg); }
+.slot-table tbody tr.is-full:not(.is-assigned) { color: var(--text-muted); }
+.slot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.slot-flag { margin-top: var(--space-1); }
 
-@media (max-width: 800px) {
-  .slot-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* Remaining-capacity bar */
+.seat-cell { display: flex; flex-direction: column; gap: 2px; min-width: 96px; }
+.seat-bar { height: 6px; border-radius: var(--radius-full); background: var(--neutral-bg); border: 1px solid var(--neutral-border); overflow: hidden; }
+.seat-bar span { display: block; height: 100%; background: var(--primary); transition: width var(--duration-base) var(--ease-out); }
+.seat-bar.is-low span { background: var(--warning); }
+.seat-bar.is-full span { background: var(--danger-solid); }
+.seat-text { font-size: var(--text-xs); color: var(--text-muted); }
+
+.mini-calendar-clash { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: var(--text-sm); color: var(--error); }
+
+@media (max-width: 640px) {
+  /* stacked rows: actions get a full-width row so targets stay easy to hit */
+  .slot-table td[data-label='Action'] .slot-actions { justify-content: flex-end; width: 100%; }
+  .slot-table-wrap { border-radius: var(--radius-sm); }
 }

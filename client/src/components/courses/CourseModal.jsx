@@ -128,7 +128,7 @@ export default function CourseModal({ isOpen, onClose, onSave, courseToEdit, all
     >
       <form onSubmit={handleSubmit}>
         {error && (
-          <div style={{ padding: '0.75rem', background: '#ffebee', color: '#c62828', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
+          <div role="alert" className="alert-inline">
             {error}
           </div>
         )}
@@ -265,9 +265,9 @@ export default function CourseModal({ isOpen, onClose, onSave, courseToEdit, all
 
         <div className="form-group">
           <label>Offering Seasons *</label>
-          <div style={{ display: 'flex', gap: '1rem', marginTop: '0.25rem' }}>
+          <div className="check-list">
             {['Winter', 'Spring', 'Summer'].map((season) => (
-              <label key={season} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', fontWeight: 500 }}>
+              <label key={season} className="check-pill">
                 <input
                   type="checkbox"
                   checked={formData.offeringSeasons.includes(season)}
@@ -281,35 +281,11 @@ export default function CourseModal({ isOpen, onClose, onSave, courseToEdit, all
 
         <div className="form-group">
           <label>Prerequisites (Multi-select)</label>
-          <div
-            style={{
-              maxHeight: '130px',
-              overflowY: 'auto',
-              border: '1px solid var(--border-color)',
-              borderRadius: '8px',
-              padding: '0.6rem',
-              background: 'var(--bg-surface-elevated)',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-              gap: '0.4rem',
-            }}
-          >
+          <div className="prereq-picker">
             {availablePrereqs.map((c) => {
               const checked = formData.prerequisites.includes(c._id);
               return (
-                <label
-                  key={c._id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.4rem',
-                    fontSize: '0.82rem',
-                    padding: '0.25rem',
-                    borderRadius: '4px',
-                    background: checked ? 'var(--primary-glow)' : 'transparent',
-                    cursor: 'pointer',
-                  }}
-                >
+                <label key={c._id} className={`prereq-option${checked ? ' is-checked' : ''}`}>
                   <input
                     type="checkbox"
                     checked={checked}

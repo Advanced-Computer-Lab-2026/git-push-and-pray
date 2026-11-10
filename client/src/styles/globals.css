@@ -101,6 +101,8 @@ input, select, textarea {
 }
 
 .tab-btn {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--touch-min);
   padding: var(--space-2) var(--space-4);
   font-weight: 600;
@@ -403,9 +405,9 @@ input, select, textarea {
 }
 
 [data-theme='dark'] .advising-alert-error {
-  background: rgba(211, 47, 47, 0.16);
-  border-color: rgba(239, 83, 80, 0.55);
-  color: #ffcdd2;
+  background: var(--error-bg);
+  border-color: var(--error-border);
+  color: var(--error);
 }
 
 .advising-result-header {
@@ -516,15 +518,17 @@ input, select, textarea {
 
 /* Reqs 53-55: "← Back to …" link on the academic history and transcript pages */
 .records-back-link {
-  display: inline-block;
-  margin-bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  margin-bottom: var(--space-1);
   color: var(--primary);
   font-size: 0.9rem;
   text-decoration: none;
 }
 
-.records-back-link:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .records-back-link:hover { text-decoration: underline; }
 }
 
 /* Layout safety: the page itself never scrolls sideways. Wide content (tables, schedules)
@@ -585,4 +589,11 @@ canvas {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Advising lookup/result sections: plain sections, not cards */
+.advising-preferences-search,
+.advising-preferences-result {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
 }

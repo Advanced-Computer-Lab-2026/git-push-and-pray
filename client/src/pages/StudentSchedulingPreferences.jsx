@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import './forms.css';
 import {
   DEFAULT_TIME_RANGE,
   getMySchedulingPreferences,
@@ -44,6 +45,10 @@ const preferenceSummary = (card) => {
 };
 
 export default function StudentSchedulingPreferencesPage() {
+  useEffect(() => {
+    document.title = 'Scheduling preferences · GUC Schedule';
+  }, []);
+
   const [terms, setTerms] = useState([]);
   const [termId, setTermId] = useState('');
   const [cards, setCards] = useState([]);
@@ -190,9 +195,9 @@ export default function StudentSchedulingPreferencesPage() {
   };
 
   const dayPicker = (field, blocked) => (
-    <div style={checklistStyle}>
+    <div className="check-list">
       {WEEKDAYS.map((day) => (
-        <label key={`${field}-${day}`} style={dayChoiceStyle}>
+        <label key={`${field}-${day}`} className="check-pill">
           <input
             type="checkbox"
             checked={draft[field].includes(day)}
@@ -206,16 +211,18 @@ export default function StudentSchedulingPreferencesPage() {
   );
 
   return (
-    <section style={{ maxWidth: 900, margin: '2rem auto', padding: '2rem', background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0' }}>
-      <header style={{ marginBottom: '1.5rem' }}>
-        <h1 style={{ margin: 0, fontSize: '2rem' }}>Student scheduling preferences</h1>
-        <p style={{ color: '#475569' }}>Fill in any preferences in the form. Each time you press Done, the completed box is added as one priority card.</p>
+    <section className="form-page">
+      <header className="page-header-container">
+        <div className="page-title-group">
+          <h1>Student scheduling preferences</h1>
+          <p className="page-subtitle">Fill in any preferences in the form. Each time you press Done, the completed box is added to your priority list.</p>
+        </div>
       </header>
 
-      <div style={{ ...panelStyle, marginBottom: '1.2rem' }}>
-        <label style={labelStyle}>
+      <div className="form-section">
+        <label className="field-stack">
           Academic term
-          <select value={termId} onChange={(event) => setTermId(event.target.value)} style={inputStyle} disabled={terms.length === 0}>
+          <select value={termId} onChange={(event) => setTermId(event.target.value)} className="form-control" disabled={terms.length === 0}>
             {terms.length === 0 && <option value="">No upcoming academic terms</option>}
             {terms.map((item) => (
               <option key={item._id} value={item._id}>
@@ -225,53 +232,53 @@ export default function StudentSchedulingPreferencesPage() {
           </select>
         </label>
         {term && (
-          <p style={{ margin: 0, color: isOpen ? '#166534' : '#b91c1c', fontWeight: 600 }}>
+          <p className={`term-state ${isOpen ? 'is-open' : 'is-closed'}`}>
             {term.advisingDeadline
               ? `${isOpen ? 'Open until' : 'Advising deadline passed on'} ${new Date(term.advisingDeadline).toLocaleString()}`
               : 'No advising deadline has been set for this term.'}
           </p>
         )}
-        {lastUpdatedAt && <small style={hintStyle}>Last saved {new Date(lastUpdatedAt).toLocaleString()}</small>}
+        {lastUpdatedAt && <small className="field-hint">Last saved {new Date(lastUpdatedAt).toLocaleString()}</small>}
       </div>
 
-      <form onSubmit={savePreferences} style={{ display: 'grid', gap: '1.2rem' }}>
+      <form onSubmit={savePreferences} className="form-stack" noValidate>
         {isOpen && (
-          <section style={panelStyle}>
-            <h2 style={sectionTitleStyle}>Add a preference box</h2>
+          <section className="form-section">
+            <h2>Add a preference box</h2>
 
-            <fieldset style={fieldsetStyle}>
-              <legend style={legendStyle}>Preferred days and time range</legend>
+            <fieldset className="form-fieldset">
+              <legend>Preferred days and time range</legend>
               {dayPicker('preferredDays', new Set([...desiredDaysOff, ...draft.daysOff]))}
-              <div style={fieldGridStyle}>
-                <label style={labelStyle}>
+              <div className="field-grid">
+                <label className="field-stack">
                   Start time
-                  <input type="time" value={draft.preferredStart} onChange={(event) => setDraft((current) => ({ ...current, preferredStart: event.target.value }))} style={inputStyle} />
+                  <input type="time" value={draft.preferredStart} onChange={(event) => setDraft((current) => ({ ...current, preferredStart: event.target.value }))} className="form-control" />
                 </label>
-                <label style={labelStyle}>
+                <label className="field-stack">
                   End time
-                  <input type="time" value={draft.preferredEnd} onChange={(event) => setDraft((current) => ({ ...current, preferredEnd: event.target.value }))} style={inputStyle} />
+                  <input type="time" value={draft.preferredEnd} onChange={(event) => setDraft((current) => ({ ...current, preferredEnd: event.target.value }))} className="form-control" />
                 </label>
               </div>
-              <small style={hintStyle}>The selected time range applies to every preferred day checked above.</small>
+              <small className="field-hint">The selected time range applies to every preferred day checked above.</small>
             </fieldset>
 
-            <fieldset style={fieldsetStyle}>
-              <legend style={legendStyle}>Desired days off</legend>
+            <fieldset className="form-fieldset">
+              <legend>Desired days off</legend>
               {dayPicker('daysOff', new Set([...preferredDays, ...draft.preferredDays]))}
             </fieldset>
 
-            <label style={labelStyle}>
+            <label className="field-stack">
               Preferred groups
               <textarea
                 value={draft.groups}
                 onChange={(event) => setDraft((current) => ({ ...current, groups: event.target.value }))}
                 rows={2}
                 placeholder="Enter one or more groups, separated by commas"
-                style={{ ...inputStyle, resize: 'vertical' }}
+                className="form-control"
               />
             </label>
 
-            <label style={labelStyle}>
+            <label className="field-stack">
               Note
               <textarea
                 value={draft.note}
@@ -279,19 +286,19 @@ export default function StudentSchedulingPreferencesPage() {
                 rows={3}
                 maxLength={1000}
                 placeholder="Optional additional scheduling preference"
-                style={{ ...inputStyle, resize: 'vertical' }}
+                className="form-control"
               />
             </label>
 
-            <button type="button" onClick={addPreferenceCard} style={primaryButtonStyle}>Done — add this preference box</button>
+            <button type="button" onClick={addPreferenceCard} className="btn-secondary form-inline-action">Done — add this preference box</button>
           </section>
         )}
 
-        <section style={panelStyle}>
-          <h2 style={sectionTitleStyle}>Preference priority</h2>
-          <p style={{ marginTop: 0, color: '#475569' }}>The first box has the highest priority. Drag boxes to reorder them, or use the arrow buttons.</p>
-          {cards.length === 0 && <p style={{ color: '#64748b' }}>Completed preference boxes will appear here.</p>}
-          <ol style={{ display: 'grid', gap: '0.65rem', padding: 0, margin: 0, listStyle: 'none' }}>
+        <section className="form-section">
+          <h2>Preference priority</h2>
+          <p className="field-hint">The first box has the highest priority. Drag boxes to reorder them, or use the arrow buttons.</p>
+          {cards.length === 0 && <p className="field-hint">Completed preference boxes will appear here.</p>}
+          <ol className="priority-list">
             {cards.map((card, index) => (
               <li
                 key={card.id}
@@ -303,16 +310,16 @@ export default function StudentSchedulingPreferencesPage() {
                   setDraggedIndex(null);
                 }}
                 onDragEnd={() => setDraggedIndex(null)}
-                style={{ ...cardStyle, opacity: draggedIndex === index ? 0.5 : 1, cursor: isOpen ? 'grab' : 'default' }}
+                className={`priority-row${draggedIndex === index ? ' is-dragging' : ''}${isOpen ? ' is-draggable' : ''}`}
               >
-                {isOpen && <span aria-hidden="true" style={dragHandleStyle}>⠿</span>}
-                <span style={rankStyle}>{index + 1}</span>
-                <span style={{ flex: 1, overflowWrap: 'anywhere' }}>{preferenceSummary(card)}</span>
+                {isOpen && <span aria-hidden="true" className="drag-handle">⠿</span>}
+                <span className="rank">{index + 1}</span>
+                <span className="priority-text">{preferenceSummary(card)}</span>
                 {isOpen && (
                   <>
-                    <button type="button" aria-label={`Move preference ${index + 1} up`} disabled={index === 0} onClick={() => moveCard(index, index - 1)} style={smallButtonStyle}>↑</button>
-                    <button type="button" aria-label={`Move preference ${index + 1} down`} disabled={index === cards.length - 1} onClick={() => moveCard(index, index + 1)} style={smallButtonStyle}>↓</button>
-                    <button type="button" onClick={() => setCards((current) => current.filter((item) => item.id !== card.id))} style={removeButtonStyle}>Remove</button>
+                    <button type="button" aria-label={`Move preference ${index + 1} up`} disabled={index === 0} onClick={() => moveCard(index, index - 1)} className="btn-secondary btn-sm icon-btn">↑</button>
+                    <button type="button" aria-label={`Move preference ${index + 1} down`} disabled={index === cards.length - 1} onClick={() => moveCard(index, index + 1)} className="btn-secondary btn-sm icon-btn">↓</button>
+                    <button type="button" onClick={() => setCards((current) => current.filter((item) => item.id !== card.id))} className="btn-danger btn-sm">Remove</button>
                   </>
                 )}
               </li>
@@ -320,37 +327,22 @@ export default function StudentSchedulingPreferencesPage() {
           </ol>
         </section>
 
-        <div style={{ padding: '0.9rem 1rem', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+        <div className="form-note">
           <strong>Important rule:</strong> Preferences are not guaranteed and cannot override mandatory courses, prerequisites, published offerings, capacity, timetable-clash rules, credit-hour limits, or approved extra-hour rules.
         </div>
 
-        {loading && <p style={{ margin: 0, color: '#475569' }}>Loading saved preferences…</p>}
-        {error && <p role="alert" style={{ margin: 0, color: '#b91c1c', fontWeight: 600 }}>{error}</p>}
-        {message && <p role="status" style={{ margin: 0, color: '#166534', fontWeight: 600 }}>{message}</p>}
+        {loading && <p className="field-hint" role="status">Loading saved preferences…</p>}
+        {error && <p role="alert" className="form-error">{error}</p>}
+        {message && <p role="status" className="form-success">{message}</p>}
 
         {isOpen && (
-          <button type="submit" disabled={saving || loading} style={primaryButtonStyle}>
-            {saving ? 'Saving…' : 'Save preferences'}
-          </button>
+          <div className="sticky-submit">
+            <button type="submit" disabled={saving || loading} className="btn-primary">
+              {saving ? 'Saving…' : 'Save preferences'}
+            </button>
+          </div>
         )}
       </form>
     </section>
   );
 }
-
-const panelStyle = { display: 'grid', gap: '1rem', padding: '1rem', borderRadius: 12, border: '1px solid #e2e8f0', background: '#f8fafc' };
-const sectionTitleStyle = { margin: 0, fontSize: '1.1rem' };
-const fieldsetStyle = { display: 'grid', gap: '0.75rem', margin: 0, padding: '0.9rem', border: '1px solid #cbd5e1', borderRadius: 10 };
-const legendStyle = { padding: '0 0.35rem', fontWeight: 700 };
-const labelStyle = { display: 'grid', gap: '0.4rem', fontWeight: 600 };
-const fieldGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem' };
-const checklistStyle = { display: 'flex', flexWrap: 'wrap', gap: '0.5rem' };
-const dayChoiceStyle = { display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0.65rem', border: '1px solid #cbd5e1', borderRadius: 999, background: '#fff' };
-const hintStyle = { color: '#475569' };
-const cardStyle = { display: 'flex', alignItems: 'center', gap: '0.65rem', padding: '0.8rem', border: '1px solid #cbd5e1', borderRadius: 10, background: '#fff' };
-const dragHandleStyle = { color: '#64748b', fontSize: '1.25rem', userSelect: 'none' };
-const rankStyle = { display: 'grid', placeItems: 'center', width: 28, height: 28, flexShrink: 0, borderRadius: 999, background: '#dbeafe', color: '#1e3a8a', fontWeight: 700 };
-const primaryButtonStyle = { justifySelf: 'start', padding: '0.75rem 1rem', border: 'none', borderRadius: 8, background: '#073b6b', color: '#fff', fontWeight: 700, cursor: 'pointer' };
-const smallButtonStyle = { padding: '0.4rem 0.65rem', border: '1px solid #cbd5e1', borderRadius: 6, background: '#fff', cursor: 'pointer' };
-const removeButtonStyle = { padding: '0.45rem 0.65rem', border: '1px solid #fca5a5', borderRadius: 6, background: '#fff1f2', color: '#991b1b', cursor: 'pointer' };
-const inputStyle = { width: '100%', padding: '0.75rem 0.8rem', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontSize: '0.96rem', boxSizing: 'border-box' };

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getStudents, setStudentAccountStatus } from '../../services/studentService';
 import StudentDetailsModal from './StudentDetailsModal';
+import usePersistentState from '../../hooks/usePersistentState';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../common/States';
 import './studentDirectory.css';
 
 const formatDate = (value) => {
@@ -21,6 +23,7 @@ const filterFields = [
   { key: 'accountStatus', label: 'Account status' },
 ];
 
+const PAGE_SIZE = 25;
 const UNASSIGNED = '__unassigned__';
 // Reqs 4, 6, 14: only advising students have an advisor; a normal student's advisor cell is blank.
 const ADVISING_STUDENT = 'Advising Student';
@@ -39,12 +42,37 @@ const filterLabel = (student, key, value) => {
   return value;
 };
 
+const COLUMNS = [
+  { key: 'fullName', label: 'Full name' },
+  { key: 'email', label: 'GUC email' },
+  { key: 'studentId', label: 'Student ID' },
+  { key: 'studentType', label: 'Student type' },
+  { key: 'major', label: 'Major' },
+  { key: 'currentSemester', label: 'Current semester' },
+  { key: 'advisor', label: 'Assigned advisor' },
+  { key: 'workflowStatus', label: 'Workflow status' },
+  { key: 'blockingStep', label: 'Blocking step' },
+  { key: 'accountStatus', label: 'Account status' },
+  { key: 'lastUpdatedAt', label: 'Last updated' },
+];
+
+const sortValue = (student, key) => {
+  if (key === 'currentSemester') return Number(student.currentSemester) || 0;
+  if (key === 'lastUpdatedAt') return new Date(student.lastUpdatedAt || 0).getTime() || 0;
+  return String(student[key] ?? '').toLowerCase();
+};
+
 // canChangeAccountStatus: only Administrators activate / deactivate accounts (Req 10).
 // canViewRecords: Coordinators may open advising students' academic records (Reqs 54-56).
 export default function StudentDirectory({ canChangeAccountStatus = false, canViewRecords = false }) {
   const [students, setStudents] = useState([]);
-  const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({});
+  // Search and filters are remembered between visits.
+  const [search, setSearch] = usePersistentState('guc.studentDirectory.search', '');
+  const [filters, setFilters] = usePersistentState('guc.studentDirectory.filters', {});
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sort, setSort] = useState({ key: null, direction: 'asc' });
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [reloadKey, setReloadKey] = useState(0);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -53,6 +81,8 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
     let active = true;
 
     async function loadStudents() {
+      setLoading(true);
+      setError('');
       try {
         const response = await getStudents();
         if (!Array.isArray(response.data)) {
@@ -70,7 +100,7 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredStudents = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -83,6 +113,23 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
       return matchesSearch && matchesFilters;
     });
   }, [filters, search, students]);
+
+  const sortedStudents = useMemo(() => {
+    if (!sort.key) return filteredStudents;
+    const factor = sort.direction === 'asc' ? 1 : -1;
+    return [...filteredStudents].sort((first, second) => {
+      const a = sortValue(first, sort.key);
+      const b = sortValue(second, sort.key);
+      return (a < b ? -1 : a > b ? 1 : 0) * factor;
+    });
+  }, [filteredStudents, sort]);
+
+  const toggleSort = (key) => {
+    setSort((current) => (current.key === key
+      ? { key, direction: current.direction === 'asc' ? 'desc' : 'asc' }
+      : { key, direction: 'asc' }));
+  };
+  const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   const filterOptions = useMemo(() => Object.fromEntries(
     filterFields.map(({ key }) => {
@@ -114,6 +161,9 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
       : current);
   };
 
+  const shown = sortedStudents.slice(0, visible);
+  const remaining = sortedStudents.length - shown.length;
+
   return (
     <section className="page students-page">
       <header className="page-header-container">
@@ -123,108 +173,141 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
         </div>
       </header>
 
-      <div className="filters-bar">
-        <label className="student-search-label" htmlFor="student-directory-search">
-          Search students
-        </label>
-        <input
-          id="student-directory-search"
-          aria-label="Search students by student ID, full name, or GUC email"
-          className="search-input"
-          type="search"
-          placeholder="Search by student ID, full name, or GUC email"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        {filterFields.map(({ key, label }) => (
-          <label className="student-directory-filter" key={key}>
-            <span>{label}</span>
-            <select
-              aria-label={`Filter by ${label}`}
-              className="filter-select"
-              value={filters[key] || ''}
-              onChange={(event) => updateFilter(key, event.target.value)}
-            >
-              <option value="">All</option>
-              {filterOptions[key].map(([value, optionLabel]) => (
-                <option key={value} value={value}>{optionLabel}</option>
-              ))}
-            </select>
+      <div className="directory-toolbar">
+        <div className="directory-toolbar-main">
+          <label className="visually-hidden" htmlFor="student-directory-search">
+            Search students
           </label>
-        ))}
-        <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>
-          Reset
-        </button>
+          <input
+            id="student-directory-search"
+            aria-label="Search students by student ID, full name, or GUC email"
+            className="search-input"
+            type="search"
+            placeholder="Search by student ID, full name, or GUC email"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setVisible(PAGE_SIZE);
+            }}
+          />
+          <button
+            type="button"
+            className="btn-secondary directory-filter-toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="student-directory-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            Filters{activeFilterCount ? ` (${activeFilterCount})` : ''}
+          </button>
+          <button type="button" className="btn-ghost" onClick={resetFilters}>
+            Reset
+          </button>
+        </div>
+        <div id="student-directory-filters" className={`directory-filters${filtersOpen ? ' is-open' : ''}`}>
+          {filterFields.map(({ key, label }) => (
+            <label className="student-directory-filter" key={key}>
+              <span>{label}</span>
+              <select
+                aria-label={`Filter by ${label}`}
+                className="filter-select"
+                value={filters[key] || ''}
+                onChange={(event) => {
+                  updateFilter(key, event.target.value);
+                  setVisible(PAGE_SIZE);
+                }}
+              >
+                <option value="">All</option>
+                {filterOptions[key].map(([value, optionLabel]) => (
+                  <option key={value} value={value}>{optionLabel}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
       </div>
 
-      {error && <p className="student-directory-message" role="alert">{error}</p>}
-      {loading && <p className="student-directory-message" role="status">Loading students…</p>}
+      {error && <ErrorState title="Students unavailable" message={error} onRetry={() => setReloadKey((key) => key + 1)} />}
+      {loading && <LoadingSkeleton lines={6} label="Loading students" />}
 
-      {!loading && !error && (
-        <div className="student-directory-table-wrap">
-          <table className="student-directory-table">
-            <caption className="student-directory-caption">
-              {filteredStudents.length} {filteredStudents.length === 1 ? 'student' : 'students'}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Full name</th>
-                <th scope="col">GUC email</th>
-                <th scope="col">Student ID</th>
-                <th scope="col">Student type</th>
-                <th scope="col">Major</th>
-                <th scope="col">Current semester</th>
-                <th scope="col">Assigned advisor</th>
-                <th scope="col">Workflow status</th>
-                <th scope="col">Blocking step</th>
-                <th scope="col">Account status</th>
-                <th scope="col">Last updated</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredStudents.map((student) => (
-                <tr key={student.id}>
-                  <td>
-                    <button
-                      type="button"
-                      className="student-directory-name"
-                      aria-label={`View details for ${student.fullName}`}
-                      onClick={() => setSelectedStudent(student)}
-                    >
-                      {student.fullName || '—'}
-                    </button>
-                  </td>
-                  <td>{student.email || '—'}</td>
-                  <td>{student.studentId || '—'}</td>
-                  <td>{student.studentType || '—'}</td>
-                  <td>{student.major || '—'}</td>
-                  <td>{student.currentSemester ?? '—'}</td>
-                  <td>{hasAdvisorField(student) ? student.advisor || 'Unassigned' : ''}</td>
-                  <td>{student.workflowStatus || '—'}</td>
-                  <td>{student.blockingStep || '—'}</td>
-                  <td>
-                    <span className={`student-account-status student-account-status-${student.accountStatus || 'unknown'}`}>
-                      {student.accountStatus || 'Unknown'}
-                    </span>
-                  </td>
-                  <td>
-                    <time dateTime={student.lastUpdatedAt || undefined}>
-                      {formatDate(student.lastUpdatedAt)}
-                    </time>
-                  </td>
-                </tr>
-              ))}
-              {filteredStudents.length === 0 && (
+      {!loading && !error && sortedStudents.length === 0 && (
+        <EmptyState
+          title={search.trim() || activeFilterCount ? 'No students match your search or filters.' : 'No students found.'}
+          description={search.trim() || activeFilterCount ? 'Try a different search or reset the filters.' : undefined}
+          action={search.trim() || activeFilterCount ? <button type="button" className="btn-secondary" onClick={resetFilters}>Reset filters</button> : undefined}
+        />
+      )}
+
+      {!loading && !error && sortedStudents.length > 0 && (
+        <div className="ui-table-wrap">
+          <div className="ui-table-scroll">
+            <table className="student-directory-table ui-table-el">
+              <caption className="student-directory-caption">
+                {sortedStudents.length} {sortedStudents.length === 1 ? 'student' : 'students'}
+              </caption>
+              <thead>
                 <tr>
-                  <td className="student-directory-empty" colSpan="11">
-                    {search.trim() || Object.values(filters).some(Boolean)
-                      ? 'No students match your search or filters.'
-                      : 'No students found.'}
-                  </td>
+                  {COLUMNS.map(({ key, label }) => (
+                    <th
+                      key={key}
+                      scope="col"
+                      aria-sort={sort.key === key ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}
+                    >
+                      <button type="button" className="sort-btn" onClick={() => toggleSort(key)}>
+                        {label}
+                        <span aria-hidden="true" className="sort-mark">
+                          {sort.key === key ? (sort.direction === 'asc' ? '↑' : '↓') : '↕'}
+                        </span>
+                      </button>
+                    </th>
+                  ))}
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {shown.map((student) => (
+                  <tr key={student.id} className="is-clickable" onClick={() => setSelectedStudent(student)}>
+                    <td data-label="Full name">
+                      <button
+                        type="button"
+                        className="student-directory-name"
+                        aria-label={`View details for ${student.fullName}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelectedStudent(student);
+                        }}
+                      >
+                        {student.fullName || '—'}
+                      </button>
+                    </td>
+                    <td data-label="GUC email">{student.email || '—'}</td>
+                    <td data-label="Student ID">{student.studentId || '—'}</td>
+                    <td data-label="Student type">{student.studentType || '—'}</td>
+                    <td data-label="Major">{student.major || '—'}</td>
+                    <td data-label="Current semester">{student.currentSemester ?? '—'}</td>
+                    <td data-label="Assigned advisor">{hasAdvisorField(student) ? student.advisor || 'Unassigned' : ''}</td>
+                    <td data-label="Workflow status">{student.workflowStatus || '—'}</td>
+                    <td data-label="Blocking step">{student.blockingStep || '—'}</td>
+                    <td data-label="Account status">
+                      <span className={`student-account-status student-account-status-${student.accountStatus || 'unknown'}`}>
+                        {student.accountStatus || 'Unknown'}
+                      </span>
+                    </td>
+                    <td data-label="Last updated">
+                      <time dateTime={student.lastUpdatedAt || undefined}>
+                        {formatDate(student.lastUpdatedAt)}
+                      </time>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {remaining > 0 && (
+            <div className="ui-table-more">
+              <button type="button" className="btn-secondary" onClick={() => setVisible((count) => count + PAGE_SIZE)}>
+                View more ({remaining} remaining)
+              </button>
+            </div>
+          )}
         </div>
       )}
       <StudentDetailsModal

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { courseService } from '../services/courseService';
+import DataTable from '../components/common/DataTable';
 import './CourseImportPage.css';
 
 const CONTRACT_ROWS = [
@@ -114,48 +114,37 @@ export default function CourseImportPage() {
 
   return (
     <div className="import-page">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link to="/dashboard">Admin home</Link>
-        <span aria-hidden="true"> / </span>
-        <span aria-current="page">Import courses</span>
-      </nav>
-
-      <header className="page-header">
-        <h1>Import courses</h1>
-        <p>Upload a UTF-8 CSV to create new catalogue rows and update existing codes in one all-or-nothing import.</p>
+      <header className="page-header-container">
+        <div className="page-title-group">
+          <h1>Import courses</h1>
+          <p className="page-subtitle">
+            Upload a UTF-8 CSV to create new catalogue rows and update existing codes in one all-or-nothing import.
+          </p>
+        </div>
       </header>
 
-      <section className="instructions-panel" aria-labelledby="csv-contract-heading">
-        <h2 id="csv-contract-heading">CSV contract</h2>
+      <details className="instructions-panel">
+        <summary id="csv-contract-heading">CSV contract (columns and rules)</summary>
         <p>
           Header row required. Column names are case-insensitive and may appear in any order.
           Prerequisites in a cell are separated by semicolons, for example <code>CSEN 202;CSEN 301</code>.
         </p>
-        <div className="table-container">
-          <table className="contract-table">
-            <thead>
-              <tr>
-                <th scope="col">Column</th>
-                <th scope="col">Example</th>
-                <th scope="col">Requirement</th>
-              </tr>
-            </thead>
-            <tbody>
-              {CONTRACT_ROWS.map((row) => (
-                <tr key={row.column}>
-                  <td><code>{row.column}</code></td>
-                  <td>{row.example}</td>
-                  <td>{row.rule}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={[
+            { key: 'column', header: 'Column', render: (row) => <code>{row.column}</code> },
+            { key: 'example', header: 'Example' },
+            { key: 'rule', header: 'Requirement' },
+          ]}
+          rows={CONTRACT_ROWS}
+          getRowKey={(row) => row.column}
+          caption="CSV columns"
+          pageSize={8}
+        />
         <p className="example-row">
           Example row:{' '}
           <code>CSEN 301,Data Structures,6,core,CS,3,Winter,CSEN 202</code>
         </p>
-      </section>
+      </details>
 
       <section className="upload-section" aria-labelledby="upload-heading">
         <h2 id="upload-heading">File</h2>
@@ -182,7 +171,7 @@ export default function CourseImportPage() {
           )}
         </div>
 
-        <div className="actions">
+        <div className="import-actions">
           <button
             type="button"
             onClick={handleValidate}
@@ -231,28 +220,17 @@ export default function CourseImportPage() {
                   <p>
                     {problemCount} {problemCount === 1 ? 'problem' : 'problems'} in {problemRows} {problemRows === 1 ? 'row' : 'rows'}. No courses were imported.
                   </p>
-                  <div className="error-table-container">
-                    <table className="error-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Row</th>
-                          <th scope="col">Column</th>
-                          <th scope="col">Value</th>
-                          <th scope="col">Problem</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {(validationResult.errors || []).map((err, idx) => (
-                          <tr key={`${err.row}-${err.column}-${idx}`}>
-                            <td>{err.row}</td>
-                            <td>{err.column}</td>
-                            <td><code>{err.value || '—'}</code></td>
-                            <td>{err.message}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <DataTable
+                    columns={[
+                      { key: 'row', header: 'Row' },
+                      { key: 'column', header: 'Column' },
+                      { key: 'value', header: 'Value', render: (item) => <code>{item.value || '—'}</code> },
+                      { key: 'message', header: 'Problem' },
+                    ]}
+                    rows={(validationResult.errors || []).map((item, idx) => ({ ...item, id: `${item.row}-${item.column}-${idx}` }))}
+                    caption="Validation problems"
+                    pageSize={10}
+                  />
                 </>
               )}
             </div>

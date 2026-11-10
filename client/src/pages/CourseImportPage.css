@@ -1,201 +1,37 @@
-.import-page {
-  display: grid;
-  gap: 1.25rem;
-  color: var(--text-body);
-}
+/* Course CSV import: single column, collapsible contract, sticky actions. Everything scoped to .import-page. */
 
-.import-page .breadcrumb {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
+.import-page { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.import-page h2 { font-size: var(--text-lg); color: var(--text-primary); }
+.import-page code { padding: 0 var(--space-1); border-radius: 4px; background: var(--neutral-bg); font-size: 0.9em; overflow-wrap: anywhere; }
 
-.import-page .breadcrumb a {
-  color: var(--primary);
-  font-weight: 600;
-}
+.import-page .instructions-panel { border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-2); }
+.import-page .instructions-panel summary { display: flex; align-items: center; min-height: var(--touch-min); cursor: pointer; font-weight: 600; color: var(--text-primary); }
+.import-page .instructions-panel > p,
+.import-page .instructions-panel > .ui-table-wrap { margin: var(--space-2) 0 var(--space-3); }
+.import-page .example-row { font-size: var(--text-sm); color: var(--text-muted); }
 
-.import-page .page-header {
-  margin-bottom: 0.25rem;
-}
+.import-page .upload-section { display: grid; gap: var(--space-3); }
+.import-page .file-picker { display: grid; gap: var(--space-2); }
+.import-page .file-picker label { font-weight: 600; font-size: var(--text-sm); color: var(--text-primary); }
+.import-page .input-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.import-page input[type='file'] { max-width: 100%; min-height: var(--touch-min); padding: var(--space-2); font-size: var(--text-sm); }
+.import-page .btn-remove { min-height: var(--touch-min); padding: 0 var(--space-3); color: var(--error); font-weight: 600; font-size: var(--text-sm); text-decoration: underline; }
+.import-page .file-info { font-size: var(--text-sm); color: var(--text-muted); overflow-wrap: anywhere; }
 
-.import-page .page-header h1 {
-  color: var(--text-primary);
-  font-size: 1.85rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
+/* Validate / Import stay reachable */
+.import-page .import-actions { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); padding: var(--space-3) 0; background: var(--bg-primary); border-top: 1px solid var(--border-subtle); }
+.import-page .btn-success { display: inline-flex; align-items: center; justify-content: center; min-height: var(--touch-min); padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--success); color: #fff; font-size: var(--text-sm); font-weight: 600; }
+.import-page .btn-success:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.import-page .page-header p {
-  margin-top: 0.4rem;
-  color: var(--text-muted);
-}
+.import-page .results-focus { outline: none; display: grid; gap: var(--space-3); }
+.import-page .error-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--error-border); border-radius: var(--radius-sm); background: var(--error-bg); color: var(--error); font-weight: 600; font-size: var(--text-sm); }
+.import-page .results-panel { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-left: 3px solid var(--border-strong); background: var(--bg-surface); }
+.import-page .results-panel.is-valid { border-left-color: var(--success); background: var(--success-bg); }
+.import-page .results-panel.is-invalid { border-left-color: var(--danger-solid); }
+.import-page .success-state { display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-4); border-left: 3px solid var(--success); background: var(--success-bg); color: var(--success); animation: slideUp var(--duration-slow) var(--ease-out); }
+.import-page .success-state h2 { color: inherit; }
 
-.import-page .instructions-panel,
-.import-page .upload-section,
-.import-page .results-panel,
-.import-page .success-state {
-  padding: 1.25rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.import-page h2 {
-  margin-bottom: 0.75rem;
-  color: var(--text-primary);
-  font-size: 1.15rem;
-}
-
-.import-page p {
-  line-height: 1.55;
-}
-
-.import-page code {
-  color: var(--text-primary);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-}
-
-.import-page .table-container,
-.import-page .error-table-container {
-  margin-top: 1rem;
-  overflow-x: auto;
-}
-
-.import-page .contract-table,
-.import-page .error-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.import-page .contract-table th,
-.import-page .contract-table td,
-.import-page .error-table th,
-.import-page .error-table td {
-  padding: 0.7rem 0.8rem;
-  border-bottom: 1px solid var(--border-subtle);
-  vertical-align: top;
-}
-
-.import-page .contract-table th,
-.import-page .error-table th {
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  font-weight: 700;
-}
-
-.import-page .example-row,
-.import-page .file-info {
-  margin-top: 0.85rem;
-  color: var(--text-muted);
-}
-
-.import-page .file-picker label {
-  display: block;
-  margin-bottom: 0.4rem;
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.import-page .input-group,
-.import-page .actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.import-page input[type='file'] {
-  max-width: 100%;
-  padding: 0.55rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface-elevated);
-  color: var(--text-body);
-}
-
-.import-page .actions {
-  margin-top: 1rem;
-}
-
-.import-page .btn-success,
-.import-page .btn-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.65rem 1.1rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
-  font-weight: 600;
-  transition: var(--transition-normal);
-}
-
-.import-page .btn-success {
-  background: var(--badge-active-bg);
-  border-color: var(--badge-active-bg);
-  color: var(--badge-active-text);
-}
-
-.import-page .btn-remove {
-  background: var(--bg-surface-elevated);
-}
-
-.import-page .btn-success:hover:not(:disabled),
-.import-page .btn-remove:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
-}
-
-.import-page button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.import-page .results-region {
-  min-width: 0;
-}
-
-.import-page .results-focus:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 4px;
-}
-
-.import-page .error-banner,
-.import-page .results-panel.is-invalid {
-  border-color: #ef4444;
-}
-
-.import-page .error-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid;
-  border-radius: var(--radius-md);
-  background: rgba(239, 68, 68, 0.08);
-  color: var(--text-body);
-}
-
-.import-page .results-panel.is-valid {
-  border-color: var(--badge-active-text);
-}
-
-.import-page .success-state {
-  border-color: var(--badge-active-text);
-}
-
-.import-page .success-state .btn-secondary {
-  margin-top: 1rem;
-}
-
-@media (max-width: 640px) {
-  .import-page .instructions-panel,
-  .import-page .upload-section,
-  .import-page .results-panel,
-  .import-page .success-state {
-    padding: 1rem;
-  }
-}
+.import-page .instructions-panel summary { list-style: none; }
+.import-page .instructions-panel summary::-webkit-details-marker { display: none; }
+.import-page .instructions-panel summary::before { content: '▸'; width: 1em; margin-right: var(--space-2); color: var(--text-muted); transition: transform var(--duration-fast) var(--ease-out); }
+.import-page .instructions-panel[open] summary::before { transform: rotate(90deg); }

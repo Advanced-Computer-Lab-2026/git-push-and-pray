@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Drawer from '@mui/material/Drawer';
 import Menu from '@mui/material/Menu';
@@ -192,6 +192,13 @@ export default function AppShell() {
       ),
     [links],
   );
+
+  // Default page title from the navigation. This layout effect runs before the page's own effects, so a page
+  // that sets a more specific title still wins.
+  useLayoutEffect(() => {
+    const current = links.find((link) => isActive(pathname, link));
+    document.title = current ? `${current.label} · GUC Schedule` : 'GUC Schedule Portal';
+  }, [pathname, links]);
 
   const toggleCollapsed = useCallback(() => {
     setCollapsed((value) => {

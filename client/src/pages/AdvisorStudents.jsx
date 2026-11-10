@@ -1,28 +1,18 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
+import StatusChip from '../components/common/StatusChip';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States';
+import '../components/students/studentDirectory.css';
 
-const Badge = ({ status }) => {
-  const colors = {
-    'Processed': '#dcfce7',
-    'Draft': '#fef9c3',
-    'Pending Approval': '#dbeafe',
-    'Not Started': '#f3f4f6',
-    'Ready for Student Review': '#fef3c7',
-    'Reopened': '#fee2e2',
-  };
-  return (
-    <span style={{
-      padding: '2px 8px',
-      borderRadius: '12px',
-      fontSize: '0.85rem',
-      backgroundColor: colors[status] || '#f3f4f6',
-      border: '1px solid #ccc'
-    }}>
-      {status}
-    </span>
-  );
+const STATUS_TONES = {
+  Processed: 'success',
+  Draft: 'warning',
+  'Pending Approval': 'info',
+  'Ready for Student Review': 'info',
+  Reopened: 'error',
 };
+const Badge = ({ status }) => <StatusChip tone={STATUS_TONES[status] || 'neutral'}>{status}</StatusChip>;
 
 export default function AdvisorStudents() {
   const [data, setData] = useState({ students: [], pagination: {} });
@@ -38,6 +28,7 @@ export default function AdvisorStudents() {
   });
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Initialize state from URL
@@ -121,231 +112,149 @@ export default function AdvisorStudents() {
     return key !== 'page';
   }).length;
 
+  useEffect(() => {
+    document.title = 'Advising students · GUC Schedule';
+  }, []);
+
+  const page = Number(searchParams.get('page') || 1);
+  const goToPage = (next) => {
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set('page', String(next));
+    setSearchParams(newParams);
+  };
+  const filterSelect = (id, label, param, options, getValue = (o) => o, getLabel = (o) => o) => (
+    <div className="field-stack">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        className="form-control"
+        value={searchParams.get(param) || 'All'}
+        onChange={(e) => handleFilterChange(param, e.target.value)}
+      >
+        <option value="All">All</option>
+        {(options || []).map((option) => (
+          <option key={getValue(option)} value={getValue(option)}>{getLabel(option)}</option>
+        ))}
+      </select>
+    </div>
+  );
+
   if (error) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center' }} aria-live="assertive">
-        <h2>Error</h2>
-        <p>{error}</p>
-        <button onClick={fetchStudents}>Retry</button>
-      </div>
+      <section className="page">
+        <ErrorState title="Students unavailable" message={error} onRetry={fetchStudents} />
+      </section>
     );
   }
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <header style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Advising Students</h1>
-
-        <div style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '1rem',
-          backgroundColor: '#f9f9f9',
-          padding: '1rem',
-          borderRadius: '8px',
-          border: '1px solid #ddd'
-        }}>
-          {/* Search Input */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <label htmlFor="search-students">Search Students</label>
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-              <input
-                id="search-students"
-                type="text"
-                placeholder="Student ID, name or email, e.g. 64-12345"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                style={{ padding: '8px', width: '250px', border: '1px solid #ccc', borderRadius: '4px' }}
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  style={{
-                    position: 'absolute',
-                    right: '8px',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontSize: '1.2rem',
-                    color: '#999'
-                  }}
-                >
-                  ×
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Advisor Filter */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <label htmlFor="filter-advisor">Advisor</label>
-            <select
-              id="filter-advisor"
-              value={searchParams.get('advisorId') || 'All'}
-              onChange={(e) => handleFilterChange('advisorId', e.target.value)}
-              style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
-            >
-              <option value="All">All</option>
-              {filterOptions.advisors.map(adv => (
-                <option key={adv.id} value={adv.id}>
-                  {adv.isMe ? 'Me (My assigned students)' : adv.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Major Filter */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <label htmlFor="filter-major">Major</label>
-            <select
-              id="filter-major"
-              value={searchParams.get('major') || 'All'}
-              onChange={(e) => handleFilterChange('major', e.target.value)}
-              style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
-            >
-              <option value="All">All</option>
-              {filterOptions.majors.map(m => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </div>
-
-          {/* Advising Reason Filter */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <label htmlFor="filter-reason">Advising Reason</label>
-            <select
-              id="filter-reason"
-              value={searchParams.get('advisingReason') || 'All'}
-              onChange={(e) => handleFilterChange('advisingReason', e.target.value)}
-              style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
-            >
-              <option value="All">All</option>
-              {filterOptions.advisingReasons.map(r => <option key={r} value={r}>{r}</option>)}
-            </select>
-          </div>
-
-          {/* Schedule Status Filter */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <label htmlFor="filter-status">Schedule Status</label>
-            <select
-              id="filter-status"
-              value={searchParams.get('scheduleStatus') || 'All'}
-              onChange={(e) => handleFilterChange('scheduleStatus', e.target.value)}
-              style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
-            >
-              <option value="All">All</option>
-              {filterOptions.scheduleStatuses.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-
-          {/* Pending Request Type Filter */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <label htmlFor="filter-request">Pending Request Type</label>
-            <select
-              id="filter-request"
-              value={searchParams.get('pendingRequestType') || 'All'}
-              onChange={(e) => handleFilterChange('pendingRequestType', e.target.value)}
-              style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
-            >
-              <option value="All">All</option>
-              {filterOptions.pendingRequestTypes.map(rt => <option key={rt} value={rt}>{rt}</option>)}
-            </select>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '1rem' }}>
-            <button
-              onClick={clearAllFilters}
-              disabled={!isFilterActive()}
-              style={{
-                padding: '8px 16px',
-                cursor: 'pointer',
-                backgroundColor: '#fff',
-                border: '1px solid #ccc',
-                borderRadius: '4px'
-              }}
-            >
-              Clear all ({activeFilterCount})
-            </button>
-          </div>
+    <section className="page advisor-students-page">
+      <header className="page-header-container">
+        <div className="page-title-group">
+          <h1>Advising Students</h1>
+          <p className="page-subtitle">Open a student to review their schedule workflow.</p>
         </div>
       </header>
 
-      {filterOptionsError && <p role="alert">{filterOptionsError}</p>}
-
-      <div aria-live="polite" style={{ marginBottom: '1rem', fontWeight: 'bold' }}>
-        {loading ? 'Loading students...' : `${data.pagination.total} students found`}
-      </div>
-
-      {loading ? (
-        <div style={{ height: '400px', background: '#eee', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          Loading...
-        </div>
-      ) : data.students.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '3rem' }}>
-          <p>No students match your search and filters</p>
-          <button onClick={clearAllFilters} style={{ marginTop: '1rem', padding: '8px 16px', cursor: 'pointer' }}>
-            Clear all
+      <div className="directory-toolbar">
+        <div className="directory-toolbar-main">
+          <label className="visually-hidden" htmlFor="search-students">Search Students</label>
+          <input
+            id="search-students"
+            type="search"
+            className="search-input"
+            placeholder="Student ID, name or email, e.g. 64-12345"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <button
+            type="button"
+            className="btn-secondary directory-filter-toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="advisor-students-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            Filters{activeFilterCount ? ` (${activeFilterCount})` : ''}
+          </button>
+          <button type="button" className="btn-ghost" onClick={clearAllFilters} disabled={!isFilterActive()}>
+            Clear all ({activeFilterCount})
           </button>
         </div>
+        <div id="advisor-students-filters" className={`directory-filters${filtersOpen ? ' is-open' : ''}`}>
+          {filterSelect('filter-advisor', 'Advisor', 'advisorId', filterOptions.advisors, (adv) => adv.id, (adv) => (adv.isMe ? 'Me (My assigned students)' : adv.name))}
+          {filterSelect('filter-major', 'Major', 'major', filterOptions.majors)}
+          {filterSelect('filter-reason', 'Advising Reason', 'advisingReason', filterOptions.advisingReasons)}
+          {filterSelect('filter-status', 'Schedule Status', 'scheduleStatus', filterOptions.scheduleStatuses)}
+          {filterSelect('filter-request', 'Pending Request Type', 'pendingRequestType', filterOptions.pendingRequestTypes)}
+        </div>
+      </div>
+
+      {filterOptionsError && <p role="alert" className="alert-inline">{filterOptionsError}</p>}
+
+      <p aria-live="polite" className="muted">
+        {loading ? 'Loading students...' : `${data.pagination.total} students found`}
+      </p>
+
+      {loading ? (
+        <LoadingSkeleton lines={6} label="Loading students" />
+      ) : data.students.length === 0 ? (
+        <EmptyState
+          title="No students match your search and filters"
+          action={<button type="button" className="btn-secondary" onClick={clearAllFilters}>Clear all</button>}
+        />
       ) : (
         <>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-              <thead style={{ backgroundColor: '#f4f4f4' }}>
-                <tr style={{ borderBottom: '2px solid #ddd' }}>
-                  <th style={{ padding: '10px' }}>Student ID</th>
-                  <th style={{ padding: '10px' }}>Name</th>
-                  <th style={{ padding: '10px' }}>Assigned Advisor</th>
-                  <th style={{ padding: '10px' }}>Workflow Status</th>
-                  <th style={{ padding: '10px' }}>Blocking Step</th>
-                  <th style={{ padding: '10px' }}>Last Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.students.map(student => (
-                  <tr key={student.studentId} style={{ borderBottom: '1px solid #eee' }}>
-                    <td style={{ padding: '10px' }}>{student.studentId}</td>
-                    <td style={{ padding: '10px' }}>
-                      {/* Req 53: the list's search/filters ride along so "Back to students" restores them */}
-                      <Link to={`/advisor/students/${encodeURIComponent(student.studentId)}${searchParams.toString() ? `?${searchParams}` : ''}`} style={{ color: '#0066cc', textDecoration: 'none', fontWeight: 'bold' }}>
-                        {student.fullName}
-                      </Link>
-                    </td>
-                    <td style={{ padding: '10px' }}>{student.advisor?.fullName || 'Unassigned'}</td>
-                    <td style={{ padding: '10px' }}><Badge status={student.workflowStatus} /></td>
-                    <td style={{ padding: '10px' }}>{student.blockingStep}</td>
-                    <td style={{ padding: '10px' }}>
-                      {student.lastUpdatedAt ? new Date(student.lastUpdatedAt).toLocaleDateString('en-GB') : 'Not updated'}
-                    </td>
+          <div className="ui-table-wrap">
+            <div className="ui-table-scroll">
+              <table className="ui-table-el">
+                <caption className="visually-hidden">Advising students</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Student ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Assigned Advisor</th>
+                    <th scope="col">Workflow Status</th>
+                    <th scope="col">Blocking Step</th>
+                    <th scope="col">Last Updated</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.students.map((student) => (
+                    <tr key={student.studentId}>
+                      <td data-label="Student ID">{student.studentId}</td>
+                      <td data-label="Name">
+                        {/* Req 53: the list's search/filters ride along so "Back to students" restores them */}
+                        <Link
+                          className="student-directory-name"
+                          to={`/advisor/students/${encodeURIComponent(student.studentId)}${searchParams.toString() ? `?${searchParams}` : ''}`}
+                        >
+                          {student.fullName}
+                        </Link>
+                      </td>
+                      <td data-label="Assigned Advisor">{student.advisor?.fullName || 'Unassigned'}</td>
+                      <td data-label="Workflow Status"><Badge status={student.workflowStatus} /></td>
+                      <td data-label="Blocking Step">{student.blockingStep}</td>
+                      <td data-label="Last Updated">
+                        {student.lastUpdatedAt ? new Date(student.lastUpdatedAt).toLocaleDateString('en-GB') : 'Not updated'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <button
-              disabled={Number(searchParams.get('page') || 1) === 1}
-              onClick={() => {
-                const newParams = new URLSearchParams(searchParams);
-                newParams.set('page', String(Number(searchParams.get('page') || 1) - 1));
-                setSearchParams(newParams);
-              }}
-            >
+          <nav className="pager" aria-label="Pagination">
+            <button type="button" className="btn-secondary" disabled={page === 1} onClick={() => goToPage(page - 1)}>
               Previous
             </button>
-            <span>Page {searchParams.get('page') || 1} of {data.pagination.totalPages}</span>
-            <button
-              disabled={Number(searchParams.get('page') || 1) >= data.pagination.totalPages}
-              onClick={() => {
-                const newParams = new URLSearchParams(searchParams);
-                newParams.set('page', String(Number(searchParams.get('page') || 1) + 1));
-                setSearchParams(newParams);
-              }}
-            >
+            <span>Page {page} of {data.pagination.totalPages}</span>
+            <button type="button" className="btn-secondary" disabled={page >= data.pagination.totalPages} onClick={() => goToPage(page + 1)}>
               Next
             </button>
-          </div>
+          </nav>
         </>
       )}
-    </div>
+    </section>
   );
 }

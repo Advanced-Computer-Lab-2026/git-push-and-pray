@@ -1,13 +1,25 @@
 import Drawer from '@mui/material/Drawer';
+import useMediaQuery from '@mui/material/useMediaQuery';
 
-// Secondary content / detail views: slides in from the right (full width on phones) instead of a popup.
-export default function SidePanel({ isOpen, onClose, title, children, footer, width = 420 }) {
+// Secondary content / detail views instead of a popup. Slides in from the right; with `sheetOnMobile`
+// it becomes a bottom sheet on phones so the page behind stays visible.
+export default function SidePanel({ isOpen, onClose, title, children, footer, width = 420, sheetOnMobile = false }) {
+  const phone = useMediaQuery('(max-width:599.95px)', { noSsr: true });
+  const asSheet = sheetOnMobile && phone;
+
   return (
     <Drawer
-      anchor="right"
+      anchor={asSheet ? 'bottom' : 'right'}
       open={Boolean(isOpen)}
       onClose={onClose}
-      slotProps={{ paper: { sx: { width: { xs: '100%', sm: width }, maxWidth: '100%' }, 'aria-label': title } }}
+      slotProps={{
+        paper: {
+          sx: asSheet
+            ? { maxHeight: '80dvh', borderTopLeftRadius: 16, borderTopRightRadius: 16 }
+            : { width: { xs: '100%', sm: width }, maxWidth: '100%' },
+          'aria-label': title,
+        },
+      }}
     >
       <div className="side-panel">
         <div className="modal-header">

@@ -7,7 +7,33 @@ import { getAcademicHistory } from '../services/academicRecordsService';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import RecordsBackLink, { useBackHere } from '../components/students/RecordsBackLink';
-import './catalogue/ScheduleTemplates.css';
+import DataTable from '../components/common/DataTable';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States';
+import './RecordsPages.css';
+
+// One accordion group per course status; wide tables stack on phones and page with "View more".
+function CourseGroup({ title, rows, columns, open = false }) {
+  const count = rows?.length || 0;
+  return (
+    <details className="records-group" open={open}>
+      <summary>
+        <h2>{title}</h2>
+        <span className="records-count">{count}</span>
+      </summary>
+      {count === 0 ? (
+        <EmptyState title="None" />
+      ) : (
+        <DataTable
+          columns={columns}
+          rows={rows}
+          getRowKey={(row, index) => `${row.code}-${row.term || index}`}
+          caption={title}
+          pageSize={10}
+        />
+      )}
+    </details>
+  );
+}
 
 export default function AcademicHistoryPage() {
   const { studentId: routeStudentId } = useParams();
@@ -20,6 +46,11 @@ export default function AcademicHistoryPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    document.title = 'Academic history · GUC Schedule';
+  }, []);
 
   useEffect(() => {
     if (!studentId) return undefined;
@@ -37,98 +68,99 @@ export default function AcademicHistoryPage() {
     return () => {
       active = false;
     };
-  }, [studentId]);
+  }, [studentId, reloadKey]);
 
   // An advising student only has their own history (Req 54): /academic-history/<other id> goes
   // to /academic-history instead of showing their own data under someone else's URL.
   if (isAdvisingStudent && routeStudentId) return <Navigate to="/academic-history" replace />;
 
   return (
-    <section className="page template-page">
+    <section className="records-page">
       <RecordsBackLink />
-      <h1>{isAdvisingStudent ? 'My academic history' : 'Academic history'}</h1>
+      <header className="page-header-container">
+        <div className="page-title-group">
+          <h1>{isAdvisingStudent ? 'My academic history' : 'Academic history'}</h1>
+          {data && (
+            <p className="page-subtitle">
+              {!isAdvisingStudent && data.fullName ? `${data.fullName} · ` : ''}
+              {data.studentNumber || ''}
+            </p>
+          )}
+        </div>
+        {data && (
+          <Link
+            to={isAdvisingStudent ? '/transcript' : `/transcript/${studentId}`}
+            state={{ back: backHere }}
+            className="btn-primary"
+          >
+            View transcript by academic year
+          </Link>
+        )}
+      </header>
 
       {!studentId && (
-        <p className="hint">
+        <p className="muted">
           Open a student from the <Link to={listPath}>student list</Link> to view their academic history.
         </p>
       )}
 
-      {loading && <p className="hint">Loading academic history…</p>}
-      {error && <p className="alert error">{error}</p>}
+      {loading && <LoadingSkeleton lines={6} label="Loading academic history" />}
+      {error && <ErrorState title="Academic history unavailable" message={error} onRetry={() => setReloadKey((key) => key + 1)} />}
 
       {data && (
         <>
-          <p className="hint">
-            {!isAdvisingStudent && data.fullName ? `${data.fullName} · ` : ''}
-            {data.studentNumber ? `${data.studentNumber} · ` : ''}
-            Major: {data.major || '—'} · Current semester: {data.currentSemester ?? '—'} · GPA:{' '}
-            {data.gpa ?? '—'} · Completed hours: {data.completedHours} · Advisor:{' '}
-            {data.advisor?.fullName || 'Not assigned'}
+          <p className="stat-row">
+            <span>Major: {data.major || '—'}</span>
+            <span>Current semester: {data.currentSemester ?? '—'}</span>
+            <span>GPA: {data.gpa ?? '—'}</span>
+            <span>Completed hours: {data.completedHours}</span>
+            <span>Advisor: {data.advisor?.fullName || 'Not assigned'}</span>
           </p>
 
-          <div className="actions">
-            <Link
-              to={isAdvisingStudent ? '/transcript' : `/transcript/${studentId}`}
-              state={{ back: backHere }}
-              className="btn-secondary"
-            >
-              View transcript by academic year
-            </Link>
-          </div>
-
-          <h2>Completed courses</h2>
-          <CourseTable
+          <CourseGroup
+            title="Completed courses"
+            open
             rows={data.completed}
-            columns={['Code', 'Name', 'Credit hours', 'Grade', 'Term']}
-            render={(row) => [row.code, row.name, row.creditHours, row.grade || '—', row.term]}
+            columns={[
+              { key: 'code', header: 'Code' },
+              { key: 'name', header: 'Name' },
+              { key: 'creditHours', header: 'Credit hours' },
+              { key: 'grade', header: 'Grade', render: (row) => row.grade || '—' },
+              { key: 'term', header: 'Term' },
+            ]}
           />
-
-          <h2>Current courses</h2>
-          <CourseTable
+          <CourseGroup
+            title="Current courses"
+            open
             rows={data.current}
-            columns={['Code', 'Name', 'Credit hours', 'Term']}
-            render={(row) => [row.code, row.name, row.creditHours, row.term]}
+            columns={[
+              { key: 'code', header: 'Code' },
+              { key: 'name', header: 'Name' },
+              { key: 'creditHours', header: 'Credit hours' },
+              { key: 'term', header: 'Term' },
+            ]}
           />
-
-          <h2>Remaining courses</h2>
-          <CourseTable
+          <CourseGroup
+            title="Remaining courses"
             rows={data.remaining}
-            columns={['Code', 'Name', 'Credit hours', 'Prerequisites', 'Offering season']}
-            render={(row) => [
-              row.code,
-              row.name,
-              row.creditHours,
-              row.prerequisites?.length ? row.prerequisites.map((p) => p.code).join(', ') : 'None',
-              row.offeringSeasons?.length ? row.offeringSeasons.join(', ') : '—',
+            columns={[
+              { key: 'code', header: 'Code' },
+              { key: 'name', header: 'Name' },
+              { key: 'creditHours', header: 'Credit hours' },
+              {
+                key: 'prerequisites',
+                header: 'Prerequisites',
+                render: (row) => (row.prerequisites?.length ? row.prerequisites.map((p) => p.code).join(', ') : 'None'),
+              },
+              {
+                key: 'offeringSeasons',
+                header: 'Offering season',
+                render: (row) => (row.offeringSeasons?.length ? row.offeringSeasons.join(', ') : '—'),
+              },
             ]}
           />
         </>
       )}
     </section>
-  );
-}
-
-function CourseTable({ rows, columns, render }) {
-  if (!rows || rows.length === 0) return <p className="hint">None</p>;
-  return (
-    <table>
-      <thead>
-        <tr>
-          {columns.map((column) => (
-            <th key={column}>{column}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row, index) => (
-          <tr key={`${row.code}-${row.term || index}`}>
-            {render(row).map((cell, cellIndex) => (
-              <td key={columns[cellIndex]}>{cell}</td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }

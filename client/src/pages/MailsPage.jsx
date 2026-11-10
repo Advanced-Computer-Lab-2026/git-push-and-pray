@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
 import { useMail } from '../context/MailContext';
+import StatusChip from '../components/common/StatusChip';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States';
 import './MailsPage.css';
 
 function formatMailDate(dateString) {
@@ -31,203 +34,117 @@ export default function MailsPage() {
     markAllMailsRead,
   } = useMail();
 
-  return (
-    <div className="mails-page-container">
-      {/* Top Header */}
-      <header className="mails-page-header">
-        <div className="mails-header-title-group">
-          <span className="mails-title-icon" aria-hidden="true">✉️</span>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <h1 className="mails-title">Institutional Mails</h1>
-              {unreadCount > 0 && (
-                <span className="mails-unread-pill">
-                  <span className="unread-dot" /> {unreadCount} unread
-                </span>
-              )}
-            </div>
-            <p className="mails-subtitle">
-              Official system dispatches and academic advising membership notifications
-            </p>
-          </div>
-        </div>
+  useEffect(() => {
+    document.title = 'Mails · GUC Schedule';
+  }, []);
 
+  return (
+    <section className={`mails-page${selectedMail ? ' has-selection' : ''}`} aria-labelledby="mails-heading">
+      <header className="page-header-container mails-page-header">
+        <div className="page-title-group">
+          <h1 id="mails-heading">Mails</h1>
+          <p className="page-subtitle" aria-live="polite">
+            {unreadCount > 0 ? `${unreadCount} unread` : 'Official advising messages. You are all caught up.'}
+          </p>
+        </div>
         <div className="mails-header-actions">
-          <button
-            type="button"
-            className="mails-btn mails-btn-outline"
-            onClick={fetchMails}
-            disabled={loading}
-            title="Refresh inbox"
-          >
-            <span>⟳</span>
-            <span>Refresh</span>
+          <button type="button" className="btn-secondary" onClick={fetchMails} disabled={loading}>
+            Refresh
           </button>
-          <button
-            type="button"
-            className="mails-btn mails-btn-primary"
-            onClick={markAllMailsRead}
-            disabled={unreadCount === 0 || loading}
-            title="Mark all mails as read"
-          >
-            <span>✓✓</span>
-            <span>Mark all as read</span>
+          <button type="button" className="btn-primary" onClick={markAllMailsRead} disabled={unreadCount === 0 || loading}>
+            Mark all as read
           </button>
         </div>
       </header>
 
-      {error && (
-        <div className="mails-error-banner" role="alert">
-          <span>⚠️ {error}</span>
-          <button
-            type="button"
-            onClick={fetchMails}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: '#991b1b',
-              cursor: 'pointer',
-              fontWeight: 600,
-              textDecoration: 'underline',
-            }}
-          >
-            Retry
-          </button>
-        </div>
-      )}
+      {error && <ErrorState title="Mails unavailable" message={error} onRetry={fetchMails} />}
 
-      {/* Main Inbox Two-Column Layout */}
       <div className="mails-inbox-layout">
-        {/* Left Column: Mail List */}
         <section className="mails-list-panel" aria-label="Mail inbox list">
-          <div className="mails-list-header">
-            <h2 className="mails-list-title">Inbox ({mails.length})</h2>
-            {unreadCount > 0 && (
-              <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>
-                {unreadCount} unread
-              </span>
-            )}
-          </div>
-
-          <div className="mails-items-container">
-            {loading && mails.length === 0 ? (
-              <div className="mails-state-message">
-                <div className="mails-spinner" />
-                <p>Loading your mails…</p>
-              </div>
-            ) : mails.length === 0 ? (
-              <div className="mails-state-message">
-                <span style={{ fontSize: '2rem' }}>📭</span>
-                <p style={{ margin: 0, fontWeight: 600, color: '#334155' }}>Your mailbox is empty</p>
-                <p style={{ margin: 0, fontSize: '0.82rem', color: '#94a3b8' }}>
-                  No advising dispatches have been sent to your account yet.
-                </p>
-              </div>
-            ) : (
-              mails.map((mail) => {
+          {loading && mails.length === 0 ? (
+            <LoadingSkeleton lines={6} label="Loading your mails" />
+          ) : mails.length === 0 ? (
+            <EmptyState title="Your mailbox is empty" description="No advising messages have been sent to your account yet." />
+          ) : (
+            <ul className="mails-items">
+              {mails.map((mail) => {
                 const isSelected = selectedMail?._id === mail._id;
                 const isUnread = !mail.read;
-
                 return (
-                  <button
-                    key={mail._id}
-                    type="button"
-                    className={`mail-item ${isUnread ? 'unread' : ''} ${isSelected ? 'selected' : ''}`}
-                    onClick={() => selectMail(mail)}
-                  >
-                    <div className="mail-item-header">
-                      <span className="mail-item-sender">
-                        {isUnread && <span className="unread-dot" title="Unread" />}
-                        <span>{mail.sender || 'GUC Advising System'}</span>
+                  <li key={mail._id}>
+                    <button
+                      type="button"
+                      className={`mail-item${isUnread ? ' unread' : ''}${isSelected ? ' selected' : ''}`}
+                      aria-current={isSelected || undefined}
+                      onClick={() => selectMail(mail)}
+                    >
+                      <span className="mail-item-header">
+                        <span className="mail-item-sender">
+                          {isUnread && <span className="unread-dot" role="img" aria-label="Unread" />}
+                          <span>{mail.sender || 'GUC Advising System'}</span>
+                        </span>
+                        <span className="mail-item-time">{formatMailDate(mail.sentAt)}</span>
                       </span>
-                      <span className="mail-item-time">{formatMailDate(mail.sentAt)}</span>
-                    </div>
-
-                    <h3 className="mail-item-subject">{mail.subject}</h3>
-                    <p className="mail-item-preview">{mail.body}</p>
-                  </button>
+                      <span className="mail-item-subject">{mail.subject}</span>
+                      <span className="mail-item-preview">{mail.body}</span>
+                    </button>
+                  </li>
                 );
-              })
-            )}
-          </div>
+              })}
+            </ul>
+          )}
         </section>
 
-        {/* Right Column: Full Selected Mail View */}
         <section className="mails-detail-panel" aria-label="Selected mail message">
           {!selectedMail ? (
-            <div className="mail-detail-empty">
-              <span className="mail-detail-empty-icon" aria-hidden="true">📬</span>
-              <h2 className="mail-detail-empty-title">No mail selected</h2>
-              <p className="mail-detail-empty-desc">
-                Select an institutional email from the list on the left to read its full message and details.
-              </p>
-            </div>
+            <EmptyState title="No mail selected" description="Choose a message from the list to read it here." />
           ) : (
             <article>
+              <button type="button" className="btn-ghost mails-back" onClick={() => selectMail(null)}>
+                ← Back to inbox
+              </button>
               <div className="mail-detail-header">
-                <div className="mail-detail-title-row">
-                  <h2 className="mail-detail-subject">{selectedMail.subject}</h2>
-                  {selectedMail.type === 'advisor_added' && (
-                    <span className="mail-type-badge added">Advisor Added</span>
-                  )}
-                  {selectedMail.type === 'advisor_removed' && (
-                    <span className="mail-type-badge removed">Advisor Removed</span>
-                  )}
-                </div>
+                <h2 className="mail-detail-subject">{selectedMail.subject}</h2>
+                <p className="mail-detail-chips">
+                  {selectedMail.type === 'advisor_added' && <StatusChip tone="success">Advisor added</StatusChip>}
+                  {selectedMail.type === 'advisor_removed' && <StatusChip tone="warning">Advisor removed</StatusChip>}
+                  <StatusChip tone={selectedMail.read ? 'neutral' : 'info'}>{selectedMail.read ? 'Read' : 'Unread'}</StatusChip>
+                </p>
 
-                <div className="mail-metadata-card">
-                  <span className="meta-label">From:</span>
-                  <span className="meta-value">
-                    <strong>{selectedMail.sender || 'GUC Advising System'}</strong> &lt;no-reply@guc.edu.eg&gt;
-                  </span>
-
-                  <span className="meta-label">To:</span>
-                  <span className="meta-value">
-                    {selectedMail.recipient?.email || 'You'}
-                  </span>
-
+                <dl className="mail-meta">
+                  <div>
+                    <dt>From</dt>
+                    <dd><strong>{selectedMail.sender || 'GUC Advising System'}</strong> &lt;no-reply@guc.edu.eg&gt;</dd>
+                  </div>
+                  <div>
+                    <dt>To</dt>
+                    <dd>{selectedMail.recipient?.email || 'You'}</dd>
+                  </div>
                   {selectedMail.triggeredBy?.fullName && (
-                    <>
-                      <span className="meta-label">Coordinator:</span>
-                      <span className="meta-value">
-                        {selectedMail.triggeredBy.fullName}
-                      </span>
-                    </>
+                    <div>
+                      <dt>Coordinator</dt>
+                      <dd>{selectedMail.triggeredBy.fullName}</dd>
+                    </div>
                   )}
-
-                  <span className="meta-label">Date:</span>
-                  <span className="meta-value">
-                    {new Date(selectedMail.sentAt).toLocaleString('en-US', {
-                      dateStyle: 'full',
-                      timeStyle: 'medium',
-                    })}
-                  </span>
-
-                  <span className="meta-label">Status:</span>
-                  <span className="meta-value">
-                    {selectedMail.read ? (
-                      <span style={{ color: '#16a34a', fontWeight: 600 }}>
-                        ✓ Read {selectedMail.readAt ? `(${new Date(selectedMail.readAt).toLocaleTimeString()})` : ''}
-                      </span>
-                    ) : (
-                      <span style={{ color: '#2563eb', fontWeight: 600 }}>● Unread</span>
-                    )}
-                  </span>
-                </div>
+                  <div>
+                    <dt>Date</dt>
+                    <dd>
+                      {new Date(selectedMail.sentAt).toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'medium' })}
+                    </dd>
+                  </div>
+                </dl>
               </div>
 
-              <div className="mail-body-content">
-                {selectedMail.body}
-              </div>
+              <div className="mail-body-content">{selectedMail.body}</div>
 
-              <div className="mail-detail-footer">
+              <p className="mail-detail-footer">
                 <span>German University in Cairo — Advising Operations</span>
                 <span>Message ID: {selectedMail._id}</span>
-              </div>
+              </p>
             </article>
           )}
         </section>
       </div>
-    </div>
+    </section>
   );
 }

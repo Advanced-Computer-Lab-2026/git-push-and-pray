@@ -9,9 +9,13 @@ import CourseDetailModal from '../components/courses/CourseDetailModal';
 import TermList from '../components/terms/TermList';
 import TermModal from '../components/terms/TermModal';
 import OfferingManagement from '../components/offerings/OfferingManagement';
+import ConfirmDialog from '../components/common/ConfirmDialog';
+import { ErrorState, LoadingSkeleton } from '../components/common/States';
+import { useToast } from '../components/common/Toast';
 
 export default function CataloguePage() {
   const { user } = useAuth();
+  const { notify } = useToast();
   // Reqs 16-27: only Administrators change the catalogue, terms and offerings; others read them.
   const canManageCourses = user?.role === 'administrator';
   const [activeTab, setActiveTab] = useState('courses'); // 'courses' | 'terms' | 'offerings'
@@ -39,6 +43,8 @@ export default function CataloguePage() {
   const [termsError, setTermsError] = useState('');
   const [termToEdit, setTermToEdit] = useState(null);
   const [isTermModalOpen, setIsTermModalOpen] = useState(false);
+  const [termToDelete, setTermToDelete] = useState(null);
+  const [deletingTerm, setDeletingTerm] = useState(false);
 
   // Fetch courses
   const fetchCourses = useCallback(async () => {
@@ -72,6 +78,10 @@ export default function CataloguePage() {
     } finally {
       setTermsLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    document.title = 'Catalogue & terms · GUC Schedule';
   }, []);
 
   useEffect(() => {
@@ -145,10 +155,22 @@ export default function CataloguePage() {
     await fetchTerms();
   };
 
-  const handleDeleteTerm = async (termId) => {
-    if (window.confirm('Are you sure you want to delete this academic term?')) {
-      await termService.deleteTerm(termId);
+  // Deleting a term is irreversible, so it asks first (dialog, not window.confirm).
+  const handleDeleteTerm = (termId) => {
+    setTermToDelete(termId);
+  };
+
+  const confirmDeleteTerm = async () => {
+    try {
+      setDeletingTerm(true);
+      await termService.deleteTerm(termToDelete);
       await fetchTerms();
+      notify('Academic term deleted.');
+    } catch (err) {
+      notify(err.response?.data?.message || err.message || 'Could not delete the term.', 'error');
+    } finally {
+      setDeletingTerm(false);
+      setTermToDelete(null);
     }
   };
 
@@ -167,11 +189,8 @@ export default function CataloguePage() {
       {/* Page Header */}
       <div className="page-header-container">
         <div className="page-title-group">
-          <h1>Curriculum & Terms Management</h1>
-          <p className="page-subtitle">
-            Administer course catalogue (Req 18-21) and academic term dates & advising deadlines
-            (Req 16-17).
-          </p>
+          <h1>Curriculum &amp; Terms Management</h1>
+          <p className="page-subtitle">Course catalogue, academic term dates and advising deadlines.</p>
         </div>
       </div>
 
@@ -182,14 +201,14 @@ export default function CataloguePage() {
           className={`tab-btn ${activeTab === 'courses' ? 'active' : ''}`}
           onClick={() => setActiveTab('courses')}
         >
-          📚 Course Catalogue ({allCourses.length || courses.length})
+          Course Catalogue ({allCourses.length || courses.length})
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === 'terms' ? 'active' : ''}`}
           onClick={() => setActiveTab('terms')}
         >
-          🗓 Academic Terms & Deadlines ({terms.length})
+          Academic Terms &amp; Deadlines ({terms.length})
         </button>
         {canManageCourses && (
           <button
@@ -197,7 +216,7 @@ export default function CataloguePage() {
             className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
             onClick={() => setActiveTab('offerings')}
           >
-            📋 Course Offerings (Req 23)
+            Course Offerings
           </button>
         )}
       </div>
@@ -211,24 +230,10 @@ export default function CataloguePage() {
             onReset={handleResetFilters}
           />
 
-          {coursesError && (
-            <div
-              style={{
-                padding: '1rem',
-                background: '#ffebee',
-                color: '#c62828',
-                borderRadius: '10px',
-                marginBottom: '1.5rem',
-              }}
-            >
-              {coursesError}
-            </div>
-          )}
+          {coursesError && <ErrorState title="Courses unavailable" message={coursesError} onRetry={fetchCourses} />}
 
           {coursesLoading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
-              Loading courses catalogue...
-            </div>
+            <LoadingSkeleton lines={6} label="Loading courses catalogue" />
           ) : (
             <CourseList
               courses={courses}
@@ -245,24 +250,10 @@ export default function CataloguePage() {
       {/* Tab 2: Academic Terms */}
       {activeTab === 'terms' && (
         <div>
-          {termsError && (
-            <div
-              style={{
-                padding: '1rem',
-                background: '#ffebee',
-                color: '#c62828',
-                borderRadius: '10px',
-                marginBottom: '1.5rem',
-              }}
-            >
-              {termsError}
-            </div>
-          )}
+          {termsError && <ErrorState title="Terms unavailable" message={termsError} onRetry={fetchTerms} />}
 
           {termsLoading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
-              Loading academic terms...
-            </div>
+            <LoadingSkeleton lines={4} label="Loading academic terms" />
           ) : (
             <TermList
               terms={terms}
@@ -294,6 +285,15 @@ export default function CataloguePage() {
         onEdit={canManageCourses ? handleOpenEditCourse : undefined}
       />
 
+      <ConfirmDialog
+        isOpen={termToDelete !== null}
+        onCancel={() => setTermToDelete(null)}
+        onConfirm={confirmDeleteTerm}
+        loading={deletingTerm}
+        title="Delete academic term"
+        confirmLabel="Delete term"
+        message="Are you sure you want to delete this academic term?"
+      />
       <TermModal
         isOpen={isTermModalOpen}
         onClose={() => setIsTermModalOpen(false)}

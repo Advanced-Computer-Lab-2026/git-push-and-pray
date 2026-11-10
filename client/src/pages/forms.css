@@ -1,0 +1,46 @@
+/* Shared form-page styles: single column, grouped sections, helper text, sticky submit bar. */
+
+.form-page { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.form-stack { display: flex; flex-direction: column; gap: var(--space-5); }
+
+.form-section { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border-subtle); }
+.form-section h2 { font-size: var(--text-lg); color: var(--text-primary); }
+
+.form-fieldset { display: grid; gap: var(--space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.form-fieldset legend { padding: 0; margin-bottom: var(--space-2); font-weight: 600; font-size: var(--text-sm); color: var(--text-primary); }
+
+.field-stack { display: grid; gap: var(--space-1); font-weight: 600; font-size: var(--text-sm); color: var(--text-primary); }
+.field-stack .form-control { font-weight: 400; }
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: var(--space-3); }
+.form-error { color: var(--error); font-weight: 600; font-size: var(--text-sm); }
+.form-success { color: var(--success); font-weight: 600; font-size: var(--text-sm); }
+.form-note { padding: var(--space-3) var(--space-4); border-left: 3px solid var(--info-border); background: var(--info-bg); font-size: var(--text-sm); }
+.form-inline-action { justify-self: start; }
+.term-state { font-size: var(--text-sm); font-weight: 600; }
+.term-state.is-open { color: var(--success); }
+.term-state.is-closed { color: var(--error); }
+
+.check-pill:has(input:checked) { background: var(--info-bg); border-color: var(--primary); }
+.check-pill:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+
+.priority-list { display: grid; list-style: none; border-top: 1px solid var(--border-subtle); }
+.priority-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--border-subtle); }
+.priority-row.is-draggable { cursor: grab; }
+.priority-row.is-dragging { opacity: 0.5; }
+.priority-text { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; font-size: var(--text-sm); }
+.drag-handle { color: var(--text-muted); user-select: none; }
+.rank { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: var(--radius-full); background: var(--info-bg); color: var(--info); font-weight: 700; font-size: var(--text-sm); }
+.icon-btn { min-width: var(--touch-min); }
+
+/* The submit bar stays reachable while the form scrolls */
+.sticky-submit { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: flex-end; gap: var(--space-3); padding: var(--space-3) 0; margin-top: var(--space-2); background: var(--bg-primary); border-top: 1px solid var(--border-subtle); }
+
+.advisor-admin-tabs { display: grid; gap: var(--space-1); }
+.advisor-admin-tabs > .btn-ghost { justify-self: start; margin-left: calc(-1 * var(--space-4)); }
+.confirm-box { display: grid; gap: var(--space-2); }
+.confirm-name { font-size: var(--text-lg); font-weight: 700; color: var(--text-primary); }
+.confirm-box.is-danger { border-left-color: var(--danger-solid); background: var(--error-bg); }
+.form-page.wide { max-width: 1040px; }
+.field-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--space-5); }
+.selection-detail { display: grid; gap: var(--space-1); padding: var(--space-3) 0 0; font-size: var(--text-sm); font-weight: 400; color: var(--text-body); }
+.selection-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }

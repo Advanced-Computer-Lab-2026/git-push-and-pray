@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import DataTable from '../../components/common/DataTable';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
+import { EmptyState, LoadingSkeleton } from '../../components/common/States';
+import { useToast } from '../../components/common/Toast';
 import { assignStudent, getTemplate, listEligibleStudents } from '../../services/scheduleTemplateService';
 import './ScheduleTemplates.css';
 
@@ -10,6 +14,8 @@ export default function AssignStudentsPage() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState(null);
   const [assigningId, setAssigningId] = useState(null);
+  const [moving, setMoving] = useState(null); // student awaiting confirmation to move groups
+  const { notify } = useToast();
 
   async function loadStudents() {
     setStudents(await listEligibleStudents(id));
@@ -29,13 +35,22 @@ export default function AssignStudentsPage() {
     load();
   }, [id]);
 
-  async function handleAssign(student) {
-    if (student.currentGroup && !window.confirm(`Move ${student.fullName} from group ${student.currentGroup.groupNumber} to group ${template.groupNumber}?`)) return;
+  // Moving a student out of another group asks first; a first assignment is one click.
+  function handleAssign(student) {
+    if (student.currentGroup) {
+      setMoving(student);
+      return;
+    }
+    performAssign(student);
+  }
+
+  async function performAssign(student) {
+    setMoving(null);
     setMessage(null);
     setAssigningId(student._id);
     try {
       await assignStudent(id, student._id);
-      setMessage({ type: 'success', text: `${student.fullName} is now in group ${template.groupNumber}.` });
+      notify(`${student.fullName} is now in group ${template.groupNumber}.`);
       await loadStudents();
     } catch (error) {
       setMessage({ type: 'error', text: error.response?.data?.message || 'Could not assign the student.' });
@@ -45,7 +60,7 @@ export default function AssignStudentsPage() {
   }
 
   if (loading) {
-    return <section className="page template-page"><p className="hint">Loading…</p></section>;
+    return <section className="page template-page"><LoadingSkeleton lines={5} label="Loading group" /></section>;
   }
 
   return (
@@ -55,38 +70,58 @@ export default function AssignStudentsPage() {
 
       {message && <p className={`alert ${message.type}`}>{message.text}</p>}
       {template && !template.published && <p className="alert error">This template is a draft. Publish it before assigning students.</p>}
-      {template && students.length === 0 && <p className="hint">No normal {template.major} semester {template.semester} students found.</p>}
+      {template && students.length === 0 && (
+        <EmptyState title="No students found" description={`No normal ${template.major} semester ${template.semester} students found.`} />
+      )}
 
       {template && students.length > 0 && (
-        <table>
-          <thead>
-            <tr><th>Student ID</th><th>Name</th><th>Email</th><th>Current group</th><th></th></tr>
-          </thead>
-          <tbody>
-            {students.map((student) => {
-              const inThisGroup = student.currentGroup?._id === id;
-              const inactive = student.accountStatus !== 'active';
-              const label = inThisGroup ? 'In this group' : student.currentGroup ? 'Move here' : 'Assign';
-              return (
-                <tr key={student._id}>
-                  <td>{student.studentId}</td>
-                  <td>{student.fullName}</td>
-                  <td>{student.email}</td>
-                  <td>
-                    {student.currentGroup ? `Group ${student.currentGroup.groupNumber}` : 'Not assigned'}{inactive && ' (inactive)'}
-                    {student.currentGroup && <> · <Link to={`/schedules?student=${student._id}`} className="table-link">View schedule</Link></>}
-                  </td>
-                  <td>
-                    <button type="button" className="btn-primary btn-small" disabled={!template.published || inThisGroup || inactive || assigningId !== null} onClick={() => handleAssign(student)}>
-                      {assigningId === student._id ? 'Saving…' : label}
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <DataTable
+          caption="Students eligible for this group"
+          rows={students}
+          getRowKey={(student) => student._id}
+          pageSize={15}
+          columns={[
+            { key: 'studentId', header: 'Student ID' },
+            { key: 'fullName', header: 'Name' },
+            { key: 'email', header: 'Email' },
+            {
+              key: 'current',
+              header: 'Current group',
+              render: (student) => (
+                <>
+                  {student.currentGroup ? `Group ${student.currentGroup.groupNumber}` : 'Not assigned'}
+                  {student.accountStatus !== 'active' && ' (inactive)'}
+                  {student.currentGroup && <> · <Link to={`/schedules?student=${student._id}`} className="table-link">View schedule</Link></>}
+                </>
+              ),
+            },
+            {
+              key: 'action',
+              header: 'Action',
+              render: (student) => {
+                const inThisGroup = student.currentGroup?._id === id;
+                const inactive = student.accountStatus !== 'active';
+                const label = inThisGroup ? 'In this group' : student.currentGroup ? 'Move here' : 'Assign';
+                return (
+                  <button type="button" className="btn-primary btn-sm" disabled={!template.published || inThisGroup || inactive || assigningId !== null} onClick={() => handleAssign(student)}>
+                    {assigningId === student._id ? 'Saving…' : label}
+                  </button>
+                );
+              },
+            },
+          ]}
+        />
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(moving)}
+        title="Move student?"
+        destructive={false}
+        confirmLabel="Move student"
+        onCancel={() => setMoving(null)}
+        onConfirm={() => performAssign(moving)}
+        message={moving ? `Move ${moving.fullName} from group ${moving.currentGroup.groupNumber} to group ${template?.groupNumber}?` : ''}
+      />
     </section>
   );
-}   
+}

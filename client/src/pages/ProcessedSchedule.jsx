@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
+import WeeklySchedule from '../components/schedules/WeeklySchedule';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States';
 import {
   downloadProcessedSchedulePdf,
   getProcessedSchedule,
 } from '../services/scheduleService';
 
 const TEACHING_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
+const termText = (term) => [term?.season, term?.academicYear].filter(Boolean).join(' ');
 
 const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || 'Unable to load the processed schedule.';
@@ -48,17 +51,26 @@ export default function ProcessedSchedule() {
   };
 
   const week = Array.isArray(schedule?.week) ? schedule.week : [];
-  const days = TEACHING_DAYS.map((day) =>
-    week.find((entry) => entry.day === day) ?? { day, sessions: [] },
-  );
-  const times = [...new Set(
-    days.flatMap((day) =>
-      (Array.isArray(day.sessions) ? day.sessions : [])
-        .map((session) => session.startTime)
-        .filter(Boolean),
-    ),
-  )].sort((left, right) => String(left).localeCompare(String(right)));
-  const hasSchedule = week.length > 0;
+  const days = TEACHING_DAYS.map((day) => {
+    const sessions = week.find((entry) => entry.day === day)?.sessions;
+    const list = Array.isArray(sessions) ? sessions : [];
+    return { day, sessions: list, dayOff: list.length === 0 };
+  });
+  const hasSchedule = days.some((day) => day.sessions.length > 0);
+  // The same calendar the weekly page uses, fed from the processed schedule.
+  const calendarSchedule = hasSchedule
+    ? {
+        term: schedule.term,
+        groupNumber: schedule.groupNumber,
+        status: 'Processed',
+        totalCreditHours: schedule.totalCreditHours ?? 0,
+        daysOff: days.filter((day) => day.dayOff).map((day) => day.day),
+        week: days,
+        courses: [...new Map(days.flatMap((day) => day.sessions).map((session) => [session.courseCode, session])).values()].map(
+          (session) => ({ courseCode: session.courseCode, courseName: session.courseName || '', creditHours: session.creditHours ?? '–' }),
+        ),
+      }
+    : null;
 
   return (
     <>
@@ -67,88 +79,44 @@ export default function ProcessedSchedule() {
           @page { size: landscape; margin: 12mm; }
           .app-header,
           .processed-schedule-header,
-          .processed-schedule-actions { display: none !important; }
+          .processed-schedule-actions,
+          .ws-toolbar,
+          .ws-daytabs,
+          .ws-aside { display: none !important; }
           .app-main,
           .processed-schedule-page { margin: 0 !important; max-width: none !important; padding: 0 !important; }
-          .processed-schedule-grid { overflow: visible !important; }
-          .processed-schedule-grid table { min-width: 0 !important; width: 100%; font-size: 9pt; }
-          .processed-schedule-session { break-inside: avoid; }
+          .sg { max-height: none !important; overflow: visible !important; }
         }
       `}</style>
-      <main className="processed-schedule-page" style={{ margin: '0 auto', maxWidth: '1200px', padding: '1.5rem' }}>
-        <header className="processed-schedule-header" style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'space-between' }}>
-          <div>
+      <div className="processed-schedule-page">
+        <header className="page-header-container processed-schedule-header">
+          <div className="page-title-group">
             <h1>My Processed Schedule</h1>
             {schedule?.term && (
-              <p>
-                {[schedule.term.season, schedule.term.academicYear].filter(Boolean).join(' ')}
+              <p className="page-subtitle">
+                {termText(schedule.term)}
                 {schedule.groupNumber != null && ` - Group ${schedule.groupNumber}`}
               </p>
             )}
           </div>
           {hasSchedule && (
             <div className="processed-schedule-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <button type="button" onClick={() => window.print()}>
+              <button type="button" className="btn-secondary" onClick={() => window.print()}>
                 Print
               </button>
-              <button type="button" disabled={downloading} onClick={handleDownload}>
+              <button type="button" className="btn-primary" disabled={downloading} onClick={handleDownload}>
                 {downloading ? 'Preparing PDF...' : 'Download PDF'}
               </button>
             </div>
           )}
         </header>
 
-        {loading && <p role="status">Loading processed schedule...</p>}
-        {error && <p role="alert">{error}</p>}
-        {!loading && !error && !hasSchedule && <p>No processed schedule yet.</p>}
+        {loading && <LoadingSkeleton lines={5} label="Loading processed schedule" />}
+        {error && <ErrorState title="Schedule unavailable" message={error} />}
+        {!loading && !error && !hasSchedule && <EmptyState title="No processed schedule yet" description="Your processed schedule appears here once your advisor has processed it." />}
 
-        {!loading && !error && hasSchedule && (
-          <>
-            <p>Total credit hours: {schedule.totalCreditHours ?? 0}</p>
-            <div className="processed-schedule-grid" style={{ overflowX: 'auto' }}>
-              <table style={{ borderCollapse: 'collapse', minWidth: '900px', width: '100%' }}>
-                <thead>
-                  <tr>
-                    <th scope="col" style={{ borderBottom: '1px solid #bbb', padding: '0.65rem', textAlign: 'left' }}>Time</th>
-                    {days.map(({ day }) => (
-                      <th key={day} scope="col" style={{ borderBottom: '1px solid #bbb', padding: '0.65rem', textAlign: 'left' }}>
-                        {day}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {times.map((time) => (
-                    <tr key={time}>
-                      <th scope="row" style={{ borderBottom: '1px solid #ddd', padding: '0.65rem', textAlign: 'left', verticalAlign: 'top' }}>
-                        {time}
-                      </th>
-                      {days.map(({ day, sessions }) => {
-                        const matchingSessions = (Array.isArray(sessions) ? sessions : [])
-                          .filter((session) => session.startTime === time)
-                          .sort((left, right) => String(left.startTime).localeCompare(String(right.startTime)));
-
-                        return (
-                          <td key={`${day}-${time}`} style={{ borderBottom: '1px solid #ddd', padding: '0.65rem', verticalAlign: 'top' }}>
-                            {matchingSessions.map((session, index) => (
-                              <div className="processed-schedule-session" key={`${session.courseCode}-${session.type}-${index}`} style={{ marginBottom: '0.75rem' }}>
-                                <strong>{session.courseCode}</strong>
-                                <div>{session.type}</div>
-                                <div>{session.startTime} - {session.endTime}</div>
-                                <div>{session.room || '-'}</div>
-                              </div>
-                            ))}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </main>
+        {!loading && !error && calendarSchedule && <WeeklySchedule schedule={calendarSchedule} />}
+      </div>
     </>
   );
 }

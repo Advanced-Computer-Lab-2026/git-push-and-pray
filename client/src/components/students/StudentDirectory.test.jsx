@@ -46,6 +46,7 @@ const students = [
 
 afterEach(() => {
   cleanup();
+  window.localStorage.clear(); // search/filters are remembered between visits
   vi.clearAllMocks();
 });
 

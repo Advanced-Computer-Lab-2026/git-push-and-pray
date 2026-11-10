@@ -1,4 +1,16 @@
-.schedules-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-.schedules-tab { padding: 0.55rem 1.1rem; border: 1px solid var(--guc-blue); border-radius: 999px; background: var(--surface); color: var(--guc-blue); font-weight: 600; }
-.schedules-tab:hover { background: #eef4fb; }
-.schedules-tab.active { background: var(--guc-blue); color: #ffffff; }
+/* Sub-navigation for the student schedule views: underline tabs, 44px targets */
+.schedules-tabs { display: flex; gap: var(--space-1); margin-bottom: var(--space-4); border-bottom: 1px solid var(--border-subtle); overflow-x: auto; overflow-y: hidden; }
+.schedules-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.schedules-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+@media (hover: hover) { .schedules-tab:hover { color: var(--primary); } }

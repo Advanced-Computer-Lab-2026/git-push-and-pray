@@ -1,54 +1,11 @@
-.my-advisor-card {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 560px;
-}
-
-.my-advisor-card:hover {
-  transform: none;
-}
-
-.my-advisor-card h2 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.my-advisor-details {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.my-advisor-details dt {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-}
-
-.my-advisor-details dd {
-  margin: 0.15rem 0 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-
-.my-advisor-details a {
-  color: var(--primary);
-  text-decoration: underline;
-}
-
-.my-advisor-empty {
-  color: var(--text-muted);
-}
-
-.my-advisor-error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  color: var(--danger, #b91c1c);
-}
+/* "My advisor": a plain section with a definition list (not a card). */
+.my-advisor-card { display: grid; gap: var(--space-3); max-width: 640px; }
+.my-advisor-card h2 { font-size: var(--text-lg); color: var(--text-primary); }
+.my-advisor-details { display: grid; }
+.my-advisor-details > div { display: grid; grid-template-columns: minmax(100px, 160px) minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--border-subtle); }
+.my-advisor-details > div:last-child { border-bottom: 1px solid var(--border-subtle); }
+.my-advisor-details dt { color: var(--text-muted); font-size: var(--text-sm); }
+.my-advisor-details dd { font-weight: 500; overflow-wrap: anywhere; }
+.my-advisor-details a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.my-advisor-empty { color: var(--text-muted); }
+.my-advisor-error { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--error-border); border-radius: var(--radius-sm); background: var(--error-bg); color: var(--error); font-size: var(--text-sm); }

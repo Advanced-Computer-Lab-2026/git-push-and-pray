@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import Badge from '../components/common/Badge';
-import Modal from '../components/common/Modal';
+import ConfirmDialog from '../components/common/ConfirmDialog';
+import StatusChip from '../components/common/StatusChip';
+import { ErrorState, LoadingSkeleton } from '../components/common/States';
+import { useToast } from '../components/common/Toast';
 import {
   getScheduleValidation,
   markScheduleReady,
@@ -12,26 +14,52 @@ import './SlotManagement.css';
 import './ScheduleValidation.css';
 
 // Reqs 79-82: validate a draft schedule and move it through Draft -> Ready for Student Review -> Processed (-> reopen).
+const STEPS = [
+  { key: 'draft', label: 'Draft' },
+  { key: 'ready_for_student_review', label: 'Ready for Review' },
+  { key: 'processed', label: 'Processed' },
+];
 const STATUS_LABELS = {
   draft: 'Draft',
   ready_for_student_review: 'Ready for Student Review',
   processed: 'Processed',
 };
 const REASON_MAX = 500;
+// Issue types the advisor can resolve on the slot page.
+const FIXABLE = new Set(['missing_slots', 'clash', 'capacity']);
 
 const errorMessage = (error) =>
   error.response?.data?.message || error.message || 'Something went wrong. Please try again.';
 
 const slotText = (slot) => `${slot.type} G${slot.groupNumber}, ${slot.day} ${slot.startTime}–${slot.endTime}`;
 
+function Stepper({ status }) {
+  const current = STEPS.findIndex((step) => step.key === status);
+  return (
+    <ol className="wf-stepper" aria-label="Schedule progress">
+      {STEPS.map((step, index) => {
+        const finished = status === 'processed' && index === STEPS.length - 1;
+        const state = index < current || finished ? 'done' : index === current ? 'current' : 'todo';
+        return (
+          <li key={step.key} className={`wf-step is-${state}`} aria-current={state === 'current' ? 'step' : undefined}>
+            <span className="wf-step-dot" aria-hidden="true">{state === 'done' ? '✓' : index + 1}</span>
+            <span className="wf-step-label">{step.label}</span>
+            {state === 'done' && <span className="visually-hidden"> (done)</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export default function ScheduleValidation() {
   const { studentId } = useParams();
   const navigate = useNavigate();
+  const { notify } = useToast();
   const [view, setView] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [dialog, setDialog] = useState(null); // 'process' | 'reopen'
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState('');
@@ -57,31 +85,39 @@ export default function ScheduleValidation() {
   const run = async (request, successMessage) => {
     setBusy(true);
     setError('');
-    setNotice('');
     try {
       const response = await request();
       setView(response.data);
-      setNotice(successMessage);
+      notify(successMessage);
       setDialog(null);
+      return true;
     } catch (requestError) {
       const fresh = requestError.response?.data?.data;
       if (fresh?.validation) setView(fresh);
       setError(errorMessage(requestError));
       setDialog(null);
+      return false;
     } finally {
       setBusy(false);
     }
   };
 
-  const submitReopen = () => {
-    const text = reason.trim();
-    if (!text) {
+  // The reason is typed inline; the dialog only confirms the irreversible step.
+  const askReopen = () => {
+    if (!reason.trim()) {
       setReasonError('A reason is required to reopen a processed schedule.');
       return;
     }
     setReasonError('');
-    run(() => reopenSchedule(studentId, text), 'Schedule reopened. It is hidden from the student until it is marked ready again.')
-      .then(() => setReason(''));
+    setDialog('reopen');
+  };
+
+  const submitReopen = async () => {
+    const done = await run(
+      () => reopenSchedule(studentId, reason.trim()),
+      'Schedule reopened. It is hidden from the student until it is marked ready again.',
+    );
+    if (done) setReason('');
   };
 
   const status = view?.schedule.status;
@@ -103,6 +139,9 @@ export default function ScheduleValidation() {
           ? 'Resolve the pending requests below first.'
           : '';
   const reopenHint = status !== 'processed' ? 'Only a processed schedule can be reopened.' : '';
+  const hint = status === 'draft' ? readyHint : status === 'ready_for_student_review' ? processHint : reopenHint;
+  const blockingCount = validation?.groups.reduce((sum, group) => sum + group.issues.filter((issue) => issue.blocking).length, 0) ?? 0;
+  const warningCount = validation?.groups.reduce((sum, group) => sum + group.issues.filter((issue) => !issue.blocking).length, 0) ?? 0;
 
   return (
     <div className="validation-page">
@@ -124,94 +163,80 @@ export default function ScheduleValidation() {
         )}
       </header>
 
-      {loading && <p role="status">Loading validation…</p>}
+      {loading && !view && <LoadingSkeleton lines={5} label="Loading validation" />}
       {error && <p role="alert" className="slot-feedback is-error">{error}</p>}
-      {notice && <p role="status" className="slot-feedback is-success">{notice}</p>}
+      {!view && !loading && error && <ErrorState title="Validation unavailable" message="The schedule could not be loaded." onRetry={load} />}
 
       {view && (
         <>
-          <section className="slot-panel" aria-labelledby="validation-status-title" aria-busy={busy}>
-            <h2 id="validation-status-title">Status</h2>
-            <div className="validation-status">
-              <Badge variant={status === 'processed' ? 'active' : status === 'draft' ? 'elective' : 'core'}>
+          <section className="wf-status" aria-labelledby="validation-status-title" aria-busy={busy || loading}>
+            <div className="wf-status-head">
+              <h2 id="validation-status-title">Status</h2>
+              <StatusChip tone={status === 'processed' ? 'success' : status === 'draft' ? 'warning' : 'info'}>
                 {STATUS_LABELS[status] ?? status}
-              </Badge>
-              {status === 'draft' && view.schedule.reopenReason && (
-                <span>Reopened: {view.schedule.reopenReason}</span>
-              )}
-              <span className="slot-muted">
-                {validation.totalCreditHours} credit hours (allowed {validation.creditLimits.min}–{validation.creditLimits.max})
-              </span>
+              </StatusChip>
             </div>
-
-            <div className="validation-actions">
-              <button
-                type="button"
-                className="btn-primary"
-                disabled={busy || Boolean(readyHint)}
-                onClick={() => run(() => markScheduleReady(studentId), 'Schedule marked ready for student review.')}
-              >
-                Mark Ready for Student Review
-              </button>
-              <button
-                type="button"
-                className="btn-primary"
-                disabled={busy || Boolean(processHint)}
-                onClick={() => setDialog('process')}
-              >
-                Process
-              </button>
-              <button
-                type="button"
-                className="btn-danger"
-                disabled={busy || Boolean(reopenHint)}
-                onClick={() => {
-                  setReason('');
-                  setReasonError('');
-                  setDialog('reopen');
-                }}
-              >
-                Reopen
-              </button>
-              <button type="button" className="btn-secondary" disabled={busy} onClick={load}>
-                Re-validate
-              </button>
-            </div>
-            {(readyHint || processHint || reopenHint) && (
-              <p className="validation-hint">
-                {status === 'draft' && readyHint}
-                {status === 'ready_for_student_review' && processHint}
-                {status === 'processed' && reopenHint}
-              </p>
-            )}
+            <Stepper status={status} />
+            <p className="wf-meta">
+              {validation.totalCreditHours} credit hours (allowed {validation.creditLimits.min}–{validation.creditLimits.max})
+              {status === 'draft' && view.schedule.reopenReason && <> · Reopened: {view.schedule.reopenReason}</>}
+            </p>
           </section>
 
-          <section className="slot-panel" aria-labelledby="validation-issues-title">
-            <h2 id="validation-issues-title">Validation</h2>
-            {!validation.hasIssues && <p role="status" className="slot-feedback is-success">No issues found. The schedule is valid.</p>}
-            {validation.groups.map((group) => (
-              <div key={group.type} className="validation-group">
-                <h3>{group.label} ({group.issues.length})</h3>
-                <ul className="validation-issues">
-                  {group.issues.map((issue, index) => (
-                    <li key={`${group.type}-${index}`} className={`validation-issue${issue.blocking ? ' is-blocking' : ''}`}>
-                      <Badge variant={issue.blocking ? 'elective' : 'core'}>{issue.blocking ? 'Blocking' : 'Warning'}</Badge>
-                      <span className="validation-issue-text">
-                        {issue.message}
-                        {(issue.courseCode || issue.slot) && (
-                          <span className="validation-issue-meta">
-                            {[issue.courseCode, issue.slot && slotText(issue.slot)].filter(Boolean).join(' · ')}
-                          </span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+          {!validation.hasIssues && (
+            <p role="status" className="wf-valid">
+              <span className="wf-valid-icon" aria-hidden="true">✓</span>
+              No issues found. The schedule is valid.
+            </p>
+          )}
+
+          {validation.hasIssues && (
+            <section className="wf-issues" aria-labelledby="validation-issues-title">
+              <div className="wf-issues-head">
+                <h2 id="validation-issues-title">Validation</h2>
+                {blockingCount > 0 && <StatusChip tone="error">{blockingCount} blocking</StatusChip>}
+                {warningCount > 0 && <StatusChip tone="warning">{warningCount} warning{warningCount === 1 ? '' : 's'}</StatusChip>}
               </div>
-            ))}
-          </section>
+              {validation.groups.map((group) => {
+                const blocking = group.issues.filter((issue) => issue.blocking).length;
+                return (
+                  <details key={group.type} className="wf-group" open={blocking > 0}>
+                    <summary>
+                      <span className="wf-group-title">{group.label}</span>
+                      <span className="wf-group-count">{group.issues.length}</span>
+                      {blocking > 0 && <StatusChip tone="error">{blocking} blocking</StatusChip>}
+                    </summary>
+                    <ul className="validation-issues">
+                      {group.issues.map((issue, index) => (
+                        <li key={`${group.type}-${index}`} className={`validation-issue${issue.blocking ? ' is-blocking' : ''}`}>
+                          <StatusChip tone={issue.blocking ? 'error' : 'warning'}>{issue.blocking ? 'Blocking' : 'Warning'}</StatusChip>
+                          <span className="validation-issue-text">
+                            {issue.message}
+                            {(issue.courseCode || issue.slot) && (
+                              <span className="validation-issue-meta">
+                                {[issue.courseCode, issue.slot && slotText(issue.slot)].filter(Boolean).join(' · ')}
+                              </span>
+                            )}
+                          </span>
+                          {FIXABLE.has(group.type) && issue.offeringId && (
+                            <Link
+                              className="btn-ghost btn-sm"
+                              to={`/slot-management/${studentId}?course=${encodeURIComponent(issue.offeringId)}`}
+                              aria-label={`Fix: ${issue.courseCode || 'course'} slots`}
+                            >
+                              Fix
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                );
+              })}
+            </section>
+          )}
 
-          <section className="slot-panel" aria-labelledby="validation-requests-title">
+          <section className="wf-requests" aria-labelledby="validation-requests-title">
             <h2 id="validation-requests-title">Pending requests</h2>
             {requests.checks.length === 0 ? (
               <p className="slot-muted">No pending slot-change request or unresolved extra-hours choice.</p>
@@ -219,7 +244,7 @@ export default function ScheduleValidation() {
               <ul className="validation-issues">
                 {requests.checks.map((check) => (
                   <li key={`${check.source}-${check.kind}`} className="validation-issue is-blocking">
-                    <Badge variant="elective">Blocks processing</Badge>
+                    <StatusChip tone="error">Blocks processing</StatusChip>
                     <span className="validation-issue-text">
                       {check.message}
                       <span className="validation-issue-meta">{check.source}</span>
@@ -230,74 +255,81 @@ export default function ScheduleValidation() {
             )}
             {requests.note && <p className="validation-hint">{requests.note}</p>}
           </section>
+
+          {/* The next step is always one tap away: sticky at the bottom of the viewport. */}
+          <div className="wf-bar" role="region" aria-label="Next step">
+            {status === 'processed' && (
+              <div className="wf-reason">
+                <label htmlFor="reopen-reason">Reason for reopening (required)</label>
+                <textarea
+                  id="reopen-reason"
+                  className="form-control"
+                  rows={2}
+                  value={reason}
+                  maxLength={REASON_MAX}
+                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(reasonError)}
+                  aria-describedby={reasonError ? 'reopen-reason-error' : undefined}
+                  onChange={(event) => setReason(event.target.value)}
+                />
+                {reasonError && (
+                  <p id="reopen-reason-error" role="alert" className="validation-field-error">
+                    {reasonError}
+                  </p>
+                )}
+              </div>
+            )}
+            <div className="wf-bar-actions">
+              {hint && <p className="validation-hint">{hint}</p>}
+              <button type="button" className="btn-secondary" disabled={busy || loading} onClick={load}>
+                Re-validate
+              </button>
+              {status === 'draft' && (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  disabled={busy || Boolean(readyHint)}
+                  onClick={() => run(() => markScheduleReady(studentId), 'Schedule marked ready for student review.')}
+                >
+                  Mark Ready for Student Review
+                </button>
+              )}
+              {status === 'ready_for_student_review' && (
+                <button type="button" className="btn-primary" disabled={busy || Boolean(processHint)} onClick={() => setDialog('process')}>
+                  Process
+                </button>
+              )}
+              {status === 'processed' && (
+                <button type="button" className="btn-danger" disabled={busy} onClick={askReopen}>
+                  Reopen
+                </button>
+              )}
+            </div>
+          </div>
         </>
       )}
 
-      <Modal
+      <ConfirmDialog
         isOpen={dialog === 'process'}
-        onClose={() => !busy && setDialog(null)}
+        onCancel={() => !busy && setDialog(null)}
+        onConfirm={() => run(() => processSchedule(studentId), 'Schedule processed.')}
+        loading={busy}
+        destructive={false}
         title="Process schedule?"
-        footer={
-          <>
-            <button type="button" className="btn-secondary" onClick={() => setDialog(null)} disabled={busy}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={busy}
-              onClick={() => run(() => processSchedule(studentId), 'Schedule processed.')}
-            >
-              {busy ? 'Working…' : 'Confirm process'}
-            </button>
-          </>
-        }
-      >
-        <p>
-          Process {view?.student.fullName}&apos;s schedule? The student will only be able to view it, and new slot-change
-          requests will no longer be accepted.
-        </p>
-      </Modal>
+        confirmLabel="Confirm process"
+        message={`Process ${view?.student.fullName}'s schedule? The student will only be able to view it, and new slot-change requests will no longer be accepted.`}
+      />
 
-      <Modal
+      <ConfirmDialog
         isOpen={dialog === 'reopen'}
-        onClose={() => !busy && setDialog(null)}
+        onCancel={() => !busy && setDialog(null)}
+        onConfirm={submitReopen}
+        loading={busy}
         title="Reopen schedule?"
-        footer={
-          <>
-            <button type="button" className="btn-secondary" onClick={() => setDialog(null)} disabled={busy}>
-              Cancel
-            </button>
-            <button type="button" className="btn-danger" disabled={busy} onClick={submitReopen}>
-              {busy ? 'Working…' : 'Confirm reopen'}
-            </button>
-          </>
-        }
-      >
-        <p>
-          Reopening returns the schedule to Draft and hides it from the student until it is completed, validated and
-          marked ready again.
-        </p>
-        <div className="form-group validation-reason">
-          <label htmlFor="reopen-reason">Reason (required)</label>
-          <textarea
-            id="reopen-reason"
-            className="form-control"
-            value={reason}
-            maxLength={REASON_MAX}
-            required
-            aria-required="true"
-            aria-invalid={Boolean(reasonError)}
-            aria-describedby={reasonError ? 'reopen-reason-error' : undefined}
-            onChange={(event) => setReason(event.target.value)}
-          />
-          {reasonError && (
-            <p id="reopen-reason-error" role="alert" className="validation-field-error">
-              {reasonError}
-            </p>
-          )}
-        </div>
-      </Modal>
+        confirmLabel="Confirm reopen"
+        message="Reopening returns the schedule to Draft and hides it from the student until it is completed, validated and marked ready again."
+      />
     </div>
   );
 }

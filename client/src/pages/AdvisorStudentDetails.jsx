@@ -1,28 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useLocation, useSearchParams } from 'react-router-dom';
 import apiClient from '../services/apiClient';
+import StatusChip from '../components/common/StatusChip';
+import { ErrorState, LoadingSkeleton } from '../components/common/States';
 
-const Badge = ({ status }) => {
-  const colors = {
-    'Processed': '#dcfce7',
-    'Draft': '#fef9c3',
-    'Pending Approval': '#dbeafe',
-    'Not Started': '#f3f4f6',
-    'Ready for Student Review': '#fef3c7',
-    'Reopened': '#fee2e2',
-  };
-  return (
-    <span style={{
-      padding: '2px 8px',
-      borderRadius: '12px',
-      fontSize: '0.85rem',
-      backgroundColor: colors[status] || '#f3f4f6',
-      border: '1px solid #ccc'
-    }}>
-      {status}
-    </span>
-  );
+const STATUS_TONES = {
+  Processed: 'success',
+  Draft: 'warning',
+  'Pending Approval': 'info',
+  'Ready for Student Review': 'info',
+  Reopened: 'error',
 };
+const Badge = ({ status }) => <StatusChip tone={STATUS_TONES[status] || 'neutral'}>{status}</StatusChip>;
+
+function Field({ label, children }) {
+  return (
+    <div className="detail-field">
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
 
 export default function AdvisorStudentDetails() {
   const { studentId } = useParams();
@@ -32,6 +30,11 @@ export default function AdvisorStudentDetails() {
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    document.title = 'Student details · GUC Schedule';
+  }, []);
 
   useEffect(() => {
     const fetchDetails = async () => {
@@ -48,26 +51,23 @@ export default function AdvisorStudentDetails() {
     };
 
     fetchDetails();
-  }, [studentId]);
+  }, [studentId, reloadKey]);
 
   if (loading) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <div style={{ height: '400px', background: '#eee', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          Loading student details...
-        </div>
-      </div>
+      <section className="page">
+        <LoadingSkeleton lines={6} label="Loading student details" />
+      </section>
     );
   }
 
   if (error) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <h2>Error</h2>
-        <p>{error}</p>
+      <section className="page">
+        <ErrorState title="Student unavailable" message={error} onRetry={() => setReloadKey((key) => key + 1)} />
         {/* Every error (not only "Student not found") offers a way back */}
-        <Link to={backToList} style={{ color: '#0066cc' }}>Return to students list</Link>
-      </div>
+        <p className="state-link"><Link to={backToList}>Return to students list</Link></p>
+      </section>
     );
   }
 
@@ -79,27 +79,22 @@ export default function AdvisorStudentDetails() {
   };
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <Link
-          to={backToList}
-          style={{ color: '#0066cc', textDecoration: 'none', fontSize: '0.9rem' }}
-        >
-          ← Back to students
-        </Link>
-      </div>
+    <section className="page advisor-student-details">
+      <Link to={backToList} className="records-back-link">← Back to students</Link>
 
-      <header style={{ marginBottom: '2rem', borderBottom: '2px solid #eee', paddingBottom: '1rem' }}>
-        <h1 style={{ margin: 0, fontSize: '1.8rem' }}>{student.fullName}</h1>
-        <p style={{ margin: '0.5rem 0 0 0', color: '#666' }}>Student ID: {student.studentId}</p>
+      <header className="page-header-container">
+        <div className="page-title-group">
+          <h1>{student.fullName}</h1>
+          <p className="page-subtitle">Student ID: {student.studentId}</p>
+        </div>
         {/* Reqs 54-56, 58: records available to Advisors for any advising student */}
-        <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1rem' }} aria-label="Student records">
+        <nav className="detail-actions" aria-label="Student records">
           {student.userId && (
             <>
+              <Link to={`/slot-management/${student.userId}`} className="btn-primary">Manage slots</Link>
+              <Link to={`/schedule-validation/${student.userId}`} className="btn-secondary">Validate schedule</Link>
               <Link to={`/academic-history/${student.userId}`} state={recordsState} className="btn-secondary">Academic history</Link>
               <Link to={`/transcript/${student.userId}`} state={recordsState} className="btn-secondary">Transcript</Link>
-              <Link to={`/slot-management/${student.userId}`} className="btn-secondary">Manage slots</Link>
-              <Link to={`/schedule-validation/${student.userId}`} className="btn-secondary">Validate schedule</Link>
             </>
           )}
           <Link to={`/advising?studentId=${encodeURIComponent(student.studentId)}`} className="btn-secondary">
@@ -108,95 +103,44 @@ export default function AdvisorStudentDetails() {
         </nav>
       </header>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-        {/* Student Information Section */}
-        <section style={{ backgroundColor: '#f9f9f9', padding: '1.5rem', borderRadius: '8px', border: '1px solid #ddd' }}>
-          <h2 style={{ marginTop: 0, fontSize: '1.2rem', borderBottom: '1px solid #ddd', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-            Student Information
-          </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Email</label>
-              <div style={{ fontWeight: '500' }}>{student.email}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Major</label>
-              <div style={{ fontWeight: '500' }}>{student.major}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Faculty</label>
-              <div style={{ fontWeight: '500' }}>{student.faculty}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Current Semester</label>
-              <div style={{ fontWeight: '500' }}>{student.currentSemester}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>GPA</label>
-              <div style={{ fontWeight: '500' }}>{student.gpa}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Academic Standing</label>
-              <div style={{ fontWeight: '500' }}>{student.academicStanding}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Enrollment Status</label>
-              <div style={{ fontWeight: '500' }}>{student.enrollmentStatus}</div>
-            </div>
-          </div>
+      <div className="detail-columns">
+        <section aria-labelledby="student-info-heading">
+          <h2 id="student-info-heading">Student information</h2>
+          <dl className="detail-list">
+            <Field label="Email">{student.email}</Field>
+            <Field label="Major">{student.major}</Field>
+            <Field label="Faculty">{student.faculty}</Field>
+            <Field label="Current semester">{student.currentSemester}</Field>
+            <Field label="GPA">{student.gpa}</Field>
+            <Field label="Academic standing">{student.academicStanding}</Field>
+            <Field label="Enrollment status">{student.enrollmentStatus}</Field>
+          </dl>
         </section>
 
-        {/* Advising Information Section */}
-        <section style={{ backgroundColor: '#f9f9f9', padding: '1.5rem', borderRadius: '8px', border: '1px solid #ddd' }}>
-          <h2 style={{ marginTop: 0, fontSize: '1.2rem', borderBottom: '1px solid #ddd', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-            Advising Information
-          </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Advisor</label>
-              <div style={{ fontWeight: '500' }}>{student.advisor?.fullName || 'Unassigned'}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Schedule Status</label>
-              <div style={{ marginTop: '4px' }}><Badge status={student.scheduleStatus} /></div>
-            </div>
-            <div style={{ gridColumn: 'span 2' }}>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Advising Reason</label>
-              <div style={{ fontWeight: '500' }}>{student.advisingReason || 'N/A'}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Blocking Step</label>
-              <div style={{ fontWeight: '500' }}>{student.blockingStep || 'None'}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Last Updated</label>
-              <div style={{ fontWeight: '500' }}>
-                {student.lastUpdatedAt ? new Date(student.lastUpdatedAt).toLocaleDateString('en-GB') : 'Not updated'}
-              </div>
-            </div>
-            <div style={{ gridColumn: 'span 2' }}>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Pending Request Types</label>
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '4px' }}>
-                {student.pendingRequestTypes?.length > 0 ? (
-                  student.pendingRequestTypes.map((type, idx) => (
-                    <span key={idx} style={{
-                      backgroundColor: '#eee',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      fontSize: '0.8rem',
-                      border: '1px solid #ccc'
-                    }}>
-                      {type}
-                    </span>
-                  ))
-                ) : (
-                  <span style={{ fontSize: '0.85rem', color: '#999' }}>None</span>
-                )}
-              </div>
-            </div>
-          </div>
+        <section aria-labelledby="advising-info-heading">
+          <h2 id="advising-info-heading">Advising information</h2>
+          <dl className="detail-list">
+            <Field label="Advisor">{student.advisor?.fullName || 'Unassigned'}</Field>
+            <Field label="Schedule status"><Badge status={student.scheduleStatus} /></Field>
+            <Field label="Advising reason">{student.advisingReason || 'N/A'}</Field>
+            <Field label="Blocking step">{student.blockingStep || 'None'}</Field>
+            <Field label="Last updated">
+              {student.lastUpdatedAt ? new Date(student.lastUpdatedAt).toLocaleDateString('en-GB') : 'Not updated'}
+            </Field>
+            <Field label="Pending requests">
+              {student.pendingRequestTypes?.length > 0 ? (
+                <span className="chip-row">
+                  {student.pendingRequestTypes.map((type, idx) => (
+                    <StatusChip key={idx} tone="info">{type}</StatusChip>
+                  ))}
+                </span>
+              ) : (
+                <span className="muted">None</span>
+              )}
+            </Field>
+          </dl>
         </section>
       </div>
-    </div>
+    </section>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { offeringService } from '../../services/offeringService';
 import './catalogue.css';
+import '../forms.css';
 
 const GUC_STANDARD_SLOTS = [
   { label: 'Slot 1 (08:30 – 10:00)', startTime: '08:30', endTime: '10:00' },
@@ -242,7 +243,7 @@ export default function CreateCourseOffering() {
             lectures and 2 tutorials.
           </p>
           {currentCourse && (
-            <p style={{ marginTop: '0.35rem', color: 'var(--guc-blue)', fontWeight: 600 }}>
+            <p style={{ marginTop: '0.35rem', color: 'var(--primary)', fontWeight: 600 }}>
               Current Course ({currentCourse.code}): {currentCourse.name} • Total Credit Hours:{' '}
               {currentCourse.creditHours || 'N/A'} • Recommended Semester:{' '}
               {currentCourse.recommendedSemester || 'N/A'}
@@ -261,7 +262,7 @@ export default function CreateCourseOffering() {
           <h2 className="form-section-title">1. Course & Term Details</h2>
 
           {loadingOptions ? (
-            <p style={{ color: 'var(--muted)' }}>Loading database courses and terms...</p>
+            <p className="muted" role="status">Loading database courses and terms...</p>
           ) : (
             <div className="grid-2">
               {/* Course Selection */}
@@ -423,7 +424,7 @@ export default function CreateCourseOffering() {
               flexWrap: 'wrap',
               gap: '1rem',
               marginBottom: '1.25rem',
-              borderBottom: '2px solid #f1f5f9',
+              borderBottom: '2px solid var(--neutral-bg)',
               paddingBottom: '0.75rem',
             }}
           >
@@ -431,7 +432,7 @@ export default function CreateCourseOffering() {
               <h2 className="form-section-title" style={{ border: 'none', margin: 0, padding: 0 }}>
                 2. Slots (Lectures, Tutorials, Labs)
               </h2>
-              <span style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
+              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                 Total slots configured: {slots.length} ({slots.length * 2} hours total)
               </span>
             </div>
@@ -477,7 +478,7 @@ export default function CreateCourseOffering() {
                       <span className={`slot-badge badge-${slot.componentType}`}>
                         {slot.componentType}
                       </span>
-                      <strong style={{ fontSize: '0.95rem', color: '#1e293b' }}>
+                      <strong style={{ fontSize: '0.95rem', color: 'var(--text-primary)' }}>
                         Slot #{index + 1}: {slot.componentType.toUpperCase()} (Group {slot.groupNumber})
                       </strong>
                     </div>
@@ -638,7 +639,7 @@ export default function CreateCourseOffering() {
         </div>
 
         {/* Form Actions */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '0.5rem' }}>
+        <div className="sticky-submit">
           <Link to="/catalogue" className="btn-secondary">
             Cancel
           </Link>

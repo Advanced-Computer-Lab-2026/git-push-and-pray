@@ -4,6 +4,16 @@ import { getTranscriptYears, getTranscript, downloadTranscriptPdf } from '../ser
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import RecordsBackLink from '../components/students/RecordsBackLink';
+import DataTable from '../components/common/DataTable';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States';
+import './RecordsPages.css';
+
+const COLUMNS = [
+  { key: 'code', header: 'Code' },
+  { key: 'name', header: 'Course name' },
+  { key: 'creditHours', header: 'Credit hours' },
+  { key: 'grade', header: 'Grade' },
+];
 
 const SEASONS_ORDER = ['Winter', 'Spring', 'Summer', 'First Makeup', 'Second Makeup'];
 
@@ -18,6 +28,10 @@ export default function TranscriptPage() {
   const [error, setError] = useState('');
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState('');
+
+  useEffect(() => {
+    document.title = 'Transcript · GUC Schedule';
+  }, []);
 
   // Advising students see their own transcript; Advisors/Coordinators open a student from their pages.
   const targetStudentId = useMemo(() => {
@@ -96,47 +110,61 @@ export default function TranscriptPage() {
     }
     return [];
   }, [transcriptData]);
+
   async function handleDownload() {
-  setDownloadError('');
-  setDownloading(true);
-  try {
-    await downloadTranscriptPdf(targetStudentId, selectedYear);
-  } catch (err) {
-    setDownloadError(err.message || 'Could not download the transcript.');
-  } finally {
-    setDownloading(false);
+    setDownloadError('');
+    setDownloading(true);
+    try {
+      await downloadTranscriptPdf(targetStudentId, selectedYear);
+    } catch (err) {
+      setDownloadError(err.message || 'Could not download the transcript.');
+    } finally {
+      setDownloading(false);
+    }
   }
-}
+
   // An advising student only has their own transcript (Req 55): /transcript/<other id> goes to
   // /transcript instead of showing their own data under someone else's URL.
   if (user?.role === ROLES.ADVISING_STUDENT && routeStudentId) return <Navigate to="/transcript" replace />;
 
+  const hasResults = selectedYear && transcriptData && orderedSections.length > 0;
+  const allCourses = orderedSections.flatMap((section) => section.courses);
+  const totalHours = allCourses.reduce((sum, course) => sum + (Number(course.creditHours) || 0), 0);
+
   return (
-    <div style={{ padding: '1.5rem', maxWidth: '900px' }}>
+    <section className="records-page">
       <RecordsBackLink />
-      <h2>Academic Transcript</h2>
+      <header className="page-header-container">
+        <div className="page-title-group">
+          <h1>Academic Transcript</h1>
+          <p className="page-subtitle">Results by academic year and season.</p>
+        </div>
+        {hasResults && (
+          <button type="button" className="btn-primary" onClick={handleDownload} disabled={downloading}>
+            {downloading ? 'Downloading...' : 'Download PDF'}
+          </button>
+        )}
+      </header>
 
       {!targetStudentId && (
-        <p>
+        <p className="muted">
           Open a student from the{' '}
           <Link to={user?.role === ROLES.COORDINATOR ? '/students' : '/advisor/students'}>student list</Link>{' '}
           to view their transcript.
         </p>
       )}
 
-      <div style={{ marginBottom: '1.5rem' }}>
-        <label htmlFor="transcript-year-select" style={{ marginRight: '0.75rem', fontWeight: 600 }}>
-          Academic Year:
-        </label>
+      <div className="records-toolbar">
+        <label htmlFor="transcript-year-select">Academic Year:</label>
         <select
           id="transcript-year-select"
+          className="form-control"
           value={selectedYear}
           onChange={(e) => {
             setTranscriptData(null);
             setSelectedYear(e.target.value);
           }}
           disabled={!targetStudentId || loadingYears}
-          style={{ padding: '0.4rem 0.8rem', minWidth: '220px', maxWidth: '100%' }}
         >
           {years.length === 0 ? (
             <option value="">No attended academic years yet</option>
@@ -151,83 +179,42 @@ export default function TranscriptPage() {
             </>
           )}
         </select>
-        {loadingYears && <span style={{ marginLeft: '1rem', color: '#666' }}>Loading years...</span>}
+        {loadingYears && <span className="muted">Loading years...</span>}
       </div>
 
-      {selectedYear && transcriptData && orderedSections.length > 0 && (
-        <button
-          type="button"
-          onClick={handleDownload}
-          disabled={downloading}
-          style={{ marginLeft: '1rem', padding: '0.4rem 1rem', cursor: 'pointer' }}
-        >
-          {downloading ? 'Downloading...' : 'Download PDF'}
-        </button>
-      )}
-{downloadError && (
-  <p style={{ color: '#b91c1c', marginTop: '0.5rem' }}>{downloadError}</p>
-)}
-
-      {error && (
-        <div
-          role="alert"
-          style={{
-            color: '#b91c1c',
-            backgroundColor: '#fef2f2',
-            border: '1px solid #fecaca',
-            padding: '0.75rem 1rem',
-            borderRadius: '4px',
-            marginBottom: '1rem',
-          }}
-        >
-          {error}
-        </div>
-      )}
-
-      {loadingTranscript && <p style={{ color: '#666' }}>Loading transcript...</p>}
+      {downloadError && <p className="alert-inline" role="alert">{downloadError}</p>}
+      {error && <ErrorState title="Transcript unavailable" message={error} />}
+      {loadingTranscript && <LoadingSkeleton lines={5} label="Loading transcript" />}
 
       {!loadingTranscript && selectedYear && transcriptData && orderedSections.length === 0 && (
-        <p style={{ fontStyle: 'italic', color: '#666' }}>No results for this year</p>
+        <EmptyState title="No results for this year" description="Grades appear here once the term is closed." />
+      )}
+
+      {hasResults && !loadingTranscript && (
+        <p className="stat-row">
+          <span>Seasons: {orderedSections.length}</span>
+          <span>Courses: {allCourses.length}</span>
+          <span>Credit hours: {totalHours}</span>
+        </p>
       )}
 
       {!loadingTranscript &&
         selectedYear &&
-        orderedSections.map((section) => (
-          <section key={section.season} style={{ marginBottom: '2rem' }}>
-            <h3 style={{ borderBottom: '2px solid #e2e8f0', paddingBottom: '0.3rem', marginBottom: '0.75rem' }}>
-              {section.season}
-            </h3>
-            <table
-              border="1"
-              cellPadding="8"
-              style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                borderColor: '#cbd5e1',
-                textAlign: 'left',
-              }}
-            >
-              <thead>
-                <tr style={{ backgroundColor: '#f8fafc' }}>
-                  <th style={{ width: '20%' }}>Code</th>
-                  <th style={{ width: '45%' }}>Course name</th>
-                  <th style={{ width: '15%' }}>Credit hours</th>
-                  <th style={{ width: '20%' }}>Grade</th>
-                </tr>
-              </thead>
-              <tbody>
-                {section.courses.map((course, index) => (
-                  <tr key={`${course.code}-${index}`}>
-                    <td>{course.code}</td>
-                    <td>{course.name}</td>
-                    <td>{course.creditHours}</td>
-                    <td>{course.grade}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+        orderedSections.map((section, index) => (
+          <details key={section.season} className="records-group" open={index === 0 || orderedSections.length <= 2}>
+            <summary>
+              <h3>{section.season}</h3>
+              <span className="records-count">{section.courses.length} course{section.courses.length === 1 ? '' : 's'}</span>
+            </summary>
+            <DataTable
+              columns={COLUMNS}
+              rows={section.courses}
+              getRowKey={(course, rowIndex) => `${course.code}-${rowIndex}`}
+              caption={`${section.season} results`}
+              pageSize={10}
+            />
+          </details>
         ))}
-    </div>
+    </section>
   );
 }

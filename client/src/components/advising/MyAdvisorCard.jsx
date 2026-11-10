@@ -30,7 +30,7 @@ export default function MyAdvisorCard() {
   }, [load]);
 
   return (
-    <section className="card my-advisor-card" aria-labelledby="my-advisor-heading" aria-live="polite">
+    <section className="my-advisor-card" aria-labelledby="my-advisor-heading" aria-live="polite">
       <p className="eyebrow">Requirement 15</p>
       <h2 id="my-advisor-heading">My assigned advisor</h2>
 

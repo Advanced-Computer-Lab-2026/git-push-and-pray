@@ -116,7 +116,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
     >
       <form onSubmit={handleSubmit}>
         {error && (
-          <div style={{ padding: '0.75rem', background: '#ffebee', color: '#c62828', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
+          <div role="alert" className="alert-inline">
             {error}
           </div>
         )}
@@ -162,7 +162,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
           </select>
         </div>
 
-        <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', margin: '1.25rem 0 0.75rem' }}>
+        <h3 className="modal-subhead">
           Term & Teaching Dates
         </h3>
 
@@ -214,7 +214,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
           </div>
         </div>
 
-        <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', margin: '1.25rem 0 0.75rem' }}>
+        <h3 className="modal-subhead">
           Advising & Registration Deadlines
         </h3>
 
@@ -228,7 +228,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
               onChange={(e) => handleDateChange('advisingDeadline', e.target.value)}
               required
             />
-            <small style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+            <small className="field-hint">
               Actions for advising schedules are blocked after this date.
             </small>
           </div>
@@ -242,7 +242,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
               onChange={(e) => handleDateChange('normalSwapDeadline', e.target.value)}
               required
             />
-            <small style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+            <small className="field-hint">
               Whole-schedule swaps are blocked after this date.
             </small>
           </div>

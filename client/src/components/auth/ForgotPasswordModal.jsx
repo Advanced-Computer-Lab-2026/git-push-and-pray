@@ -213,7 +213,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
             <div className="modal-header">
               <h2 className="modal-title">Verify OTP Code</h2>
               <p className="modal-subtitle">
-                Enter the 6-digit code sent to <strong style={{ color: '#FFFFFF' }}>{email}</strong>
+                Enter the 6-digit code sent to <strong>{email}</strong>
               </p>
             </div>
 
@@ -273,7 +273,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
               />
             </div>
 
-            <div className="form-group" style={{ marginTop: '12px' }}>
+            <div className="form-group">
               <label htmlFor="confirmPassword" className="form-label">Confirm New Password</label>
               <input
                 id="confirmPassword"

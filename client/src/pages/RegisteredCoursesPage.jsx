@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import DataTable from '../components/common/DataTable';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States';
 import { getMyRegisteredCourses } from '../services/weeklyScheduleService';
 import './catalogue/ScheduleTemplates.css';
 
@@ -23,9 +25,9 @@ export default function RegisteredCoursesPage() {
     <section className="page template-page">
       <h1>My registered courses</h1>
 
-      {loading && <p className="hint">Loading your courses…</p>}
-      {error && <p className="alert error">{error}</p>}
-      {!loading && !error && !registration && <p className="hint">You have no registered courses yet.</p>}
+      {loading && <LoadingSkeleton lines={4} label="Loading your courses" />}
+      {error && <ErrorState title="Courses unavailable" message={error} />}
+      {!loading && !error && !registration && <EmptyState title="No registered courses yet" description="Courses you register for appear here." />}
 
       {registration && (
         <>
@@ -35,26 +37,21 @@ export default function RegisteredCoursesPage() {
             {` · ${registration.courseCount} courses · ${registration.totalCreditHours} credit hours`}
           </p>
 
-          <table>
-            <thead>
-              <tr><th>Course code</th><th>Course name</th><th>Credit hours</th></tr>
-            </thead>
-            <tbody>
-              {registration.courses.map((course) => (
-                <tr key={course.courseCode}>
-                  <td>{course.courseCode}</td>
-                  <td>{course.courseName}</td>
-                  <td>{course.creditHours}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="total-row">
-                <td colSpan={2}>Total registered credit hours</td>
-                <td>{registration.totalCreditHours}</td>
-              </tr>
-            </tfoot>
-          </table>
+          <DataTable
+            caption="Registered courses"
+            rows={registration.courses}
+            getRowKey={(course) => course.courseCode}
+            pageSize={15}
+            columns={[
+              { key: 'courseCode', header: 'Course code' },
+              { key: 'courseName', header: 'Course name' },
+              { key: 'creditHours', header: 'Credit hours' },
+            ]}
+          />
+          <p className="total-row">
+            <span>Total registered credit hours</span>
+            <span>{registration.totalCreditHours}</span>
+          </p>
 
           <div className="actions">
             <Link to="/my-courses" className="btn-secondary">View a course's lecture, tutorial and lab details</Link>

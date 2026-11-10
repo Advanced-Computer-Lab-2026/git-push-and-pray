@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import Modal from '../components/common/Modal';
-import Badge from '../components/common/Badge';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import ConfirmDialog from '../components/common/ConfirmDialog';
+import StatusChip from '../components/common/StatusChip';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States';
+import { useToast } from '../components/common/Toast';
+import MiniCalendar from '../components/schedules/MiniCalendar';
+import { slotsClash } from '../components/schedules/gridLayout';
 import {
   assignSlot,
   changeSlot,
@@ -19,9 +23,31 @@ const errorMessage = (error) =>
 
 const slotLabel = (slot) => `${slot.type} G${slot.groupNumber} (${slot.day} ${slot.startTime}–${slot.endTime})`;
 
+function SeatBar({ slot }) {
+  const percent = slot.capacity ? Math.round((slot.assigned / slot.capacity) * 100) : 100;
+  const tone = slot.full ? 'is-full' : percent >= 85 ? 'is-low' : '';
+  return (
+    <div className="seat-cell">
+      <div
+        className={`seat-bar ${tone}`}
+        role="meter"
+        aria-label="Seats taken"
+        aria-valuemin={0}
+        aria-valuemax={slot.capacity}
+        aria-valuenow={slot.assigned}
+      >
+        <span style={{ width: `${percent}%` }} />
+      </div>
+      <span className="seat-text">{slot.remaining} / {slot.capacity} left</span>
+    </div>
+  );
+}
+
 export default function SlotManagement() {
   const { studentId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { notify } = useToast();
   const [draft, setDraft] = useState(null);
   const [offeringId, setOfferingId] = useState('');
   const [course, setCourse] = useState(null);
@@ -30,8 +56,10 @@ export default function SlotManagement() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [slotsError, setSlotsError] = useState('');
-  const [notice, setNotice] = useState('');
   const [confirm, setConfirm] = useState(null); // { action: 'change' | 'remove', current, next }
+  const [pane, setPane] = useState('slots'); // narrow screens: 'slots' | 'preview'
+  const [reloadKey, setReloadKey] = useState(0);
+  const preselected = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,7 +78,7 @@ export default function SlotManagement() {
     return () => {
       cancelled = true;
     };
-  }, [studentId]);
+  }, [studentId, reloadKey]);
 
   const loadCourse = useCallback(
     async (id) => {
@@ -71,21 +99,31 @@ export default function SlotManagement() {
 
   const selectCourse = (id) => {
     setOfferingId(id);
-    setNotice('');
     loadCourse(id);
   };
+
+  // Open on the course named by ?course= (a "fix" link from validation), else the first course still missing slots.
+  useEffect(() => {
+    if (!draft || preselected.current || draft.courses.length === 0) return;
+    preselected.current = true;
+    const wanted = searchParams.get('course');
+    const target =
+      draft.courses.find((item) => item.offeringId === wanted || item.courseCode === wanted) ||
+      draft.courses.find((item) => item.assignedSlots.length === 0) ||
+      draft.courses[0];
+    selectCourse(target.offeringId);
+  });
 
   // Every write returns the refreshed draft + course slots, so the UI shows server state only.
   const runAction = async (request, successMessage) => {
     setBusy(true);
     setSlotsError('');
-    setNotice('');
     try {
       const response = await request();
       const { course: freshCourse, ...freshDraft } = response.data;
       setDraft(freshDraft);
       setCourse(freshCourse);
-      setNotice(successMessage);
+      notify(successMessage);
     } catch (requestError) {
       setSlotsError(errorMessage(requestError));
       await loadCourse(offeringId); // another user may have changed the seats
@@ -107,6 +145,26 @@ export default function SlotManagement() {
   const courses = draft?.courses ?? [];
   const editable = draft?.schedule?.editable !== false;
 
+  // Everything the student already holds, flat, for the calendar preview and clash hints.
+  const held = useMemo(
+    () =>
+      courses.flatMap((item) =>
+        item.assignedSlots.map((slot) => ({
+          ...slot,
+          offeringId: item.offeringId,
+          courseCode: item.courseCode,
+          courseName: item.courseName,
+          room: slot.location,
+        })),
+      ),
+    [courses],
+  );
+
+  // A slot clashes when it overlaps something held in another course, or in another component of this course
+  // (the same component is the one being replaced, so it does not count).
+  const clashOf = (slot) =>
+    held.find((other) => !(other.offeringId === offeringId && other.type === slot.type) && slotsClash(slot, other));
+
   return (
     <div className="slot-page">
       <button type="button" className="slot-back" onClick={() => navigate(-1)}>
@@ -121,7 +179,7 @@ export default function SlotManagement() {
           </p>
         </div>
         {draft && (
-          <Link to={`/schedule-validation/${studentId}`} className="btn-secondary">
+          <Link to={`/schedule-validation/${studentId}`} className="btn-primary">
             Validate &amp; status
           </Link>
         )}
@@ -133,161 +191,186 @@ export default function SlotManagement() {
         </p>
       )}
 
-      {loading && <p role="status">Loading draft schedule…</p>}
-      {error && <p role="alert" className="slot-feedback is-error">{error}</p>}
+      {loading && <LoadingSkeleton lines={5} label="Loading draft schedule" />}
+      {error && <ErrorState title="Draft schedule unavailable" message={error} onRetry={() => setReloadKey((key) => key + 1)} />}
 
       {!loading && !error && courses.length === 0 && (
-        <p className="slot-feedback">This draft schedule has no courses yet.</p>
+        <EmptyState title="No courses in this draft" description="This draft schedule has no courses yet." />
       )}
 
       {!loading && !error && courses.length > 0 && (
-        <div className="slot-layout">
-          <section className="slot-panel" aria-labelledby="slot-courses-title">
-            <h2 id="slot-courses-title">Draft courses</h2>
-            <ul className="slot-course-list">
-              {courses.map((item) => (
-                <li key={item.offeringId}>
-                  <button
-                    type="button"
-                    className="slot-course-btn"
-                    aria-current={item.offeringId === offeringId}
-                    onClick={() => selectCourse(item.offeringId)}
-                  >
-                    <strong>{item.courseCode}</strong> {item.courseName}
-                    <small>
-                      {item.assignedSlots.length === 0
-                        ? 'No slots assigned'
-                        : `${item.assignedSlots.length} slot(s) assigned`}
-                      {!item.published && ' · not published'}
-                    </small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+        <>
+          <div className="slot-panes tab-bar" role="group" aria-label="Page section">
+            <button type="button" className={`tab-btn${pane === 'slots' ? ' active' : ''}`} aria-pressed={pane === 'slots'} onClick={() => setPane('slots')}>
+              Pick slots
+            </button>
+            <button type="button" className={`tab-btn${pane === 'preview' ? ' active' : ''}`} aria-pressed={pane === 'preview'} onClick={() => setPane('preview')}>
+              Calendar preview{held.length ? ` (${held.length})` : ''}
+            </button>
+          </div>
 
-          <section className="slot-panel" aria-labelledby="slot-slots-title" aria-busy={slotsLoading || busy}>
-            <h2 id="slot-slots-title">{course ? `${course.courseCode} slots` : 'Slots'}</h2>
+          <div className={`slot-layout pane-${pane}`}>
+            <section className="slot-col slot-col-courses" aria-labelledby="slot-courses-title">
+              <h2 id="slot-courses-title">Draft courses</h2>
+              <ul className="slot-course-list">
+                {courses.map((item) => (
+                  <li key={item.offeringId}>
+                    <button
+                      type="button"
+                      className="slot-course-btn"
+                      aria-current={item.offeringId === offeringId}
+                      onClick={() => selectCourse(item.offeringId)}
+                    >
+                      <strong>{item.courseCode}</strong>
+                      <span className="slot-course-name">{item.courseName}</span>
+                      <small>
+                        {item.assignedSlots.length === 0 ? 'No slots assigned' : `${item.assignedSlots.length} slot(s) assigned`}
+                        {!item.published && ' · not published'}
+                      </small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-            {!offeringId && <p className="slot-muted">Select a course to see its available slots.</p>}
-            {slotsLoading && <p role="status">Loading slots…</p>}
-            {slotsError && <p role="alert" className="slot-feedback is-error">{slotsError}</p>}
-            {notice && <p role="status" className="slot-feedback is-success">{notice}</p>}
+            <section className="slot-col slot-col-slots" aria-labelledby="slot-slots-title" aria-busy={slotsLoading || busy}>
+              <h2 id="slot-slots-title">{course ? `${course.courseCode} slots` : 'Slots'}</h2>
 
-            {course && slots.length === 0 && <p className="slot-muted">This course has no published slots.</p>}
+              {!offeringId && <p className="slot-muted">Select a course to see its available slots.</p>}
+              {slotsLoading && <LoadingSkeleton lines={4} label="Loading slots" />}
+              {slotsError && <p role="alert" className="slot-feedback is-error">{slotsError}</p>}
 
-            {course &&
-              SLOT_TYPES.map((type) => {
-                const ofType = slots.filter((slot) => slot.type === type);
-                if (ofType.length === 0) return null;
-                const current = ofType.find((slot) => slot.assignedToStudent);
-                return (
-                  <div key={type}>
-                    <h3 className="slot-type-title">{type}</h3>
-                    <div className="slot-table-wrap">
-                      <table className="slot-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Group</th>
-                            <th scope="col">Day</th>
-                            <th scope="col">Time</th>
-                            <th scope="col">Place</th>
-                            <th scope="col">Remaining</th>
-                            <th scope="col">Action</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {ofType.map((slot) => (
-                            <tr key={slot.id} className={slot.assignedToStudent ? 'is-assigned' : undefined}>
-                              <td>{slot.groupNumber}</td>
-                              <td>{slot.day}</td>
-                              <td>{slot.startTime}–{slot.endTime}</td>
-                              <td>{slot.location}</td>
-                              <td>
-                                {slot.remaining} / {slot.capacity}{' '}
-                                {slot.full && <Badge variant="elective">Full</Badge>}
-                              </td>
-                              <td>
-                                <div className="slot-actions">
-                                  {slot.assignedToStudent ? (
-                                    <>
-                                      <Badge variant="active">Assigned</Badge>
-                                      <button
-                                        type="button"
-                                        className="btn-danger btn-sm"
-                                        disabled={busy || !editable}
-                                        onClick={() => setConfirm({ action: 'remove', current: slot })}
-                                      >
-                                        Remove
-                                      </button>
-                                    </>
-                                  ) : current ? (
-                                    <button
-                                      type="button"
-                                      className="btn-secondary btn-sm"
-                                      disabled={busy || !editable || slot.full}
-                                      onClick={() => setConfirm({ action: 'change', current, next: slot })}
-                                    >
-                                      Change to this
-                                    </button>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      className="btn-primary btn-sm"
-                                      disabled={busy || !editable || slot.full}
-                                      onClick={() => runAction(() => assignSlot(studentId, offeringId, slot.id), 'Slot assigned.')}
-                                    >
-                                      Assign
-                                    </button>
-                                  )}
-                                </div>
-                              </td>
+              {course && slots.length === 0 && <EmptyState title="No published slots" description="This course has no published slots yet." />}
+
+              {course &&
+                SLOT_TYPES.map((type) => {
+                  const ofType = slots.filter((slot) => slot.type === type);
+                  if (ofType.length === 0) return null;
+                  const current = ofType.find((slot) => slot.assignedToStudent);
+                  return (
+                    <div key={type} className="slot-type-block">
+                      <h3 className="slot-type-title">
+                        {type}
+                        <span className="slot-type-state">
+                          {current ? `Assigned: G${current.groupNumber}, ${current.day} ${current.startTime}` : 'Not assigned'}
+                        </span>
+                      </h3>
+                      <div className="slot-table-wrap">
+                        <table className="slot-table ui-table-el">
+                          <thead>
+                            <tr>
+                              <th scope="col">Group</th>
+                              <th scope="col">When</th>
+                              <th scope="col">Place</th>
+                              <th scope="col">Seats</th>
+                              <th scope="col">Action</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody>
+                            {ofType.map((slot) => {
+                              const clash = !slot.assignedToStudent && clashOf(slot);
+                              return (
+                                <tr key={slot.id} className={slot.assignedToStudent ? 'is-assigned' : slot.full ? 'is-full' : undefined}>
+                                  <td data-label="Group">{slot.groupNumber}</td>
+                                  <td data-label="When">
+                                    {slot.day} {slot.startTime}–{slot.endTime}
+                                    {clash && (
+                                      <div className="slot-flag">
+                                        <StatusChip tone="error">Clash with {clash.courseCode}</StatusChip>
+                                      </div>
+                                    )}
+                                  </td>
+                                  <td data-label="Place">{slot.location}</td>
+                                  <td data-label="Seats">
+                                    <SeatBar slot={slot} />
+                                    {slot.full && <StatusChip tone="error">Full</StatusChip>}
+                                  </td>
+                                  <td data-label="Action">
+                                    <div className="slot-actions">
+                                      {slot.assignedToStudent ? (
+                                        <>
+                                          <StatusChip tone="success">Assigned</StatusChip>
+                                          {editable && (
+                                            <button
+                                              type="button"
+                                              className="btn-danger btn-sm"
+                                              disabled={busy}
+                                              onClick={() => setConfirm({ action: 'remove', current: slot })}
+                                            >
+                                              Remove
+                                            </button>
+                                          )}
+                                        </>
+                                      ) : !editable ? (
+                                        <span className="slot-muted">Read-only</span>
+                                      ) : current ? (
+                                        <button
+                                          type="button"
+                                          className="btn-secondary btn-sm"
+                                          disabled={busy || slot.full}
+                                          onClick={() => setConfirm({ action: 'change', current, next: slot })}
+                                        >
+                                          Change to this
+                                        </button>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          className="btn-primary btn-sm"
+                                          disabled={busy || slot.full}
+                                          onClick={() => runAction(() => assignSlot(studentId, offeringId, slot.id), 'Slot assigned.')}
+                                        >
+                                          Assign
+                                        </button>
+                                      )}
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-          </section>
-        </div>
+                  );
+                })}
+            </section>
+
+            <section className="slot-col slot-col-preview" aria-labelledby="slot-preview-title">
+              <h2 id="slot-preview-title">Draft calendar</h2>
+              <MiniCalendar
+                sessions={held}
+                label={`Draft schedule of ${draft.student.fullName}`}
+                emptyText="No slots assigned yet. Assigned slots appear here."
+              />
+            </section>
+          </div>
+        </>
       )}
 
-      <Modal
+      <ConfirmDialog
         isOpen={Boolean(confirm)}
-        onClose={() => !busy && setConfirm(null)}
+        onCancel={() => !busy && setConfirm(null)}
+        onConfirm={confirmAction}
+        loading={busy}
+        destructive={confirm?.action === 'remove'}
         title={confirm?.action === 'change' ? 'Change slot?' : 'Remove slot?'}
-        footer={
-          <>
-            <button type="button" className="btn-secondary" onClick={() => setConfirm(null)} disabled={busy}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={confirm?.action === 'remove' ? 'btn-danger' : 'btn-primary'}
-              onClick={confirmAction}
-              disabled={busy}
-            >
-              {busy ? 'Working…' : confirm?.action === 'change' ? 'Confirm change' : 'Confirm removal'}
-            </button>
-          </>
-        }
-      >
-        {confirm?.action === 'change' ? (
-          <p>
-            Move {draft?.student.fullName} from <strong>{slotLabel(confirm.current)}</strong> to{' '}
-            <strong>{slotLabel(confirm.next)}</strong>?
-          </p>
-        ) : (
-          confirm && (
-            <p>
-              Remove <strong>{slotLabel(confirm.current)}</strong> from {draft?.student.fullName}&apos;s draft schedule?
-              The seat will be freed.
-            </p>
+        confirmLabel={confirm?.action === 'change' ? 'Confirm change' : 'Confirm removal'}
+        message={
+          confirm?.action === 'change' ? (
+            <>
+              Move {draft?.student.fullName} from <strong>{slotLabel(confirm.current)}</strong> to{' '}
+              <strong>{slotLabel(confirm.next)}</strong>?
+            </>
+          ) : (
+            confirm && (
+              <>
+                Remove <strong>{slotLabel(confirm.current)}</strong> from {draft?.student.fullName}&apos;s draft schedule?
+                The seat will be freed.
+              </>
+            )
           )
-        )}
-      </Modal>
+        }
+      />
     </div>
   );
 }
