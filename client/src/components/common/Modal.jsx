@@ -1,38 +1,69 @@
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
-export default function Modal({ isOpen, onClose, title, children, footer }) {
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// Short, focused forms and destructive confirmations only (see docs/ui-guidelines.md).
+// Escape closes, focus moves into the dialog, Tab is trapped, and focus returns to the opener on close.
+export default function Modal({ isOpen, onClose, title, children, footer, maxWidth = 650 }) {
   const titleId = useId();
+  const dialogRef = useRef(null);
+  // Callers usually pass an inline onClose; a ref keeps the effect (and focus) from re-running every render.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
+    if (!isOpen) return undefined;
+    const opener = document.activeElement;
+    const dialog = dialogRef.current;
+    // Prefer the first form control; fall back to the dialog itself.
+    const first = dialog?.querySelector('.modal-body input, .modal-body select, .modal-body textarea') || dialog?.querySelector(FOCUSABLE);
+    (first || dialog)?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+      const items = [...dialog.querySelectorAll(FOCUSABLE)];
+      if (items.length === 0) return;
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === firstItem) {
+        event.preventDefault();
+        lastItem.focus();
+      } else if (!event.shiftKey && document.activeElement === lastItem) {
+        event.preventDefault();
+        firstItem.focus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div
+        ref={dialogRef}
         className="modal-content"
+        style={{ maxWidth }}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
           <h2 id={titleId}>{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            style={{ fontSize: '1.25rem', color: 'var(--text-muted)', cursor: 'pointer', padding: '0.25rem 0.5rem' }}
-          >
-            ✕
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Close modal">
+            <span aria-hidden="true">✕</span>
           </button>
         </div>
         <div className="modal-body">{children}</div>

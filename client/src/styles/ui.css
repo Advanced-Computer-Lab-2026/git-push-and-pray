@@ -1,0 +1,120 @@
+/* Shared UI component styles (components/common). Tokens only; no hard-coded colours. */
+
+.field-hint,
+.field-error {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+}
+.field-hint { color: var(--text-muted); }
+.field-error { color: var(--error); font-weight: 600; }
+
+.ui-spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 700ms linear infinite;
+}
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+
+/* Empty / error / loading */
+.state-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  padding: var(--space-6) var(--space-4);
+  color: var(--text-muted);
+}
+.state-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--info-bg);
+  color: var(--info);
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+.state-block--error .state-icon { background: var(--error-bg); color: var(--error); }
+.state-title { font-size: var(--text-lg); color: var(--text-primary); }
+.state-text { max-width: 48ch; font-size: var(--text-sm); overflow-wrap: anywhere; }
+
+.skeleton-group { display: grid; gap: var(--space-3); padding: var(--space-3) 0; }
+.skeleton-line {
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--neutral-bg) 25%, var(--border-subtle) 50%, var(--neutral-bg) 75%);
+  background-size: 200% 100%;
+  animation: ui-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes ui-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Data table: sticky header, stacked rows on phones */
+.ui-table-wrap { width: 100%; }
+.ui-table-scroll { max-height: 70vh; overflow: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+.app-main .ui-table-el { display: table; width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.ui-table-el th,
+.ui-table-el td { padding: var(--space-3) var(--space-4); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.ui-table-el thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--neutral-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ui-table-el tbody tr + tr td { border-top: 1px solid var(--border-subtle); }
+@media (hover: hover) {
+  .ui-table-el tbody tr:hover { background: var(--info-bg); }
+}
+.ui-table-more { display: flex; justify-content: center; padding: var(--space-4) 0; }
+
+@media (max-width: 640px) {
+  .ui-table-el thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .app-main .ui-table-el,
+  .ui-table-el tbody,
+  .ui-table-el tr,
+  .ui-table-el td { display: block; width: 100%; }
+  .ui-table-el tr { padding: var(--space-2) 0; }
+  .ui-table-el tbody tr + tr { border-top: 1px solid var(--border-strong); }
+  .ui-table-el td { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) var(--space-4); border: 0 !important; text-align: right; }
+  .ui-table-el td::before { content: attr(data-label); font-weight: 600; color: var(--text-muted); text-align: left; flex: none; }
+}
+
+/* Side panel */
+.side-panel { display: flex; flex-direction: column; height: 100%; }
+.side-panel-body { flex: 1; overflow-y: auto; }
+
+/* Status pages (401/403/404/offline) */
+.status-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  padding: var(--space-7) var(--space-4);
+}
+.status-code { font-size: 4rem; font-weight: 800; line-height: 1; color: var(--primary); }
+.status-text { color: var(--text-muted); max-width: 48ch; }
+.status-page .btn-primary { margin-top: var(--space-2); }
+
+/* Offline banner */
+.offline-banner {
+  padding: var(--space-2) var(--space-4);
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-bottom: 1px solid var(--warning-border);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+.route-loading { max-width: 480px; margin: var(--space-7) auto; padding: 0 var(--space-4); }

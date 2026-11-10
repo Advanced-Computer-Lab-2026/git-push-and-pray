@@ -269,3 +269,10 @@
   border-color: rgba(239, 68, 68, 0.5);
   color: #fca5a5;
 }
+
+/* The shared .form-group label rule is more specific than .form-label; keep login labels readable on the dark card. */
+.login-card .form-group label.form-label,
+.login-card label.form-label {
+  color: #E3F2FD;
+  margin-bottom: 0;
+}

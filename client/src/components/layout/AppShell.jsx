@@ -1,141 +1,331 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import Drawer from '@mui/material/Drawer';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Divider from '@mui/material/Divider';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
 import { MailProvider, useMail } from '../../context/MailContext';
 import NotificationBell from '../notifications/NotificationBell';
+import { ToastProvider } from '../common/Toast';
 import { ROLES } from '../../constants/roles';
 import './AppShell.css';
 
 // Each role only sees the pages it is allowed to use, in the order it uses them.
-// `match` lists every path that belongs to a tab; `exclude` lists sub-paths owned by another tab.
+// `match` lists every path that belongs to an item; `exclude` lists sub-paths owned by another item.
+// `group` clusters items in the side navigation.
 const ROLE_LINKS = {
   [ROLES.NORMAL_STUDENT]: [
-    { to: '/schedules', label: 'My Schedule' },
-    { to: '/my-courses', label: 'Course Details' },
-    { to: '/swap-groups', label: 'Swap Groups' },
-    { to: '/my-schedule', label: 'Print Schedule' },
+    { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
+    { to: '/my-courses', label: 'Course Details', group: 'Schedule' },
+    { to: '/swap-groups', label: 'Swap Groups', group: 'Schedule' },
+    { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
   ],
   [ROLES.ADVISING_STUDENT]: [
-    { to: '/schedules', label: 'My Schedule' },
-    { to: '/my-courses', label: 'Course Details' },
-    { to: '/my-schedule', label: 'Print Schedule' },
-    { to: '/advising', label: 'Advising' },
-    { to: '/preferences', label: 'Preferences' },
-    { to: '/academic-history', label: 'Academic History' },
-    { to: '/transcript', label: 'Transcript' },
-    { to: '/wallet', label: 'My Wallet' },
+    { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
+    { to: '/my-courses', label: 'Course Details', group: 'Schedule' },
+    { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
+    { to: '/advising', label: 'Advising', group: 'Academics' },
+    { to: '/preferences', label: 'Preferences', group: 'Academics' },
+    { to: '/academic-history', label: 'Academic History', group: 'Academics' },
+    { to: '/transcript', label: 'Transcript', group: 'Academics' },
+    { to: '/wallet', label: 'My Wallet', group: 'Academics' },
   ],
   [ROLES.ADVISOR]: [
-    { to: '/advisor/students', label: 'Advisees', match: ['/advisor/students', '/academic-history', '/transcript'] },
-    { to: '/schedules', label: 'Schedules' },
-    { to: '/advising', label: 'Advising' },
-    { to: '/advisors/courses', label: 'Mandatory Courses' },
+    { to: '/advisor/students', label: 'Advisees', group: 'Academics', match: ['/advisor/students', '/academic-history', '/transcript'] },
+    { to: '/advising', label: 'Advising', group: 'Academics' },
+    { to: '/advisors/courses', label: 'Mandatory Courses', group: 'Academics' },
+    { to: '/schedules', label: 'Schedules', group: 'Schedule' },
   ],
   [ROLES.COORDINATOR]: [
-    { to: '/students', label: 'Students', match: ['/students', '/academic-history', '/transcript'] },
-    { to: '/schedules', label: 'Schedules' },
-    { to: '/catalogue', label: 'Catalogue', exclude: ['/catalogue/templates'] },
-    { to: '/catalogue/templates', label: 'Schedule Templates' },
+    { to: '/students', label: 'Students', group: 'Academics', match: ['/students', '/academic-history', '/transcript'] },
+    { to: '/advising', label: 'Advising', group: 'Academics' },
+    { to: '/advisors/courses', label: 'Mandatory Courses', group: 'Academics' },
+    { to: '/schedules', label: 'Schedules', group: 'Schedule' },
+    { to: '/catalogue', label: 'Catalogue', group: 'Administration', exclude: ['/catalogue/templates'] },
+    { to: '/catalogue/templates', label: 'Schedule Templates', group: 'Administration' },
     {
       to: '/advisors',
       label: 'Advisor Management',
+      group: 'Administration',
       match: ['/advisors', '/add-advisor', '/remove-advisor', '/assign-advisor'],
       exclude: ['/advisors/courses'],
     },
-    { to: '/advising', label: 'Advising' },
-    { to: '/advisors/courses', label: 'Mandatory Courses' },
   ],
   [ROLES.ADMINISTRATOR]: [
-    { to: '/students', label: 'Students' },
-    { to: '/schedules', label: 'Schedules' },
-    { to: '/catalogue', label: 'Catalogue & Terms' },
-    { to: '/admin/courses/import', label: 'Import Courses' },
+    { to: '/students', label: 'Students', group: 'Academics' },
+    { to: '/schedules', label: 'Schedules', group: 'Schedule' },
+    { to: '/catalogue', label: 'Catalogue & Terms', group: 'Administration' },
+    { to: '/admin/courses/import', label: 'Import Courses', group: 'Administration' },
   ],
 };
 
-const COMMON_START = [{ to: '/dashboard', label: 'Dashboard' }];
+const COMMON_START = [{ to: '/dashboard', label: 'Dashboard', group: 'Overview' }];
 const COMMON_END = [
-  { to: '/notifications', label: 'Notifications' },
-  { to: '/mails', label: 'Mails', isMail: true },
-  { to: '/profile', label: 'Profile' },
+  { to: '/notifications', label: 'Notifications', group: 'Account' },
+  { to: '/mails', label: 'Mails', group: 'Account', isMail: true },
+  { to: '/profile', label: 'Profile', group: 'Account' },
 ];
+const GROUP_ORDER = ['Overview', 'Schedule', 'Academics', 'Administration', 'Account'];
+const COLLAPSE_KEY = 'guc.sidebarCollapsed';
 
 const within = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
 const isActive = (pathname, link) =>
   (link.match || [link.to]).some((path) => within(pathname, path)) &&
   !(link.exclude || []).some((path) => within(pathname, path));
 
+const titleCase = (segment) => segment.replace(/[-_]/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+const isIdSegment = (segment) => /^[0-9a-f]{24}$/i.test(segment) || /^\d+$/.test(segment);
+
+function readCollapsed() {
+  try {
+    return window.localStorage.getItem(COLLAPSE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 function MailsBadge() {
   const { unreadCount } = useMail();
-  return unreadCount > 0 ? <span className="nav-mail-badge">{unreadCount}</span> : null;
+  return unreadCount > 0 ? (
+    <span className="nav-mail-badge" aria-label={`${unreadCount} unread`}>
+      {unreadCount}
+    </span>
+  ) : null;
+}
+
+function SideNav({ groups, pathname, onNavigate }) {
+  return (
+    <nav className="side-nav" aria-label="Main navigation">
+      {groups.map(({ name, items }) => (
+        <div className="side-nav-group" key={name}>
+          <p className="side-nav-heading" id={`nav-group-${name}`}>{name}</p>
+          <ul aria-labelledby={`nav-group-${name}`}>
+            {items.map((link) => {
+              const active = isActive(pathname, link);
+              return (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className={`nav-link${active ? ' active' : ''}`}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={onNavigate}
+                  >
+                    <span>{link.label}</span>
+                    {link.isMail && <MailsBadge />}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function Breadcrumbs({ pathname, links }) {
+  if (pathname === '/dashboard') return null;
+  const segments = pathname.split('/').filter(Boolean);
+  const section = links.find((link) => isActive(pathname, link));
+  const trail = [{ label: 'Dashboard', to: '/dashboard' }];
+  if (section) trail.push({ label: section.label, to: section.to });
+  // Extra path segments (e.g. /catalogue/offerings/new) become the trailing crumbs.
+  const sectionDepth = section ? section.to.split('/').filter(Boolean).length : 0;
+  segments.slice(sectionDepth).forEach((segment, index) => {
+    if (isIdSegment(segment)) return;
+    trail.push({ label: titleCase(segment), to: `/${segments.slice(0, sectionDepth + index + 1).join('/')}` });
+  });
+  if (!section && trail.length === 1 && segments.length) {
+    trail.push({ label: titleCase(segments[0]), to: `/${segments[0]}` });
+  }
+  // The same label twice (section equals first segment) adds nothing.
+  const crumbs = trail.filter((crumb, index) => index === 0 || crumb.label !== trail[index - 1].label);
+
+  return (
+    <nav className="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        {crumbs.map((crumb, index) => {
+          const last = index === crumbs.length - 1;
+          return (
+            <li key={crumb.to}>
+              {last ? <span aria-current="page">{crumb.label}</span> : <Link to={crumb.to}>{crumb.label}</Link>}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+function useOnline() {
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
+  useEffect(() => {
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener('online', up);
+    window.addEventListener('offline', down);
+    return () => {
+      window.removeEventListener('online', up);
+      window.removeEventListener('offline', down);
+    };
+  }, []);
+  return online;
 }
 
 export default function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const role = user?.role?.toLowerCase();
-  const links = [...COMMON_START, ...(ROLE_LINKS[role] || []), ...COMMON_END];
+  const online = useOnline();
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState(null);
 
+  const role = user?.role?.toLowerCase();
+  const links = useMemo(() => [...COMMON_START, ...(ROLE_LINKS[role] || []), ...COMMON_END], [role]);
+  const groups = useMemo(
+    () =>
+      GROUP_ORDER.map((name) => ({ name, items: links.filter((link) => link.group === name) })).filter(
+        (group) => group.items.length > 0,
+      ),
+    [links],
+  );
+
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((value) => {
+      try {
+        window.localStorage.setItem(COLLAPSE_KEY, value ? '0' : '1');
+      } catch {
+        /* storage unavailable: the toggle still works for this session */
+      }
+      return !value;
+    });
+  }, []);
+
+  const closeDrawer = () => setDrawerOpen(false);
   const handleLogout = async () => {
+    setMenuAnchor(null);
     await logout();
     navigate('/login', { replace: true });
   };
 
-  return (
-    <NotificationProvider>
-      <MailProvider>
-        <div className="app-shell">
-          <header className="app-header">
-            <div className="app-brand">
-              <Link to="/dashboard" className="brand-link">
-                <span aria-hidden="true">🏛️</span>
-                <span>GUC Schedule Portal</span>
-              </Link>
-            </div>
+  const displayName = user?.fullName || user?.email || '';
+  const initial = displayName.trim().charAt(0).toUpperCase() || '?';
 
-            <div className="user-profile-controls">
-              <NotificationBell />
-              {user && (
-                <Link to="/profile" className="user-badge-info" title="View profile details">
-                  <span className="user-name-text">{user.fullName || user.email}</span>
-                  <span className="user-role-tag">{user.role?.replace('-', ' ')}</span>
-                </Link>
-              )}
+  return (
+    <ToastProvider>
+      <NotificationProvider>
+        <MailProvider>
+          <div className={`app-shell${collapsed ? ' is-collapsed' : ''}`}>
+            <a href="#main-content" className="skip-link">Skip to content</a>
+
+            <header className="app-header">
               <button
                 type="button"
-                className="logout-action-btn"
-                onClick={handleLogout}
-                title="Log out and terminate active session"
+                className="topbar-icon-btn topbar-menu-mobile"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open navigation"
+                aria-expanded={drawerOpen}
               >
-                <span aria-hidden="true">⎋</span>
-                <span className="logout-label">Sign Out</span>
+                <span aria-hidden="true">☰</span>
               </button>
+              <button
+                type="button"
+                className="topbar-icon-btn topbar-menu-desktop"
+                onClick={toggleCollapsed}
+                aria-label={collapsed ? 'Show navigation' : 'Hide navigation'}
+                aria-expanded={!collapsed}
+              >
+                <span aria-hidden="true">☰</span>
+              </button>
+
+              <Link to="/dashboard" className="brand-link">
+                <span className="brand-mark" aria-hidden="true">G</span>
+                <span className="brand-text">GUC Schedule Portal</span>
+              </Link>
+
+              <div className="user-profile-controls">
+                <NotificationBell />
+                {user && (
+                  <>
+                    <button
+                      type="button"
+                      className="profile-btn"
+                      onClick={(event) => setMenuAnchor(event.currentTarget)}
+                      aria-haspopup="menu"
+                      aria-expanded={Boolean(menuAnchor)}
+                      aria-label={`Account menu for ${displayName}`}
+                    >
+                      <span className="profile-avatar" aria-hidden="true">{initial}</span>
+                      <span className="profile-text">
+                        <span className="user-name-text">{displayName}</span>
+                        <span className="user-role-tag">{user.role?.replace('-', ' ')}</span>
+                      </span>
+                    </button>
+                    <Menu
+                      anchorEl={menuAnchor}
+                      open={Boolean(menuAnchor)}
+                      onClose={() => setMenuAnchor(null)}
+                      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                      transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                    >
+                      <MenuItem component={Link} to="/profile" onClick={() => setMenuAnchor(null)}>
+                        Profile
+                      </MenuItem>
+                      <MenuItem component={Link} to="/mails" onClick={() => setMenuAnchor(null)}>
+                        Mails
+                      </MenuItem>
+                      <Divider />
+                      <MenuItem onClick={handleLogout}>Sign out</MenuItem>
+                    </Menu>
+                  </>
+                )}
+              </div>
+            </header>
+
+            {!online && (
+              <div className="offline-banner" role="status">
+                You are offline. Changes may not save until your connection returns.
+              </div>
+            )}
+
+            <div className="app-body">
+              <aside className="app-sidebar" aria-hidden={collapsed || undefined} inert={collapsed || undefined}>
+                <SideNav groups={groups} pathname={pathname} />
+              </aside>
+
+              <div className="app-content">
+                <Breadcrumbs pathname={pathname} links={links} />
+                <main className="app-main" id="main-content" tabIndex={-1}>
+                  <Outlet />
+                </main>
+              </div>
             </div>
 
-            <nav className="app-nav" aria-label="Main navigation">
-              {links.map((link) => {
-                const active = isActive(pathname, link);
-                return (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className={`nav-link${link.isMail ? ' mails-nav-link' : ''}${active ? ' active' : ''}`}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <span>{link.label}</span>
-                    {link.isMail && <MailsBadge />}
-                  </Link>
-                );
-              })}
-            </nav>
-          </header>
-
-          <main className="app-main">
-            <Outlet />
-          </main>
-        </div>
-      </MailProvider>
-    </NotificationProvider>
+            <Drawer
+              anchor="left"
+              open={drawerOpen}
+              onClose={closeDrawer}
+              slotProps={{ paper: { sx: { width: 'min(86vw, 300px)' } } }}
+            >
+              <div className="drawer-head">
+                <span>GUC Schedule Portal</span>
+                <button type="button" className="modal-close" onClick={closeDrawer} aria-label="Close navigation">
+                  <span aria-hidden="true">✕</span>
+                </button>
+              </div>
+              <SideNav groups={groups} pathname={pathname} onNavigate={closeDrawer} />
+              <div className="drawer-foot">
+                <button type="button" className="btn-secondary" onClick={handleLogout}>
+                  Sign out
+                </button>
+              </div>
+            </Drawer>
+          </div>
+        </MailProvider>
+      </NotificationProvider>
+    </ToastProvider>
   );
 }

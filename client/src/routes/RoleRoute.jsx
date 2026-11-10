@@ -1,20 +1,14 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { LoadingSkeleton } from '../components/common/States';
 
 export default function RoleRoute({ allowedRoles }) {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-        fontSize: '1.2rem',
-        fontFamily: 'sans-serif'
-      }}>
-        Loading Permissions...
+      <div className="route-loading">
+        <LoadingSkeleton lines={3} label="Loading permissions" />
       </div>
     );
   }

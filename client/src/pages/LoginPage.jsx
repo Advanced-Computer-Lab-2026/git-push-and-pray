@@ -8,10 +8,6 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
 
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -71,6 +67,11 @@ export default function LoginPage() {
     setPassword('');
     setSuccessBanner('Password updated successfully! Please enter your new password to sign in.');
   };
+
+  // Redirect after all hooks have run (hooks must not follow an early return).
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return (
     <div className="login-container">

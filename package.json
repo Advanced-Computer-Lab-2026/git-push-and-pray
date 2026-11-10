@@ -20,6 +20,10 @@
     "supertest": "^7.3.1"
   },
   "dependencies": {
+    "@atlassian/aui": "^11.0.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.5.0",
     "mongodb": "^7.7.0"
   }
 }

@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
-import PlaceholderPage from '../components/common/PlaceholderPage';
+import StatusPage from '../components/common/StatusPage';
 import Dashboard from '../pages/Dashboard';
 import LoginPage from '../pages/LoginPage';
 import NotificationsPage from '../pages/NotificationsPage';
@@ -42,7 +42,7 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route
         path="/unauthorized"
-        element={<PlaceholderPage title="Unauthorized" description="You do not have access to this page." />}
+        element={<StatusPage kind={403} />}
       />
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
@@ -126,10 +126,7 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      <Route
-        path="*"
-        element={<PlaceholderPage title="Page not found" description="The requested route does not exist." />}
-      />
+      <Route path="*" element={<StatusPage kind={404} />} />
     </Routes>
   );
 }
