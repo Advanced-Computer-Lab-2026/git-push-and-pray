@@ -27,6 +27,7 @@ import extraHoursRequestRoutes from './extraHoursRequestRoutes.js';
 import extraHoursPaymentChoiceRoutes from './extraHoursPaymentChoiceRoutes.js';
 import extraHoursPaymentNowRoutes from './extraHoursPaymentNowRoutes.js';
 import extraHoursDeferredInstallmentRoutes from './extraHoursDeferredInstallmentRoutes.js';
+import extraHoursGatewayRetryRoutes from './extraHoursGatewayRetryRoutes.js';
 
 const router = Router();
 
@@ -66,6 +67,8 @@ router.use('/extra-hours-requests', extraHoursPaymentChoiceRoutes);
 router.use('/extra-hours-requests', extraHoursPaymentNowRoutes);
 // Requirement 92: advising student confirms adding approved extra-hours amount to next university installment
 router.use('/extra-hours-requests', extraHoursDeferredInstallmentRoutes);
+// Requirement 93: advising student retries a failed or cancelled third-party gateway payment
+router.use('/extra-hours-requests', extraHoursGatewayRetryRoutes);
 
 router.use(academicRecordsRoutes);
 

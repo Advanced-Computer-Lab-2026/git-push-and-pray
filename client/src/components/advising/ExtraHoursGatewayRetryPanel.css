@@ -1,0 +1,253 @@
+/* Req 93: Retry failed or cancelled third-party gateway payment */
+.ehgr-panel {
+  margin-top: 1.35rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.ehgr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ehgr-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin: 0 0 0.25rem;
+}
+
+.ehgr-header h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: var(--text-primary);
+}
+
+.ehgr-sim-btns {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ehgr-sim-btn {
+  font-size: 0.78rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.ehgr-empty {
+  margin: 0.85rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.ehgr-attempts {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ehgr-attempt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+
+.ehgr-attempt.is-selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+.ehgr-attempt__info {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.ehgr-status {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.ehgr-status--failed {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.ehgr-status--cancelled {
+  background: var(--badge-upcoming-bg);
+  color: var(--badge-upcoming-text);
+}
+
+.ehgr-ref {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.ehgr-card,
+.ehgr-date {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ehgr-attempt__right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ehgr-amount {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ehgr-select-retry {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.ehgr-retry-form {
+  margin-top: 1.15rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+}
+
+.ehgr-retry-form h4 {
+  margin: 0 0 0.85rem;
+  color: var(--text-primary);
+  font-size: 0.98rem;
+}
+
+.ehgr-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ehgr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.ehgr-field label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ehgr-field input {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-body);
+  font-size: 0.92rem;
+}
+
+.ehgr-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.ehgr-alert {
+  margin: 0.85rem 0 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+}
+
+.ehgr-alert--error {
+  background: #fdecea;
+  color: #b3261e;
+  border: 1px solid #f5c2bd;
+}
+
+.ehgr-actions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ehgr-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.ehgr-submit {
+  padding: 0.55rem 1.15rem;
+  font-weight: 700;
+}
+
+.ehgr-success {
+  background: var(--badge-active-bg);
+  border-color: var(--badge-huma-border);
+}
+
+.ehgr-success__badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--bg-surface);
+  color: var(--badge-active-text);
+  margin-bottom: 0.5rem;
+}
+
+.ehgr-success h3 {
+  margin: 0 0 0.35rem;
+  color: var(--text-primary);
+}
+
+.ehgr-success__desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-body);
+}
+
+.ehgr-success__meta {
+  margin: 0.9rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.ehgr-success__meta dt {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.ehgr-success__meta dd {
+  margin: 0.15rem 0 0;
+  font-weight: 700;
+  color: var(--text-primary);
+}

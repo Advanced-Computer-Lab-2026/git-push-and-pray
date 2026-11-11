@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import ExtraHoursPaymentChoicePanel from '../components/advising/ExtraHoursPaymentChoicePanel';
 import ExtraHoursPayNowCheckout from '../components/advising/ExtraHoursPayNowCheckout';
 import ExtraHoursDeferredInstallmentConfirm from '../components/advising/ExtraHoursDeferredInstallmentConfirm';
+import ExtraHoursGatewayRetryPanel from '../components/advising/ExtraHoursGatewayRetryPanel';
 import { getApprovedExtraHoursRequest, getApprovedExtraHoursRequests } from '../services/extraHoursRequestService';
 import './ApprovedExtraHoursRequests.css';
 
@@ -113,6 +114,7 @@ function RequestDetails({ request, onRequestUpdated }) {
       <ExtraHoursPaymentChoicePanel request={request} onRequestUpdated={onRequestUpdated} />
       <ExtraHoursPayNowCheckout request={request} onRequestUpdated={onRequestUpdated} />
       <ExtraHoursDeferredInstallmentConfirm request={request} onRequestUpdated={onRequestUpdated} />
+      <ExtraHoursGatewayRetryPanel request={request} onRequestUpdated={onRequestUpdated} />
     </article>
   );
 }
