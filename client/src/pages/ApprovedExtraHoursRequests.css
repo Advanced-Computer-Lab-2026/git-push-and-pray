@@ -1,0 +1,270 @@
+/* Req 88: approved extra-hours requests */
+.ehr-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.ehr-alert {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: #fdecea;
+  color: #b3261e;
+  border: 1px solid #f5c2bd;
+}
+
+.ehr-empty {
+  margin-top: 1.5rem;
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.ehr-empty h2 {
+  color: var(--text-primary);
+  font-size: 1.15rem;
+  margin-bottom: 0.4rem;
+}
+
+.ehr-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  align-items: start;
+}
+
+.ehr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ehr-list__item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem 0.5rem;
+  align-items: center;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-body);
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.ehr-list__item:hover {
+  border-color: var(--primary-light);
+}
+
+.ehr-list__item.is-active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.ehr-list__title {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ehr-list__meta {
+  grid-column: 1;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.ehr-list__amount {
+  grid-column: 2;
+  grid-row: 1;
+  font-weight: 700;
+}
+
+.ehr-list__item .ehr-badge {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.ehr-details {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 1.5rem;
+}
+
+.ehr-loading {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.ehr-details__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.ehr-details__header h2 {
+  color: var(--text-primary);
+  font-size: 1.35rem;
+}
+
+.ehr-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 0.25rem;
+}
+
+.ehr-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+}
+
+.ehr-meta dt {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ehr-meta dd {
+  margin: 0.15rem 0 0;
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+.ehr-note {
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid var(--primary);
+  background: var(--bg-primary);
+  border-radius: var(--radius-sm);
+  color: var(--text-body);
+}
+
+.ehr-table-wrap {
+  overflow-x: auto;
+  margin-top: 1.25rem;
+}
+
+.ehr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+
+.ehr-table th,
+.ehr-table td {
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  color: var(--text-body);
+}
+
+.ehr-table thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.ehr-table tfoot th,
+.ehr-table tfoot td {
+  border-bottom: none;
+  border-top: 2px solid var(--border-color);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ehr-num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.ehr-total {
+  font-size: 1.1rem;
+}
+
+.ehr-code {
+  display: block;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ehr-name {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.ehr-chip {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--badge-core-bg);
+  color: var(--badge-core-text);
+  border: 1px solid var(--badge-core-border);
+}
+
+.ehr-chip--repeated {
+  background: var(--badge-upcoming-bg);
+  color: var(--badge-upcoming-text);
+  border-color: transparent;
+}
+
+.ehr-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ehr-badge--warning {
+  background: var(--badge-upcoming-bg);
+  color: var(--badge-upcoming-text);
+}
+
+.ehr-badge--success {
+  background: var(--badge-active-bg);
+  color: var(--badge-active-text);
+}
+
+.ehr-badge--info {
+  background: var(--badge-core-bg);
+  color: var(--badge-core-text);
+}
+
+.ehr-badge--muted {
+  background: rgba(98, 112, 128, 0.15);
+  color: var(--text-muted);
+}
+
+.ehr-hint {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 760px) {
+  .ehr-layout {
+    grid-template-columns: 1fr;
+  }
+}
