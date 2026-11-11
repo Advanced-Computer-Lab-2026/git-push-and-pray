@@ -24,6 +24,7 @@ const ROLE_LINKS = {
     { to: '/academic-history', label: 'Academic History' },
     { to: '/transcript', label: 'Transcript' },
     { to: '/wallet', label: 'My Wallet' },
+    { to: '/extra-hours', label: 'Extra Hours' },
   ],
   [ROLES.ADVISOR]: [
     { to: '/advisor/students', label: 'Advisees', match: ['/advisor/students', '/academic-history', '/transcript'] },

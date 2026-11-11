@@ -23,6 +23,7 @@ import weeklyScheduleRoutes from './weeklyScheduleRoutes.js';
 import slotAssignmentRoutes from './slotAssignmentRoutes.js';
 import scheduleWorkflowRoutes from './scheduleWorkflowRoutes.js';
 import mandatoryRemovalRequestRoutes from './mandatoryRemovalRequestRoutes.js';
+import extraHoursRequestRoutes from './extraHoursRequestRoutes.js';
 
 const router = Router();
 
@@ -54,6 +55,8 @@ router.use('/weekly-schedules', weeklyScheduleRoutes);
 router.use('/slot-management', slotAssignmentRoutes);
 // Requirements 79-82: validation and status workflow of a student's draft schedule
 router.use('/schedule-workflow', scheduleWorkflowRoutes);
+// Requirement 88: advising student views Coordinator-approved extra-hours requests
+router.use('/extra-hours-requests', extraHoursRequestRoutes);
 
 router.use(academicRecordsRoutes);
 

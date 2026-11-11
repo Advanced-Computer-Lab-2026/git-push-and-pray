@@ -32,6 +32,7 @@ import ProcessedSchedule from '../pages/ProcessedSchedule';
 import SchedulesTab from '../pages/SchedulesTab';
 import SlotManagement from '../pages/SlotManagement';
 import ScheduleValidation from '../pages/ScheduleValidation';
+import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -122,6 +123,8 @@ export default function AppRoutes() {
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
             <Route path="/wallet" element={<ViewAdvisorWalletBalTrans />} />
+            {/* Requirement 88: Coordinator-approved extra-hours requests */}
+            <Route path="/extra-hours" element={<ApprovedExtraHoursRequests />} />
           </Route>
         </Route>
       </Route>
