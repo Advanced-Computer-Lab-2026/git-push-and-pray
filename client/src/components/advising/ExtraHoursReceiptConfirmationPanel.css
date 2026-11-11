@@ -1,0 +1,90 @@
+/* Req 94: View and download payment receipt or deferred-payment confirmation */
+.ehrc-panel {
+  margin-top: 1.35rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+}
+
+.ehrc-panel--paid {
+  background: var(--badge-active-bg);
+  border-color: var(--badge-huma-border);
+}
+
+.ehrc-panel--deferred {
+  background: var(--badge-core-bg);
+  border-color: var(--badge-core-border);
+}
+
+.ehrc-loading {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.ehrc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ehrc-badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  margin-bottom: 0.4rem;
+}
+
+.ehrc-header h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--text-primary);
+}
+
+.ehrc-download-btn {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ehrc-grid {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.ehrc-grid dt {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.ehrc-grid dd {
+  margin: 0.15rem 0 0;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+}
+
+.ehrc-alert {
+  margin: 0.85rem 0 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: #fdecea;
+  color: #b3261e;
+  border: 1px solid #f5c2bd;
+  font-size: 0.88rem;
+}

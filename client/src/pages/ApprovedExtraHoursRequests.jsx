@@ -3,6 +3,7 @@ import ExtraHoursPaymentChoicePanel from '../components/advising/ExtraHoursPayme
 import ExtraHoursPayNowCheckout from '../components/advising/ExtraHoursPayNowCheckout';
 import ExtraHoursDeferredInstallmentConfirm from '../components/advising/ExtraHoursDeferredInstallmentConfirm';
 import ExtraHoursGatewayRetryPanel from '../components/advising/ExtraHoursGatewayRetryPanel';
+import ExtraHoursReceiptConfirmationPanel from '../components/advising/ExtraHoursReceiptConfirmationPanel';
 import { getApprovedExtraHoursRequest, getApprovedExtraHoursRequests } from '../services/extraHoursRequestService';
 import './ApprovedExtraHoursRequests.css';
 
@@ -115,6 +116,7 @@ function RequestDetails({ request, onRequestUpdated }) {
       <ExtraHoursPayNowCheckout request={request} onRequestUpdated={onRequestUpdated} />
       <ExtraHoursDeferredInstallmentConfirm request={request} onRequestUpdated={onRequestUpdated} />
       <ExtraHoursGatewayRetryPanel request={request} onRequestUpdated={onRequestUpdated} />
+      <ExtraHoursReceiptConfirmationPanel request={request} />
     </article>
   );
 }
