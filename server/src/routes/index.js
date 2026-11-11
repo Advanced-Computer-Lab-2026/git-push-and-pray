@@ -24,6 +24,7 @@ import slotAssignmentRoutes from './slotAssignmentRoutes.js';
 import scheduleWorkflowRoutes from './scheduleWorkflowRoutes.js';
 import mandatoryRemovalRequestRoutes from './mandatoryRemovalRequestRoutes.js';
 import extraHoursRequestRoutes from './extraHoursRequestRoutes.js';
+import extraHoursPaymentChoiceRoutes from './extraHoursPaymentChoiceRoutes.js';
 
 const router = Router();
 
@@ -57,6 +58,8 @@ router.use('/slot-management', slotAssignmentRoutes);
 router.use('/schedule-workflow', scheduleWorkflowRoutes);
 // Requirement 88: advising student views Coordinator-approved extra-hours requests
 router.use('/extra-hours-requests', extraHoursRequestRoutes);
+// Requirement 90: advising student chooses payment option for an approved extra-hours request
+router.use('/extra-hours-requests', extraHoursPaymentChoiceRoutes);
 
 router.use(academicRecordsRoutes);
 

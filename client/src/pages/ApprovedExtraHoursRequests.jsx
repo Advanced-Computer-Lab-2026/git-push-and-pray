@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ExtraHoursPaymentChoicePanel from '../components/advising/ExtraHoursPaymentChoicePanel';
 import { getApprovedExtraHoursRequest, getApprovedExtraHoursRequests } from '../services/extraHoursRequestService';
 import './ApprovedExtraHoursRequests.css';
 
@@ -25,7 +26,7 @@ function StatusBadge({ status }) {
   return <span className={`ehr-badge ehr-badge--${STATUS_TONE[status] || 'muted'}`}>{status}</span>;
 }
 
-function RequestDetails({ request }) {
+function RequestDetails({ request, onRequestUpdated }) {
   return (
     <article className="ehr-details" aria-labelledby="ehr-details-heading">
       <header className="ehr-details__header">
@@ -106,6 +107,8 @@ function RequestDetails({ request }) {
         {request.status === 'Awaiting Payment Choice' &&
           ' Approval alone does not activate the extra hours or add the courses to your schedule until the amount is settled.'}
       </p>
+
+      <ExtraHoursPaymentChoicePanel request={request} onRequestUpdated={onRequestUpdated} />
     </article>
   );
 }
@@ -149,6 +152,11 @@ export default function ApprovedExtraHoursRequests() {
     } finally {
       setDetailLoading(false);
     }
+  };
+
+  const handleRequestUpdated = (updated) => {
+    setSelected(updated);
+    setRequests((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
   };
 
   return (
@@ -197,7 +205,9 @@ export default function ApprovedExtraHoursRequests() {
               </li>
             ))}
           </ul>
-          <div className={detailLoading ? 'ehr-loading' : undefined}>{selected && <RequestDetails request={selected} />}</div>
+          <div className={detailLoading ? 'ehr-loading' : undefined}>
+            {selected && <RequestDetails request={selected} onRequestUpdated={handleRequestUpdated} />}
+          </div>
         </div>
       )}
     </section>
