@@ -32,7 +32,7 @@ function courseRows(course) {
       id: `${key}-${index}`,
       label,
       day: slot?.day || '-',
-      time: slot?.startTime ? `${slot.startTime}–${slot.endTime || ''}` : '-',
+      time: slot?.startTime ? `${slot.startTime}-${slot.endTime || ''}` : '-',
       room: slot?.room || '-',
       instructor: slot?.instructor || '-',
     }));

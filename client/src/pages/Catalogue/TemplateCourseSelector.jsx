@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { allNumbers, commonNumbers, groupNumberOf, hasType, tutorialFitsLecture } from './templateSlotGroups';
 
-const slotSummary = (slot) => `${slot.day} ${slot.startTime}–${slot.endTime}`;
+const slotSummary = (slot) => `${slot.day} ${slot.startTime}-${slot.endTime}`;
 
 export default function TemplateCourseSelector({
   offerings,
@@ -83,14 +83,14 @@ export default function TemplateCourseSelector({
                   checked={isSelected}
                   onChange={(event) => toggleOffering(offering, event.target.checked)}
                 />
-                <span>{course.code ? `${course.code} — ` : ''}{course.name || 'Unnamed course'}</span>
+                <span>{course.code ? `${course.code}: ` : ''}{course.name || 'Unnamed course'}</span>
               </label>
 
               {isSelected && (
                 <div className="slot-grid">
                   {hasType(offering, 'lecture') && (
                     <div>
-                      <strong>Lecture group {groupNumber || '—'}</strong>
+                      <strong>Lecture group {groupNumber || ''}</strong>
                       {lectureSlots.map((slot) => <div key={slot._id}>{slotSummary(slot)}</div>)}
                       {lectureSlots.length === 0 && <div className="hint">No lecture sessions for this group.</div>}
                     </div>
@@ -111,7 +111,7 @@ export default function TemplateCourseSelector({
 
                   {hasTutorials && hasType(offering, 'tutorial') && (
                     <div>
-                      <strong>Tutorial group {tutorialNumber || '—'}</strong>
+                      <strong>Tutorial group {tutorialNumber || ''}</strong>
                       {(offering.slots || [])
                         .filter((slot) =>
                           String(slot.componentType ?? slot.type ?? '').toLowerCase() === 'tutorial' &&

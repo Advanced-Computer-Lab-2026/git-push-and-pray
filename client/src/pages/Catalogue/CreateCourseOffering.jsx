@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
+import Icon from '../../components/common/Icon';
 import { Link, useNavigate } from 'react-router-dom';
 import { offeringService } from '../../services/offeringService';
 import './catalogue.css';
 import '../forms.css';
 
 const GUC_STANDARD_SLOTS = [
-  { label: 'Slot 1 (08:30 – 10:00)', startTime: '08:30', endTime: '10:00' },
-  { label: 'Slot 2 (10:15 – 11:45)', startTime: '10:15', endTime: '11:45' },
-  { label: 'Slot 3 (12:00 – 13:30)', startTime: '12:00', endTime: '13:30' },
-  { label: 'Slot 4 (13:45 – 15:15)', startTime: '13:45', endTime: '15:15' },
-  { label: 'Slot 5 (15:45 – 17:15)', startTime: '15:45', endTime: '17:15' },
+  { label: 'Slot 1 (08:30 - 10:00)', startTime: '08:30', endTime: '10:00' },
+  { label: 'Slot 2 (10:15 - 11:45)', startTime: '10:15', endTime: '11:45' },
+  { label: 'Slot 3 (12:00 - 13:30)', startTime: '12:00', endTime: '13:30' },
+  { label: 'Slot 4 (13:45 - 15:15)', startTime: '13:45', endTime: '15:15' },
+  { label: 'Slot 5 (15:45 - 17:15)', startTime: '15:45', endTime: '17:15' },
 ];
 
 const DAYS_OF_WEEK = [
@@ -221,10 +222,10 @@ export default function CreateCourseOffering() {
       {/* Header */}
       <div className="catalogue-header">
         <div>
-          <Link to="/catalogue" className="btn-secondary" style={{ marginBottom: '0.75rem' }}>
-            ← Back to Catalogue
+          <Link to="/catalogue" className="back-link">
+            ← Back to catalogue
           </Link>
-          <h1>Create Course Offering</h1>
+          <h1>Create course offering</h1>
           <p>
             Configure a catalogue course offering for an academic term with assigned instructors,
             eligible groups, and lecture, tutorial, and lab slots.
@@ -234,27 +235,26 @@ export default function CreateCourseOffering() {
 
       {/* Curriculum Rule Banner from Screenshots */}
       <div className="curriculum-banner">
-        <div className="curriculum-banner-icon">📘</div>
+        <Icon name="book" size={22} className="curriculum-banner-icon" />
         <div className="curriculum-banner-content">
-          <h4>GUC Curriculum Guide (MET & DMET)</h4>
+          <h2>Curriculum guide (MET and DMET)</h2>
           <p>
             <strong>Note:</strong> 2 hours = 1 lecture, 1 tutorial, or 1 lab slot. For example,{' '}
             <em>MATH 103</em> has 4 lecture hours and 4 tutorial hours, which means it requires 2
             lectures and 2 tutorials.
           </p>
           {currentCourse && (
-            <p style={{ marginTop: '0.35rem', color: 'var(--primary)', fontWeight: 600 }}>
-              Current Course ({currentCourse.code}): {currentCourse.name} • Total Credit Hours:{' '}
-              {currentCourse.creditHours || 'N/A'} • Recommended Semester:{' '}
-              {currentCourse.recommendedSemester || 'N/A'}
+            <p className="curriculum-banner-current">
+              {currentCourse.code}: {currentCourse.name}, {currentCourse.creditHours || 'no'} credit hours,
+              recommended semester {currentCourse.recommendedSemester || 'not set'}
             </p>
           )}
         </div>
       </div>
 
       {/* Feedback Messages */}
-      {errorMessage && <div className="alert-box alert-error">⚠️ {errorMessage}</div>}
-      {successMessage && <div className="alert-box alert-success">✅ {successMessage}</div>}
+      {errorMessage && <div className="alert-box alert-error" role="alert">{errorMessage}</div>}
+      {successMessage && <div className="alert-box alert-success" role="status">{successMessage}</div>}
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
         {/* Section 1: Offering Details */}
@@ -277,11 +277,11 @@ export default function CreateCourseOffering() {
                 >
                   {courses.map((course) => (
                     <option key={course._id} value={course._id}>
-                      {course.code} — {course.name} ({course.creditHours} hrs)
+                      {course.code}: {course.name} ({course.creditHours} hrs)
                     </option>
                   ))}
                 </select>
-                <span className="form-hint">Referenced from course catalogue (Requirement 18)</span>
+                <span className="form-hint">From the course catalogue</span>
               </div>
 
               {/* Term Selection */}
@@ -300,7 +300,7 @@ export default function CreateCourseOffering() {
                     </option>
                   ))}
                 </select>
-                <span className="form-hint">Referenced from academic terms (Requirement 16)</span>
+                <span className="form-hint">From the academic terms</span>
               </div>
 
               {/* Academic Year */}
@@ -380,9 +380,9 @@ export default function CreateCourseOffering() {
                     type="button"
                     className="chip-remove"
                     onClick={() => handleRemoveGroupChip(grp)}
-                    title={`Remove ${grp}`}
+                    aria-label={`Remove ${grp}`}
                   >
-                    ×
+                    <Icon name="close" size={14} />
                   </button>
                 </span>
               ))}
@@ -464,7 +464,7 @@ export default function CreateCourseOffering() {
 
           {slots.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">📅</div>
+              <Icon name="calendar" size={28} className="empty-state-icon" />
               <h3>No slots added yet</h3>
               <p>Add lecture, tutorial, and lab groups using the buttons above.</p>
             </div>
@@ -644,7 +644,7 @@ export default function CreateCourseOffering() {
             Cancel
           </Link>
           <button type="submit" className="btn-primary" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving Course Offering...' : '✓ Save Course Offering'}
+            {isSubmitting ? 'Saving…' : 'Save offering'}
           </button>
         </div>
       </form>

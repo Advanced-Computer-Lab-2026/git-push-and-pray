@@ -1,0 +1,92 @@
+/* Dashboard: today's classes (students) or the role's work list, with the inbox beside it. Rows and rules, no cards. */
+
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.dash-main { display: grid; gap: var(--space-6); min-width: 0; align-content: start; }
+
+.dash-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-color);
+}
+.dash-section-head h2 { font-size: var(--text-base); color: var(--text-primary); }
+.dash-meta { font-size: var(--text-sm); color: var(--text-muted); }
+.dash-link { font-size: var(--text-sm); font-weight: 500; color: var(--primary); }
+.dash-note { padding: var(--space-3) 0; font-size: var(--text-sm); color: var(--text-muted); }
+.dash-note a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Today */
+.dash-sessions { list-style: none; }
+.dash-sessions li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.dash-sessions li.is-now { box-shadow: inset 2px 0 0 var(--primary); padding-left: var(--space-3); }
+.dash-session-time { font-size: var(--text-sm); font-weight: 500; color: var(--text-primary); white-space: nowrap; }
+.dash-session-main { min-width: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.dash-session-main strong { font-weight: 600; color: var(--text-primary); }
+.dash-session-sub { display: block; color: var(--text-muted); }
+
+/* Work list: whole row is the link */
+.dash-tasks,
+.dash-inbox-list { list-style: none; }
+.dash-tasks a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.dash-task-text { display: grid; gap: 2px; min-width: 0; }
+.dash-task-label { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
+.dash-task-desc { font-size: var(--text-sm); }
+
+/* Inbox */
+.dash-aside { min-width: 0; align-self: start; }
+.dash-inbox-list a {
+  display: grid;
+  gap: 2px;
+  min-height: var(--touch-min);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.dash-inbox-title { font-size: var(--text-sm); font-weight: 500; color: var(--text-primary); overflow-wrap: anywhere; }
+.dash-inbox-time { font-size: var(--text-xs); color: var(--text-muted); }
+.dash-mail-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.dash-mail-row span { flex: 1; }
+.dash-mail-row .ui-icon { color: var(--text-muted); }
+
+@media (hover: hover) {
+  .dash-tasks a:hover { background: var(--neutral-bg); }
+  .dash-tasks a:hover .dash-task-label,
+  .dash-inbox-list a:hover .dash-inbox-title,
+  .dash-mail-row:hover span { color: var(--primary); }
+  .dash-link:hover { text-decoration: underline; }
+}
+
+@media (max-width: 480px) {
+  .dash-sessions li { grid-template-columns: minmax(0, 1fr) auto; }
+  .dash-session-time { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1000px) {
+  .dash-grid { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: var(--space-7); }
+}

@@ -41,12 +41,12 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
     {
       key: 'duration',
       header: 'Term duration',
-      render: (term) => `${formatDate(term.dates?.termStart)} → ${formatDate(term.dates?.termEnd)}`,
+      render: (term) => `${formatDate(term.dates?.termStart)} to ${formatDate(term.dates?.termEnd)}`,
     },
     {
       key: 'teaching',
       header: 'Teaching period',
-      render: (term) => `${formatDate(term.dates?.teachingStart)} → ${formatDate(term.dates?.teachingEnd)}`,
+      render: (term) => `${formatDate(term.dates?.teachingStart)} to ${formatDate(term.dates?.teachingEnd)}`,
     },
     { key: 'advising', header: 'Advising deadline', render: (term) => deadline(term.dates?.advisingDeadline) },
     { key: 'swap', header: 'Swap deadline', render: (term) => deadline(term.dates?.normalSwapDeadline) },

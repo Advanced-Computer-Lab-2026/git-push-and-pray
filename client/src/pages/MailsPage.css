@@ -18,7 +18,7 @@
   color: var(--text-body);
   border-left: 3px solid transparent;
 }
-.mail-item.unread { background: var(--info-bg); border-left-color: var(--primary); }
+.mail-item.unread { background: var(--bg-surface); border-left-color: var(--primary); }
 .mail-item.selected { background: var(--neutral-bg); border-left-color: var(--primary-dark); }
 @media (hover: hover) { .mail-item:hover { background: var(--neutral-bg); } }
 
@@ -46,6 +46,11 @@
 /* Phones/tablets: list OR message */
 .mails-page.has-selection .mails-list-panel { display: none; }
 .mails-page:not(.has-selection) .mails-detail-panel { display: none; }
+
+/* Nothing to pick from: one empty state instead of two side by side */
+.mails-page.is-empty .mails-detail-panel { display: none !important; }
+.mails-page.is-empty .mails-inbox-layout { grid-template-columns: minmax(0, 1fr); border-top: 0; }
+.mails-page.is-empty .mails-list-panel { border-right: 0; }
 
 @media (min-width: 900px) {
   .mails-inbox-layout { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); }

@@ -171,7 +171,7 @@ export default function AddAdvisor() {
         )}
 
         {submitError && <p role="alert" className="form-error">{submitError}</p>}
-        {successMessage && <p role="status" className="form-success">✓ {successMessage}</p>}
+        {successMessage && <p role="status" className="form-success">{successMessage}</p>}
 
         <div className="sticky-submit">
           <button type="submit" className="btn-primary" disabled={!advisor || !confirmed || submitting}>

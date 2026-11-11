@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Icon from '../common/Icon';
 import { useAuth } from '../../context/AuthContext';
 import Badge from '../common/Badge';
 import Modal from '../common/Modal';
@@ -113,7 +114,7 @@ function OfferingForm({ offering, terms, courses, instructors, onCancel, onSave 
             <option value="">Select a course</option>
             {courses.map((course) => (
               <option key={course._id} value={course._id}>
-                {course.code} — {course.name}
+                {course.code}: {course.name}
               </option>
             ))}
           </select>
@@ -578,11 +579,11 @@ export default function OfferingManagement({ terms, termsLoading }) {
       </header>
 
       <div className="offering-requirement-banner">
-        <span aria-hidden="true">i</span>
+        <Icon name="info" size={18} />
         <p>
-          Requirement 25: update an offering&apos;s course, term, instructors, eligible groups, or
-          publication status, and edit its lecture, tutorial, or lab groups. Schedule conflicts and
-          capacity below assigned students are rejected.
+          Update an offering&apos;s course, term, instructors, eligible groups or publication status, and edit its
+          lecture, tutorial or lab groups. Schedule conflicts and capacity below the number of assigned students
+          are rejected.
         </p>
       </div>
 
@@ -604,17 +605,13 @@ export default function OfferingManagement({ terms, termsLoading }) {
           </div>
         ) : !terms.length ? (
           <div className="offering-state">
-            <span className="offering-empty-icon" aria-hidden="true">
-              ▤
-            </span>
+            <Icon name="list" size={28} className="offering-empty-icon" />
             <h3>No academic terms available</h3>
             <p>Create an academic term before updating offerings.</p>
           </div>
         ) : !offerings.length ? (
           <div className="offering-state">
-            <span className="offering-empty-icon" aria-hidden="true">
-              ▤
-            </span>
+            <Icon name="list" size={28} className="offering-empty-icon" />
             <h3>No offerings for {currentTerm ? getTermLabel(currentTerm) : 'this term'}</h3>
             <p>There are no course offerings associated with the selected academic term.</p>
           </div>
@@ -723,7 +720,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
                 <div>
                   <dt>Course</dt>
                   <dd>
-                    {selectedOffering.course?.code} — {selectedOffering.course?.name}
+                    {selectedOffering.course?.code}: {selectedOffering.course?.name}
                   </dd>
                 </div>
                 <div>
@@ -789,7 +786,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
                         <div>
                           <dt>Time</dt>
                           <dd>
-                            {slot.startTime} – {slot.endTime}
+                            {slot.startTime}-{slot.endTime}
                           </dd>
                         </div>
                         <div>

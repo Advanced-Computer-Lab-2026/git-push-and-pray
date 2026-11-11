@@ -107,8 +107,7 @@ export default function MandatoryCourseCandidates() {
 
   return (
     <section className="page mandatory-candidates-page">
-      <p className="eyebrow">Advising workspace · Requirement 61</p>
-      <h1>Mandatory-course candidates</h1>
+      <h1>Mandatory courses</h1>
       <p className="mandatory-candidates-intro">
         Review failed and unattended courses for an advising student. Courses with
         an approved mandatory-course removal are excluded.
@@ -146,8 +145,7 @@ export default function MandatoryCourseCandidates() {
         <section className="candidate-results" aria-live="polite">
           <div className="candidate-results-heading">
             <div>
-              <p className="eyebrow">Student record</p>
-              <h2>{result.student.studentId}</h2>
+              <h2>Student {result.student.studentId}</h2>
             </div>
             <span className="candidate-count">
               {candidates.length} {candidates.length === 1 ? 'course' : 'courses'}

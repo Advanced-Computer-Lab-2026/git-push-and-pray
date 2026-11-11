@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useNotifications } from '../context/NotificationContext';
 import { EmptyState, LoadingSkeleton } from '../components/common/States';
+import { formatDateTime } from '../utils/format';
 import './NotificationsPage.css';
 
 const CATEGORY_LABELS = {
@@ -10,11 +11,6 @@ const CATEGORY_LABELS = {
   academic: 'Academic',
   system: 'System',
 };
-
-function formatDate(dateInput) {
-  const date = new Date(dateInput);
-  return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleString();
-}
 
 export default function NotificationsPage() {
   useEffect(() => {
@@ -34,16 +30,16 @@ export default function NotificationsPage() {
 
   return (
     <section className="notifications-page" aria-labelledby="notifications-heading">
-      <header className="notifications-page-header">
-        <div>
+      <header className="page-header-container notifications-page-header">
+        <div className="page-title-group">
           <h1 id="notifications-heading">Notifications</h1>
-          <p className="notifications-summary" aria-live="polite">
+          <p className="page-subtitle" aria-live="polite">
             {unreadCount === 0 ? 'You are all caught up.' : `${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`}
           </p>
         </div>
         <button
           type="button"
-          className="notifications-mark-all"
+          className="btn-primary"
           onClick={markAllAsRead}
           disabled={unreadCount === 0 || loading}
         >
@@ -73,17 +69,17 @@ export default function NotificationsPage() {
                 <div className="notifications-item-heading">
                   {!notification.isRead && <span className="notifications-unread-dot" aria-label="Unread" />}
                   <h2>{notification.title}</h2>
-                  <span className="notifications-category">
-                    {CATEGORY_LABELS[notification.category] || CATEGORY_LABELS.system}
-                  </span>
                 </div>
                 <p>{notification.message}</p>
-                <time dateTime={notification.createdAt}>{formatDate(notification.createdAt)}</time>
-                {notification.link && (
-                  <Link className="notifications-link" to={notification.link}>
-                    Open related page
-                  </Link>
-                )}
+                <p className="notifications-meta">
+                  <span>{CATEGORY_LABELS[notification.category] || CATEGORY_LABELS.system}</span>
+                  <time dateTime={notification.createdAt}>{formatDateTime(notification.createdAt, 'Date unavailable')}</time>
+                  {notification.link && (
+                    <Link className="notifications-link" to={notification.link}>
+                      Open related page
+                    </Link>
+                  )}
+                </p>
               </div>
               <button
                 type="button"

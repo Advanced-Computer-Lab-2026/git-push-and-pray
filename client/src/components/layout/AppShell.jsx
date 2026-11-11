@@ -9,6 +9,7 @@ import { NotificationProvider } from '../../context/NotificationContext';
 import { MailProvider, useMail } from '../../context/MailContext';
 import NotificationBell from '../notifications/NotificationBell';
 import { ToastProvider } from '../common/Toast';
+import Icon from '../common/Icon';
 import { ROLES } from '../../constants/roles';
 import './AppShell.css';
 
@@ -77,6 +78,8 @@ const isActive = (pathname, link) =>
 
 const titleCase = (segment) => segment.replace(/[-_]/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 const isIdSegment = (segment) => /^[0-9a-f]{24}$/i.test(segment) || /^\d+$/.test(segment);
+const isCodeSegment = (segment) => /^\d+-\d+$/.test(segment);
+const crumbLabel = (segment) => (isCodeSegment(segment) ? segment : titleCase(segment));
 
 function readCollapsed() {
   try {
@@ -135,7 +138,7 @@ function Breadcrumbs({ pathname, links }) {
   const sectionDepth = section ? section.to.split('/').filter(Boolean).length : 0;
   segments.slice(sectionDepth).forEach((segment, index) => {
     if (isIdSegment(segment)) return;
-    trail.push({ label: titleCase(segment), to: `/${segments.slice(0, sectionDepth + index + 1).join('/')}` });
+    trail.push({ label: crumbLabel(decodeURIComponent(segment)), to: `/${segments.slice(0, sectionDepth + index + 1).join('/')}` });
   });
   if (!section && trail.length === 1 && segments.length) {
     trail.push({ label: titleCase(segments[0]), to: `/${segments[0]}` });
@@ -236,7 +239,7 @@ export default function AppShell() {
                 aria-label="Open navigation"
                 aria-expanded={drawerOpen}
               >
-                <span aria-hidden="true">☰</span>
+                <Icon name="menu" size={22} />
               </button>
               <button
                 type="button"
@@ -245,12 +248,12 @@ export default function AppShell() {
                 aria-label={collapsed ? 'Show navigation' : 'Hide navigation'}
                 aria-expanded={!collapsed}
               >
-                <span aria-hidden="true">☰</span>
+                <Icon name="menu" size={22} />
               </button>
 
               <Link to="/dashboard" className="brand-link">
-                <span className="brand-mark" aria-hidden="true">G</span>
-                <span className="brand-text">GUC Schedule Portal</span>
+                <span className="brand-mark" aria-hidden="true">GUC</span>
+                <span className="brand-text">Schedule Portal</span>
               </Link>
 
               <div className="user-profile-controls">
@@ -270,6 +273,7 @@ export default function AppShell() {
                         <span className="user-name-text">{displayName}</span>
                         <span className="user-role-tag">{user.role?.replace('-', ' ')}</span>
                       </span>
+                      <Icon name="chevronDown" size={16} className="profile-caret" />
                     </button>
                     <Menu
                       anchorEl={menuAnchor}
@@ -320,7 +324,7 @@ export default function AppShell() {
               <div className="drawer-head">
                 <span>GUC Schedule Portal</span>
                 <button type="button" className="modal-close" onClick={closeDrawer} aria-label="Close navigation">
-                  <span aria-hidden="true">✕</span>
+                  <Icon name="close" />
                 </button>
               </div>
               <SideNav groups={groups} pathname={pathname} onNavigate={closeDrawer} />

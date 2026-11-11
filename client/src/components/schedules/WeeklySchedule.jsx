@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import SidePanel from '../common/SidePanel';
+import Icon from '../common/Icon';
 import StatusChip from '../common/StatusChip';
 import Button from '../common/Button';
 import { EmptyState } from '../common/States';
@@ -82,7 +83,7 @@ export default function WeeklySchedule({ schedule }) {
         {view === 'day' && (
           <div className="ws-nav" role="group" aria-label="Choose day">
             <button type="button" className="ws-icon-btn" onClick={() => stepDay(-1)} aria-label="Previous day">
-              <span aria-hidden="true">‹</span>
+              <Icon name="chevronLeft" size={18} />
             </button>
             <button
               type="button"
@@ -93,7 +94,7 @@ export default function WeeklySchedule({ schedule }) {
               Today
             </button>
             <button type="button" className="ws-icon-btn" onClick={() => stepDay(1)} aria-label="Next day">
-              <span aria-hidden="true">›</span>
+              <Icon name="chevronRight" size={18} />
             </button>
           </div>
         )}
@@ -123,7 +124,7 @@ export default function WeeklySchedule({ schedule }) {
                 onClick={() => setDayName(name)}
               >
                 <span>{name.slice(0, 3)}</span>
-                <small aria-hidden="true">{count || '·'}</small>
+                <small aria-hidden="true">{count || ''}</small>
               </button>
             );
           })}
@@ -189,14 +190,14 @@ export default function WeeklySchedule({ schedule }) {
             <p className="ws-detail-name">{selectedItem.courseName}</p>
             <dl>
               <div><dt>Type</dt><dd>{typeName(selectedItem)}{selectedItem.groupNumber ? ` · group ${selectedItem.groupNumber}` : ''}</dd></div>
-              <div><dt>When</dt><dd>{selectedItem.day}, {selectedItem.startTime}–{selectedItem.endTime}</dd></div>
+              <div><dt>When</dt><dd>{selectedItem.day}, {selectedItem.startTime}-{selectedItem.endTime}</dd></div>
               {selectedItem.room && <div><dt>Room</dt><dd>{selectedItem.room}</dd></div>}
               {selectedItem.instructor && <div><dt>Instructor</dt><dd>{selectedItem.instructor}</dd></div>}
             </dl>
             {clashItems.length > 0 && (
               <div className="ws-detail-clash" role="note">
                 <strong>Clash</strong>
-                <p>Overlaps with {clashItems.map((item) => `${item.courseCode} ${sessionType(item)} (${item.startTime}–${item.endTime})`).join(', ')}.</p>
+                <p>Overlaps with {clashItems.map((item) => `${item.courseCode} ${sessionType(item)} (${item.startTime}-${item.endTime})`).join(', ')}.</p>
               </div>
             )}
             <Button variant="secondary" onClick={() => setSelected(null)}>Close</Button>

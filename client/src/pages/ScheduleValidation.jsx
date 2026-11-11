@@ -31,7 +31,7 @@ const FIXABLE = new Set(['missing_slots', 'clash', 'capacity']);
 const errorMessage = (error) =>
   error.response?.data?.message || error.message || 'Something went wrong. Please try again.';
 
-const slotText = (slot) => `${slot.type} G${slot.groupNumber}, ${slot.day} ${slot.startTime}–${slot.endTime}`;
+const slotText = (slot) => `${slot.type} G${slot.groupNumber}, ${slot.day} ${slot.startTime}-${slot.endTime}`;
 
 function Stepper({ status }) {
   const current = STEPS.findIndex((step) => step.key === status);
@@ -178,7 +178,7 @@ export default function ScheduleValidation() {
             </div>
             <Stepper status={status} />
             <p className="wf-meta">
-              {validation.totalCreditHours} credit hours (allowed {validation.creditLimits.min}–{validation.creditLimits.max})
+              {validation.totalCreditHours} credit hours (allowed {validation.creditLimits.min}-{validation.creditLimits.max})
               {status === 'draft' && view.schedule.reopenReason && <> · Reopened: {view.schedule.reopenReason}</>}
             </p>
           </section>

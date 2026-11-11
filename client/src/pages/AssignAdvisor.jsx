@@ -172,7 +172,7 @@ export default function AssignAdvisor() {
         </>
       ),
     },
-    { key: 'major', header: 'Major', render: (s) => s.major || '—' },
+    { key: 'major', header: 'Major', render: (s) => s.major || '' },
     {
       key: 'advisor',
       header: 'Current Advisor',
@@ -180,7 +180,7 @@ export default function AssignAdvisor() {
         ? <StatusChip tone="success">{s.assignedAdvisor?.fullName || s.advisor || 'Assigned'}</StatusChip>
         : <StatusChip tone="warning">Unassigned</StatusChip>),
     },
-    { key: 'semester', header: 'Semester', render: (s) => s.currentSemester ?? '—' },
+    { key: 'semester', header: 'Semester', render: (s) => s.currentSemester ?? '' },
     {
       key: 'action',
       header: 'Action',
@@ -206,7 +206,7 @@ export default function AssignAdvisor() {
       </header>
 
       {dataError && <ErrorState title="Could not load data" message={dataError} onRetry={fetchData} />}
-      {successMessage && <p role="status" className="form-success">✓ {successMessage}</p>}
+      {successMessage && <p role="status" className="form-success">{successMessage}</p>}
 
       <section className="form-section" aria-labelledby="assignment-workspace">
         <h2 id="assignment-workspace">Assignment workspace</h2>
@@ -246,11 +246,11 @@ export default function AssignAdvisor() {
                       <strong>{selectedStudent.fullName || 'Student'}</strong>
                       <StatusChip tone="info">Advising Student</StatusChip>
                     </p>
-                    <p><strong>ID:</strong> {selectedStudent.studentId} • <strong>Email:</strong> {selectedStudent.email || 'N/A'}</p>
+                    <p><strong>ID:</strong> {selectedStudent.studentId}, <strong>Email:</strong> {selectedStudent.email || 'N/A'}</p>
                     {selectedStudent.major && (
                       <p>
                         <strong>Major:</strong> {selectedStudent.major}
-                        {selectedStudent.currentSemester ? ` • Semester ${selectedStudent.currentSemester}` : ''}
+                        {selectedStudent.currentSemester ? `, semester ${selectedStudent.currentSemester}` : ''}
                       </p>
                     )}
                     <p>

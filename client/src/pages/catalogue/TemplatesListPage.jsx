@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/common
 import { listTemplates } from '../../services/scheduleTemplateService';
 import './ScheduleTemplates.css';
 
-const termLabel = (term) => (term ? `${term.season} ${term.academicYear}` : '—');
+const termLabel = (term) => (term ? `${term.season} ${term.academicYear}` : '');
 
 const COLUMNS = [
   { key: 'term', header: 'Term', render: (template) => termLabel(template.term) },

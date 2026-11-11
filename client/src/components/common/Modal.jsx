@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import Icon from './Icon';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -63,7 +64,7 @@ export default function Modal({ isOpen, onClose, title, children, footer, maxWid
         <div className="modal-header">
           <h2 id={titleId}>{title}</h2>
           <button type="button" className="modal-close" onClick={onClose} aria-label="Close modal">
-            <span aria-hidden="true">✕</span>
+            <Icon name="close" />
           </button>
         </div>
         <div className="modal-body">{children}</div>

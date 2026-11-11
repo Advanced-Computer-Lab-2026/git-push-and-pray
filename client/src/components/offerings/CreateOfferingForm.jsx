@@ -148,7 +148,7 @@ export default function CreateOfferingForm({ initialTermId, onCreated, onCancel 
           >
             {options.courses.map((course) => (
               <option key={course._id} value={course._id}>
-                {course.code} — {course.name}
+                {course.code}: {course.name}
               </option>
             ))}
           </select>

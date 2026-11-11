@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import Icon from '../common/Icon';
 import { getStudents, setStudentAccountStatus } from '../../services/studentService';
 import StudentDetailsModal from './StudentDetailsModal';
 import usePersistentState from '../../hooks/usePersistentState';
@@ -6,10 +7,10 @@ import { EmptyState, ErrorState, LoadingSkeleton } from '../common/States';
 import './studentDirectory.css';
 
 const formatDate = (value) => {
-  if (!value) return '—';
+  if (!value) return '';
 
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
 };
 
 const filterFields = [
@@ -254,9 +255,11 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
                     >
                       <button type="button" className="sort-btn" onClick={() => toggleSort(key)}>
                         {label}
-                        <span aria-hidden="true" className="sort-mark">
-                          {sort.key === key ? (sort.direction === 'asc' ? '↑' : '↓') : '↕'}
-                        </span>
+                        <Icon
+                          name={sort.key === key ? (sort.direction === 'asc' ? 'arrowUp' : 'arrowDown') : 'sort'}
+                          size={14}
+                          className={`sort-mark${sort.key === key ? ' is-active' : ''}`}
+                        />
                       </button>
                     </th>
                   ))}
@@ -275,17 +278,17 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
                           setSelectedStudent(student);
                         }}
                       >
-                        {student.fullName || '—'}
+                        {student.fullName || 'Unnamed student'}
                       </button>
                     </td>
-                    <td data-label="GUC email">{student.email || '—'}</td>
-                    <td data-label="Student ID">{student.studentId || '—'}</td>
-                    <td data-label="Student type">{student.studentType || '—'}</td>
-                    <td data-label="Major">{student.major || '—'}</td>
-                    <td data-label="Current semester">{student.currentSemester ?? '—'}</td>
+                    <td data-label="GUC email">{student.email || ''}</td>
+                    <td data-label="Student ID">{student.studentId || ''}</td>
+                    <td data-label="Student type">{student.studentType || ''}</td>
+                    <td data-label="Major">{student.major || ''}</td>
+                    <td data-label="Current semester">{student.currentSemester ?? ''}</td>
                     <td data-label="Assigned advisor">{hasAdvisorField(student) ? student.advisor || 'Unassigned' : ''}</td>
-                    <td data-label="Workflow status">{student.workflowStatus || '—'}</td>
-                    <td data-label="Blocking step">{student.blockingStep || '—'}</td>
+                    <td data-label="Workflow status">{student.workflowStatus || ''}</td>
+                    <td data-label="Blocking step">{student.blockingStep || ''}</td>
                     <td data-label="Account status">
                       <span className={`student-account-status student-account-status-${student.accountStatus || 'unknown'}`}>
                         {student.accountStatus || 'Unknown'}

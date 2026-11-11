@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import Modal from '../common/Modal';
 
 const formatDate = (value) => {
-  if (!value) return '—';
+  if (!value) return 'Not set';
 
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? 'Not set' : date.toLocaleString();
 };
 
 const detailFields = [
@@ -73,7 +73,7 @@ export default function StudentDetailsModal({
                     'No advisor assigned yet'
                   )
                 ) : (
-                  student[field] ?? '—'
+                  student[field] ?? 'Not set'
                 )}
               </dd>
             </div>

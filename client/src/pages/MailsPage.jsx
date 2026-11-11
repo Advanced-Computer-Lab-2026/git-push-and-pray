@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useMail } from '../context/MailContext';
 import StatusChip from '../components/common/StatusChip';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../components/common/States';
+import { formatDateTime } from '../utils/format';
 import './MailsPage.css';
 
 function formatMailDate(dateString) {
@@ -39,7 +40,7 @@ export default function MailsPage() {
   }, []);
 
   return (
-    <section className={`mails-page${selectedMail ? ' has-selection' : ''}`} aria-labelledby="mails-heading">
+    <section className={`mails-page${selectedMail ? ' has-selection' : ''}${mails.length === 0 ? ' is-empty' : ''}`} aria-labelledby="mails-heading">
       <header className="page-header-container mails-page-header">
         <div className="page-title-group">
           <h1 id="mails-heading">Mails</h1>
@@ -129,7 +130,7 @@ export default function MailsPage() {
                   <div>
                     <dt>Date</dt>
                     <dd>
-                      {new Date(selectedMail.sentAt).toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'medium' })}
+                      {formatDateTime(selectedMail.sentAt)}
                     </dd>
                   </div>
                 </dl>
@@ -138,7 +139,7 @@ export default function MailsPage() {
               <div className="mail-body-content">{selectedMail.body}</div>
 
               <p className="mail-detail-footer">
-                <span>German University in Cairo — Advising Operations</span>
+                <span>German University in Cairo, Advising Operations</span>
                 <span>Message ID: {selectedMail._id}</span>
               </p>
             </article>

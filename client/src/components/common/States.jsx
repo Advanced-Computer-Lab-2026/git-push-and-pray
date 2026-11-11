@@ -1,11 +1,12 @@
 import Button from './Button';
+import Icon from './Icon';
 
 // Designed empty / loading / error states shared by every list and page.
 
 export function EmptyState({ title = 'Nothing here yet', description, action }) {
   return (
     <div className="state-block" role="status">
-      <span className="state-icon" aria-hidden="true">∅</span>
+      <Icon name="inbox" size={28} className="state-icon" />
       <h2 className="state-title">{title}</h2>
       {description && <p className="state-text">{description}</p>}
       {action}
@@ -16,7 +17,7 @@ export function EmptyState({ title = 'Nothing here yet', description, action }) 
 export function ErrorState({ title = 'Something went wrong', message, onRetry }) {
   return (
     <div className="state-block state-block--error" role="alert">
-      <span className="state-icon" aria-hidden="true">!</span>
+      <Icon name="alert" size={28} className="state-icon" />
       <h2 className="state-title">{title}</h2>
       {message && <p className="state-text">{message}</p>}
       {onRetry && (

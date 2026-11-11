@@ -62,7 +62,7 @@ export default function CourseList({
       header: 'Prerequisites',
       render: (course) => (course.prerequisites?.length
         ? course.prerequisites.map((p) => (typeof p === 'object' ? p.code : p)).join(', ')
-        : '—'),
+        : 'None'),
     },
     {
       key: 'actions',

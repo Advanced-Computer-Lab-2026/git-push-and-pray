@@ -110,9 +110,9 @@ export default function AcademicHistoryPage() {
       {data && (
         <>
           <p className="stat-row">
-            <span>Major: {data.major || '—'}</span>
-            <span>Current semester: {data.currentSemester ?? '—'}</span>
-            <span>GPA: {data.gpa ?? '—'}</span>
+            <span>Major: {data.major || 'Not set'}</span>
+            <span>Current semester: {data.currentSemester ?? 'Not set'}</span>
+            <span>GPA: {data.gpa ?? 'Not set'}</span>
             <span>Completed hours: {data.completedHours}</span>
             <span>Advisor: {data.advisor?.fullName || 'Not assigned'}</span>
           </p>
@@ -125,7 +125,7 @@ export default function AcademicHistoryPage() {
               { key: 'code', header: 'Code' },
               { key: 'name', header: 'Name' },
               { key: 'creditHours', header: 'Credit hours' },
-              { key: 'grade', header: 'Grade', render: (row) => row.grade || '—' },
+              { key: 'grade', header: 'Grade', render: (row) => row.grade || '' },
               { key: 'term', header: 'Term' },
             ]}
           />
@@ -155,7 +155,7 @@ export default function AcademicHistoryPage() {
               {
                 key: 'offeringSeasons',
                 header: 'Offering season',
-                render: (row) => (row.offeringSeasons?.length ? row.offeringSeasons.join(', ') : '—'),
+                render: (row) => (row.offeringSeasons?.length ? row.offeringSeasons.join(', ') : ''),
               },
             ]}
           />

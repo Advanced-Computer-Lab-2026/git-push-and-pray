@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import Icon from '../components/common/Icon';
 import './forms.css';
 import {
   DEFAULT_TIME_RANGE,
@@ -32,7 +33,7 @@ const toCard = (preference) => ({
   note: preference.note || '',
 });
 
-const ranges = (list) => list.map(({ start, end }) => `${start}–${end}`).join(', ');
+const ranges = (list) => list.map(({ start, end }) => `${start}-${end}`).join(', ');
 
 const preferenceSummary = (card) => {
   const parts = [];
@@ -214,7 +215,7 @@ export default function StudentSchedulingPreferencesPage() {
     <section className="form-page">
       <header className="page-header-container">
         <div className="page-title-group">
-          <h1>Student scheduling preferences</h1>
+          <h1>Scheduling preferences</h1>
           <p className="page-subtitle">Fill in any preferences in the form. Each time you press Done, the completed box is added to your priority list.</p>
         </div>
       </header>
@@ -290,7 +291,7 @@ export default function StudentSchedulingPreferencesPage() {
               />
             </label>
 
-            <button type="button" onClick={addPreferenceCard} className="btn-secondary form-inline-action">Done — add this preference box</button>
+            <button type="button" onClick={addPreferenceCard} className="btn-secondary form-inline-action">Add this preference</button>
           </section>
         )}
 
@@ -312,13 +313,13 @@ export default function StudentSchedulingPreferencesPage() {
                 onDragEnd={() => setDraggedIndex(null)}
                 className={`priority-row${draggedIndex === index ? ' is-dragging' : ''}${isOpen ? ' is-draggable' : ''}`}
               >
-                {isOpen && <span aria-hidden="true" className="drag-handle">⠿</span>}
+                {isOpen && <Icon name="grip" size={18} className="drag-handle" />}
                 <span className="rank">{index + 1}</span>
                 <span className="priority-text">{preferenceSummary(card)}</span>
                 {isOpen && (
                   <>
-                    <button type="button" aria-label={`Move preference ${index + 1} up`} disabled={index === 0} onClick={() => moveCard(index, index - 1)} className="btn-secondary btn-sm icon-btn">↑</button>
-                    <button type="button" aria-label={`Move preference ${index + 1} down`} disabled={index === cards.length - 1} onClick={() => moveCard(index, index + 1)} className="btn-secondary btn-sm icon-btn">↓</button>
+                    <button type="button" aria-label={`Move preference ${index + 1} up`} disabled={index === 0} onClick={() => moveCard(index, index - 1)} className="btn-secondary btn-sm icon-btn"><Icon name="arrowUp" size={16} /></button>
+                    <button type="button" aria-label={`Move preference ${index + 1} down`} disabled={index === cards.length - 1} onClick={() => moveCard(index, index + 1)} className="btn-secondary btn-sm icon-btn"><Icon name="arrowDown" size={16} /></button>
                     <button type="button" onClick={() => setCards((current) => current.filter((item) => item.id !== card.id))} className="btn-danger btn-sm">Remove</button>
                   </>
                 )}

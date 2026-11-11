@@ -33,7 +33,7 @@ function getTransactionReference(transaction) {
     transaction.relatedRequest && `Request ${transaction.relatedRequest}`,
     transaction.relatedPayment && `Payment ${transaction.relatedPayment}`,
   ].filter(Boolean);
-  return references.length > 0 ? references.join(' · ') : '—';
+  return references.length > 0 ? references.join(' · ') : '';
 }
 
 const COLUMNS = [

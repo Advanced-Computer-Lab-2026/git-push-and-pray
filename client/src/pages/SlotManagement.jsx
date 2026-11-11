@@ -21,7 +21,7 @@ const SLOT_TYPES = ['lecture', 'tutorial', 'lab'];
 const errorMessage = (error) =>
   error.response?.data?.message || error.message || 'Something went wrong. Please try again.';
 
-const slotLabel = (slot) => `${slot.type} G${slot.groupNumber} (${slot.day} ${slot.startTime}–${slot.endTime})`;
+const slotLabel = (slot) => `${slot.type} G${slot.groupNumber} (${slot.day} ${slot.startTime}-${slot.endTime})`;
 
 function SeatBar({ slot }) {
   const percent = slot.capacity ? Math.round((slot.assigned / slot.capacity) * 100) : 100;
@@ -273,7 +273,7 @@ export default function SlotManagement() {
                                 <tr key={slot.id} className={slot.assignedToStudent ? 'is-assigned' : slot.full ? 'is-full' : undefined}>
                                   <td data-label="Group">{slot.groupNumber}</td>
                                   <td data-label="When">
-                                    {slot.day} {slot.startTime}–{slot.endTime}
+                                    {slot.day} {slot.startTime}-{slot.endTime}
                                     {clash && (
                                       <div className="slot-flag">
                                         <StatusChip tone="error">Clash with {clash.courseCode}</StatusChip>

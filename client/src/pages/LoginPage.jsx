@@ -97,18 +97,26 @@ export default function LoginPage() {
 
   return (
     <div className="login-container">
-      <aside className="login-brand" aria-hidden="true">
-        <span className="login-brand-mark">G</span>
-        <p className="login-brand-title">German University in Cairo</p>
-        <p className="login-brand-text">Advising, courses and timetables in one place.</p>
+      <aside className="login-brand">
+        <p className="login-wordmark">
+          <span className="login-wordmark-guc">GUC</span>
+          <span>German University in Cairo</span>
+        </p>
+        <div className="login-brand-body">
+          <p className="login-brand-title">Schedule Portal</p>
+          <dl className="login-brand-list">
+            <div><dt>Students</dt><dd>Weekly timetable, registered courses and group swaps</dd></div>
+            <div><dt>Advisors</dt><dd>Draft schedules, validation and student records</dd></div>
+            <div><dt>Coordinators</dt><dd>Catalogue, academic terms and schedule processing</dd></div>
+          </dl>
+        </div>
       </aside>
 
       <main className="login-panel">
         <div className="login-card">
           <header className="login-header">
-            <span className="login-brand-mark is-small" aria-hidden="true">G</span>
             <h1 className="login-title">Sign in</h1>
-            <p className="login-subtitle">Use your GUC account to open the Schedule Portal.</p>
+            <p className="login-subtitle">Use your GUC email and password.</p>
           </header>
 
           {successBanner && (
@@ -122,8 +130,8 @@ export default function LoginPage() {
             <div className="login-field">
               <div className="form-label-row">
                 <label htmlFor="email" className="form-label">GUC email</label>
-                {isStudentDomain && <span className="domain-pill">Student</span>}
-                {isStaffDomain && <span className="domain-pill">Staff</span>}
+                {isStudentDomain && <span className="domain-pill">Student account</span>}
+                {isStaffDomain && <span className="domain-pill">Staff account</span>}
               </div>
               <input
                 id="email"
@@ -134,6 +142,8 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 onBlur={() => email && setFieldErrors((current) => ({ ...current, email: validateEmail(email) }))}
                 autoComplete="email"
+                spellCheck={false}
+                autoCapitalize="none"
                 aria-invalid={Boolean(fieldErrors.email)}
                 aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                 required
@@ -174,12 +184,12 @@ export default function LoginPage() {
             </div>
 
             <button type="submit" className="submit-btn" disabled={loading}>
-              {loading ? 'Authenticating...' : 'Sign In'}
+              {loading ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
 
           <details className="demo-section">
-            <summary>Quick test accounts</summary>
+            <summary>Test accounts</summary>
             <div className="demo-pills">
               {DEMO_ACCOUNTS.map((account) => (
                 <button key={account.email} type="button" className="demo-pill-btn" onClick={() => handleQuickFill(account.email)}>

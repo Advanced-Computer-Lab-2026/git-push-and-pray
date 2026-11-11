@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Icon from '../common/Icon';
 import { authService } from '../../services/authService';
 import './ForgotPasswordModal.css';
 
@@ -158,7 +159,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
   return (
     <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close-btn" onClick={onClose} aria-label="Close modal">✕</button>
+        <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close modal"><Icon name="close" /></button>
 
         <div className="modal-step-indicator">
           <div className={`step-dot ${step === 1 ? 'active' : step > 1 ? 'completed' : ''}`} />
@@ -167,15 +168,15 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
         </div>
 
         {error && (
-          <div className="login-alert login-alert-error">
-            <span>⚠️</span>
+          <div className="login-alert login-alert-error" role="alert">
+            <Icon name="alert" size={18} />
             <span>{error}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="login-alert login-alert-success">
-            <span>✓</span>
+          <div className="login-alert login-alert-success" role="status">
+            <Icon name="check" size={18} />
             <span>{successMsg}</span>
           </div>
         )}
@@ -296,18 +297,18 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
 
         {/* STEP 4: SUCCESS CONFIRMATION */}
         {step === 4 && (
-          <div style={{ textAlign: 'center', padding: '12px 0' }}>
-            <div style={{ fontSize: '48px', marginBottom: '16px' }}>🎉</div>
-            <h2 className="modal-title">Password Reset Complete</h2>
-            <p className="modal-subtitle" style={{ marginBottom: '24px' }}>
-              Your password has been securely updated. You can now log in with your new credentials.
+          <div className="reset-done">
+            <Icon name="check" size={28} className="reset-done-icon" />
+            <h2 className="modal-title">Password updated</h2>
+            <p className="modal-subtitle">
+              You can now sign in with your new password.
             </p>
             <button
               type="button"
               className="submit-btn"
               onClick={onClose}
             >
-              Return to Login
+              Back to sign in
             </button>
           </div>
         )}

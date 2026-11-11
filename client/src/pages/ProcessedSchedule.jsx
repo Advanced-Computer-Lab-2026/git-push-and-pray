@@ -67,7 +67,7 @@ export default function ProcessedSchedule() {
         daysOff: days.filter((day) => day.dayOff).map((day) => day.day),
         week: days,
         courses: [...new Map(days.flatMap((day) => day.sessions).map((session) => [session.courseCode, session])).values()].map(
-          (session) => ({ courseCode: session.courseCode, courseName: session.courseName || '', creditHours: session.creditHours ?? '–' }),
+          (session) => ({ courseCode: session.courseCode, courseName: session.courseName || '', creditHours: session.creditHours ?? '' }),
         ),
       }
     : null;

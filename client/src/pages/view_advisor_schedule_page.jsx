@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { advisingService } from '../services/view_advisor_schedule_service';
 import { termService } from '../services/termService';
+import { formatDateTime } from '../utils/format';
 
 function formatTimeRanges(ranges = []) {
   return ranges
-    .map(({ start, end }) => [start, end].filter(Boolean).join(' – '))
+    .map(({ start, end }) => [start, end].filter(Boolean).join('-'))
     .filter(Boolean)
     .join(', ');
 }
@@ -101,7 +102,6 @@ export default function AdvisingPreferencesPage() {
     <section className="advising-preferences-page">
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Advising workspace · Requirement 58</p>
           <h1>Student scheduling preferences</h1>
           <p className="page-subtitle">
             Review an advising student’s latest submitted preferences while preparing a draft schedule.
@@ -170,7 +170,6 @@ export function SchedulePreferencesPage() {
   if (!result) {
     return (
       <section className="advising-preferences-page">
-        <p className="eyebrow">Advising workspace · Requirement 58</p>
         <h1>No student selected</h1>
         <p className="page-subtitle">Look up a student before viewing submitted preferences.</p>
         <button className="btn-secondary" type="button" onClick={() => navigate('/advising')}>
@@ -184,8 +183,7 @@ export function SchedulePreferencesPage() {
     <section className="advising-preferences-page">
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Advising workspace · Requirement 58</p>
-          <h1>Student schedule preferences</h1>
+          <h1>Submitted preferences</h1>
           <p className="page-subtitle">
             Review these preferences while creating or updating the draft schedule.
           </p>
@@ -198,11 +196,10 @@ export function SchedulePreferencesPage() {
       <section className="advising-preferences-result" aria-live="polite">
         <div className="advising-result-header">
           <div>
-            <p className="eyebrow">
-              {result.studentName ? `${result.studentName} · ` : ''}Student {result.studentId}
-              {result.termLabel ? ` · ${result.termLabel}` : ''}
+            <h2>{result.studentName || `Student ${result.studentId}`}</h2>
+            <p className="muted">
+              {[result.studentName ? `Student ${result.studentId}` : '', result.termLabel].filter(Boolean).join(', ')}
             </p>
-            <h2>Submitted preferences</h2>
           </div>
           <span className={`badge ${result.preferences.length ? 'badge-active' : 'badge-upcoming'}`}>
             {result.preferences.length ? `${result.preferences.length} preferences` : 'None submitted'}
@@ -212,7 +209,7 @@ export function SchedulePreferencesPage() {
         <p className="muted">
           Last updated:{' '}
           {result.lastUpdatedAt
-            ? new Date(result.lastUpdatedAt).toLocaleString()
+            ? formatDateTime(result.lastUpdatedAt)
             : 'No submission for this term'}
         </p>
 

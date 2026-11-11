@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '../../context/NotificationContext';
+import Icon from '../common/Icon';
 import './NotificationBell.css';
 
 // Icon per category. Unknown categories fall back to the "system" icon.
 const CATEGORY_ICONS = {
-  schedule: '📅',
-  advising: '🎓',
-  academic: '📚',
-  system: '⚙️',
+  schedule: 'calendar',
+  advising: 'user',
+  academic: 'book',
+  system: 'info',
 };
 
 /**
@@ -100,9 +101,8 @@ function NotificationBellInner() {
         aria-haspopup="true"
         aria-expanded={isOpen}
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications, none unread'}
-        title="Notifications"
       >
-        <span aria-hidden="true">🔔</span>
+        <Icon name="bell" size={22} />
         {unreadCount > 0 && (
           <span className="notif-badge" aria-hidden="true">
             {badgeText}
@@ -127,14 +127,13 @@ function NotificationBellInner() {
             </button>
           </div>
 
-          {error && <div className="notif-error">⚠️ {error}</div>}
+          {error && <div className="notif-error" role="alert">{error}</div>}
 
           <div className="notif-list-wrapper">
             {loading ? (
               <p className="notif-empty">Loading notifications...</p>
             ) : notifications.length === 0 ? (
               <div className="notif-empty">
-                <span className="notif-empty-icon" aria-hidden="true">📭</span>
                 <p>You have no notifications yet.</p>
               </div>
             ) : (
@@ -147,7 +146,7 @@ function NotificationBellInner() {
                     {/* Two sibling buttons (not nested): nesting buttons is invalid HTML. */}
                     <button type="button" className="notif-item-body" onClick={() => handleItemClick(item)}>
                       <span className="notif-item-icon" aria-hidden="true">
-                        {CATEGORY_ICONS[item.category] || CATEGORY_ICONS.system}
+                        <Icon name={CATEGORY_ICONS[item.category] || CATEGORY_ICONS.system} size={18} />
                       </span>
                       <span className="notif-item-text">
                         <span className="notif-item-title">
@@ -162,7 +161,6 @@ function NotificationBellInner() {
                       type="button"
                       className="notif-toggle-btn"
                       onClick={() => toggleRead(item._id)}
-                      title={item.isRead ? 'Mark as unread' : 'Mark as read'}
                     >
                       {item.isRead ? 'Mark unread' : 'Mark read'}
                     </button>

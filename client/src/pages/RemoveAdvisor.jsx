@@ -198,7 +198,7 @@ export default function RemoveAdvisor() {
         )}
 
         {submitError && <p role="alert" className="form-error">{submitError}</p>}
-        {successMessage && <p role="status" className="form-success">✓ {successMessage}</p>}
+        {successMessage && <p role="status" className="form-success">{successMessage}</p>}
 
         <div className="sticky-submit">
           <button type="submit" className="btn-danger" disabled={!advisor || !confirmed || submitting}>
@@ -212,7 +212,7 @@ export default function RemoveAdvisor() {
         <div className="section-head">
           <h2 id="active-advisors-heading">Active advisors ({advisors.length})</h2>
           <button type="button" className="btn-ghost" onClick={fetchAdvisors} disabled={loadingAdvisors}>
-            {loadingAdvisors ? 'Refreshing…' : '↻ Sync list'}
+            {loadingAdvisors ? 'Refreshing…' : 'Refresh list'}
           </button>
         </div>
         {loadingAdvisors && advisors.length === 0 ? (

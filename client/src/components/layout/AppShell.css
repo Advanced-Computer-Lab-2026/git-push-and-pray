@@ -21,7 +21,7 @@
   padding: 0 var(--space-3);
   background: var(--header-bg);
   color: var(--header-text);
-  border-bottom: 1px solid var(--header-border);
+  border-bottom: 2px solid var(--header-border); /* the gold rule: the one place the accent runs full width */
 }
 
 .topbar-icon-btn {
@@ -30,7 +30,6 @@
   min-width: var(--touch-min);
   min-height: var(--touch-min);
   color: #fff;
-  font-size: var(--text-lg);
   border-radius: var(--radius-sm);
   flex: none;
 }
@@ -43,19 +42,15 @@
   gap: var(--space-2);
   min-width: 0;
   color: #fff;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 500;
 }
+/* Wordmark: gold "GUC" set tight, product name beside it in regular weight */
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: var(--guc-gold);
-  color: #16202a;
-  font-weight: 800;
   flex: none;
+  color: var(--guc-gold);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 .brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -98,7 +93,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.user-role-tag { font-size: var(--text-xs); color: var(--primary-light); text-transform: capitalize; }
+.user-role-tag { font-size: var(--text-xs); color: rgba(255, 255, 255, 0.78); text-transform: capitalize; }
+.profile-caret { opacity: 0.8; }
 
 @media (hover: hover) {
   .topbar-icon-btn:hover,
@@ -132,9 +128,7 @@
 .side-nav-heading {
   padding: 0 var(--space-3) var(--space-1);
   font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -154,8 +148,8 @@
 .nav-link.active {
   background: var(--info-bg);
   color: var(--primary-dark);
-  font-weight: 700;
-  box-shadow: inset 3px 0 0 var(--primary);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--primary);
 }
 @media (hover: hover) {
   .nav-link:hover { background: var(--neutral-bg); }
@@ -218,7 +212,7 @@
 
 @media (max-width: 560px) {
   .profile-text,
-  .brand-text { display: none; }
+  .profile-btn .profile-caret { display: none; }
   .brand-link { margin-right: auto; }
 }
 

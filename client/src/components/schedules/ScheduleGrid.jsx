@@ -9,7 +9,7 @@ const minutesLabel = (minutes) =>
 export const blockLabel = (item, clashNames = []) =>
   [
     `${item.courseCode || 'Course'} ${sessionType(item) || 'session'}`,
-    `${item.day} ${item.startTime}–${item.endTime}`,
+    `${item.day} ${item.startTime}-${item.endTime}`,
     item.room ? `room ${item.room}` : '',
     clashNames.length ? `clashes with ${clashNames.join(', ')}` : '',
   ]
@@ -87,7 +87,7 @@ export default function ScheduleGrid({ week, days, today, nowMinutes, selectedId
                     {item.courseCode}
                   </span>
                   {!compact && item.room && <span className="sg-block-room">{item.room}</span>}
-                  {!compact && <span className="sg-block-time">{minutesLabel(item.startMin)}–{minutesLabel(item.endMin)}</span>}
+                  {!compact && <span className="sg-block-time">{minutesLabel(item.startMin)}-{minutesLabel(item.endMin)}</span>}
                 </>
               );
               return compact ? (

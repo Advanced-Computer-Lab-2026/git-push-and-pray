@@ -8,7 +8,6 @@
   place-items: center;
   min-width: var(--touch-min);
   min-height: var(--touch-min);
-  font-size: var(--text-lg);
   color: #fff;
   border-radius: var(--radius-sm);
   transition: background-color var(--duration-fast) var(--ease-out);
@@ -51,8 +50,11 @@
   box-shadow: var(--shadow-lg);
   z-index: 1200;
   overflow: hidden;
-  animation: slideUp var(--duration-base) var(--ease-out);
+  /* grows out of the bell, not from the middle of the panel */
+  transform-origin: top right;
+  animation: notif-pop var(--duration-fast) var(--ease-out);
 }
+@keyframes notif-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
 
 .notif-flyout-header {
   display: flex;
@@ -62,7 +64,7 @@
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
 }
-.notif-flyout-title { font-size: var(--text-base); font-weight: 700; color: var(--text-primary); }
+.notif-flyout-title { font-size: var(--text-base); font-weight: 600; color: var(--text-primary); }
 .notif-flyout-sub { font-size: var(--text-xs); color: var(--text-muted); }
 
 .notif-markall-btn,
@@ -117,15 +119,14 @@
   .notif-item-body:hover { background: var(--neutral-bg); }
 }
 
-.notif-item-icon { font-size: var(--text-lg); line-height: 1.2; }
+.notif-item-icon { flex: none; padding-top: 2px; color: var(--text-muted); }
 .notif-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.notif-item-title { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 700; color: var(--text-primary); }
+.notif-item-title { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
 .notif-unread-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--primary); }
 .notif-item-message { font-size: var(--text-sm); line-height: 1.4; overflow-wrap: anywhere; }
 .notif-item-time { font-size: var(--text-xs); color: var(--text-muted); }
 
 .notif-empty { padding: var(--space-6) var(--space-4); text-align: center; font-size: var(--text-sm); color: var(--text-muted); }
-.notif-empty-icon { display: block; font-size: 32px; margin-bottom: var(--space-1); }
 
 @media (max-width: 520px) {
   /* On phones the flyout would overflow the screen if it stayed anchored to the bell. */

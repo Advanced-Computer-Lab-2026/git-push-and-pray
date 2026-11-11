@@ -4,12 +4,12 @@ import DataTable from '../components/common/DataTable';
 import './CourseImportPage.css';
 
 const CONTRACT_ROWS = [
-  { column: 'courseCode', example: 'CSEN 301', rule: 'Required. Prefix, space, 3–4 digits (e.g. CHEMp 102). Case preserved.' },
+  { column: 'courseCode', example: 'CSEN 301', rule: 'Required. Prefix, space, 3-4 digits (e.g. CHEMp 102). Case preserved.' },
   { column: 'name', example: 'Data Structures', rule: 'Required, max 120 characters.' },
   { column: 'creditHours', example: '6', rule: 'Required positive integer from 1 to 12.' },
   { column: 'courseType', example: 'core', rule: 'Required: core, elective, or huma.' },
   { column: 'faculty', example: 'MET', rule: 'Required: CS, DMET, or MET (MET = common to both majors).' },
-  { column: 'recommendedSemester', example: '3', rule: 'Required 1–10 for core/huma. May be blank for electives.' },
+  { column: 'recommendedSemester', example: '3', rule: 'Required 1-10 for core/huma. May be blank for electives.' },
   { column: 'offeringSeason', example: 'Winter', rule: 'Required: Winter, Spring, or Summer.' },
   { column: 'prerequisites', example: 'CSEN 202;CSEN 301', rule: 'Optional. Separate codes with semicolons. Each code must exist in the catalogue or this file.' },
 ];
@@ -224,7 +224,7 @@ export default function CourseImportPage() {
                     columns={[
                       { key: 'row', header: 'Row' },
                       { key: 'column', header: 'Column' },
-                      { key: 'value', header: 'Value', render: (item) => <code>{item.value || '—'}</code> },
+                      { key: 'value', header: 'Value', render: (item) => <code>{item.value || ''}</code> },
                       { key: 'message', header: 'Problem' },
                     ]}
                     rows={(validationResult.errors || []).map((item, idx) => ({ ...item, id: `${item.row}-${item.column}-${idx}` }))}
