@@ -19,7 +19,7 @@
   --guc-sky-primary: #2196F3;
   --guc-sky-deep: #0D47A1;
   /* Light Mode Palette (Default) */
-  --bg-primary: #f5f6f8;
+  --bg-primary: #f6f4ee; /* paper */
   --bg-surface: #ffffff;
   --bg-surface-elevated: #ffffff;
   --bg-surface-translucent: rgba(255, 255, 255, 0.88);
@@ -32,12 +32,12 @@
 
   --accent: #2196F3;
   --accent-subtle: #90CAF9;
-  --border-color: #cdd4dd;
-  --border-subtle: #e1e5eb;
+  --border-color: #cfc8b6;
+  --border-subtle: #e4dfd2;
 
-  --text-primary: #0c2340; /* ink navy: headings, labels */
-  --text-body: #1c2633;
-  --text-muted: #5a6573; /* 5.4:1 on the canvas */
+  --text-primary: #0b2545; /* ink navy: headings, labels */
+  --text-body: #1d2a3a;
+  --text-muted: #59616b; /* 5.3:1 on the paper */
   --text-inverse: #ffffff;
 
   --badge-core-bg: #E3F2FD;
@@ -61,26 +61,37 @@
   --shadow-md: 0 4px 12px rgba(12, 35, 64, 0.1);
   --shadow-lg: 0 12px 32px rgba(12, 35, 64, 0.18);
 
-  --header-bg: #0D47A1;
+  --header-bg: #0a2a52;
   --header-text: #ffffff;
   --header-border: var(--guc-gold);
 
-  /* One radius scale: 4 tags, 6 controls, 8 containers, 12 overlays */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Rail + bottom bar (Campus Ledger navigation) */
+  --rail-bg: #0a2a52;
+  --rail-text: #ffffff;
+  --rail-muted: rgba(255, 255, 255, 0.72);
+  --rail-hover: rgba(255, 255, 255, 0.08);
+  --rail-active: rgba(255, 255, 255, 0.12);
+  --rail-line: rgba(255, 255, 255, 0.16);
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+
+  /* One radius scale: 3 tags, 4 controls, 6 panes, 10 overlays */
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
   --radius-full: 9999px;
 
   /* ---- Foundation tokens (v2) ---- */
   /* Type: one family, one scale */
+  --font-display: var(--font-serif);
   --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.625rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-xl: 1.375rem;
   --leading-tight: 1.25;
   --leading-normal: 1.5;
 
@@ -115,9 +126,10 @@
 
   /* Layout */
   --topbar-h: 56px;
-  --sidebar-w: 248px;
+  --sidebar-w: 232px;
   --touch-min: 44px;
-  --content-max: 1280px;
+  --content-max: 1120px;
+  --bottom-bar-h: 60px;
   --z-topbar: 1100;
 }
 
@@ -168,6 +180,7 @@
   --header-bg: #1A1953;
   --header-text: #ffffff;
   --header-border: #162E93;
+  --rail-bg: #0f0e3a;
 
   --success: #81c784;  --success-bg: rgba(76, 175, 80, 0.18);  --success-border: #2e7d32;
   --warning: #ffcc80;  --warning-bg: rgba(255, 167, 38, 0.16); --warning-border: #8d5a00;

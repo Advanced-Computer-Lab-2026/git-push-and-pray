@@ -157,9 +157,12 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close modal"><Icon name="close" /></button>
+    <section className="reset-panel" aria-label="Reset password">
+      <div className="reset-inner">
+        <button type="button" className="reset-back" onClick={onClose}>
+          <Icon name="chevronLeft" size={18} />
+          Back to sign in
+        </button>
 
         <div className="modal-step-indicator">
           <div className={`step-dot ${step === 1 ? 'active' : step > 1 ? 'completed' : ''}`} />
@@ -185,7 +188,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
         {step === 1 && (
           <form onSubmit={handleRequestOtp}>
             <div className="modal-header">
-              <h2 className="modal-title">Reset Password</h2>
+              <h1 className="modal-title">Reset Password</h1>
               <p className="modal-subtitle">Enter your registered GUC email to receive a verification OTP code</p>
             </div>
             <div className="form-group">
@@ -212,7 +215,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
         {step === 2 && (
           <form onSubmit={handleVerifyOtp}>
             <div className="modal-header">
-              <h2 className="modal-title">Verify OTP Code</h2>
+              <h1 className="modal-title">Verify OTP Code</h1>
               <p className="modal-subtitle">
                 Enter the 6-digit code sent to <strong>{email}</strong>
               </p>
@@ -257,7 +260,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
         {step === 3 && (
           <form onSubmit={handleResetPassword}>
             <div className="modal-header">
-              <h2 className="modal-title">Create New Password</h2>
+              <h1 className="modal-title">Create New Password</h1>
               <p className="modal-subtitle">Set your new password to regain access to your account</p>
             </div>
 
@@ -299,7 +302,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
         {step === 4 && (
           <div className="reset-done">
             <Icon name="check" size={28} className="reset-done-icon" />
-            <h2 className="modal-title">Password updated</h2>
+            <h1 className="modal-title">Password updated</h1>
             <p className="modal-subtitle">
               You can now sign in with your new password.
             </p>
@@ -313,6 +316,6 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

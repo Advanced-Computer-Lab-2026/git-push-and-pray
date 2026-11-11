@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import Drawer from '@mui/material/Drawer';
 import { useNotifications } from '../../context/NotificationContext';
 import Icon from '../common/Icon';
 import './NotificationBell.css';
@@ -45,38 +46,17 @@ export default function NotificationBell() {
  * Notification bell + flyout (Requirement 5)
  *
  * - The red badge is the "unread indicator" visible on every page.
- * - Opening the flyout lists notifications; unread ones are highlighted.
+ * - Opening the drawer lists notifications; unread ones are highlighted.
  * - Each row can be toggled read/unread, and "Mark all as read" clears everything.
  */
 function NotificationBellInner() {
   const { notifications, unreadCount, loading, error, fetchNotifications, setReadStatus, toggleRead, markAllAsRead } =
     useNotifications();
   const [isOpen, setIsOpen] = useState(false);
-  const rootRef = useRef(null);
   const navigate = useNavigate();
 
-  // While open: close on outside click or Escape. The cleanup removes the listeners when the
-  // flyout closes, so we never keep document-level handlers around for no reason.
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const handleMouseDown = (event) => {
-      if (rootRef.current && !rootRef.current.contains(event.target)) setIsOpen(false);
-    };
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setIsOpen(false);
-    };
-
-    document.addEventListener('mousedown', handleMouseDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleMouseDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
-
   const handleToggleOpen = () => {
-    // Refresh right when the user opens the flyout so they never read stale data.
+    // Refresh right when the user opens the drawer so they never read stale data.
     if (!isOpen) fetchNotifications();
     setIsOpen((open) => !open);
   };
@@ -93,12 +73,12 @@ function NotificationBellInner() {
   const badgeText = unreadCount > 99 ? '99+' : String(unreadCount);
 
   return (
-    <div className="notif-bell-root" ref={rootRef}>
+    <div className="notif-bell-root">
       <button
         type="button"
         className={`notif-bell-btn ${isOpen ? 'notif-bell-btn--active' : ''}`}
         onClick={handleToggleOpen}
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications, none unread'}
       >
@@ -110,13 +90,24 @@ function NotificationBellInner() {
         )}
       </button>
 
-      {isOpen && (
-        <div className="notif-flyout" role="region" aria-label="Notifications">
+      <Drawer
+        anchor="right"
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        slotProps={{ paper: { sx: { width: 'min(100vw, 400px)' }, 'aria-label': 'Notifications' } }}
+      >
+        <div className="notif-flyout">
           <div className="notif-flyout-header">
             <div>
               <h2 className="notif-flyout-title">Notifications</h2>
               <p className="notif-flyout-sub">{unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}</p>
             </div>
+            <button type="button" className="notif-close-btn" onClick={() => setIsOpen(false)} aria-label="Close notifications">
+              <Icon name="close" />
+            </button>
+          </div>
+
+          <div className="notif-flyout-bar">
             <button
               type="button"
               className="notif-markall-btn"
@@ -125,6 +116,9 @@ function NotificationBellInner() {
             >
               Mark all as read
             </button>
+            <Link to="/notifications" className="notif-viewall" onClick={() => setIsOpen(false)}>
+              View all
+            </Link>
           </div>
 
           {error && <div className="notif-error" role="alert">{error}</div>}
@@ -170,7 +164,7 @@ function NotificationBellInner() {
             )}
           </div>
         </div>
-      )}
+      </Drawer>
     </div>
   );
 }

@@ -4,6 +4,8 @@ import Drawer from '@mui/material/Drawer';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Divider from '@mui/material/Divider';
+import BottomNavigation from '@mui/material/BottomNavigation';
+import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
 import { MailProvider, useMail } from '../../context/MailContext';
@@ -98,6 +100,19 @@ function MailsBadge() {
   ) : null;
 }
 
+// Short labels for the phone bottom bar (one line each).
+const SHORT_LABELS = {
+  '/dashboard': 'Home',
+  '/schedules': 'Schedule',
+  '/my-courses': 'Courses',
+  '/advisor/students': 'Advisees',
+  '/advising': 'Advising',
+  '/students': 'Students',
+};
+
+const GROUP_ICONS = { Overview: 'home', Schedule: 'calendar', Academics: 'book', Administration: 'list', Account: 'user' };
+const iconFor = (link) => (link.isMail ? 'mail' : GROUP_ICONS[link.group] || 'list');
+
 function SideNav({ groups, pathname, onNavigate }) {
   return (
     <nav className="side-nav" aria-label="Main navigation">
@@ -177,6 +192,20 @@ function useOnline() {
   return online;
 }
 
+function BarIcon({ link }) {
+  const { unreadCount } = useMail();
+  return (
+    <span className="bar-icon">
+      <Icon name={iconFor(link)} size={22} />
+      {link.isMail && unreadCount > 0 && (
+        <span className="nav-mail-badge bar-badge" aria-label={`${unreadCount} unread`}>
+          {unreadCount > 99 ? '99+' : unreadCount}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export default function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -195,6 +224,13 @@ export default function AppShell() {
       ),
     [links],
   );
+
+  // Phone bottom bar: Home, the role's two main links, Mails; everything else sits behind "More".
+  const barLinks = useMemo(() => {
+    const mine = (ROLE_LINKS[role] || []).slice(0, 2);
+    return [...COMMON_START, ...mine, COMMON_END[1]];
+  }, [role]);
+  const barValue = barLinks.findIndex((link) => isActive(pathname, link));
 
   // Default page title from the navigation. This layout effect runs before the page's own effects, so a page
   // that sets a more specific title still wins.
@@ -217,6 +253,7 @@ export default function AppShell() {
   const closeDrawer = () => setDrawerOpen(false);
   const handleLogout = async () => {
     setMenuAnchor(null);
+    setDrawerOpen(false);
     await logout();
     navigate('/login', { replace: true });
   };
@@ -231,98 +268,116 @@ export default function AppShell() {
           <div className={`app-shell${collapsed ? ' is-collapsed' : ''}`}>
             <a href="#main-content" className="skip-link">Skip to content</a>
 
-            <header className="app-header">
-              <button
-                type="button"
-                className="topbar-icon-btn topbar-menu-mobile"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="Open navigation"
-                aria-expanded={drawerOpen}
-              >
-                <Icon name="menu" size={22} />
-              </button>
-              <button
-                type="button"
-                className="topbar-icon-btn topbar-menu-desktop"
-                onClick={toggleCollapsed}
-                aria-label={collapsed ? 'Show navigation' : 'Hide navigation'}
-                aria-expanded={!collapsed}
-              >
-                <Icon name="menu" size={22} />
-              </button>
-
-              <Link to="/dashboard" className="brand-link">
+            <aside className="app-rail" aria-hidden={collapsed || undefined} inert={collapsed || undefined}>
+              <Link to="/dashboard" className="rail-brand">
                 <span className="brand-mark" aria-hidden="true">GUC</span>
                 <span className="brand-text">Schedule Portal</span>
               </Link>
+              <SideNav groups={groups} pathname={pathname} />
+            </aside>
 
-              <div className="user-profile-controls">
-                <NotificationBell />
-                {user && (
-                  <>
-                    <button
-                      type="button"
-                      className="profile-btn"
-                      onClick={(event) => setMenuAnchor(event.currentTarget)}
-                      aria-haspopup="menu"
-                      aria-expanded={Boolean(menuAnchor)}
-                      aria-label={`Account menu for ${displayName}`}
-                    >
-                      <span className="profile-avatar" aria-hidden="true">{initial}</span>
-                      <span className="profile-text">
-                        <span className="user-name-text">{displayName}</span>
-                        <span className="user-role-tag">{user.role?.replace('-', ' ')}</span>
-                      </span>
-                      <Icon name="chevronDown" size={16} className="profile-caret" />
-                    </button>
-                    <Menu
-                      anchorEl={menuAnchor}
-                      open={Boolean(menuAnchor)}
-                      onClose={() => setMenuAnchor(null)}
-                      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                      transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                    >
-                      <MenuItem component={Link} to="/profile" onClick={() => setMenuAnchor(null)}>
-                        Profile
-                      </MenuItem>
-                      <MenuItem component={Link} to="/mails" onClick={() => setMenuAnchor(null)}>
-                        Mails
-                      </MenuItem>
-                      <Divider />
-                      <MenuItem onClick={handleLogout}>Sign out</MenuItem>
-                    </Menu>
-                  </>
-                )}
-              </div>
-            </header>
+            <div className="app-frame">
+              <header className="app-header">
+                <button
+                  type="button"
+                  className="topbar-icon-btn topbar-menu-desktop"
+                  onClick={toggleCollapsed}
+                  aria-label={collapsed ? 'Show navigation' : 'Hide navigation'}
+                  aria-expanded={!collapsed}
+                >
+                  <Icon name="menu" size={22} />
+                </button>
+                <Link to="/dashboard" className="brand-link">
+                  <span className="brand-mark" aria-hidden="true">GUC</span>
+                  <span className="brand-text">Schedule Portal</span>
+                </Link>
 
-            {!online && (
-              <div className="offline-banner" role="status">
-                You are offline. Changes may not save until your connection returns.
-              </div>
-            )}
+                <div className="user-profile-controls">
+                  <NotificationBell />
+                  {user && (
+                    <>
+                      <button
+                        type="button"
+                        className="profile-btn"
+                        onClick={(event) => setMenuAnchor(event.currentTarget)}
+                        aria-haspopup="menu"
+                        aria-expanded={Boolean(menuAnchor)}
+                        aria-label={`Account menu for ${displayName}`}
+                      >
+                        <span className="profile-avatar" aria-hidden="true">{initial}</span>
+                        <span className="profile-text">
+                          <span className="user-name-text">{displayName}</span>
+                          <span className="user-role-tag">{user.role?.replace('-', ' ')}</span>
+                        </span>
+                        <Icon name="chevronDown" size={16} className="profile-caret" />
+                      </button>
+                      <Menu
+                        anchorEl={menuAnchor}
+                        open={Boolean(menuAnchor)}
+                        onClose={() => setMenuAnchor(null)}
+                        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                      >
+                        <MenuItem component={Link} to="/profile" onClick={() => setMenuAnchor(null)}>
+                          Profile
+                        </MenuItem>
+                        <MenuItem component={Link} to="/mails" onClick={() => setMenuAnchor(null)}>
+                          Mails
+                        </MenuItem>
+                        <Divider />
+                        <MenuItem onClick={handleLogout}>Sign out</MenuItem>
+                      </Menu>
+                    </>
+                  )}
+                </div>
+              </header>
 
-            <div className="app-body">
-              <aside className="app-sidebar" aria-hidden={collapsed || undefined} inert={collapsed || undefined}>
-                <SideNav groups={groups} pathname={pathname} />
-              </aside>
+              {!online && (
+                <div className="offline-banner" role="status">
+                  You are offline. Changes may not save until your connection returns.
+                </div>
+              )}
 
-              <div className="app-content">
-                <Breadcrumbs pathname={pathname} links={links} />
-                <main className="app-main" id="main-content" tabIndex={-1}>
-                  <Outlet />
-                </main>
-              </div>
+              <Breadcrumbs pathname={pathname} links={links} />
+              <main className="app-main" id="main-content" tabIndex={-1}>
+                <Outlet />
+              </main>
             </div>
+
+            <nav className="bottom-bar" aria-label="Quick navigation">
+              <BottomNavigation showLabels value={barValue >= 0 ? barValue : false}>
+                {barLinks.map((link, index) => (
+                  <BottomNavigationAction
+                    key={link.to}
+                    component={Link}
+                    to={link.to}
+                    value={index}
+                    label={SHORT_LABELS[link.to] || link.label}
+                    aria-label={link.label}
+                    icon={<BarIcon link={link} />}
+                  />
+                ))}
+                <BottomNavigationAction
+                  label="More"
+                  value="more"
+                  aria-label="More navigation"
+                  aria-expanded={drawerOpen}
+                  icon={<Icon name="menu" size={22} />}
+                  onClick={() => setDrawerOpen(true)}
+                />
+              </BottomNavigation>
+            </nav>
 
             <Drawer
               anchor="left"
               open={drawerOpen}
               onClose={closeDrawer}
-              slotProps={{ paper: { sx: { width: 'min(86vw, 300px)' } } }}
+              slotProps={{ paper: { sx: { width: 'min(86vw, 320px)' } } }}
             >
               <div className="drawer-head">
-                <span>GUC Schedule Portal</span>
+                <span>
+                  <span className="brand-mark-ink">GUC</span> Schedule Portal
+                </span>
                 <button type="button" className="modal-close" onClick={closeDrawer} aria-label="Close navigation">
                   <Icon name="close" />
                 </button>

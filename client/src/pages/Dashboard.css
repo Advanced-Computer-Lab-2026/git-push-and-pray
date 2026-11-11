@@ -11,10 +11,10 @@
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--border-color);
 }
-.dash-section-head h2 { font-size: var(--text-base); color: var(--text-primary); }
+.dash-section-head h2 { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
 .dash-meta { font-size: var(--text-sm); color: var(--text-muted); }
-.dash-link { font-size: var(--text-sm); font-weight: 500; color: var(--primary); }
-.dash-note { padding: var(--space-3) 0; font-size: var(--text-sm); color: var(--text-muted); }
+.dash-link { display: inline-flex; align-items: center; min-height: var(--touch-min); font-size: var(--text-sm); font-weight: 500; color: var(--primary); }
+.dash-note { padding: var(--space-3) 0; max-width: 65ch; font-size: var(--text-sm); color: var(--text-muted); }
 .dash-note a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
 
 /* Today */
@@ -27,7 +27,7 @@
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--border-subtle);
 }
-.dash-sessions li.is-now { box-shadow: inset 2px 0 0 var(--primary); padding-left: var(--space-3); }
+.dash-sessions li.is-now { box-shadow: inset 3px 0 0 var(--guc-gold); padding-left: var(--space-3); background: var(--bg-surface); }
 .dash-session-time { font-size: var(--text-sm); font-weight: 500; color: var(--text-primary); white-space: nowrap; }
 .dash-session-main { min-width: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
 .dash-session-main strong { font-weight: 600; color: var(--text-primary); }
@@ -48,7 +48,7 @@
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 .dash-task-text { display: grid; gap: 2px; min-width: 0; }
-.dash-task-label { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
+.dash-task-label { font-size: var(--text-base); font-weight: 600; color: var(--text-primary); }
 .dash-task-desc { font-size: var(--text-sm); }
 
 /* Inbox */

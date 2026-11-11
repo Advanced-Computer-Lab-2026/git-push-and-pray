@@ -12,15 +12,20 @@ const PAGES = {
 export default function StatusPage({ kind = 404, title, description }) {
   const page = PAGES[kind] || PAGES[404];
   return (
-    <section className="status-page">
-      {page.code && <p className="status-code" aria-hidden="true">{page.code}</p>}
-      <h1>{title || page.title}</h1>
-      <p className="status-text">{description || page.text}</p>
-      {page.to ? (
-        <Link to={page.to} className="btn-primary">{page.cta}</Link>
-      ) : (
-        <Button onClick={() => window.location.reload()}>{page.cta}</Button>
-      )}
-    </section>
+    <main className="status-screen">
+      <p className="status-brand" aria-hidden="true">
+        <span className="status-brand-guc">GUC</span> Schedule Portal
+      </p>
+      <section className="status-page">
+        {page.code && <p className="status-code" aria-hidden="true">{page.code}</p>}
+        <h1>{title || page.title}</h1>
+        <p className="status-text">{description || page.text}</p>
+        {page.to ? (
+          <Link to={page.to} className="btn-primary">{page.cta}</Link>
+        ) : (
+          <Button onClick={() => window.location.reload()}>{page.cta}</Button>
+        )}
+      </section>
+    </main>
   );
 }

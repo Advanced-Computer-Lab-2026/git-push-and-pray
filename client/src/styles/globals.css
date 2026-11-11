@@ -56,7 +56,10 @@ input, select, textarea {
   left: var(--space-3);
   top: -100px;
   z-index: 2000;
-  padding: var(--space-2) var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
   background: var(--primary);
   color: #fff;
   border-radius: var(--radius-sm);
@@ -77,26 +80,36 @@ input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
   flex-wrap: wrap;
   gap: var(--space-3);
 }
 
 .page-title-group h1,
 .app-main h1 {
+  font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: 600;
   line-height: var(--leading-tight);
   color: var(--text-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
-.app-main h2 { font-weight: 600; letter-spacing: -0.01em; }
+/* The one gold rule: sits under every page title */
+.app-main h1::after {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 3px;
+  margin-top: var(--space-2);
+  background: var(--guc-gold);
+}
+.app-main h2 { font-weight: 600; letter-spacing: -0.005em; }
 .app-main h3 { font-weight: 600; }
 
 .page-subtitle {
   color: var(--text-muted);
   font-size: var(--text-sm);
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 /* Tabs */
@@ -125,8 +138,8 @@ input, select, textarea {
 }
 
 .tab-btn.active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
+  color: var(--text-primary);
+  border-bottom-color: var(--guc-gold);
 }
 
 @media (hover: hover) {

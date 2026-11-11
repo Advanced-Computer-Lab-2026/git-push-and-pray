@@ -1,6 +1,7 @@
 // One icon set for the whole app: 24px grid, 1.75 stroke, round joins, currentColor.
 // Icons are decorative by default (aria-hidden); pass `label` when the icon is the only content.
 const PATHS = {
+  home: <path d="M4 11l8-6.5 8 6.5M6 10v9h12v-9M10 19v-5h4v5" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   bell: <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2.5h-15L6 16zM10 21h4" />,

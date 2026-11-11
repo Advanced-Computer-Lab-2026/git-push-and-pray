@@ -65,30 +65,32 @@ export default function NotificationsPage() {
               key={notification._id}
               className={`notifications-item ${notification.isRead ? 'is-read' : 'is-unread'}`}
             >
-              <div className="notifications-item-content">
-                <div className="notifications-item-heading">
-                  {!notification.isRead && <span className="notifications-unread-dot" aria-label="Unread" />}
-                  <h2>{notification.title}</h2>
-                </div>
-                <p>{notification.message}</p>
+              <div className="notifications-item-heading">
+                {!notification.isRead && <span className="notifications-unread-dot" aria-label="Unread" />}
+                <h2>{notification.title}</h2>
+              </div>
+              <p className="notifications-message">{notification.message}</p>
+              <div className="notifications-foot">
                 <p className="notifications-meta">
                   <span>{CATEGORY_LABELS[notification.category] || CATEGORY_LABELS.system}</span>
                   <time dateTime={notification.createdAt}>{formatDateTime(notification.createdAt, 'Date unavailable')}</time>
+                </p>
+                <div className="notifications-actions">
                   {notification.link && (
                     <Link className="notifications-link" to={notification.link}>
                       Open related page
                     </Link>
                   )}
-                </p>
+                  <button
+                    type="button"
+                    className="notifications-toggle"
+                    onClick={() => setReadStatus(notification._id, !notification.isRead)}
+                    aria-label={notification.isRead ? `Mark ${notification.title} as unread` : `Mark ${notification.title} as read`}
+                  >
+                    {notification.isRead ? 'Mark unread' : 'Mark read'}
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                className="notifications-toggle"
-                onClick={() => setReadStatus(notification._id, !notification.isRead)}
-                aria-label={notification.isRead ? `Mark ${notification.title} as unread` : `Mark ${notification.title} as read`}
-              >
-                {notification.isRead ? 'Mark unread' : 'Mark read'}
-              </button>
             </li>
           ))}
         </ul>
