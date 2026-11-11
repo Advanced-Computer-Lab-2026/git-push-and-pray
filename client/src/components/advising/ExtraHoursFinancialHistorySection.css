@@ -1,0 +1,152 @@
+/* Req 97: Student extra-hours payment and deferred-charge history */
+.ehfh-section {
+  margin-top: 2.25rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.ehfh-header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--text-primary);
+}
+
+.ehfh-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin: 0 0 0.25rem;
+}
+
+.ehfh-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.ehfh-alert {
+  margin: 1rem 0 0;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: #fdecea;
+  color: #b3261e;
+  border: 1px solid #f5c2bd;
+  font-size: 0.88rem;
+}
+
+.ehfh-empty {
+  margin-top: 1.25rem;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.ehfh-table-wrap {
+  margin-top: 1.25rem;
+  overflow-x: auto;
+}
+
+.ehfh-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.ehfh-table th,
+.ehfh-table td {
+  padding: 0.75rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  color: var(--text-body);
+}
+
+.ehfh-table thead th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.ehfh-num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.ehfh-ref {
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.ehfh-type {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ehfh-courses {
+  display: block;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ehfh-term {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ehfh-option {
+  font-weight: 600;
+}
+
+.ehfh-amount {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ehfh-date {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ehfh-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ehfh-badge--success {
+  background: var(--badge-active-bg);
+  color: var(--badge-active-text);
+}
+
+.ehfh-badge--info {
+  background: var(--badge-core-bg);
+  color: var(--badge-core-text);
+}
+
+.ehfh-badge--danger {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.ehfh-badge--warning {
+  background: var(--badge-upcoming-bg);
+  color: var(--badge-upcoming-text);
+}
+
+.ehfh-badge--muted {
+  background: rgba(98, 112, 128, 0.15);
+  color: var(--text-muted);
+}
