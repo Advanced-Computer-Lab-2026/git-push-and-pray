@@ -1,0 +1,223 @@
+/* Req 91: Extra-hours Pay Now checkout (Wallet or Sandbox Gateway) */
+.ehpn-panel {
+  margin-top: 1.35rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+}
+
+.ehpn-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ehpn-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin: 0 0 0.25rem;
+}
+
+.ehpn-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+}
+
+.ehpn-sandbox-tag {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--badge-huma-bg);
+  color: var(--badge-huma-text);
+  border: 1px solid var(--badge-huma-border);
+}
+
+.ehpn-form {
+  margin-top: 1rem;
+}
+
+.ehpn-methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem;
+}
+
+.ehpn-method {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.ehpn-method.is-selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.ehpn-method input[type='radio'] {
+  margin-top: 0.2rem;
+  accent-color: var(--primary);
+}
+
+.ehpn-method__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ehpn-method__title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.ehpn-method__desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ehpn-wallet-warning {
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--badge-upcoming-bg);
+  color: var(--badge-upcoming-text);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.ehpn-gateway-fields {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.ehpn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ehpn-field label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ehpn-field input {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-body);
+  font-size: 0.92rem;
+}
+
+.ehpn-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.ehpn-security-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ehpn-alert {
+  margin: 0.85rem 0 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+}
+
+.ehpn-alert--error {
+  background: #fdecea;
+  color: #b3261e;
+  border: 1px solid #f5c2bd;
+}
+
+.ehpn-actions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ehpn-note {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ehpn-submit {
+  padding: 0.55rem 1.2rem;
+  font-weight: 700;
+}
+
+.ehpn-receipt {
+  background: var(--badge-active-bg);
+  border-color: var(--badge-huma-border);
+}
+
+.ehpn-receipt__badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--bg-surface);
+  color: var(--badge-active-text);
+  margin-bottom: 0.5rem;
+}
+
+.ehpn-receipt h3 {
+  margin: 0 0 0.35rem;
+  color: var(--text-primary);
+}
+
+.ehpn-receipt__desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-body);
+}
+
+.ehpn-receipt__meta {
+  margin: 0.9rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.ehpn-receipt__meta dt {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.ehpn-receipt__meta dd {
+  margin: 0.15rem 0 0;
+  font-weight: 700;
+  color: var(--text-primary);
+}
