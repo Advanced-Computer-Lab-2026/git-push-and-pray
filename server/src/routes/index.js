@@ -29,6 +29,7 @@ import extraHoursPaymentNowRoutes from './extraHoursPaymentNowRoutes.js';
 import extraHoursDeferredInstallmentRoutes from './extraHoursDeferredInstallmentRoutes.js';
 import extraHoursGatewayRetryRoutes from './extraHoursGatewayRetryRoutes.js';
 import extraHoursReceiptConfirmationRoutes from './extraHoursReceiptConfirmationRoutes.js';
+import extraHoursFinancialHistoryRoutes from './extraHoursFinancialHistoryRoutes.js';
 
 const router = Router();
 
@@ -72,6 +73,8 @@ router.use('/extra-hours-requests', extraHoursDeferredInstallmentRoutes);
 router.use('/extra-hours-requests', extraHoursGatewayRetryRoutes);
 // Requirement 94: advising student views and downloads a payment receipt or deferred-payment confirmation
 router.use('/extra-hours-requests', extraHoursReceiptConfirmationRoutes);
+// Requirement 97: advising student views their extra-hours payment and deferred-charge history
+router.use('/extra-hours-requests', extraHoursFinancialHistoryRoutes);
 
 router.use(academicRecordsRoutes);
 

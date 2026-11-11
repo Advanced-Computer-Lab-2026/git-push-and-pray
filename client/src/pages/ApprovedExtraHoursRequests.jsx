@@ -4,6 +4,7 @@ import ExtraHoursPayNowCheckout from '../components/advising/ExtraHoursPayNowChe
 import ExtraHoursDeferredInstallmentConfirm from '../components/advising/ExtraHoursDeferredInstallmentConfirm';
 import ExtraHoursGatewayRetryPanel from '../components/advising/ExtraHoursGatewayRetryPanel';
 import ExtraHoursReceiptConfirmationPanel from '../components/advising/ExtraHoursReceiptConfirmationPanel';
+import ExtraHoursFinancialHistorySection from '../components/advising/ExtraHoursFinancialHistorySection';
 import { getApprovedExtraHoursRequest, getApprovedExtraHoursRequests } from '../services/extraHoursRequestService';
 import './ApprovedExtraHoursRequests.css';
 
@@ -128,6 +129,7 @@ export default function ApprovedExtraHoursRequests() {
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
   const [error, setError] = useState('');
+  const [historyRefresh, setHistoryRefresh] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -165,6 +167,7 @@ export default function ApprovedExtraHoursRequests() {
   const handleRequestUpdated = (updated) => {
     setSelected(updated);
     setRequests((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    setHistoryRefresh((n) => n + 1);
   };
 
   return (
@@ -218,6 +221,8 @@ export default function ApprovedExtraHoursRequests() {
           </div>
         </div>
       )}
+
+      <ExtraHoursFinancialHistorySection refreshTrigger={historyRefresh} />
     </section>
   );
 }
