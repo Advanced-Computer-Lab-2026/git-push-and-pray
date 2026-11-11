@@ -25,6 +25,7 @@ import scheduleWorkflowRoutes from './scheduleWorkflowRoutes.js';
 import mandatoryRemovalRequestRoutes from './mandatoryRemovalRequestRoutes.js';
 import extraHoursRequestRoutes from './extraHoursRequestRoutes.js';
 import extraHoursPaymentChoiceRoutes from './extraHoursPaymentChoiceRoutes.js';
+import extraHoursPaymentNowRoutes from './extraHoursPaymentNowRoutes.js';
 
 const router = Router();
 
@@ -60,6 +61,8 @@ router.use('/schedule-workflow', scheduleWorkflowRoutes);
 router.use('/extra-hours-requests', extraHoursRequestRoutes);
 // Requirement 90: advising student chooses payment option for an approved extra-hours request
 router.use('/extra-hours-requests', extraHoursPaymentChoiceRoutes);
+// Requirement 91: advising student pays approved extra-hours request now via wallet or sandbox gateway
+router.use('/extra-hours-requests', extraHoursPaymentNowRoutes);
 
 router.use(academicRecordsRoutes);
 
