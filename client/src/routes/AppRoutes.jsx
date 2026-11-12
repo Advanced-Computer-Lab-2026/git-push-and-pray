@@ -34,6 +34,7 @@ import SlotManagement from '../pages/SlotManagement';
 import ScheduleValidation from '../pages/ScheduleValidation';
 import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
 import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
+import ExtraHoursRecords from '../pages/ExtraHoursRecords';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -114,6 +115,10 @@ export default function AppRoutes() {
             <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/edit" element={<EditStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/students" element={<AssignStudentsPage />} />
+          </Route>
+
+          <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/finance/extra-hours-records" element={<ExtraHoursRecords />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
