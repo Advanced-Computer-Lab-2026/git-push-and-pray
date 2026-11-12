@@ -5,6 +5,7 @@ import ExtraHoursDeferredInstallmentConfirm from '../components/advising/ExtraHo
 import ExtraHoursGatewayRetryPanel from '../components/advising/ExtraHoursGatewayRetryPanel';
 import ExtraHoursReceiptConfirmationPanel from '../components/advising/ExtraHoursReceiptConfirmationPanel';
 import ExtraHoursFinancialHistorySection from '../components/advising/ExtraHoursFinancialHistorySection';
+import ExtraHoursStatusHistorySection from '../components/advising/ExtraHoursStatusHistorySection';
 import { getApprovedExtraHoursRequest, getApprovedExtraHoursRequests } from '../services/extraHoursRequestService';
 import './ApprovedExtraHoursRequests.css';
 
@@ -173,11 +174,13 @@ export default function ApprovedExtraHoursRequests() {
   return (
     <section className="ehr-page">
       <header className="page-header-container">
-        <p className="eyebrow">Advising</p>
-        <h1>Approved extra hours</h1>
-        <p className="page-subtitle">
-          Extra-hours requests approved by the Coordinator, with the courses, hours and itemized cost.
-        </p>
+        <div className="page-title-group">
+          <p className="eyebrow">Advising</p>
+          <h1>Approved extra hours</h1>
+          <p className="page-subtitle">
+            Extra-hours requests approved by the Coordinator, with the courses, hours and itemized cost.
+          </p>
+        </div>
       </header>
 
       {error && (
@@ -223,6 +226,7 @@ export default function ApprovedExtraHoursRequests() {
       )}
 
       <ExtraHoursFinancialHistorySection refreshTrigger={historyRefresh} />
+      <ExtraHoursStatusHistorySection refreshTrigger={historyRefresh} />
     </section>
   );
 }

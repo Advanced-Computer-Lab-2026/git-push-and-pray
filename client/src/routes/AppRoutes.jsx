@@ -33,6 +33,7 @@ import SchedulesTab from '../pages/SchedulesTab';
 import SlotManagement from '../pages/SlotManagement';
 import ScheduleValidation from '../pages/ScheduleValidation';
 import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
+import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -70,6 +71,8 @@ export default function AppRoutes() {
             <Route path="/academic-history/:studentId" element={<AcademicHistoryPage />} />
             <Route path="/transcript" element={<TranscriptPage />} />
             <Route path="/transcript/:studentId" element={<TranscriptPage />} />
+            {/* Requirement 95: view the status and decision history of an extra-hours request */}
+            <Route path="/extra-hours-history" element={<ExtraHoursStatusHistoryPage />} />
           </Route>
 
           {/* Requirement 57: advising students submit scheduling preferences */}
