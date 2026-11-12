@@ -90,6 +90,10 @@ const studentProfileSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    approvedMandatoryCourseRemovals: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Course' }],
+      default: [],
+    },
     currentSemester: {
       type: Number,
       required: true,
