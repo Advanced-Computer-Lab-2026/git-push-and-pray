@@ -11,6 +11,7 @@ export const COORDINATOR_DECISIONS = Object.freeze({ PENDING: 'pending', APPROVE
 // Request lifecycle. Statuses that start with "Pending"/"Awaiting" block schedule processing (Req 81).
 export const EXTRA_HOURS_STATUSES = Object.freeze({
   PENDING_APPROVAL: 'Pending Approval',
+  WITHDRAWN: 'Withdrawn', // Req 96: withdrawn by Advisor before Coordinator approval
   REJECTED: 'Rejected',
   AWAITING_PAYMENT_CHOICE: 'Awaiting Payment Choice', // approved, student has not chosen how to settle (Req 90)
   PAID: 'Paid', // Req 91

@@ -31,6 +31,7 @@ import extraHoursGatewayRetryRoutes from './extraHoursGatewayRetryRoutes.js';
 import extraHoursReceiptConfirmationRoutes from './extraHoursReceiptConfirmationRoutes.js';
 import extraHoursFinancialHistoryRoutes from './extraHoursFinancialHistoryRoutes.js';
 import extraHoursStatusHistoryRoutes from './extraHoursStatusHistoryRoutes.js';
+import extraHoursWithdrawRoutes from './extraHoursWithdrawRoutes.js';
 
 const router = Router();
 
@@ -78,6 +79,8 @@ router.use('/extra-hours-requests', extraHoursReceiptConfirmationRoutes);
 router.use('/extra-hours-requests', extraHoursFinancialHistoryRoutes);
 // Requirement 95: advising student / advisor / coordinator views status and decision history of an extra-hours request
 router.use('/extra-hours-requests', extraHoursStatusHistoryRoutes);
+// Requirement 96: advisor withdraws an extra-hours request before Coordinator approval
+router.use('/extra-hours-requests', extraHoursWithdrawRoutes);
 
 router.use(academicRecordsRoutes);
 

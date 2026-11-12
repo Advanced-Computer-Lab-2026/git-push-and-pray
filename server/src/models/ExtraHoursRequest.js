@@ -70,6 +70,8 @@ const extraHoursRequestSchema = new mongoose.Schema(
       enum: Object.values(EXTRA_HOURS_STATUSES),
       default: EXTRA_HOURS_STATUSES.PENDING_APPROVAL,
     },
+    withdrawnBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    withdrawnAt: { type: Date, default: null },
     settlementOption: { type: String, enum: [...SETTLEMENT_OPTIONS, null], default: null },
     settlementStatus: {
       type: String,

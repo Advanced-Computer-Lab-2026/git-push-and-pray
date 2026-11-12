@@ -47,6 +47,9 @@ const formatDecisionLabel = (decision) => {
 };
 
 function deriveDisplaySettlementStatus(reqDoc, payments, deferredCharges) {
+  if (reqDoc.status === 'Withdrawn') {
+    return 'Withdrawn';
+  }
   if (reqDoc.coordinatorDecision === 'rejected') {
     return 'Rejected';
   }
@@ -129,6 +132,15 @@ function buildDecisionAndStatusTimeline(reqDoc, payments, deferredCharges) {
       actor: reqDoc.decidedBy?.fullName || 'Coordinator',
       detail: reqDoc.coordinatorNote || 'Extra-hours request was rejected by the Coordinator.',
       occurredAt: reqDoc.decidedAt || reqDoc.updatedAt || reqDoc.createdAt,
+    });
+  } else if (reqDoc.status === 'Withdrawn') {
+    events.push({
+      stage: 'withdrawn',
+      status: 'Withdrawn',
+      title: 'Request Withdrawn by Advisor',
+      actor: reqDoc.advisor?.fullName || 'Advisor',
+      detail: 'Withdrawn before Coordinator decision.',
+      occurredAt: reqDoc.withdrawnAt || reqDoc.updatedAt || reqDoc.createdAt,
     });
   }
 
