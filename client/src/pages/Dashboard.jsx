@@ -11,6 +11,7 @@ export default function Dashboard() {
   }, []);
 
   const isAdmin = user?.role?.toLowerCase() === ROLES.ADMINISTRATOR;
+  const isCoordinator = user?.role?.toLowerCase() === ROLES.COORDINATOR;
 
   return (
     <section className="page dashboard-page">
@@ -24,6 +25,13 @@ export default function Dashboard() {
           <span className="dashboard-card-kicker">Administrator</span>
           <strong>Import courses</strong>
           <span>Validate and upsert the course catalogue from a CSV file.</span>
+        </Link>
+      )}
+      {isCoordinator && (
+        <Link to="/removal-requests" className="dashboard-card">
+          <span className="dashboard-card-kicker">Coordinator</span>
+          <strong>Mandatory-course removal requests</strong>
+          <span>Review, search, filter, and approve or reject advisor removal requests.</span>
         </Link>
       )}
     </section>
