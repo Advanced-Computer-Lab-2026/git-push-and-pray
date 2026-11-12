@@ -1,0 +1,262 @@
+/* Req 95: View status and decision history of an extra-hours request */
+.ehsh-section {
+  margin-top: 2.25rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.ehsh-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ehsh-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin: 0 0 0.25rem;
+}
+
+.ehsh-header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--text-primary);
+}
+
+.ehsh-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.ehsh-search-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ehsh-search-input {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-body);
+  font-size: 0.88rem;
+  min-width: 220px;
+}
+
+.ehsh-search-btn {
+  padding: 0.48rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.ehsh-alert {
+  margin: 1rem 0 0;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: #fdecea;
+  color: #b3261e;
+  border: 1px solid #f5c2bd;
+  font-size: 0.88rem;
+}
+
+.ehsh-empty {
+  margin-top: 1.25rem;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.ehsh-cards {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.ehsh-card {
+  padding: 1.2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+
+.ehsh-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ehsh-card__student {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.ehsh-card__student-id,
+.ehsh-card__term {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.ehsh-card__courses {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-body);
+}
+
+.ehsh-badges {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.ehsh-badge-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+}
+
+.ehsh-badge-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.ehsh-badge,
+.ehsh-pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ehsh-badge--success,
+.ehsh-pill--success {
+  background: var(--badge-active-bg);
+  color: var(--badge-active-text);
+}
+
+.ehsh-badge--info,
+.ehsh-pill--info {
+  background: var(--badge-core-bg);
+  color: var(--badge-core-text);
+}
+
+.ehsh-badge--warning,
+.ehsh-pill--warning {
+  background: var(--badge-upcoming-bg);
+  color: var(--badge-upcoming-text);
+}
+
+.ehsh-badge--danger,
+.ehsh-pill--danger {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.ehsh-badge--muted,
+.ehsh-pill--muted {
+  background: rgba(98, 112, 128, 0.15);
+  color: var(--text-muted);
+}
+
+.ehsh-note {
+  margin: 0.85rem 0 0;
+  padding: 0.6rem 0.85rem;
+  border-left: 3px solid var(--primary);
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  color: var(--text-body);
+}
+
+.ehsh-timeline {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0 0 0 0.5rem;
+  border-left: 2px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ehsh-timeline__item {
+  position: relative;
+  padding-left: 1rem;
+}
+
+.ehsh-dot {
+  position: absolute;
+  left: -0.68rem;
+  top: 0.28rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid var(--bg-surface);
+}
+
+.ehsh-dot--success {
+  background: #2e7d32;
+}
+
+.ehsh-dot--danger {
+  background: #b3261e;
+}
+
+.ehsh-dot--warning {
+  background: #f57f17;
+}
+
+.ehsh-timeline__body {
+  background: var(--bg-surface);
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.ehsh-timeline__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ehsh-timeline__title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.ehsh-timeline__detail {
+  margin: 0.25rem 0;
+  font-size: 0.84rem;
+  color: var(--text-body);
+}
+
+.ehsh-timeline__meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}

@@ -13,6 +13,10 @@ vi.mock('../services/extraHoursFinancialHistoryService', () => ({
   getMyExtraHoursFinancialHistory: vi.fn().mockResolvedValue([]),
 }));
 
+vi.mock('../services/extraHoursStatusHistoryService', () => ({
+  getExtraHoursStatusHistory: vi.fn().mockResolvedValue([]),
+}));
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
