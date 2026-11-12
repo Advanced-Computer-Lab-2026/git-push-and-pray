@@ -34,6 +34,7 @@ const STATUS_TONE = {
   Failed: 'danger',
   Cancelled: 'warning',
   Refunded: 'muted',
+  Withdrawn: 'muted',
   Rejected: 'danger',
   'Pending Approval': 'warning',
 };
