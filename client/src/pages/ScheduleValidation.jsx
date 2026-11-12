@@ -118,9 +118,14 @@ export default function ScheduleValidation() {
           </p>
         </div>
         {view && (
-          <Link to={`/slot-management/${studentId}`} className="btn-secondary">
-            Manage slots
-          </Link>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <Link to={`/draft-courses/${studentId}`} className="btn-secondary">
+              Draft courses
+            </Link>
+            <Link to={`/slot-management/${studentId}`} className="btn-secondary">
+              Manage slots
+            </Link>
+          </div>
         )}
       </header>
 

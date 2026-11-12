@@ -1,0 +1,521 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import Badge from '../components/common/Badge';
+import {
+  addNonMandatoryCourse,
+  getDraftCourseSelection,
+  removeDraftCourse,
+  selectMandatoryCourses,
+} from '../services/mandatoryCourseSelectionService';
+import './DraftCourseSelection.css';
+
+// Req 63: Advisor / Coordinator selects mandatory courses (and checks credit-hour allowance)
+// for an advising student's draft schedule.
+
+const apiErrorMessage = (error, fallback) =>
+  error?.response?.data?.message || error?.message || fallback;
+
+export default function DraftCourseSelection() {
+  const { studentId } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [lookupInput, setLookupInput] = useState(studentId || '');
+  const [data, setData] = useState(null);
+  const [checkedIds, setCheckedIds] = useState([]);
+  const [loading, setLoading] = useState(Boolean(studentId));
+  const [busyAction, setBusyAction] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const backTarget = location.state?.back?.to || '/advisors/courses';
+  const backLabel = location.state?.back?.label || '← Back to Mandatory Courses';
+
+  const applyServerState = useCallback((payload) => {
+    setData(payload);
+    const initiallySelected = (payload?.mandatoryCandidates || [])
+      .filter((c) => c.selected)
+      .map((c) => c.courseId);
+    setCheckedIds(initiallySelected);
+  }, []);
+
+  const loadSelection = useCallback(async () => {
+    if (!studentId) {
+      setLoading(false);
+      setData(null);
+      setCheckedIds([]);
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      const res = await getDraftCourseSelection(studentId);
+      applyServerState(res?.data || null);
+    } catch (err) {
+      setData(null);
+      setError(apiErrorMessage(err, 'Failed to load draft course selection.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [studentId, applyServerState]);
+
+  useEffect(() => {
+    setLookupInput(studentId || '');
+    setNotice('');
+    loadSelection();
+  }, [studentId, loadSelection]);
+
+  const handleLookupSubmit = (event) => {
+    event.preventDefault();
+    const trimmed = lookupInput.trim();
+    if (!trimmed) {
+      setError('Enter a GUC student ID or record ID to load a student draft.');
+      return;
+    }
+    setError('');
+    navigate(`/draft-courses/${encodeURIComponent(trimmed)}`, {
+      state: location.state,
+    });
+  };
+
+  const checkedSet = useMemo(() => new Set(checkedIds), [checkedIds]);
+  const mandatoryCandidates = data?.mandatoryCandidates || [];
+  const availableNonMandatory = data?.availableNonMandatoryCourses || [];
+  const selectedCourses = data?.schedule?.selectedCourses || [];
+  const allowance = data?.creditAllowance || null;
+  const editable = data?.schedule?.editable !== false;
+
+  const previewMandatoryHours = useMemo(
+    () =>
+      mandatoryCandidates.reduce(
+        (sum, c) => (checkedSet.has(c.courseId) ? sum + (Number(c.creditHours) || 0) : sum),
+        0,
+      ),
+    [mandatoryCandidates, checkedSet],
+  );
+
+  const previewTotalHours = useMemo(() => {
+    if (!allowance) return 0;
+    return (
+      previewMandatoryHours +
+      (Number(allowance.nonMandatoryHours) || 0) +
+      (Number(allowance.bachelorProjectHours) || 0)
+    );
+  }, [allowance, previewMandatoryHours]);
+
+  const previewExceedsLimit = Boolean(allowance && previewTotalHours > allowance.maxAllowedHours);
+
+  const toggleMandatory = (courseId) => {
+    setNotice('');
+    setError('');
+    setCheckedIds((prev) =>
+      prev.includes(courseId) ? prev.filter((id) => id !== courseId) : [...prev, courseId],
+    );
+  };
+
+  const handleSaveMandatory = async () => {
+    if (!studentId || !data) return;
+    setBusyAction('save-mandatory');
+    setError('');
+    setNotice('');
+    try {
+      const res = await selectMandatoryCourses(studentId, checkedIds, data.term?.id || null);
+      applyServerState(res?.data || null);
+      setNotice('Mandatory course selection saved to the draft schedule.');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Could not save mandatory course selection.'));
+    } finally {
+      setBusyAction('');
+    }
+  };
+
+  const handleAddNonMandatory = async (course) => {
+    if (!studentId || !data) return;
+    setBusyAction(`add-${course.courseId}`);
+    setError('');
+    setNotice('');
+    try {
+      const res = await addNonMandatoryCourse(studentId, {
+        courseId: course.courseId,
+        offeringId: course.offeringId,
+        termId: data.term?.id || null,
+      });
+      applyServerState(res?.data || null);
+      setNotice(`Added ${course.code} to the draft schedule.`);
+    } catch (err) {
+      setError(apiErrorMessage(err, `Could not add ${course.code}.`));
+    } finally {
+      setBusyAction('');
+    }
+  };
+
+  const handleRemoveCourse = async (courseId, code) => {
+    if (!studentId) return;
+    setBusyAction(`remove-${courseId}`);
+    setError('');
+    setNotice('');
+    try {
+      const res = await removeDraftCourse(studentId, courseId);
+      applyServerState(res?.data || null);
+      setNotice(`Removed ${code || 'course'} from the draft schedule.`);
+    } catch (err) {
+      setError(apiErrorMessage(err, `Could not remove ${code || 'course'}.`));
+    } finally {
+      setBusyAction('');
+    }
+  };
+
+  return (
+    <section className="page dcs-page">
+      <div className="dcs-topbar">
+        <Link to={backTarget} className="records-back-link">
+          {backLabel}
+        </Link>
+        {data?.student?.userId && (
+          <div className="dcs-nav-links">
+            <Link to={`/slot-management/${data.student.userId}`} className="btn-secondary btn-sm">
+              Manage slots
+            </Link>
+            <Link to={`/schedule-validation/${data.student.userId}`} className="btn-secondary btn-sm">
+              Validate &amp; status
+            </Link>
+          </div>
+        )}
+      </div>
+
+      <header className="page-header-container">
+        <div className="page-title-group">
+          <p className="eyebrow">Advising · Requirement 63</p>
+          <h1>Draft Course Selection</h1>
+          <p className="page-subtitle">
+            Select mandatory courses first within the student&apos;s credit-hour allowance before adding non-mandatory courses.
+          </p>
+        </div>
+      </header>
+
+      <section className="dcs-lookup-card" aria-label="Load advising student draft">
+        <form className="dcs-lookup-form" onSubmit={handleLookupSubmit}>
+          <div className="dcs-lookup-field">
+            <label htmlFor="dcs-student-lookup">Advising Student ID</label>
+            <input
+              id="dcs-student-lookup"
+              type="text"
+              className="form-control"
+              value={lookupInput}
+              onChange={(e) => setLookupInput(e.target.value)}
+              placeholder="Enter GUC student ID, e.g. 64-12345"
+            />
+          </div>
+          <button type="submit" className="btn-secondary" disabled={loading || Boolean(busyAction)}>
+            {studentId ? 'Switch student' : 'Load student draft'}
+          </button>
+        </form>
+      </section>
+
+      {notice && (
+        <div className="dcs-feedback dcs-feedback--success" role="status">
+          <span>{notice}</span>
+          <button type="button" className="btn-sm" onClick={() => setNotice('')}>
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <div className="dcs-feedback dcs-feedback--error" role="alert">
+          <span>{error}</span>
+          {studentId && (
+            <button type="button" className="btn-secondary btn-sm" onClick={loadSelection}>
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+
+      {loading && <p role="status">Loading draft course selection…</p>}
+
+      {!loading && data && (
+        <>
+          <section className="dcs-panel" aria-labelledby="dcs-student-summary-title">
+            <div className="dcs-summary-header">
+              <div>
+                <h2 id="dcs-student-summary-title">
+                  {data.student.fullName} ({data.student.studentId})
+                </h2>
+                <p className="dcs-panel-subtitle">
+                  {data.student.major || 'Undecided'} · Semester {data.student.currentSemester ?? '—'} ·{' '}
+                  {data.student.academicStanding}
+                  {data.student.gpa !== null && data.student.gpa !== undefined ? ` (GPA ${data.student.gpa})` : ''}
+                  {data.term ? ` · Term: ${data.term.label}` : ''}
+                </p>
+              </div>
+              <div className="dcs-badges">
+                <Badge variant={data.schedule.editable ? 'elective' : 'active'}>
+                  Schedule: {data.schedule.status.replace(/_/g, ' ')}
+                </Badge>
+                {allowance.isProbationReduced && (
+                  <Badge variant="upcoming">Probation: 25% reduced (rounded up)</Badge>
+                )}
+                {allowance.approvedExtraHours > 0 && (
+                  <Badge variant="active">+{allowance.approvedExtraHours} approved extra hrs</Badge>
+                )}
+              </div>
+            </div>
+
+            {!editable && (
+              <div className="dcs-feedback dcs-feedback--warning" role="status">
+                <span>
+                  This schedule is currently <strong>{data.schedule.status.replace(/_/g, ' ')}</strong> and cannot be modified. Reopen it from Schedule Validation to edit courses.
+                </span>
+              </div>
+            )}
+
+            <div className="dcs-metrics">
+              <div className="dcs-metric">
+                <span className="dcs-metric-label">Standard Allowance</span>
+                <span className="dcs-metric-value">{allowance.standardAllowance} hrs</span>
+              </div>
+              {allowance.approvedExtraHours > 0 && (
+                <div className="dcs-metric">
+                  <span className="dcs-metric-label">Approved Extra Hours</span>
+                  <span className="dcs-metric-value">+{allowance.approvedExtraHours} hrs</span>
+                </div>
+              )}
+              {(data.bachelorProject || allowance.bachelorProjectHours > 0) && (
+                <div className="dcs-metric">
+                  <span className="dcs-metric-label">Bachelor Project</span>
+                  <span className="dcs-metric-value">
+                    {allowance.bachelorProjectHours} hrs
+                    {data.bachelorProject?.code ? ` (${data.bachelorProject.code})` : ''}
+                  </span>
+                </div>
+              )}
+              <div className="dcs-metric">
+                <span className="dcs-metric-label">Max Allowed</span>
+                <span className="dcs-metric-value">{allowance.maxAllowedHours} hrs</span>
+              </div>
+              <div className="dcs-metric">
+                <span className="dcs-metric-label">Selected (Preview)</span>
+                <span className={`dcs-metric-value${previewExceedsLimit ? ' is-over' : ''}`}>
+                  {previewTotalHours} hrs
+                </span>
+              </div>
+              <div className="dcs-metric">
+                <span className="dcs-metric-label">Remaining (Saved)</span>
+                <span className="dcs-metric-value">{allowance.remainingHours} hrs</span>
+              </div>
+            </div>
+          </section>
+
+          <section className="dcs-panel" aria-labelledby="dcs-mandatory-title">
+            <div className="dcs-panel-header">
+              <div>
+                <h2 id="dcs-mandatory-title">1. Mandatory Course Candidates ({mandatoryCandidates.length})</h2>
+                <p className="dcs-panel-subtitle">
+                  Failed and unattended courses must be selected before non-mandatory courses. Courses with approved removal requests are excluded automatically.
+                </p>
+              </div>
+              <div className="dcs-toolbar">
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  disabled={!editable || Boolean(busyAction) || mandatoryCandidates.length === 0}
+                  onClick={() => setCheckedIds(mandatoryCandidates.map((c) => c.courseId))}
+                >
+                  Select all
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  disabled={!editable || Boolean(busyAction) || checkedIds.length === 0}
+                  onClick={() => setCheckedIds([])}
+                >
+                  Clear
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  disabled={!editable || Boolean(busyAction) || previewExceedsLimit}
+                  onClick={handleSaveMandatory}
+                >
+                  {busyAction === 'save-mandatory' ? 'Saving…' : 'Save mandatory courses'}
+                </button>
+              </div>
+            </div>
+
+            {previewExceedsLimit && (
+              <div className="dcs-feedback dcs-feedback--error" role="alert">
+                <span>
+                  Selected hours ({previewTotalHours} hrs) exceed the student&apos;s maximum allowance of {allowance.maxAllowedHours} hrs.
+                </span>
+              </div>
+            )}
+
+            {mandatoryCandidates.length === 0 ? (
+              <div className="dcs-empty-box">
+                No pending mandatory-course candidates were found for this student.
+              </div>
+            ) : (
+              <div className="dcs-course-list">
+                {mandatoryCandidates.map((course) => {
+                  const isChecked = checkedSet.has(course.courseId);
+                  return (
+                    <div
+                      key={course.courseId}
+                      className={`dcs-course-row${isChecked ? ' is-selected' : ''}`}
+                    >
+                      <label className="dcs-course-check">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          disabled={!editable || Boolean(busyAction)}
+                          onChange={() => toggleMandatory(course.courseId)}
+                        />
+                        <div className="dcs-course-meta">
+                          <span className="dcs-course-title">
+                            {course.code} — {course.name}
+                          </span>
+                          <span className="dcs-course-sub">
+                            {course.creditHours} credit hours
+                            {!course.hasOffering && ' · No offering in active term'}
+                          </span>
+                        </div>
+                      </label>
+                      <div className="dcs-course-right">
+                        {(course.mandatoryReasons || []).map((reason) => (
+                          <Badge key={reason} variant={reason === 'failed' ? 'elective' : 'upcoming'}>
+                            {reason === 'failed' ? 'Failed' : 'Unattended'}
+                          </Badge>
+                        ))}
+                        {course.pendingRemoval && <Badge variant="upcoming">Removal pending</Badge>}
+                        {course.selected && <Badge variant="active">Saved in draft</Badge>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className="dcs-panel" aria-labelledby="dcs-nonmandatory-title">
+            <div className="dcs-panel-header">
+              <div>
+                <h2 id="dcs-nonmandatory-title">2. Non-Mandatory Courses</h2>
+                <p className="dcs-panel-subtitle">
+                  Published offerings in the active term that can be added once mandatory courses are handled.
+                </p>
+              </div>
+            </div>
+
+            {!allowance.canAddNonMandatory && allowance.blockReason && (
+              <div className="dcs-feedback dcs-feedback--warning" role="status">
+                <span>{allowance.blockReason}</span>
+              </div>
+            )}
+
+            {availableNonMandatory.length === 0 ? (
+              <div className="dcs-empty-box">
+                No additional published non-mandatory offerings are available for the active term.
+              </div>
+            ) : (
+              <div className="dcs-course-list">
+                {availableNonMandatory.map((course) => (
+                  <div
+                    key={course.offeringId || course.courseId}
+                    className={`dcs-course-row${course.selected ? ' is-selected' : ''}`}
+                  >
+                    <div className="dcs-course-meta">
+                      <span className="dcs-course-title">
+                        {course.code} — {course.name}
+                      </span>
+                      <span className="dcs-course-sub">
+                        {course.creditHours} credit hours{course.courseType ? ` · ${course.courseType}` : ''}
+                      </span>
+                    </div>
+                    <div className="dcs-course-right">
+                      {course.selected ? (
+                        <>
+                          <Badge variant="active">In draft</Badge>
+                          <button
+                            type="button"
+                            className="btn-danger btn-sm"
+                            disabled={!editable || Boolean(busyAction)}
+                            onClick={() => handleRemoveCourse(course.courseId, course.code)}
+                          >
+                            {busyAction === `remove-${course.courseId}` ? 'Removing…' : 'Remove'}
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn-primary btn-sm"
+                          disabled={
+                            !editable ||
+                            Boolean(busyAction) ||
+                            !allowance.canAddNonMandatory ||
+                            !course.fitsInRemainingHours
+                          }
+                          onClick={() => handleAddNonMandatory(course)}
+                        >
+                          {busyAction === `add-${course.courseId}`
+                            ? 'Adding…'
+                            : !course.fitsInRemainingHours
+                              ? 'Exceeds hours'
+                              : 'Add course'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="dcs-panel" aria-labelledby="dcs-summary-courses-title">
+            <div className="dcs-panel-header">
+              <div>
+                <h2 id="dcs-summary-courses-title">Current Draft Courses ({selectedCourses.length})</h2>
+                <p className="dcs-panel-subtitle">
+                  Total saved credit hours: {allowance.totalSelectedHours} / {allowance.maxAllowedHours} hrs
+                </p>
+              </div>
+            </div>
+
+            {selectedCourses.length === 0 ? (
+              <div className="dcs-empty-box">No courses are currently saved in this draft schedule.</div>
+            ) : (
+              <div className="dcs-course-list">
+                {selectedCourses.map((course) => (
+                  <div key={course.courseId} className="dcs-course-row is-selected">
+                    <div className="dcs-course-meta">
+                      <span className="dcs-course-title">
+                        {course.code || course.courseId} {course.name ? `— ${course.name}` : ''}
+                      </span>
+                      <span className="dcs-course-sub">
+                        {course.creditHours} credit hours · {course.assignedSlotsCount || 0} slot(s) assigned
+                      </span>
+                    </div>
+                    <div className="dcs-course-right">
+                      <Badge variant={course.isMandatory ? 'core' : 'elective'}>
+                        {course.isMandatory ? 'Mandatory' : 'Non-Mandatory'}
+                      </Badge>
+                      <button
+                        type="button"
+                        className="btn-danger btn-sm"
+                        disabled={!editable || Boolean(busyAction)}
+                        onClick={() => handleRemoveCourse(course.courseId, course.code)}
+                      >
+                        {busyAction === `remove-${course.courseId}` ? 'Removing…' : 'Remove'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </section>
+  );
+}
+
