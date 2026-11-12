@@ -2,8 +2,8 @@ import mongoose from 'mongoose';
 import { MAKEUP_TYPES, REMOVAL_CATEGORIES, REMOVAL_STATUSES } from '../constants/removalRequest.js';
 
 /**
- * RemovalRequest (Req 64): an Advisor's request to remove a mandatory course for a student.
- * Approval/rejection belongs to later requirements (65-69).
+ * RemovalRequest (Reqs 64-69): an Advisor's request to remove a mandatory course for a student,
+ * reviewed (Approved/Rejected) with a responseNote by a Coordinator.
  */
 const removalRequestSchema = new mongoose.Schema(
   {
@@ -14,6 +14,9 @@ const removalRequestSchema = new mongoose.Schema(
     makeupType: { type: String, enum: MAKEUP_TYPES }, // only for the makeup category
     reason: { type: String, required: true, trim: true },
     status: { type: String, enum: REMOVAL_STATUSES, default: 'Pending' },
+    responseNote: { type: String, trim: true, default: '' },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    reviewedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );
