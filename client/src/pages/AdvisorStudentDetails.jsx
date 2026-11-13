@@ -100,6 +100,13 @@ export default function AdvisorStudentDetails() {
               <Link to={`/transcript/${student.userId}`} state={recordsState} className="btn-secondary">Transcript</Link>
               <Link to={`/slot-management/${student.userId}`} className="btn-secondary">Manage slots</Link>
               <Link to={`/schedule-validation/${student.userId}`} className="btn-secondary">Validate schedule</Link>
+              <Link
+                to={`/extra-hours/request/${encodeURIComponent(student.studentId || student._id)}`}
+                state={recordsState}
+                className="btn-secondary"
+              >
+                Request extra hours
+              </Link>
             </>
           )}
           <Link to={`/advising?studentId=${encodeURIComponent(student.studentId)}`} className="btn-secondary">

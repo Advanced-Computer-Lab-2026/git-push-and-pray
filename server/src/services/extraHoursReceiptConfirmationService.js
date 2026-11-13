@@ -172,7 +172,14 @@ export function streamSettlementDocumentPdf(docData, res) {
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
   // Disable compression on PDF text streams so contents are human-readable & testable
-  const pdf = new PDFDocument({ margin: 50, compress: false });
+  const pdf = new PDFDocument({
+    margin: 50,
+    compress: false,
+    info: {
+      Title: docData.documentTitle,
+      Subject: docData.documentTitle,
+    },
+  });
   pdf.pipe(res);
 
   pdf.font('Helvetica-Bold').fontSize(18).text(docData.documentTitle, { align: 'center' });

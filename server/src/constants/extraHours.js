@@ -28,4 +28,27 @@ export const SETTLEMENT_STATUSES = Object.freeze({
   REFUNDED: 'refunded',
 });
 
+// Req 83 schema constants
+export const REQ83_COORDINATOR_DECISIONS = Object.freeze({
+  PENDING: 'Pending',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+});
+
+export const REQ83_SETTLEMENT_OPTIONS = Object.freeze({
+  NONE: 'None',
+  PAY_NOW: 'PayNow',
+  INSTALLMENT: 'Installment',
+});
+
+export const REQ83_SETTLEMENT_STATUSES = Object.freeze({
+  NOT_APPLICABLE: 'NotApplicable',
+  AWAITING_PAYMENT_CHOICE: 'AwaitingPaymentChoice',
+  PENDING_PAYMENT: 'PendingPayment',
+  SETTLED: 'Settled',
+  FAILED: 'Failed',
+});
+
+export const MAX_NON_GRADUATING_EXTRA_HOURS = 3;
+
 export const pricePerHourFor = (isRepeated) => (isRepeated ? PRICE_PER_HOUR.REPEATED : PRICE_PER_HOUR.NEW);
