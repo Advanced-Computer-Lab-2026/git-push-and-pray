@@ -3,6 +3,11 @@ import { apiClient } from './apiClient';
 // Req 63: Advisor / Coordinator selects mandatory courses (and checks credit allowance) for a draft schedule.
 const base = (studentId) => `/advisor-courses/${encodeURIComponent(studentId)}/draft-selection`;
 
+export async function openDraftSchedule(studentId, termId) {
+  const { data } = await apiClient.post(base(studentId), { termId });
+  return data;
+}
+
 export async function getDraftCourseSelection(studentId, termId = null) {
   const params = termId ? { termId } : undefined;
   const { data } = await apiClient.get(base(studentId), { params });

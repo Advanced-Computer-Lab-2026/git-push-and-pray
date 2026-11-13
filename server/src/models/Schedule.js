@@ -22,5 +22,6 @@ const scheduleSchema = new mongoose.Schema({ student: { type: mongoose.Schema.Ty
      entries: [{ courseOffering: { type: mongoose.Schema.Types.ObjectId, ref: 'CourseOffering' },
          course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course' },
          isMandatory: { type: Boolean, default: false },
-         assignedSlots: [mongoose.Schema.Types.ObjectId] }] }, { timestamps: true });
+         assignedSlots: [mongoose.Schema.Types.ObjectId] }] }, { timestamps: true, optimisticConcurrency: true });
+scheduleSchema.index({ student: 1, term: 1 }, { unique: true });
 export default mongoose.models.Schedule || mongoose.model('Schedule', scheduleSchema);
