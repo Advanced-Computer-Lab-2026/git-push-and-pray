@@ -18,7 +18,7 @@ const run = (handler, message, status = 200) => async (req, res, next) => {
   }
 };
 
-export const validation = run((req) => getValidation(req.params.studentId), 'Schedule validation retrieved.');
-export const ready = run((req) => markReady(req.params.studentId, actorOf(req)), 'Schedule marked ready for student review.');
-export const processDraft = run((req) => processSchedule(req.params.studentId, actorOf(req)), 'Schedule processed.');
-export const reopen = run((req) => reopenSchedule(req.params.studentId, req.body?.reason, actorOf(req)), 'Schedule reopened.');
+export const validation = run((req) => getValidation(req.params.studentId, req.query.termId), 'Schedule validation retrieved.');
+export const ready = run((req) => markReady(req.params.studentId, actorOf(req), req.query.termId), 'Schedule marked ready for student review.');
+export const processDraft = run((req) => processSchedule(req.params.studentId, actorOf(req), req.query.termId), 'Schedule processed.');
+export const reopen = run((req) => reopenSchedule(req.params.studentId, req.body?.reason, actorOf(req), req.query.termId), 'Schedule reopened.');

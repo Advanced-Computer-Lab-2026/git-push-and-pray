@@ -63,9 +63,9 @@ export async function loadAdvisingOverview(profile, schedule, term) {
   if (schedule?.status === SCHEDULE_STATUS.PROCESSED) scheduleStatus = 'Processed';
   else if (statuses.has('Pending Approval') || statuses.has('Pending')) scheduleStatus = 'Pending Approval';
   else if (statuses.has('Awaiting Payment Choice')) scheduleStatus = 'Awaiting Payment Choice';
+  else if (statuses.has('Deferred to Next Installment')) scheduleStatus = 'Deferred to Next Installment';
   else if (schedule?.status === SCHEDULE_STATUS.READY) {
-    if (statuses.has('Deferred to Next Installment')) scheduleStatus = 'Deferred to Next Installment';
-    else if (statuses.has('Paid')) scheduleStatus = 'Ready to Process';
+    if (statuses.has('Paid')) scheduleStatus = 'Ready to Process';
     else if (!['Change Request Pending', 'Ready to Process'].includes(scheduleStatus)) {
       scheduleStatus = 'Ready for Student Review';
     }

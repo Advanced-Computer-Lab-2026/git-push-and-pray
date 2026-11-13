@@ -16,12 +16,17 @@ const scheduleSchema = new mongoose.Schema({ student: { type: mongoose.Schema.Ty
      // Req 63 & Req 69: selected mandatory courses & tracked selected credit hours.
      mandatoryCourses: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Course' }],
      selectedCreditHours: { type: Number, default: 0, min: 0 },
-     // Req 60 defensive compatibility: optional bachelor project course/hours (null/0 when Req 60 is not merged yet).
+     // The project's term is the schedule term; companion courses require extra-hours settlement.
      bachelorProjectCourse: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', default: null },
      bachelorProjectHours: { type: Number, default: 0, min: 0 },
+     bachelorProjectSeason: { type: String, enum: ['Winter', 'Spring'] },
+     bachelorProjectAcademicYear: String,
      entries: [{ courseOffering: { type: mongoose.Schema.Types.ObjectId, ref: 'CourseOffering' },
          course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course' },
          isMandatory: { type: Boolean, default: false },
          assignedSlots: [mongoose.Schema.Types.ObjectId] }] }, { timestamps: true, optimisticConcurrency: true });
 scheduleSchema.index({ student: 1, term: 1 }, { unique: true });
+scheduleSchema.index({ student: 1, bachelorProjectAcademicYear: 1 }, {
+  unique: true, partialFilterExpression: { bachelorProjectAcademicYear: { $type: 'string' } },
+});
 export default mongoose.models.Schedule || mongoose.model('Schedule', scheduleSchema);

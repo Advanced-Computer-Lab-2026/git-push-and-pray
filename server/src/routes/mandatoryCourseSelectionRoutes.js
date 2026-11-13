@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { ROLES } from '../constants/roles.js';
 import {
   addNonMandatory,
+  addBachelorProject,
+  requestBachelorCompanions,
   getDraftSelection,
   removeNonMandatory,
   saveDraft,
@@ -22,6 +24,8 @@ router.use(requireAuth, allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR));
 
 router.get('/:id/draft-selection', getDraftSelection);
 router.post('/:id/draft-selection', openDraft);
+router.put('/:id/draft-selection/bachelor-project', addBachelorProject);
+router.post('/:id/draft-selection/bachelor-project/companions', requestBachelorCompanions);
 router.put('/:id/draft-selection', saveDraft);
 router.delete('/:id/draft-selection/non-mandatory/:courseId', removeNonMandatory);
 router.put('/:id/draft-selection/mandatory', saveMandatorySelection);
