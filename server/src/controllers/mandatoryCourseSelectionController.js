@@ -5,6 +5,7 @@ import {
   getAdvisingOverview,
   getDraftCourseSelection,
   removeCourseFromDraft,
+  saveIncompleteDraft,
   selectMandatoryCourses,
 } from '../services/mandatoryCourseSelectionService.js';
 
@@ -45,6 +46,19 @@ export async function addNonMandatory(req, res, next) {
   } catch (error) {
     return next(error);
   }
+}
+
+export async function saveDraft(req, res) {
+  const data = await saveIncompleteDraft(req.params.id, req.body?.termId);
+  return success(res, data, 'Draft schedule saved.');
+}
+
+export async function removeNonMandatory(req, res) {
+  const data = await removeCourseFromDraft(req.params.id, req.params.courseId, {
+    termId: req.query.termId || null,
+    onlyNonMandatory: true,
+  });
+  return success(res, data, 'Course removed from draft schedule.');
 }
 
 export async function removeDraftCourse(req, res, next) {

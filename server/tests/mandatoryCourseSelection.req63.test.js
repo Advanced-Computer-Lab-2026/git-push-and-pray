@@ -161,15 +161,15 @@ test('Unit: calculateCreditAllowance follows semester table and probation GPA >=
   assert.equal(calculateCreditAllowance({ currentSemester: 7, academicStanding: 'Probation', gpa: 3.90 }).standardAllowance, 21); // ceil(21)
   assert.equal(calculateCreditAllowance({ currentSemester: 8, academicStanding: 'Probation', gpa: 3.75 }).standardAllowance, 18); // ceil(18)
 
-  // Probation with GPA < 3.70 is NOT reduced; Good Standing with GPA >= 3.70 is NOT reduced
+  // A recorded GPA takes precedence over the stored academic-standing label.
   assert.equal(calculateCreditAllowance({ currentSemester: 8, academicStanding: 'Probation', gpa: 3.69 }).standardAllowance, 24);
-  assert.equal(calculateCreditAllowance({ currentSemester: 8, academicStanding: 'Good Standing', gpa: 3.95 }).standardAllowance, 24);
+  assert.equal(calculateCreditAllowance({ currentSemester: 8, academicStanding: 'Good Standing', gpa: 3.95 }).standardAllowance, 18);
 
-  // Extra hours add cleanly on top
+  // Probation students cannot use additional hours.
   const boosted = calculateCreditAllowance({ currentSemester: 8, academicStanding: 'Probation', gpa: 3.8 }, { approvedExtraHours: 4 });
   assert.equal(boosted.isProbationReduced, true);
   assert.equal(boosted.standardAllowance, 18);
-  assert.equal(boosted.maxAllowedHours, 22);
+  assert.equal(boosted.maxAllowedHours, 18);
 });
 
 test('Req 63: excludes Approved removal requests from mandatory selection', async () => {

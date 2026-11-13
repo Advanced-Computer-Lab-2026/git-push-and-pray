@@ -25,8 +25,13 @@ export async function addNonMandatoryCourse(studentId, payload) {
   return data;
 }
 
-export async function removeDraftCourse(studentId, courseId) {
-  const { data } = await apiClient.delete(`${base(studentId)}/courses/${encodeURIComponent(courseId)}`);
+export async function saveDraftSchedule(studentId, termId) {
+  const { data } = await apiClient.put(base(studentId), { termId });
+  return data;
+}
+
+export async function removeDraftCourse(studentId, courseId, termId) {
+  const { data } = await apiClient.delete(`${base(studentId)}/non-mandatory/${encodeURIComponent(courseId)}`, { params: { termId } });
   return data;
 }
 

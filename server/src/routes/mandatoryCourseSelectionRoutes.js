@@ -3,6 +3,8 @@ import { ROLES } from '../constants/roles.js';
 import {
   addNonMandatory,
   getDraftSelection,
+  removeNonMandatory,
+  saveDraft,
   openDraft,
   viewAdvisingOverview,
   removeDraftCourse,
@@ -20,6 +22,8 @@ router.use(requireAuth, allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR));
 
 router.get('/:id/draft-selection', getDraftSelection);
 router.post('/:id/draft-selection', openDraft);
+router.put('/:id/draft-selection', saveDraft);
+router.delete('/:id/draft-selection/non-mandatory/:courseId', removeNonMandatory);
 router.put('/:id/draft-selection/mandatory', saveMandatorySelection);
 router.post('/:id/draft-selection/non-mandatory', addNonMandatory);
 router.delete('/:id/draft-selection/courses/:courseId', removeDraftCourse);
