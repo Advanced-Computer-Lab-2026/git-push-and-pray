@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Modal from '../common/Modal';
+import AdvisingOverview from '../advising/AdvisingOverview';
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -87,6 +88,9 @@ export default function StudentDetailsModal({
             </dd>
           </div>
         </dl>
+      )}
+      {student?.studentType === 'Advising Student' && student.userId && (
+        <AdvisingOverview studentId={student.userId} />
       )}
       {/* Reqs 54-56: Coordinators may open any advising student's academic records */}
       {student && canViewRecords && student.studentType === 'Advising Student' && student.userId && (

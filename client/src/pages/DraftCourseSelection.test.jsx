@@ -214,7 +214,7 @@ describe('DraftCourseSelection (Req 63)', () => {
     const removeButtons = await screen.findAllByRole('button', { name: 'Remove' });
     fireEvent.click(removeButtons[0]);
     await waitFor(() => {
-      expect(removeDraftCourse).toHaveBeenCalledWith('59-10003', expect.any(String));
+      expect(removeDraftCourse).toHaveBeenCalledWith('59-10003', expect.any(String), withBpAndUnlocked.term.id);
     });
   });
 

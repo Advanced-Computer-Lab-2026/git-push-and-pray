@@ -19,6 +19,7 @@ import {
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { calculateExtraHoursLimits, isProbationStudent } from '../utils/creditHours.js';
+import { validateBachelorCompanions } from './mandatoryCourseSelectionService.js';
 
 const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const roundMoney = (value) => Math.round(Number(value || 0) * 100) / 100;
@@ -271,7 +272,7 @@ export async function getStudentExtraHoursEligibility(advisorUserId, studentIden
   };
 }
 
-export async function createExtraHoursRequest(advisorUserId, body = {}) {
+export async function createExtraHoursRequest(advisorUserId, body = {}, { bachelorCompanions = false } = {}) {
   if (!advisorUserId || !mongoose.isValidObjectId(advisorUserId)) {
     throw new AppError('Authentication is required.', 401);
   }
@@ -295,7 +296,7 @@ export async function createExtraHoursRequest(advisorUserId, body = {}) {
   const profile = await findAdvisingStudent(targetIdentifier);
 
   // If the student has no assigned advisor, link this advisor
-  if (!profile.advisor) {
+  if (!profile.advisor && !bachelorCompanions) {
     await StudentProfile.updateOne({ _id: profile._id }, { $set: { advisor: advisorUserId } });
     profile.advisor = advisorUserId;
   }
@@ -335,6 +336,9 @@ export async function createExtraHoursRequest(advisorUserId, body = {}) {
 
   const limits = calculateExtraHoursLimits(profile, { isGraduatingWithinOneYear: isGraduating });
 
+  const term = await resolveActiveTerm(termId);
+  if (termId && String(term?._id) !== String(termId)) throw new AppError('Academic term not found.', 404);
+  const catalogCourses = [];
   const itemizedCourses = [];
   const seenCodes = new Set();
 
@@ -366,11 +370,12 @@ export async function createExtraHoursRequest(advisorUserId, body = {}) {
       }).lean();
     }
 
+    catalogCourses.push(courseDoc);
     const name = String(item.name || item.courseTitle || courseDoc?.name || `${code} Course`).trim();
 
     // Determine whether repeated
     let isRepeated = false;
-    if (typeof item.isRepeated === 'boolean') {
+    if (typeof item.isRepeated === 'boolean' && !bachelorCompanions) {
       isRepeated = item.isRepeated;
     } else {
       isRepeated = await isCourseRepeatedForStudent(
@@ -397,6 +402,13 @@ export async function createExtraHoursRequest(advisorUserId, body = {}) {
     });
   }
 
+  const bachelor = await validateBachelorCompanions(profile, term?._id, catalogCourses);
+  if (bachelorCompanions && !bachelor) throw new AppError('Add the bachelor project first.', 409);
+  if (bachelor && itemizedCourses.some((item, index) =>
+    item.creditHours !== Number(catalogCourses[index]?.creditHours) ||
+    item.code !== String(catalogCourses[index]?.code).trim().toUpperCase())) {
+    throw new AppError('Companion course codes and hours must match the published catalog.', 400);
+  }
   const totalRequestedHours = itemizedCourses.reduce((sum, c) => sum + c.creditHours, 0);
   const totalCost = roundMoney(itemizedCourses.reduce((sum, c) => sum + c.subtotal, 0));
 
@@ -427,8 +439,6 @@ export async function createExtraHoursRequest(advisorUserId, body = {}) {
       422,
     );
   }
-
-  const term = await resolveActiveTerm(termId);
 
   const eligibilitySnapshot = {
     gpa: profile.gpa ?? null,

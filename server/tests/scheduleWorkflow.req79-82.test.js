@@ -255,9 +255,14 @@ test('Req 81: process is blocked by a pending slot-change request or unresolved 
   assert.match(res.body.message, /slot-change request/);
   await requests.updateMany({}, { $set: { status: 'Approved' } });
   assert.equal((await post('advisor', 'pendingColl', 'process')).status, 200);
-  // without the collections the response says they were treated as none
-  const clean = await as('advisor')(request(app).get(url('good', 'validation')));
-  assert.match(clean.body.data.requests.note ?? '', /extrahoursrequests/);
+  await makeStudent('pendingHoursCollection', [[O.csen, S.lec, S.tut, S.lab], [O.phys, S.physLec]]);
+  assert.equal((await post('advisor', 'pendingHoursCollection', 'ready')).status, 200);
+  await mongoose.connection.db.collection('extrahoursrequests').insertOne({
+    studentProfile: students.pendingHoursCollection.profile, status: 'Awaiting Payment Choice',
+  });
+  const pendingHours = await post('advisor', 'pendingHoursCollection', 'process');
+  assert.equal(pendingHours.status, 409);
+  assert.match(pendingHours.body.message, /extra-hours approval\/payment choice/);
 });
 
 test('Req 81: blocking issues also stop processing (state re-validated)', async () => {

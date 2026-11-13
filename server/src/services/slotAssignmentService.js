@@ -56,7 +56,8 @@ const serializeSlot = (slot, assignedIds) => {
   };
 };
 
-async function loadContext(studentId) {
+async function loadContext(studentId, termId) {
+  if (termId) toObjectId(termId, 'term');
   const userId = toObjectId(studentId, 'student');
   const [user, profile] = await Promise.all([
     User.findById(userId).select('fullName email').lean(),
@@ -64,7 +65,7 @@ async function loadContext(studentId) {
   ]);
   if (!user || !profile) throw new AppError('Student not found.', 404);
 
-  const schedule = await Schedule.findOne({ student: profile._id, status: { $in: SCHEDULE_STATUSES } })
+  const schedule = await Schedule.findOne({ student: profile._id, status: { $in: SCHEDULE_STATUSES }, ...(termId ? { term: termId } : {}) })
     .sort({ updatedAt: -1 })
     .lean();
   if (!schedule) throw new AppError('This student has no draft schedule.', 404);
@@ -89,8 +90,8 @@ async function loadOfferings(ids) {
 }
 
 // The draft schedule with, for each course, the slots the student currently holds.
-export async function getDraftSchedule(studentId) {
-  const { user, schedule } = await loadContext(studentId);
+export async function getDraftSchedule(studentId, termId) {
+  const { user, schedule } = await loadContext(studentId, termId);
   const offerings = await loadOfferings((schedule.entries || []).map((entry) => entry.courseOffering));
 
   const courses = (schedule.entries || [])
@@ -118,9 +119,9 @@ export async function getDraftSchedule(studentId) {
 }
 
 // Req 75: the lecture/tutorial/lab slots of one draft course. Published offerings only.
-export async function getCourseSlots(studentId, offeringId) {
+export async function getCourseSlots(studentId, offeringId, termId) {
   const offeringOid = toObjectId(offeringId, 'offering');
-  const { schedule } = await loadContext(studentId);
+  const { schedule } = await loadContext(studentId, termId);
   const entry = findEntry(schedule, offeringOid);
   if (!entry) throw new AppError('That course is not in the student\'s draft schedule.', 404);
 
@@ -181,10 +182,10 @@ const versionFilter = (schedule) => ({
 });
 
 // Shared checks for assign and change. `replacingId` is the slot being swapped out (ignored for overlaps).
-async function prepare(studentId, offeringId, slotId, replacingId = null) {
+async function prepare(studentId, offeringId, slotId, replacingId, termId) {
   const offeringOid = toObjectId(offeringId, 'offering');
   const slotOid = toObjectId(slotId, 'slot');
-  const { schedule } = await loadContext(studentId);
+  const { schedule } = await loadContext(studentId, termId);
   assertEditable(schedule);
   const entry = findEntry(schedule, offeringOid);
   if (!entry) throw new AppError('That course is not in the student\'s draft schedule.', 404);
@@ -220,8 +221,8 @@ async function prepare(studentId, offeringId, slotId, replacingId = null) {
 }
 
 // Req 76: assign one slot (one lecture, one tutorial, one lab per course).
-export async function assignSlot(studentId, offeringId, slotId) {
-  const ctx = await prepare(studentId, offeringId, slotId);
+export async function assignSlot(studentId, offeringId, slotId, termId) {
+  const ctx = await prepare(studentId, offeringId, slotId, null, termId);
   const { schedule, offeringOid, slotOid, offering, slot, entry } = ctx;
 
   if (ctx.isHeld(slotOid)) throw new AppError('That slot is already assigned to the student.', 409);
@@ -250,13 +251,13 @@ export async function assignSlot(studentId, offeringId, slotId) {
     throw error;
   }
 
-  return getDraftView(studentId, offeringOid);
+  return getDraftView(studentId, offeringOid, termId);
 }
 
 // Req 77: replace an assigned slot with another slot of the same type. Reserve the new seat first, then release the old one.
-export async function changeSlot(studentId, offeringId, oldSlotId, newSlotId) {
+export async function changeSlot(studentId, offeringId, oldSlotId, newSlotId, termId) {
   const oldOid = toObjectId(oldSlotId, 'current slot');
-  const ctx = await prepare(studentId, offeringId, newSlotId, oldOid);
+  const ctx = await prepare(studentId, offeringId, newSlotId, oldOid, termId);
   const { schedule, offeringOid, slotOid, offering, slot, entry } = ctx;
 
   if (!ctx.isHeld(oldOid)) throw new AppError('The slot being changed is not assigned to the student.', 404);
@@ -287,14 +288,14 @@ export async function changeSlot(studentId, offeringId, oldSlotId, newSlotId) {
   }
 
   await releaseSeat(offeringOid, oldOid);
-  return getDraftView(studentId, offeringOid);
+  return getDraftView(studentId, offeringOid, termId);
 }
 
 // Req 78: remove an assigned slot. The seat is freed only if the assignment really existed.
-export async function removeSlot(studentId, offeringId, slotId) {
+export async function removeSlot(studentId, offeringId, slotId, termId) {
   const offeringOid = toObjectId(offeringId, 'offering');
   const slotOid = toObjectId(slotId, 'slot');
-  const { schedule } = await loadContext(studentId);
+  const { schedule } = await loadContext(studentId, termId);
   assertEditable(schedule);
   const entry = findEntry(schedule, offeringOid);
   if (!entry) throw new AppError('That course is not in the student\'s draft schedule.', 404);
@@ -306,11 +307,11 @@ export async function removeSlot(studentId, offeringId, slotId) {
   if (result.modifiedCount !== 1) throw new AppError('That slot is not assigned to the student.', 404);
 
   await releaseSeat(offeringOid, slotOid);
-  return getDraftView(studentId, offeringOid);
+  return getDraftView(studentId, offeringOid, termId);
 }
 
 // Fresh server state returned after every write so the UI never guesses.
-async function getDraftView(studentId, offeringOid) {
-  const [draft, course] = await Promise.all([getDraftSchedule(studentId), getCourseSlots(studentId, offeringOid)]);
+async function getDraftView(studentId, offeringOid, termId) {
+  const [draft, course] = await Promise.all([getDraftSchedule(studentId, termId), getCourseSlots(studentId, offeringOid, termId)]);
   return { ...draft, course };
 }

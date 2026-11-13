@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Modal from '../components/common/Modal';
 import Badge from '../components/common/Badge';
 import {
@@ -21,6 +21,10 @@ const slotLabel = (slot) => `${slot.type} G${slot.groupNumber} (${slot.day} ${sl
 
 export default function SlotManagement() {
   const { studentId } = useParams();
+  const [params] = useSearchParams();
+  const termId = params.get('termId');
+  const termArgs = termId ? [termId] : [];
+  const termSearch = termId ? '?' + params.toString() : '';
   const navigate = useNavigate();
   const [draft, setDraft] = useState(null);
   const [offeringId, setOfferingId] = useState('');
@@ -37,7 +41,7 @@ export default function SlotManagement() {
     let cancelled = false;
     setLoading(true);
     setError('');
-    getDraftSchedule(studentId)
+    (termId ? getDraftSchedule(studentId, termId) : getDraftSchedule(studentId))
       .then((response) => {
         if (!cancelled) setDraft(response.data);
       })
@@ -50,7 +54,7 @@ export default function SlotManagement() {
     return () => {
       cancelled = true;
     };
-  }, [studentId]);
+  }, [studentId, termId]);
 
   const loadCourse = useCallback(
     async (id) => {
@@ -58,7 +62,7 @@ export default function SlotManagement() {
       setSlotsError('');
       setCourse(null);
       try {
-        const response = await getCourseSlots(studentId, id);
+        const response = termId ? await getCourseSlots(studentId, id, termId) : await getCourseSlots(studentId, id);
         setCourse(response.data);
       } catch (requestError) {
         setSlotsError(errorMessage(requestError));
@@ -66,7 +70,7 @@ export default function SlotManagement() {
         setSlotsLoading(false);
       }
     },
-    [studentId],
+    [studentId, termId],
   );
 
   const selectCourse = (id) => {
@@ -98,9 +102,9 @@ export default function SlotManagement() {
   const confirmAction = () => {
     if (!confirm) return;
     if (confirm.action === 'change') {
-      return runAction(() => changeSlot(studentId, offeringId, confirm.current.id, confirm.next.id), 'Slot changed.');
+      return runAction(() => changeSlot(studentId, offeringId, confirm.current.id, confirm.next.id, ...termArgs), 'Slot changed.');
     }
-    return runAction(() => removeSlot(studentId, offeringId, confirm.current.id), 'Slot removed. The seat was freed.');
+    return runAction(() => removeSlot(studentId, offeringId, confirm.current.id, ...termArgs), 'Slot removed. The seat was freed.');
   };
 
   const slots = course?.slots ?? [];
@@ -122,10 +126,10 @@ export default function SlotManagement() {
         </div>
         {draft && (
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <Link to={`/draft-courses/${studentId}`} className="btn-secondary">
+            <Link to={`/draft-courses/${studentId}${termSearch}`} className="btn-secondary">
               Draft courses
             </Link>
-            <Link to={`/schedule-validation/${studentId}`} className="btn-secondary">
+            <Link to={`/schedule-validation/${studentId}${termSearch}`} className="btn-secondary">
               Validate &amp; status
             </Link>
           </div>
@@ -240,7 +244,7 @@ export default function SlotManagement() {
                                       type="button"
                                       className="btn-primary btn-sm"
                                       disabled={busy || !editable || slot.full}
-                                      onClick={() => runAction(() => assignSlot(studentId, offeringId, slot.id), 'Slot assigned.')}
+                                      onClick={() => runAction(() => assignSlot(studentId, offeringId, slot.id, ...termArgs), 'Slot assigned.')}
                                     >
                                       Assign
                                     </button>

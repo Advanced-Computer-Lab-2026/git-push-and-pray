@@ -17,6 +17,11 @@ import {
 } from '../utils/creditHours.js';
 import { getMandatoryCourseCandidates } from './view_advisor_failed_unattended_courses_service.js';
 import { recordWorkflowAction } from './workflowStatusService.js';
+import { loadCompletedResults } from '../utils/transcript.js';
+import { toCodeKey } from './courseImportService.js';
+import { assertCompanionLimits, BACHELOR_PROJECT_NAME, BACHELOR_SEASONS, companionCategory, isSettledExtraHours } from '../utils/bachelorProjectRules.js';
+import { curriculumSemester, getBachelorEligibility, loadAdvisingOverview } from './advisingOverviewService.js';
+import { loadStudentPreferences } from '../controllers/view_advisor_schedule_controller.js';
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 
@@ -57,20 +62,29 @@ async function resolveTerm(preferredTermId, schedule = null) {
   );
 }
 
-async function getApprovedExtraHours(profile, allowance) {
-  const settledRequests = await ExtraHoursRequest.find({
-    $or: [{ studentProfile: profile._id }, { student: profile.user._id }],
-    coordinatorDecision: 'approved',
-    status: { $in: ['Paid', 'Deferred to Next Installment'] },
-  })
-    .select('totalHours')
-    .lean();
+export async function getDraftCreditAllowance(profile, termId) {
+  const requests = await ExtraHoursRequest.find({
+    $or: [{ studentProfile: profile._id }, { student: profile.user._id ?? profile.user }],
+  }).select('totalHours totalRequestedHours term coordinatorDecision status').lean();
+  const base = calculateCreditAllowance(profile);
+  const approvedExtraHours = requests.length === 0
+    ? Math.max(0, (Number(profile.approvedCreditHourLimit) || 0) - base.standardAllowance)
+    : requests.filter((req) => (!req.term || String(req.term) === String(termId)) &&
+      isSettledExtraHours(req))
+      .reduce((sum, req) => sum + (Number(req.totalHours ?? req.totalRequestedHours) || 0), 0);
+  return calculateCreditAllowance(profile, { approvedExtraHours });
+}
 
-  const hoursFromRequests = settledRequests.reduce((sum, req) => sum + (Number(req.totalHours) || 0), 0);
-  const profileLimit = Number(profile.approvedCreditHourLimit) || 0;
-  const hoursFromProfile = profileLimit > allowance.standardAllowance ? profileLimit - allowance.standardAllowance : 0;
+const courseFields = 'code name creditHours courseType major recommendedSemester additionalCohorts prerequisites offeringSeason offeringSeasons';
+const courseKey = (value) => toCodeKey(String(value));
 
-  return Math.max(hoursFromRequests, hoursFromProfile);
+function isEligibleCourse(course, profile, term, passed) {
+  if (passed.has(String(course._id)) || passed.has(courseKey(course.code))) return false;
+  const semester = curriculumSemester(course, profile.major);
+  if (semester === null || semester > profile.currentSemester) return false;
+  const seasons = course.offeringSeasons?.length ? course.offeringSeasons : [course.offeringSeason].filter(Boolean);
+  if (seasons.length && !seasons.some((season) => courseKey(season) === courseKey(term.season))) return false;
+  return (course.prerequisites || []).every((prerequisite) => passed.has(courseKey(prerequisite)));
 }
 
 async function loadFilteredMandatoryCandidates(profile) {
@@ -96,11 +110,12 @@ async function loadFilteredMandatoryCandidates(profile) {
   return { candidates, approvedSet, pendingSet };
 }
 
-async function releaseOfferingSeats(offeringId, slotIds) {
+async function releaseOfferingSeats(offeringId, slotIds, session = null) {
   for (const slotId of slotIds || []) {
     await CourseOffering.updateOne(
       { _id: offeringId, slots: { $elemMatch: { _id: slotId, assignedStudentsCount: { $gt: 0 } } } },
       { $inc: { 'slots.$.assignedStudentsCount': -1 } },
+      { session },
     );
   }
 }
@@ -117,22 +132,25 @@ async function recordDraftStartedSafe(profileId, termId, actorId) {
 }
 
 async function buildSelectionState(profile, { termId = null } = {}) {
+  if (termId) await resolveTerm(termId);
   const schedule = await Schedule.findOne({
     student: profile._id,
     status: { $in: SCHEDULE_STATUSES },
+    ...(termId ? { term: termId } : {}),
   })
     .sort({ updatedAt: -1 })
     .lean();
 
   const term = await resolveTerm(termId, schedule);
+  const schedulingPreferences = term ? await loadStudentPreferences(profile, term._id) : null;
 
-  const [{ candidates, pendingSet }, baseAllowance] = await Promise.all([
+  const [{ candidates, pendingSet }, creditAllowance, results] = await Promise.all([
     loadFilteredMandatoryCandidates(profile),
-    Promise.resolve(calculateCreditAllowance(profile)),
+    getDraftCreditAllowance(profile, term?._id),
+    loadCompletedResults(String(profile.user._id)),
   ]);
-
-  const approvedExtraHours = await getApprovedExtraHours(profile, baseAllowance);
-  const creditAllowance = calculateCreditAllowance(profile, { approvedExtraHours });
+  const passed = new Set(results.filter((result) => result.passed)
+    .flatMap((result) => [String(result.course._id), courseKey(result.course.code)]));
 
   const candidateById = new Map(candidates.map((course) => [String(course._id), course]));
 
@@ -141,12 +159,12 @@ async function buildSelectionState(profile, { termId = null } = {}) {
   const [entryOfferings, termOfferings] = await Promise.all([
     entryOfferingIds.length
       ? CourseOffering.find({ _id: { $in: entryOfferingIds } })
-          .populate('course', 'code name creditHours courseType')
+          .populate('course', courseFields)
           .lean()
       : [],
     term
       ? CourseOffering.find({ term: term._id })
-          .populate('course', 'code name creditHours courseType')
+          .populate('course', courseFields)
           .lean()
       : [],
   ]);
@@ -169,7 +187,8 @@ async function buildSelectionState(profile, { termId = null } = {}) {
     const courseDoc = offering?.course;
     const courseId = courseDoc?._id ? String(courseDoc._id) : entry.course ? String(entry.course) : null;
     if (!courseId) continue;
-    const isMandatory = candidateById.has(courseId) || Boolean(entry.isMandatory);
+    const isMandatory = candidateById.has(courseId) || Boolean(entry.isMandatory) ||
+      (schedule.mandatoryCourses || []).some((id) => String(id) === courseId);
     selectedCourseMap.set(courseId, {
       courseId,
       offeringId: offering ? String(offering._id) : null,
@@ -281,8 +300,13 @@ async function buildSelectionState(profile, { termId = null } = {}) {
     };
   });
 
-  const availableNonMandatoryCourses = termOfferings
+  const projectChoices = term && BACHELOR_SEASONS.includes(term.season)
+    ? termOfferings.filter(({ published, course }) => published && BACHELOR_PROJECT_NAME.test(course?.name?.trim()))
+    : [];
+  const availableNonMandatoryCourses = schedule?.bachelorProjectSeason ? [] : termOfferings
     .filter((offering) => offering.published && offering.course?._id && !candidateById.has(String(offering.course._id)))
+    .filter((offering) => !BACHELOR_PROJECT_NAME.test(offering.course.name?.trim()) &&
+      isEligibleCourse(offering.course, profile, term, passed))
     .map((offering) => {
       const cid = String(offering.course._id);
       const creditHours = Number(offering.course.creditHours) || 0;
@@ -322,6 +346,7 @@ async function buildSelectionState(profile, { termId = null } = {}) {
     schedule: schedule
       ? {
           id: String(schedule._id),
+          version: schedule.__v ?? null,
           status: schedule.status,
           editable: schedule.status === SCHEDULE_STATUS.DRAFT,
           selectedCreditHours: totalSelectedHours,
@@ -348,8 +373,19 @@ async function buildSelectionState(profile, { termId = null } = {}) {
       blockReason,
     },
     bachelorProject: bachelorProject.course
-      ? { ...bachelorProject.course, creditHours: bachelorProject.creditHours }
+      ? { ...bachelorProject.course, creditHours: bachelorProject.course.creditHours ?? bachelorProject.creditHours }
       : null,
+    schedulingPreferences,
+    bachelorPlanning: {
+      eligibility: await getBachelorEligibility(profile, results),
+      projectChoices: projectChoices.map(({ course }) => ({ id: String(course._id), code: course.code, name: course.name })),
+      season: schedule?.bachelorProjectSeason ?? null,
+      companionChoices: schedule?.bachelorProjectSeason ? termOfferings
+        .filter(({ published, course }) => published && course && companionCategory(course) &&
+          !BACHELOR_PROJECT_NAME.test(course.name?.trim()) && isEligibleCourse(course, profile, term, passed))
+        .map(({ course }) => ({ id: String(course._id), code: course.code, name: course.name, hours: course.creditHours }))
+        .filter((course) => !selectedCourseIds.has(course.id)) : [],
+    },
     mandatoryCandidates,
     availableNonMandatoryCourses,
   };
@@ -360,32 +396,51 @@ export async function getDraftCourseSelection(studentIdentifier, options = {}) {
   return buildSelectionState(profile, options);
 }
 
+export async function getAdvisingOverview(studentIdentifier) {
+  const profile = await findAdvisingStudent(studentIdentifier);
+  const schedule = await Schedule.findOne({ student: profile._id, status: { $in: SCHEDULE_STATUSES } })
+    .sort({ updatedAt: -1 }).lean();
+  const term = await resolveTerm(null, schedule);
+  return loadAdvisingOverview(profile, schedule, term);
+}
+
+export async function createOpenDraft(studentIdentifier, termId, actorId) {
+  const profile = await findAdvisingStudent(studentIdentifier);
+  const schedule = await getOrCreateEditableDraftSchedule(profile, termId);
+  await recordDraftStartedSafe(profile._id, schedule.term, actorId);
+  return buildSelectionState(profile, { termId: String(schedule.term) });
+}
+
 async function getOrCreateEditableDraftSchedule(profile, termId) {
-  let schedule = await Schedule.findOne({
+  const requestedTerm = termId ? await resolveTerm(termId) : null;
+  const filter = {
     student: profile._id,
     status: { $in: SCHEDULE_STATUSES },
-  }).sort({ updatedAt: -1 });
+    ...(requestedTerm ? { term: requestedTerm._id } : {}),
+  };
+  let schedule = await Schedule.findOne(filter).sort({ updatedAt: -1 });
+
+  if (!schedule) {
+    const term = requestedTerm || await resolveTerm();
+    if (!term) throw new AppError('No academic term is available to create a draft schedule.', 404);
+    const key = { student: profile._id, term: term._id };
+    try {
+      schedule = await Schedule.findOneAndUpdate(
+        key,
+        { $setOnInsert: { status: SCHEDULE_STATUS.DRAFT, __v: 0 } },
+        { upsert: true, new: true, timestamps: { updatedAt: false } },
+      );
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      schedule = await Schedule.findOne(key);
+    }
+  }
 
   if (schedule && schedule.status !== SCHEDULE_STATUS.DRAFT) {
     throw new AppError(
       `The schedule is "${schedule.status}" and cannot be edited. Reopen it first.`,
       409,
     );
-  }
-
-  if (!schedule) {
-    const term = await resolveTerm(termId);
-    if (!term) {
-      throw new AppError('No academic term is available to create a draft schedule.', 404);
-    }
-    schedule = await Schedule.create({
-      student: profile._id,
-      term: term._id,
-      status: SCHEDULE_STATUS.DRAFT,
-      mandatoryCourses: [],
-      selectedCreditHours: 0,
-      entries: [],
-    });
   }
 
   return schedule;
@@ -406,12 +461,10 @@ export async function selectMandatoryCourses(studentIdentifier, body = {}, actor
 
   const profile = await findAdvisingStudent(studentIdentifier);
   const schedule = await getOrCreateEditableDraftSchedule(profile, termId);
-  const [{ candidates }, baseAllowance] = await Promise.all([
+  const [{ candidates }, creditAllowance] = await Promise.all([
     loadFilteredMandatoryCandidates(profile),
-    Promise.resolve(calculateCreditAllowance(profile)),
+    getDraftCreditAllowance(profile, schedule.term),
   ]);
-  const approvedExtraHours = await getApprovedExtraHours(profile, baseAllowance);
-  const creditAllowance = calculateCreditAllowance(profile, { approvedExtraHours });
 
   const candidateById = new Map(candidates.map((course) => [String(course._id), course]));
   for (const courseId of uniqueCourseIds) {
@@ -423,6 +476,12 @@ export async function selectMandatoryCourses(studentIdentifier, body = {}, actor
     }
   }
 
+  if (schedule.bachelorProjectSeason) {
+    const approved = await settledCompanionIds(profile._id, schedule.term);
+    if (uniqueCourseIds.some((id) => !approved.has(id))) {
+      throw new AppError('Courses taken with the bachelor project require settled extra-hours approval.', 409);
+    }
+  }
   const selectedSet = new Set(uniqueCourseIds);
 
   // Inspect current entries to separate existing non-mandatory courses from mandatory ones.
@@ -528,7 +587,7 @@ export async function selectMandatoryCourses(studentIdentifier, body = {}, actor
   schedule.entries = keptEntries;
   schedule.mandatoryCourses = uniqueCourseIds.map((id) => new mongoose.Types.ObjectId(id));
   schedule.selectedCreditHours = await computeScheduleSelectedHours(schedule.toObject(), profile);
-  await schedule.save();
+  await saveDraftChanges(schedule);
 
   await recordDraftStartedSafe(profile._id, schedule.term, actorId);
 
@@ -553,15 +612,15 @@ export async function addNonMandatoryCourse(studentIdentifier, body = {}, actorI
   let offering = null;
   if (offeringId) {
     offering = await CourseOffering.findOne({ _id: offeringId, term: schedule.term })
-      .populate('course', 'code name creditHours courseType')
+      .populate('course', courseFields)
       .lean();
   } else {
     offering = await CourseOffering.findOne({ course: courseId, term: schedule.term, published: true })
-      .populate('course', 'code name creditHours courseType')
+      .populate('course', courseFields)
       .lean();
     if (!offering) {
       offering = await CourseOffering.findOne({ course: courseId, term: schedule.term })
-        .populate('course', 'code name creditHours courseType')
+        .populate('course', courseFields)
         .lean();
     }
   }
@@ -571,6 +630,9 @@ export async function addNonMandatoryCourse(studentIdentifier, body = {}, actorI
   }
 
   const targetCourse = offering.course;
+  if (schedule.bachelorProjectSeason) {
+    throw new AppError('Request extra hours for courses taken with the bachelor project.', 409);
+  }
   const targetCourseId = String(targetCourse._id);
 
   if (currentState.mandatoryCandidates.some((c) => c.courseId === targetCourseId)) {
@@ -582,6 +644,11 @@ export async function addNonMandatoryCourse(studentIdentifier, body = {}, actorI
 
   if (currentState.schedule.selectedCourses.some((c) => c.courseId === targetCourseId)) {
     throw new AppError(`${targetCourse.code} is already in the draft schedule.`, 409);
+  }
+
+  if ((courseId && String(courseId).toLowerCase() !== targetCourseId) ||
+    !currentState.availableNonMandatoryCourses.some((course) => course.offeringId === String(offering._id))) {
+    throw new AppError(targetCourse.code + ' is not eligible for this student in the selected term.', 409);
   }
 
   if (!currentState.creditAllowance.canAddNonMandatory) {
@@ -603,22 +670,36 @@ export async function addNonMandatoryCourse(studentIdentifier, body = {}, actorI
     assignedSlots: [],
   });
   schedule.selectedCreditHours = await computeScheduleSelectedHours(schedule.toObject(), profile);
-  await schedule.save();
+  await saveDraftChanges(schedule);
 
   await recordDraftStartedSafe(profile._id, schedule.term, actorId);
 
   return buildSelectionState(profile, { termId: String(schedule.term) });
 }
 
-export async function removeCourseFromDraft(studentIdentifier, courseId) {
+async function saveDraftChanges(schedule, session = null) {
+  try {
+    return await schedule.save({ session });
+  } catch (error) {
+    if (error.name === 'VersionError' || error.name === 'DocumentNotFoundError') {
+      throw new AppError('The schedule was updated. Reload the draft and try again.', 409);
+    }
+    throw error;
+  }
+}
+
+export async function removeCourseFromDraft(studentIdentifier, courseId, { termId = null, onlyNonMandatory = false } = {}) {
   if (!OBJECT_ID.test(String(courseId ?? ''))) {
     throw new AppError('Invalid courseId.', 400);
   }
 
+  courseId = String(courseId).toLowerCase();
   const profile = await findAdvisingStudent(studentIdentifier);
+  if (termId) await resolveTerm(termId);
   const schedule = await Schedule.findOne({
     student: profile._id,
     status: { $in: SCHEDULE_STATUSES },
+    ...(termId ? { term: termId } : {}),
   }).sort({ updatedAt: -1 });
 
   if (!schedule) {
@@ -638,15 +719,21 @@ export async function removeCourseFromDraft(studentIdentifier, courseId) {
   );
   const hadInMandatory = (schedule.mandatoryCourses || []).some((id) => String(id) === String(courseId));
 
+  if (onlyNonMandatory) {
+    if (String(schedule.bachelorProjectCourse) === courseId && schedule.bachelorProjectSeason) {
+      throw new AppError('The bachelor project is managed from the bachelor project section.', 409);
+    }
+    const { candidates } = await loadFilteredMandatoryCandidates(profile);
+    if (hadInMandatory || removedEntries.some((entry) => entry.isMandatory) ||
+      candidates.some((course) => String(course._id) === courseId)) {
+      throw new AppError('Use the mandatory course selection to change mandatory courses.', 409);
+    }
+  }
+
   if (removedEntries.length === 0 && !hadInMandatory) {
     throw new AppError('That course is not in the student\'s draft schedule.', 404);
   }
 
-  for (const entry of removedEntries) {
-    if (entry.courseOffering && entry.assignedSlots?.length) {
-      await releaseOfferingSeats(entry.courseOffering, entry.assignedSlots);
-    }
-  }
 
   schedule.entries = (schedule.entries || []).filter(
     (entry) =>
@@ -655,8 +742,112 @@ export async function removeCourseFromDraft(studentIdentifier, courseId) {
   );
   schedule.mandatoryCourses = (schedule.mandatoryCourses || []).filter((id) => String(id) !== String(courseId));
   schedule.selectedCreditHours = await computeScheduleSelectedHours(schedule.toObject(), profile);
-  await schedule.save();
+  const saveAndRelease = async (session = null) => {
+    await saveDraftChanges(schedule, session);
+    for (const entry of removedEntries) {
+      if (entry.courseOffering && entry.assignedSlots?.length) {
+        await releaseOfferingSeats(entry.courseOffering, entry.assignedSlots, session);
+      }
+    }
+  };
+  const topology = mongoose.connection.getClient().topology?.description?.type;
+  if (topology === 'ReplicaSetWithPrimary' || topology === 'Sharded') {
+    await mongoose.connection.transaction(saveAndRelease);
+  } else {
+    await saveAndRelease();
+  }
 
   return buildSelectionState(profile, { termId: String(schedule.term) });
 }
 
+export async function saveIncompleteDraft(studentIdentifier, termId) {
+  const profile = await findAdvisingStudent(studentIdentifier);
+  const state = await buildSelectionState(profile, { termId });
+  if (!state.schedule.id) throw new AppError('Create a draft schedule first.', 404);
+  if (!state.schedule.editable) throw new AppError('Only draft schedules can be saved.', 409);
+  const result = await Schedule.updateOne(
+    { _id: state.schedule.id, status: SCHEDULE_STATUS.DRAFT, __v: state.schedule.version },
+    { $set: { selectedCreditHours: state.creditAllowance.totalSelectedHours }, $inc: { __v: 1 } },
+  );
+  if (!result.matchedCount) throw new AppError('The schedule was updated. Reload the draft and try again.', 409);
+  return buildSelectionState(profile, { termId: state.term.id });
+}
+
+export async function settledCompanionIds(profileId, termId) {
+  const requests = await ExtraHoursRequest.find({ studentProfile: profileId, term: termId })
+    .select('coordinatorDecision status courses.course').lean();
+  return new Set(requests.filter(isSettledExtraHours)
+    .flatMap((request) => (request.courses || []).map((item) => String(item.course))));
+}
+
+export async function setBachelorProject(studentIdentifier, { termId, courseId } = {}) {
+  if (!OBJECT_ID.test(String(termId)) || !OBJECT_ID.test(String(courseId))) throw new AppError('Select a term and a bachelor project course.', 400);
+  const profile = await findAdvisingStudent(studentIdentifier);
+  const term = await resolveTerm(termId);
+  if (!BACHELOR_SEASONS.includes(term.season) || !term.academicYear) {
+    throw new AppError('The bachelor project must be scheduled in Winter or Spring.', 400);
+  }
+  const schedule = await Schedule.findOne({ student: profile._id, term: term._id });
+  if (!schedule) throw new AppError('Create a draft for this term first.', 404);
+  if (schedule.status !== SCHEDULE_STATUS.DRAFT) throw new AppError('Only a draft can be edited.', 409);
+  if (schedule.bachelorProjectSeason && String(schedule.bachelorProjectCourse) === String(courseId).toLowerCase()) {
+    return buildSelectionState(profile, { termId });
+  }
+  if (schedule.bachelorProjectSeason) {
+    throw new AppError('A bachelor project is already scheduled in this term.', 409);
+  }
+  const [offering, state, pending] = await Promise.all([
+    CourseOffering.findOne({ term: term._id, course: courseId, published: true }).populate('course', courseFields).lean(),
+    buildSelectionState(profile, { termId }),
+    ExtraHoursRequest.exists({ studentProfile: profile._id, term: term._id, status: /^(pending|awaiting)/i }),
+  ]);
+  if (pending) throw new AppError('Resolve the existing extra-hours request before scheduling the bachelor project.', 409);
+  const { eligibility } = state.bachelorPlanning;
+  if (!eligibility.eligible) throw new AppError(eligibility.reason, 409);
+  if (!BACHELOR_PROJECT_NAME.test(offering?.course?.name?.trim())) {
+    throw new AppError('Choose a published bachelor project offering for the selected term.', 409);
+  }
+  const id = String(offering.course._id);
+  const companions = state.schedule.selectedCourses.filter((course) => course.courseId !== id);
+  assertCompanionLimits(companions);
+  const approved = await settledCompanionIds(profile._id, term._id);
+  if (companions.some((course) => !approved.has(course.courseId))) {
+    throw new AppError('Remove existing courses without settled extra hours before adding the bachelor project.', 409);
+  }
+  const projectHours = Number(offering.course.creditHours);
+  if (!(projectHours > 0) || projectHours > state.creditAllowance.standardAllowance) {
+    throw new AppError('The project must fit the student’s standard credit-hour allowance.', 409);
+  }
+  if (!schedule.entries.some((entry) => String(entry.courseOffering) === String(offering._id))) {
+    schedule.entries.push({ courseOffering: offering._id, course: offering.course._id, assignedSlots: [] });
+  }
+  schedule.bachelorProjectCourse = offering.course._id;
+  schedule.bachelorProjectHours = projectHours;
+  schedule.bachelorProjectSeason = term.season;
+  schedule.bachelorProjectAcademicYear = term.academicYear;
+  schedule.selectedCreditHours = await computeScheduleSelectedHours(schedule.toObject(), profile);
+  try {
+    await saveDraftChanges(schedule);
+  } catch (error) {
+    if (error.code === 11000) throw new AppError('A bachelor project is already scheduled for this academic year.', 409);
+    throw error;
+  }
+  return buildSelectionState(profile, { termId });
+}
+
+export async function validateBachelorCompanions(profile, termId, courses) {
+  if (!termId) return false;
+  const schedule = await Schedule.findOne({ student: profile._id, term: termId,
+    bachelorProjectSeason: { $in: BACHELOR_SEASONS } }).lean();
+  if (!schedule) return false;
+  if (schedule.status !== SCHEDULE_STATUS.DRAFT) throw new AppError('Only a draft can accept companion courses.', 409);
+  const state = await buildSelectionState(profile, { termId });
+  const eligible = new Set(state.bachelorPlanning.companionChoices.map((course) => course.id));
+  const courseIds = courses.map((course) => String(course?._id));
+  if (new Set(courseIds).size !== courses.length || courseIds.some((id) => !eligible.has(id))) {
+    throw new AppError('Select eligible companion courses offered in this project term.', 409);
+  }
+  const selected = state.schedule.selectedCourses.filter((course) => course.courseId !== String(schedule.bachelorProjectCourse));
+  assertCompanionLimits([...selected, ...courses]);
+  return true;
+}
