@@ -34,6 +34,7 @@ import SlotManagement from '../pages/SlotManagement';
 import ScheduleValidation from '../pages/ScheduleValidation';
 import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
 import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
+import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
@@ -105,6 +106,9 @@ export default function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR]} />}>
             <Route path="/advisor/students" element={<AdvisorStudents />} />
             <Route path="/advisor/students/:studentId" element={<AdvisorStudentDetails />} />
+            {/* Requirement 83: Advisor requests extra credit hours for an advising student */}
+            <Route path="/extra-hours/request" element={<AdvisorRequestExtraHours />} />
+            <Route path="/extra-hours/request/:studentId" element={<AdvisorRequestExtraHours />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR]} />}>
