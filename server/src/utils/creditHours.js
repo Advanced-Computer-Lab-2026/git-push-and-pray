@@ -147,7 +147,11 @@ export async function extractBachelorProjectInfo(schedule, profile = null, count
 
   const bpCourseId = bpCourse?._id ? String(bpCourse._id) : bpCourseRef ? String(bpCourseRef) : null;
   if (bpCourseId && countedCourseIds.has(bpCourseId)) {
-    return { course: bpCourse, creditHours: 0, alreadyCountedInCourses: true };
+    return {
+      course: bpCourse ? { id: bpCourseId, code: bpCourse.code, name: bpCourse.name, creditHours: bpCourse.creditHours } : null,
+      creditHours: 0,
+      alreadyCountedInCourses: true,
+    };
   }
 
   const hours = rawHours > 0 ? rawHours : Number(bpCourse?.creditHours) || 0;

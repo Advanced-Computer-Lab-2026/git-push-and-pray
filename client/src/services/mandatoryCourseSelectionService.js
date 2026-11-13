@@ -8,6 +8,16 @@ export async function openDraftSchedule(studentId, termId) {
   return data;
 }
 
+export async function saveBachelorProject(studentId, termId, courseId) {
+  const { data } = await apiClient.put(`${base(studentId)}/bachelor-project`, { termId, courseId });
+  return data;
+}
+
+export async function requestBachelorCompanions(studentId, termId, courseIds) {
+  const { data } = await apiClient.post(`${base(studentId)}/bachelor-project/companions`, { termId, courseIds });
+  return data;
+}
+
 export async function getDraftCourseSelection(studentId, termId = null) {
   const params = termId ? { termId } : undefined;
   const { data } = await apiClient.get(base(studentId), { params });

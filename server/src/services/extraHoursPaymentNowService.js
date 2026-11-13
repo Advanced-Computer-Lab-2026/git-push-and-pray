@@ -7,6 +7,7 @@ import {
   MAX_TOTAL_HOURS,
   SETTLEMENT_STATUSES,
 } from '../constants/extraHours.js';
+import { computeScheduleSelectedHours } from '../utils/creditHours.js';
 import { CREDIT_LIMITS } from '../constants/scheduleStatus.js';
 import CourseOffering from '../models/CourseOffering.js';
 import ExtraHoursPayment from '../models/ExtraHoursPayment.js';
@@ -92,24 +93,28 @@ export async function applyApprovedHoursAndCourses(request, profile) {
     : [];
   const offeringByCourseId = new Map(offerings.map((o) => [String(o.course), o]));
 
-  const draftSchedule = await Schedule.findOne({ student: request.studentProfile }).sort({ updatedAt: -1 });
+  const draftSchedule = await Schedule.findOne({ student: request.studentProfile,
+    ...(request.term ? { term: request.term } : {}) }).sort({ updatedAt: -1 });
   if (draftSchedule) {
     const existingOfferingIds = new Set((draftSchedule.entries || []).map((e) => String(e.courseOffering)));
     let addedToSchedule = false;
     for (const item of request.courses || []) {
       const offering = item.course ? offeringByCourseId.get(String(item.course)) : null;
       if (offering && !existingOfferingIds.has(String(offering._id))) {
-        draftSchedule.entries.push({ courseOffering: offering._id, assignedSlots: [] });
+        draftSchedule.entries.push({ courseOffering: offering._id, course: item.course, assignedSlots: [] });
         existingOfferingIds.add(String(offering._id));
         addedToSchedule = true;
       }
     }
     if (addedToSchedule) {
+      draftSchedule.selectedCreditHours = await computeScheduleSelectedHours(draftSchedule.toObject(), profile);
       await draftSchedule.save();
     }
   }
 
-  const studentSchedule = await StudentSchedule.findOne({ studentProfile: request.studentProfile }).sort({ updatedAt: -1 });
+  const studentSchedule = draftSchedule?.bachelorProjectSeason ? null : await StudentSchedule.findOne({
+    studentProfile: request.studentProfile, ...(request.term ? { termId: request.term } : {}),
+  }).sort({ updatedAt: -1 });
   if (studentSchedule) {
     const existingCodes = new Set((studentSchedule.courses || []).map((c) => String(c.courseCode).trim().toUpperCase()));
     let addedToStudentSchedule = false;

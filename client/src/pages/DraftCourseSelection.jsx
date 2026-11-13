@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Badge from '../components/common/Badge';
+import BachelorProjectPanel from '../components/advising/BachelorProjectPanel';
 import {
   addNonMandatoryCourse,
   getDraftCourseSelection,
@@ -221,10 +222,10 @@ export default function DraftCourseSelection() {
         </Link>
         {data?.student?.userId && (
           <div className="dcs-nav-links">
-            <Link to={`/slot-management/${data.student.userId}`} className="btn-secondary btn-sm">
+            <Link to={`/slot-management/${data.student.userId}${data.term ? "?termId=" + data.term.id : ""}`} className="btn-secondary btn-sm">
               Manage slots
             </Link>
-            <Link to={`/schedule-validation/${data.student.userId}`} className="btn-secondary btn-sm">
+            <Link to={`/schedule-validation/${data.student.userId}${data.term ? "?termId=" + data.term.id : ""}`} className="btn-secondary btn-sm">
               Validate &amp; status
             </Link>
           </div>
@@ -384,7 +385,7 @@ export default function DraftCourseSelection() {
                 <div className="dcs-metric">
                   <span className="dcs-metric-label">Bachelor Project</span>
                   <span className="dcs-metric-value">
-                    {allowance.bachelorProjectHours} hrs
+                    {data.bachelorProject?.creditHours ?? allowance.bachelorProjectHours} hrs
                     {data.bachelorProject?.code ? ` (${data.bachelorProject.code})` : ''}
                   </span>
                 </div>
@@ -406,6 +407,10 @@ export default function DraftCourseSelection() {
             </div>
           </section>
 
+          {data.bachelorPlanning && data.term && data.schedule.id && (
+            <BachelorProjectPanel key={data.schedule.id} studentId={studentId} term={data.term}
+              planning={data.bachelorPlanning} editable={editable && !busyAction} onUpdate={applyServerState} />
+          )}
           <section className="dcs-panel" aria-labelledby="dcs-mandatory-title">
             <div className="dcs-panel-header">
               <div>
@@ -496,7 +501,7 @@ export default function DraftCourseSelection() {
             )}
           </section>
 
-          <section className="dcs-panel" aria-labelledby="dcs-nonmandatory-title">
+          {!data.bachelorPlanning?.season && <section className="dcs-panel" aria-labelledby="dcs-nonmandatory-title">
             <div className="dcs-panel-header">
               <div>
                 <h2 id="dcs-nonmandatory-title">2. Non-Mandatory Courses</h2>
@@ -568,7 +573,7 @@ export default function DraftCourseSelection() {
                 ))}
               </div>
             )}
-          </section>
+          </section>}
 
           <section className="dcs-panel" aria-labelledby="dcs-summary-courses-title">
             <div className="dcs-panel-header">
@@ -605,7 +610,7 @@ export default function DraftCourseSelection() {
                       <Badge variant={course.isMandatory ? 'core' : 'elective'}>
                         {course.isMandatory ? 'Mandatory' : 'Non-Mandatory'}
                       </Badge>
-                      {!course.isMandatory && <button
+                      {!course.isMandatory && (!data.bachelorPlanning?.season || course.courseId !== data.bachelorProject?.id) && <button
                         type="button"
                         className="btn-danger btn-sm"
                         disabled={!editable || Boolean(busyAction)}

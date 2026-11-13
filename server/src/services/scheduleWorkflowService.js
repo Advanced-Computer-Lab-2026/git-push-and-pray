@@ -21,14 +21,15 @@ const STUDENT_COPY_STATUS = {
 
 const conflict = (message, data) => Object.assign(new AppError(message, 409), { data });
 
-async function loadTarget(studentId) {
+async function loadTarget(studentId, termId) {
+  if (termId && !mongoose.isObjectIdOrHexString(termId)) throw new AppError('Invalid term ID.', 400);
   if (!/^[0-9a-fA-F]{24}$/.test(String(studentId))) throw new AppError('Invalid student ID.', 400);
   const [user, profile] = await Promise.all([
     User.findById(studentId).select('fullName email role').lean(),
     StudentProfile.findOne({ user: studentId }).lean(),
   ]);
   if (!user || !profile) throw new AppError('Student not found.', 404);
-  const schedule = await Schedule.findOne({ student: profile._id, status: { $in: SCHEDULE_STATUSES } })
+  const schedule = await Schedule.findOne({ student: profile._id, status: { $in: SCHEDULE_STATUSES }, ...(termId ? { term: termId } : {}) })
     .sort({ updatedAt: -1 })
     .lean();
   if (!schedule) throw new AppError('This student has no draft schedule.', 404);
@@ -111,8 +112,8 @@ async function buildView({ user, profile, schedule }) {
 }
 
 // Req 79
-export async function getValidation(studentId) {
-  return buildView(await loadTarget(studentId));
+export async function getValidation(studentId, termId) {
+  return buildView(await loadTarget(studentId, termId));
 }
 
 const versionFilter = (schedule, status) => ({
@@ -200,8 +201,8 @@ const wrongStatus = (action, status) =>
   conflict(`Cannot ${action}: the schedule is "${status}".`);
 
 // Req 80
-export async function markReady(studentId, actorId) {
-  const target = await loadTarget(studentId);
+export async function markReady(studentId, actorId, termId) {
+  const target = await loadTarget(studentId, termId);
   if (target.schedule.status !== SCHEDULE_STATUS.DRAFT) {
     throw wrongStatus('mark it ready for student review (only a draft can be)', target.schedule.status);
   }
@@ -220,8 +221,8 @@ export async function markReady(studentId, actorId) {
 }
 
 // Req 81
-export async function processSchedule(studentId, actorId) {
-  const target = await loadTarget(studentId);
+export async function processSchedule(studentId, actorId, termId) {
+  const target = await loadTarget(studentId, termId);
   if (target.schedule.status !== SCHEDULE_STATUS.READY) {
     throw wrongStatus('process it (only a schedule that is ready for student review can be)', target.schedule.status);
   }
@@ -249,14 +250,14 @@ export async function processSchedule(studentId, actorId) {
 }
 
 // Req 82
-export async function reopenSchedule(studentId, reason, actorId) {
+export async function reopenSchedule(studentId, reason, actorId, termId) {
   const text = typeof reason === 'string' ? reason.trim() : '';
   if (!text) throw new AppError('A reason is required to reopen a processed schedule.', 400);
   if (text.length > REOPEN_REASON_MAX_LENGTH) {
     throw new AppError(`The reason must be at most ${REOPEN_REASON_MAX_LENGTH} characters.`, 400);
   }
 
-  const target = await loadTarget(studentId);
+  const target = await loadTarget(studentId, termId);
   if (target.schedule.status !== SCHEDULE_STATUS.PROCESSED) {
     throw wrongStatus('reopen it (only a processed schedule can be)', target.schedule.status);
   }
