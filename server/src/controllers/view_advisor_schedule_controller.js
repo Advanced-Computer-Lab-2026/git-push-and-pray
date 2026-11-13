@@ -15,9 +15,7 @@ function toAdvisorPreferences(record) {
       priorities.set(rank, {
         priority: rank,
         preferredDays: [],
-        avoidedDays: [],
         preferredTimeRanges: [],
-        avoidedTimeRanges: [],
         preferredGroups: [],
         desiredDaysOff: [],
       });
@@ -29,8 +27,8 @@ function toAdvisorPreferences(record) {
     const preference = getPriority(slot.priority);
     const range = { start: slot.startTime, end: slot.endTime };
     if (slot.isAvailable === false) {
-      preference.avoidedDays.push(slot.dayOfWeek);
-      preference.avoidedTimeRanges.push(range);
+      (preference.avoidedDays ??= []).push(slot.dayOfWeek);
+      (preference.avoidedTimeRanges ??= []).push(range);
     } else {
       preference.preferredDays.push(slot.dayOfWeek);
       preference.preferredTimeRanges.push(range);
