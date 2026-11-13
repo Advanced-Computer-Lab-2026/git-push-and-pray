@@ -35,6 +35,8 @@ import ScheduleValidation from '../pages/ScheduleValidation';
 import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
 import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
 import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
+import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
+import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -118,10 +120,15 @@ export default function AppRoutes() {
             <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/edit" element={<EditStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/students" element={<AssignStudentsPage />} />
+            {/* Requirements 65-69: Coordinator mandatory-course removal requests */}
+            <Route path="/removal-requests" element={<CoordinatorRemovalRequests />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
             <Route path="/advisors/courses" element={<ViewAdvisorFailedUnattendedCourses />} />
+            {/* Requirement 63: select mandatory courses and manage draft schedule courses */}
+            <Route path="/draft-courses" element={<DraftCourseSelection />} />
+            <Route path="/draft-courses/:studentId" element={<DraftCourseSelection />} />
             {/* Requirements 75-78: slot management in a student's draft schedule */}
             <Route path="/slot-management/:studentId" element={<SlotManagement />} />
             {/* Requirements 79-82: validation and status workflow of a draft schedule */}

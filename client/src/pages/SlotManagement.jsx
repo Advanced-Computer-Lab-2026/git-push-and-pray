@@ -121,9 +121,14 @@ export default function SlotManagement() {
           </p>
         </div>
         {draft && (
-          <Link to={`/schedule-validation/${studentId}`} className="btn-secondary">
-            Validate &amp; status
-          </Link>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <Link to={`/draft-courses/${studentId}`} className="btn-secondary">
+              Draft courses
+            </Link>
+            <Link to={`/schedule-validation/${studentId}`} className="btn-secondary">
+              Validate &amp; status
+            </Link>
+          </div>
         )}
       </header>
 
