@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import RemovalRequestModal from '../components/advising/RemovalRequestModal';
 import Badge from '../components/common/Badge';
 import { ROLES } from '../constants/roles';
@@ -149,9 +150,17 @@ export default function MandatoryCourseCandidates() {
               <p className="eyebrow">Student record</p>
               <h2>{result.student.studentId}</h2>
             </div>
-            <span className="candidate-count">
-              {candidates.length} {candidates.length === 1 ? 'course' : 'courses'}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <span className="candidate-count">
+                {candidates.length} {candidates.length === 1 ? 'course' : 'courses'}
+              </span>
+              <Link
+                to={`/draft-courses/${encodeURIComponent(result.student.studentId)}`}
+                className="btn-secondary btn-sm"
+              >
+                Select courses for draft
+              </Link>
+            </div>
           </div>
 
           {requestNotice && (

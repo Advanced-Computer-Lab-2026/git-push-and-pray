@@ -13,6 +13,14 @@ const scheduleSchema = new mongoose.Schema({ student: { type: mongoose.Schema.Ty
      reopenedAt: Date,
      reopenReason: { type: String, trim: true },
      slotChangeRequestsOpen: { type: Boolean, default: false },
+     // Req 63 & Req 69: selected mandatory courses & tracked selected credit hours.
+     mandatoryCourses: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Course' }],
+     selectedCreditHours: { type: Number, default: 0, min: 0 },
+     // Req 60 defensive compatibility: optional bachelor project course/hours (null/0 when Req 60 is not merged yet).
+     bachelorProjectCourse: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', default: null },
+     bachelorProjectHours: { type: Number, default: 0, min: 0 },
      entries: [{ courseOffering: { type: mongoose.Schema.Types.ObjectId, ref: 'CourseOffering' },
+         course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course' },
+         isMandatory: { type: Boolean, default: false },
          assignedSlots: [mongoose.Schema.Types.ObjectId] }] }, { timestamps: true });
-export default mongoose.model('Schedule', scheduleSchema);
+export default mongoose.models.Schedule || mongoose.model('Schedule', scheduleSchema);
