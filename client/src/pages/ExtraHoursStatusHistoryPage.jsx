@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import ExtraHoursStatusHistorySection from '../components/advising/ExtraHoursStatusHistorySection';
 import ExtraHoursWithdrawPanel from '../components/advising/ExtraHoursWithdrawPanel';
 import { useAuth } from '../context/AuthContext';
@@ -28,7 +29,14 @@ export default function ExtraHoursStatusHistoryPage() {
       </header>
 
       {isAdvisor && (
-        <ExtraHoursWithdrawPanel onWithdrawn={() => setHistoryRefresh((n) => n + 1)} />
+        <>
+          <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
+            <Link to="/extra-hours/request" className="btn-primary" style={{ textDecoration: 'none' }}>
+              + Request Extra Hours
+            </Link>
+          </div>
+          <ExtraHoursWithdrawPanel onWithdrawn={() => setHistoryRefresh((n) => n + 1)} />
+        </>
       )}
 
       <ExtraHoursStatusHistorySection
