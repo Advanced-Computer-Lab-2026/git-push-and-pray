@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import {
@@ -26,6 +26,10 @@ const slotText = (slot) => `${slot.type} G${slot.groupNumber}, ${slot.day} ${slo
 
 export default function ScheduleValidation() {
   const { studentId } = useParams();
+  const [params] = useSearchParams();
+  const termId = params.get('termId');
+  const termArgs = termId ? [termId] : [];
+  const termSearch = termId ? '?' + params.toString() : '';
   const navigate = useNavigate();
   const [view, setView] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -40,14 +44,14 @@ export default function ScheduleValidation() {
     setLoading(true);
     setError('');
     try {
-      const response = await getScheduleValidation(studentId);
+      const response = termId ? await getScheduleValidation(studentId, termId) : await getScheduleValidation(studentId);
       setView(response.data);
     } catch (requestError) {
       setError(errorMessage(requestError));
     } finally {
       setLoading(false);
     }
-  }, [studentId]);
+  }, [studentId, termId]);
 
   useEffect(() => {
     load();
@@ -80,7 +84,7 @@ export default function ScheduleValidation() {
       return;
     }
     setReasonError('');
-    run(() => reopenSchedule(studentId, text), 'Schedule reopened. It is hidden from the student until it is marked ready again.')
+    run(() => reopenSchedule(studentId, text, ...termArgs), 'Schedule reopened. It is hidden from the student until it is marked ready again.')
       .then(() => setReason(''));
   };
 
@@ -119,10 +123,10 @@ export default function ScheduleValidation() {
         </div>
         {view && (
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <Link to={`/draft-courses/${studentId}`} className="btn-secondary">
+            <Link to={`/draft-courses/${studentId}${termSearch}`} className="btn-secondary">
               Draft courses
             </Link>
-            <Link to={`/slot-management/${studentId}`} className="btn-secondary">
+            <Link to={`/slot-management/${studentId}${termSearch}`} className="btn-secondary">
               Manage slots
             </Link>
           </div>
@@ -154,7 +158,7 @@ export default function ScheduleValidation() {
                 type="button"
                 className="btn-primary"
                 disabled={busy || Boolean(readyHint)}
-                onClick={() => run(() => markScheduleReady(studentId), 'Schedule marked ready for student review.')}
+                onClick={() => run(() => markScheduleReady(studentId, ...termArgs), 'Schedule marked ready for student review.')}
               >
                 Mark Ready for Student Review
               </button>
@@ -251,7 +255,7 @@ export default function ScheduleValidation() {
               type="button"
               className="btn-primary"
               disabled={busy}
-              onClick={() => run(() => processSchedule(studentId), 'Schedule processed.')}
+              onClick={() => run(() => processSchedule(studentId, ...termArgs), 'Schedule processed.')}
             >
               {busy ? 'Working…' : 'Confirm process'}
             </button>

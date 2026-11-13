@@ -95,15 +95,12 @@ export function calculateExtraHoursLimits(profile, { isGraduatingWithinOneYear =
 }
 
 /**
- * Determines whether an advising student is on reduced probation allowance for draft schedules (Req 63).
- * Rule: academic standing contains 'probation' AND GPA >= 3.70.
+ * GPA is authoritative when available. Older profiles without a GPA use their stored standing.
  */
 export function isProbationReducedStudent(profile) {
   if (!profile) return false;
-  const standing = String(profile.academicStanding || '').trim().toLowerCase();
   const gpa = profile.gpa;
-  if (!standing.includes('probation')) return false;
-  if (gpa === null || gpa === undefined || gpa === '') return false;
+  if (gpa === null || gpa === undefined || gpa === '') return isProbationStudent(profile);
   const numericGpa = Number(gpa);
   return Number.isFinite(numericGpa) && numericGpa >= 3.7;
 }
@@ -112,7 +109,9 @@ export function calculateCreditAllowance(profile, { approvedExtraHours = 0 } = {
   const baseAllowance = getStandardAllowanceForSemester(profile?.currentSemester);
   const probationReduced = isProbationReducedStudent(profile);
   const standardAllowance = probationReduced ? Math.ceil(baseAllowance * 0.75) : baseAllowance;
-  const extraHours = Math.max(0, Number(approvedExtraHours) || 0);
+  const extraHours = probationReduced ? 0 : Math.min(
+    MAX_TOTAL_HOURS - standardAllowance, Math.max(0, Number(approvedExtraHours) || 0),
+  );
   const maxAllowedHours = standardAllowance + extraHours;
 
   return {
@@ -148,7 +147,11 @@ export async function extractBachelorProjectInfo(schedule, profile = null, count
 
   const bpCourseId = bpCourse?._id ? String(bpCourse._id) : bpCourseRef ? String(bpCourseRef) : null;
   if (bpCourseId && countedCourseIds.has(bpCourseId)) {
-    return { course: bpCourse, creditHours: 0, alreadyCountedInCourses: true };
+    return {
+      course: bpCourse ? { id: bpCourseId, code: bpCourse.code, name: bpCourse.name, creditHours: bpCourse.creditHours } : null,
+      creditHours: 0,
+      alreadyCountedInCourses: true,
+    };
   }
 
   const hours = rawHours > 0 ? rawHours : Number(bpCourse?.creditHours) || 0;
