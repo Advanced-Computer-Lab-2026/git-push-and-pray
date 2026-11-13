@@ -17,6 +17,8 @@ import {
 } from '../utils/creditHours.js';
 import { getMandatoryCourseCandidates } from './view_advisor_failed_unattended_courses_service.js';
 import { recordWorkflowAction } from './workflowStatusService.js';
+import { loadAdvisingOverview } from './advisingOverviewService.js';
+import { loadStudentPreferences } from '../controllers/view_advisor_schedule_controller.js';
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 
@@ -117,14 +119,17 @@ async function recordDraftStartedSafe(profileId, termId, actorId) {
 }
 
 async function buildSelectionState(profile, { termId = null } = {}) {
+  if (termId) await resolveTerm(termId);
   const schedule = await Schedule.findOne({
     student: profile._id,
     status: { $in: SCHEDULE_STATUSES },
+    ...(termId ? { term: termId } : {}),
   })
     .sort({ updatedAt: -1 })
     .lean();
 
   const term = await resolveTerm(termId, schedule);
+  const schedulingPreferences = term ? await loadStudentPreferences(profile, term._id) : null;
 
   const [{ candidates, pendingSet }, baseAllowance] = await Promise.all([
     loadFilteredMandatoryCandidates(profile),
@@ -350,6 +355,7 @@ async function buildSelectionState(profile, { termId = null } = {}) {
     bachelorProject: bachelorProject.course
       ? { ...bachelorProject.course, creditHours: bachelorProject.creditHours }
       : null,
+    schedulingPreferences,
     mandatoryCandidates,
     availableNonMandatoryCourses,
   };
@@ -360,32 +366,51 @@ export async function getDraftCourseSelection(studentIdentifier, options = {}) {
   return buildSelectionState(profile, options);
 }
 
+export async function getAdvisingOverview(studentIdentifier) {
+  const profile = await findAdvisingStudent(studentIdentifier);
+  const schedule = await Schedule.findOne({ student: profile._id, status: { $in: SCHEDULE_STATUSES } })
+    .sort({ updatedAt: -1 }).lean();
+  const term = await resolveTerm(null, schedule);
+  return loadAdvisingOverview(profile, schedule, term);
+}
+
+export async function createOpenDraft(studentIdentifier, termId, actorId) {
+  const profile = await findAdvisingStudent(studentIdentifier);
+  const schedule = await getOrCreateEditableDraftSchedule(profile, termId);
+  await recordDraftStartedSafe(profile._id, schedule.term, actorId);
+  return buildSelectionState(profile, { termId: String(schedule.term) });
+}
+
 async function getOrCreateEditableDraftSchedule(profile, termId) {
-  let schedule = await Schedule.findOne({
+  const requestedTerm = termId ? await resolveTerm(termId) : null;
+  const filter = {
     student: profile._id,
     status: { $in: SCHEDULE_STATUSES },
-  }).sort({ updatedAt: -1 });
+    ...(requestedTerm ? { term: requestedTerm._id } : {}),
+  };
+  let schedule = await Schedule.findOne(filter).sort({ updatedAt: -1 });
+
+  if (!schedule) {
+    const term = requestedTerm || await resolveTerm();
+    if (!term) throw new AppError('No academic term is available to create a draft schedule.', 404);
+    const key = { student: profile._id, term: term._id };
+    try {
+      schedule = await Schedule.findOneAndUpdate(
+        key,
+        { $setOnInsert: { status: SCHEDULE_STATUS.DRAFT, __v: 0 } },
+        { upsert: true, new: true, timestamps: { updatedAt: false } },
+      );
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      schedule = await Schedule.findOne(key);
+    }
+  }
 
   if (schedule && schedule.status !== SCHEDULE_STATUS.DRAFT) {
     throw new AppError(
       `The schedule is "${schedule.status}" and cannot be edited. Reopen it first.`,
       409,
     );
-  }
-
-  if (!schedule) {
-    const term = await resolveTerm(termId);
-    if (!term) {
-      throw new AppError('No academic term is available to create a draft schedule.', 404);
-    }
-    schedule = await Schedule.create({
-      student: profile._id,
-      term: term._id,
-      status: SCHEDULE_STATUS.DRAFT,
-      mandatoryCourses: [],
-      selectedCreditHours: 0,
-      entries: [],
-    });
   }
 
   return schedule;

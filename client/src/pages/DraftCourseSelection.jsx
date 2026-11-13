@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import {
   addNonMandatoryCourse,
   getDraftCourseSelection,
+  openDraftSchedule,
   removeDraftCourse,
   selectMandatoryCourses,
 } from '../services/mandatoryCourseSelectionService';
+import { termService } from '../services/termService';
 import './DraftCourseSelection.css';
 
 // Req 63: Advisor / Coordinator selects mandatory courses (and checks credit-hour allowance)
@@ -19,6 +21,9 @@ export default function DraftCourseSelection() {
   const { studentId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const termId = params.get('termId');
+  const [terms, setTerms] = useState([]);
 
   const [lookupInput, setLookupInput] = useState(studentId || '');
   const [data, setData] = useState(null);
@@ -49,7 +54,7 @@ export default function DraftCourseSelection() {
     setLoading(true);
     setError('');
     try {
-      const res = await getDraftCourseSelection(studentId);
+      const res = await getDraftCourseSelection(studentId, termId);
       applyServerState(res?.data || null);
     } catch (err) {
       setData(null);
@@ -57,7 +62,16 @@ export default function DraftCourseSelection() {
     } finally {
       setLoading(false);
     }
-  }, [studentId, applyServerState]);
+  }, [studentId, termId, applyServerState]);
+
+  useEffect(() => {
+    if (!studentId) return;
+    let active = true;
+    termService.getTerms()
+      .then(({ data: items }) => { if (active) setTerms(items); })
+      .catch(() => { if (active) setTerms([]); });
+    return () => { active = false; };
+  }, [studentId]);
 
   useEffect(() => {
     setLookupInput(studentId || '');
@@ -129,6 +143,21 @@ export default function DraftCourseSelection() {
     }
   };
 
+  const handleOpenDraft = async () => {
+    setBusyAction('open-draft');
+    setError('');
+    setNotice('');
+    try {
+      const res = await openDraftSchedule(studentId, data.term.id);
+      applyServerState(res.data);
+      setNotice('Draft schedule opened.');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Could not open the draft schedule.'));
+    } finally {
+      setBusyAction('');
+    }
+  };
+
   const handleAddNonMandatory = async (course) => {
     if (!studentId || !data) return;
     setBusyAction(`add-${course.courseId}`);
@@ -185,7 +214,6 @@ export default function DraftCourseSelection() {
 
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Advising · Requirement 63</p>
           <h1>Draft Course Selection</h1>
           <p className="page-subtitle">
             Select mandatory courses first within the student&apos;s credit-hour allowance before adding non-mandatory courses.
@@ -261,6 +289,57 @@ export default function DraftCourseSelection() {
                 )}
               </div>
             </div>
+
+            {terms.length > 0 && (
+              <div className="dcs-lookup-field">
+                <label htmlFor="draft-term">Academic term</label>
+                <select id="draft-term" className="form-control" value={data.term?.id || ''}
+                  disabled={Boolean(busyAction)}
+                  onChange={(event) => setParams({ termId: event.target.value })}>
+                  {terms.map((term) => (
+                    <option key={term._id} value={term._id}>{term.season} {term.academicYear}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {data.schedulingPreferences && (
+              <div>
+                <h3>Scheduling preferences</h3>
+                {data.schedulingPreferences.lastUpdatedAt && (
+                  <p>Updated {new Date(data.schedulingPreferences.lastUpdatedAt).toLocaleString()}</p>
+                )}
+                {data.schedulingPreferences.preferences.length === 0 ? <p>No preferences submitted for this term.</p> : (
+                  <ul>
+                    {data.schedulingPreferences.preferences.map((preference) => (
+                      <li key={preference.priority}>
+                        <strong>Priority {preference.priority}</strong>
+                        <ul>
+                          {[
+                            ['Preferred days', preference.preferredDays],
+                            ['Avoided days', preference.avoidedDays],
+                            ['Preferred times', preference.preferredTimeRanges?.map(({ start, end }) => `${start}–${end}`)],
+                            ['Avoided times', preference.avoidedTimeRanges?.map(({ start, end }) => `${start}–${end}`)],
+                            ['Preferred groups', preference.preferredGroups],
+                            ['Desired days off', preference.desiredDaysOff],
+                          ].filter(([, values]) => values?.length).map(([label, values]) => (
+                            <li key={label}>{label} — {values.join(', ')}</li>
+                          ))}
+                          {preference.note && <li>{preference.note}</li>}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {!data.schedule.id && (
+              <button type="button" className="btn-primary" disabled={!data.term || Boolean(busyAction)}
+                onClick={handleOpenDraft}>
+                {busyAction === 'open-draft' ? 'Opening…' : 'Create draft schedule'}
+              </button>
+            )}
 
             {!editable && (
               <div className="dcs-feedback dcs-feedback--warning" role="status">

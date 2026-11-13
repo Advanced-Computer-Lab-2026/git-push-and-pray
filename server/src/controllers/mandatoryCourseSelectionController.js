@@ -1,10 +1,22 @@
 import { success } from '../utils/apiResponse.js';
 import {
   addNonMandatoryCourse,
+  createOpenDraft,
+  getAdvisingOverview,
   getDraftCourseSelection,
   removeCourseFromDraft,
   selectMandatoryCourses,
 } from '../services/mandatoryCourseSelectionService.js';
+
+export async function viewAdvisingOverview(req, res) {
+  return success(res, await getAdvisingOverview(req.params.id), 'Advising overview retrieved.');
+}
+
+export async function openDraft(req, res) {
+  const actor = req.user?._id ?? req.user?.id;
+  const data = await createOpenDraft(req.params.id, req.body?.termId, actor);
+  return success(res, data, 'Draft schedule is open.');
+}
 
 export async function getDraftSelection(req, res, next) {
   try {

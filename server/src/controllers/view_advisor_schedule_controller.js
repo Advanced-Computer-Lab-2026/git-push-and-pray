@@ -15,7 +15,9 @@ function toAdvisorPreferences(record) {
       priorities.set(rank, {
         priority: rank,
         preferredDays: [],
+        avoidedDays: [],
         preferredTimeRanges: [],
+        avoidedTimeRanges: [],
         preferredGroups: [],
         desiredDaysOff: [],
       });
@@ -25,8 +27,14 @@ function toAdvisorPreferences(record) {
 
   for (const slot of record.preferredSlots || []) {
     const preference = getPriority(slot.priority);
-    preference.preferredDays.push(slot.dayOfWeek);
-    preference.preferredTimeRanges.push({ start: slot.startTime, end: slot.endTime });
+    const range = { start: slot.startTime, end: slot.endTime };
+    if (slot.isAvailable === false) {
+      preference.avoidedDays.push(slot.dayOfWeek);
+      preference.avoidedTimeRanges.push(range);
+    } else {
+      preference.preferredDays.push(slot.dayOfWeek);
+      preference.preferredTimeRanges.push(range);
+    }
   }
   for (const group of record.preferredGroups || []) {
     getPriority(group.priority).preferredGroups.push(group.label);
@@ -39,6 +47,21 @@ function toAdvisorPreferences(record) {
   }
 
   return [...priorities.values()].sort((first, second) => first.priority - second.priority);
+}
+
+export async function loadStudentPreferences(student, termId) {
+  const record = await SchedulingPreference.findOne({ student: student._id, term: termId })
+    .sort({ updatedAt: -1, createdAt: -1 })
+    .lean();
+  const legacy = record ? null : await StudentSchedulingPreference.findOne({ student: student.user._id })
+    .sort({ updatedAt: -1, createdAt: -1 })
+    .lean();
+  return {
+    preferences: record
+      ? [...(record.preferences ?? [])].sort((first, second) => first.priority - second.priority)
+      : legacy ? toAdvisorPreferences(legacy) : [],
+    lastUpdatedAt: record?.updatedAt ?? legacy?.updatedAt ?? null,
+  };
 }
 
 // Req 58: return the latest saved preferences for an advising student and term.
@@ -74,24 +97,7 @@ export async function getStudentPreferences(req, res) {
     throw new AppError('Advising student not found.', 404);
   }
 
-  const record = await SchedulingPreference.findOne({
-    student: student._id,
-    term: term._id,
-  })
-    .sort({ updatedAt: -1, createdAt: -1 })
-    .lean();
-
-  const studentPreferences = record
-    ? null
-    : await StudentSchedulingPreference.findOne({ student: student.user._id })
-        .sort({ updatedAt: -1, createdAt: -1 })
-        .lean();
-  const preferences = record
-    ? [...(record.preferences ?? [])].sort((first, second) => first.priority - second.priority)
-    : studentPreferences
-      ? toAdvisorPreferences(studentPreferences)
-      : [];
-  const lastUpdatedAt = record?.updatedAt ?? studentPreferences?.updatedAt ?? null;
+  const { preferences, lastUpdatedAt } = await loadStudentPreferences(student, term._id);
 
   return success(
     res,
@@ -102,7 +108,7 @@ export async function getStudentPreferences(req, res) {
       preferences,
       lastUpdatedAt,
     },
-    record || studentPreferences
+    lastUpdatedAt
       ? 'Scheduling preferences retrieved successfully.'
       : 'No scheduling preferences have been submitted.'
   );
