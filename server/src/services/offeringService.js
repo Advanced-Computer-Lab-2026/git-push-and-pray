@@ -102,6 +102,33 @@ function conflictForSlots(first, second, instructorsConflict) {
   return null;
 }
 
+function getSlotConflicts(first, second, instructorsConflict) {
+  if (!slotsOverlap(first, second)) return [];
+
+  const firstRoom = String(first.location || first.room || '')
+    .trim()
+    .toLowerCase();
+  const secondRoom = String(second.location || second.room || '')
+    .trim()
+    .toLowerCase();
+  const conflicts = [];
+  if (firstRoom && firstRoom === secondRoom) {
+    conflicts.push({
+      type: 'room',
+      message: `Room ${first.location || first.room} is already booked for an overlapping slot.`,
+    });
+  }
+
+  if (instructorsConflict) {
+    conflicts.push({
+      type: 'instructor',
+      message: 'An assigned instructor already has an overlapping slot in this academic term.',
+    });
+  }
+
+  return conflicts;
+}
+
 function validateSlotValues(slot, currentSlot = {}) {
   const componentType = String(slot.componentType ?? slot.type ?? '')
     .trim()
@@ -368,6 +395,193 @@ export const offeringService = {
     }
 
     return CourseOffering.find(filter).populate(offeringPopulation).sort({ createdAt: -1 });
+  },
+
+  async duplicateCourseOfferings(sourceTermId, targetTermId) {
+    validateId(sourceTermId, 'Source Academic Term');
+    validateId(targetTermId, 'Target Academic Term');
+
+    if (String(sourceTermId) === String(targetTermId)) {
+      throw new AppError('Source and target academic terms must be different.', 400);
+    }
+
+    const [sourceTerm, targetTerm] = await Promise.all([
+      AcademicTerm.findById(sourceTermId),
+      AcademicTerm.findById(targetTermId),
+    ]);
+    if (!sourceTerm) throw new AppError('Source academic term not found.', 404);
+    if (!targetTerm) throw new AppError('Target academic term not found.', 404);
+
+    if (!['winter', 'spring', 'summer'].includes(String(sourceTerm.season || '').toLowerCase())) {
+      throw new AppError('Offerings can only be copied from a Winter, Spring, or Summer term.', 400);
+    }
+
+    const sourceStart = new Date(sourceTerm.dates?.termStart).getTime();
+    const targetStart = new Date(targetTerm.dates?.termStart).getTime();
+    if (!Number.isFinite(sourceStart) || !Number.isFinite(targetStart)) {
+      throw new AppError('Source and target terms must both have a valid start date.', 400);
+    }
+    if (sourceStart >= targetStart) {
+      throw new AppError('The source academic term must be earlier than the target term.', 400);
+    }
+
+    const [sourceOfferings, targetOfferings] = await Promise.all([
+      CourseOffering.find({ term: sourceTerm._id })
+        .populate('course', 'code name')
+        .sort({ createdAt: 1 }),
+      CourseOffering.find({ term: targetTerm._id })
+        .populate('course', 'code name')
+        .sort({ createdAt: 1 }),
+    ]);
+
+    const targetCourseIds = new Set(
+      targetOfferings.map((offering) => String(offering.course?._id || offering.course)),
+    );
+    const instructorIds = [
+      ...sourceOfferings.flatMap((offering) => offering.instructors || []),
+      ...targetOfferings.flatMap((offering) => offering.instructors || []),
+    ].map(String);
+    const existingInstructorIds = instructorIds.length
+      ? new Set((await User.distinct('_id', { _id: { $in: instructorIds } })).map(String))
+      : new Set();
+    const validInstructors = (instructors = []) =>
+      instructors.filter((instructor) => existingInstructorIds.has(String(instructor)));
+    const createdOfferings = [];
+    const skippedOfferings = [];
+    const conflicts = [];
+
+    for (const sourceOffering of sourceOfferings) {
+      const courseId = sourceOffering.course?._id || sourceOffering.course;
+      const courseCode = sourceOffering.course?.code || '';
+      if (!courseId) {
+        throw new AppError(
+          `Source course offering ${sourceOffering._id} references a course that no longer exists.`,
+          409,
+        );
+      }
+
+      if (targetCourseIds.has(String(courseId))) {
+        skippedOfferings.push({
+          courseId: String(courseId),
+          courseCode,
+          sourceOfferingId: String(sourceOffering._id),
+          reason: 'already_exists_in_target_term',
+        });
+        continue;
+      }
+
+      let copiedOffering;
+      try {
+        copiedOffering = await CourseOffering.create({
+          course: courseId,
+          term: targetTerm._id,
+          academicYear: targetTerm.academicYear,
+          instructors: sourceOffering.instructors || [],
+          eligibleGroups: sourceOffering.eligibleGroups || [],
+          published: false,
+          slots: (sourceOffering.slots || []).map((slot) => ({
+            componentType: slot.componentType,
+            groupNumber: slot.groupNumber,
+            day: slot.day,
+            startTime: slot.startTime,
+            endTime: slot.endTime,
+            location: slot.location,
+            capacity: slot.capacity,
+            assignedStudentsCount: 0,
+          })),
+        });
+      } catch (error) {
+        if (error?.code !== 11000) throw error;
+
+        const concurrentOffering = await CourseOffering.findOne({
+          course: courseId,
+          term: targetTerm._id,
+        }).populate('course', 'code name');
+        if (!concurrentOffering) throw error;
+
+        const concurrentInstructorIds = await User.distinct('_id', {
+          _id: { $in: concurrentOffering.instructors || [] },
+        });
+        concurrentInstructorIds.forEach((id) => existingInstructorIds.add(String(id)));
+        targetCourseIds.add(String(courseId));
+        targetOfferings.push(concurrentOffering);
+        skippedOfferings.push({
+          courseId: String(courseId),
+          courseCode,
+          sourceOfferingId: String(sourceOffering._id),
+          reason: 'already_exists_in_target_term',
+        });
+        continue;
+      }
+
+      await copiedOffering.populate('course', 'code name');
+      targetCourseIds.add(String(courseId));
+      createdOfferings.push({
+        offeringId: String(copiedOffering._id),
+        courseId: String(courseId),
+        courseCode,
+      });
+
+      const addConflict = (copiedSlot, otherOffering, otherSlot, conflict) => {
+        conflicts.push({
+          copiedOfferingId: String(copiedOffering._id),
+          copiedCourseCode: courseCode,
+          copiedSlotId: String(copiedSlot._id),
+          conflictingOfferingId: String(otherOffering._id),
+          conflictingCourseCode: otherOffering.course?.code || '',
+          conflictingSlotId: String(otherSlot._id),
+          type: conflict.type,
+          message: conflict.message,
+        });
+      };
+
+      for (let firstIndex = 0; firstIndex < copiedOffering.slots.length; firstIndex += 1) {
+        for (let secondIndex = firstIndex + 1; secondIndex < copiedOffering.slots.length; secondIndex += 1) {
+          const firstSlot = copiedOffering.slots[firstIndex];
+          const secondSlot = copiedOffering.slots[secondIndex];
+          for (const conflict of getSlotConflicts(firstSlot, secondSlot, false) || []) {
+            addConflict(firstSlot, copiedOffering, secondSlot, conflict);
+          }
+        }
+      }
+
+      for (const otherOffering of targetOfferings) {
+        const instructorsConflict = hasSharedInstructor(
+          validInstructors(copiedOffering.instructors || []),
+          validInstructors(otherOffering.instructors || []),
+        );
+        for (const copiedSlot of copiedOffering.slots) {
+          for (const otherSlot of otherOffering.slots || []) {
+            for (const conflict of getSlotConflicts(copiedSlot, otherSlot, instructorsConflict) || []) {
+              addConflict(copiedSlot, otherOffering, otherSlot, conflict);
+            }
+          }
+        }
+      }
+
+      targetOfferings.push(copiedOffering);
+    }
+
+    return {
+      sourceTerm: {
+        _id: String(sourceTerm._id),
+        academicYear: sourceTerm.academicYear,
+        season: sourceTerm.season,
+      },
+      targetTerm: {
+        _id: String(targetTerm._id),
+        academicYear: targetTerm.academicYear,
+        season: targetTerm.season,
+      },
+      createdOfferings,
+      skippedOfferings,
+      conflicts,
+      summary: {
+        created: createdOfferings.length,
+        skipped: skippedOfferings.length,
+        conflicted: new Set(conflicts.map((conflict) => conflict.copiedOfferingId)).size,
+      },
+    };
   },
 
   async getCourseOfferingById(id) {
