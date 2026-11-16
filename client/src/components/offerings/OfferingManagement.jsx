@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import Badge from '../common/Badge';
 import Modal from '../common/Modal';
 import CreateOfferingForm from './CreateOfferingForm';
+import DuplicateOfferingsForm from './DuplicateOfferingsForm';
 import { offeringService } from '../../services/offeringService';
 import './offerings.css';
 
@@ -376,6 +377,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
   const [editingOffering, setEditingOffering] = useState(null);
   const [editingSlot, setEditingSlot] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showDuplicateForm, setShowDuplicateForm] = useState(false);
   const [deleteCandidate, setDeleteCandidate] = useState(null);
   const [deleteError, setDeleteError] = useState('');
   const [slotDeleteCandidate, setSlotDeleteCandidate] = useState(null);
@@ -492,6 +494,14 @@ export default function OfferingManagement({ terms, termsLoading }) {
     }
   }
 
+  async function handleDuplicatedOfferings(targetTermId) {
+    if (String(targetTermId) !== String(selectedTermId)) {
+      setSelectedTermId(targetTermId);
+    } else {
+      await loadOfferings();
+    }
+  }
+
   async function handleDeleteOffering() {
     if (!deleteCandidate) return;
 
@@ -566,6 +576,14 @@ export default function OfferingManagement({ terms, termsLoading }) {
               ))}
             </select>
           </div>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setShowDuplicateForm(true)}
+            disabled={termsLoading || terms.length === 0}
+          >
+            Duplicate offerings
+          </button>
           <button
             type="button"
             className="btn-primary"
@@ -841,6 +859,19 @@ export default function OfferingManagement({ terms, termsLoading }) {
           initialTermId={selectedTermId}
           onCreated={handleCreatedOffering}
           onCancel={() => setShowCreateForm(false)}
+        />
+      </Modal>
+
+      <Modal
+        isOpen={showDuplicateForm}
+        onClose={() => setShowDuplicateForm(false)}
+        title="Duplicate course offerings"
+      >
+        <DuplicateOfferingsForm
+          terms={terms}
+          initialTargetTermId={selectedTermId}
+          onCompleted={handleDuplicatedOfferings}
+          onCancel={() => setShowDuplicateForm(false)}
         />
       </Modal>
 
