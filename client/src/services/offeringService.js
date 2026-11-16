@@ -32,6 +32,15 @@ export const offeringService = {
     return response.data.data;
   },
 
+  async duplicateOfferings(data) {
+    const response = await apiClient.post(
+      '/offerings/duplicate',
+      data,
+      administratorRequestConfig,
+    );
+    return response.data.data;
+  },
+
   async setOfferingPublished(id, published) {
     const response = await apiClient.patch(
       `/offerings/${id}/publication`,
