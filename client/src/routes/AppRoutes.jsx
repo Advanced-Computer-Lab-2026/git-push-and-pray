@@ -39,6 +39,7 @@ import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
 import MyGraduationPlan from '../pages/MyGraduationPlan';
 import MyExitExamRequests from '../pages/MyExitExamRequests';
+import ScheduleActivityHistory from '../pages/ScheduleActivityHistory';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
@@ -142,6 +143,11 @@ export default function AppRoutes() {
             <Route path="/slot-management/:studentId" element={<SlotManagement />} />
             {/* Requirements 79-82: validation and status workflow of a draft schedule */}
             <Route path="/schedule-validation/:studentId" element={<ScheduleValidation />} />
+          </Route>
+
+          <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            {/* Requirements 124-125: filter and search schedule activity history */}
+            <Route path="/schedule-activity-history" element={<ScheduleActivityHistory />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>

@@ -37,6 +37,7 @@ import extraHoursReceiptConfirmationRoutes from './extraHoursReceiptConfirmation
 import extraHoursFinancialHistoryRoutes from './extraHoursFinancialHistoryRoutes.js';
 import extraHoursStatusHistoryRoutes from './extraHoursStatusHistoryRoutes.js';
 import extraHoursWithdrawRoutes from './extraHoursWithdrawRoutes.js';
+import scheduleActivityHistoryRoutes from './scheduleActivityHistoryRoutes.js';
 
 const router = Router();
 
@@ -78,6 +79,8 @@ router.use('/weekly-schedules', weeklyScheduleRoutes);
 router.use('/slot-management', slotAssignmentRoutes);
 // Requirements 79-82: validation and status workflow of a student's draft schedule
 router.use('/schedule-workflow', scheduleWorkflowRoutes);
+// Requirements 124-125: Coordinators and Administrators filter and search schedule activity history.
+router.use('/schedule-activity-history', scheduleActivityHistoryRoutes);
 // Requirement 88: advising student views Coordinator-approved extra-hours requests
 router.use('/extra-hours-requests', extraHoursRequestRoutes);
 // Requirement 90: advising student chooses payment option for an approved extra-hours request
