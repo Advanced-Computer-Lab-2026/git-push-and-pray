@@ -26,6 +26,7 @@ const extraHoursPaymentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'StudentProfile',
       required: true,
+      index: true,
     },
     method: {
       type: String,
@@ -51,6 +52,7 @@ const extraHoursPaymentSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      index: true,
     },
     cardLast4: {
       type: String,
