@@ -22,6 +22,7 @@ const ROLE_LINKS = {
     { to: '/advising', label: 'Advising' },
     { to: '/preferences', label: 'Preferences' },
     { to: '/my-graduation-plan', label: 'Graduation Plan' },
+    { to: '/my-exit-exam-requests', label: 'Exit-Exam Requests' },
     { to: '/academic-history', label: 'Academic History' },
     { to: '/transcript', label: 'Transcript' },
     { to: '/wallet', label: 'My Wallet' },
