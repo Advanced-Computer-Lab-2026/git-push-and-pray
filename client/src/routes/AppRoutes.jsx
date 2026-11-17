@@ -38,6 +38,7 @@ import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
 import MyGraduationPlan from '../pages/MyGraduationPlan';
+import MyExitExamRequests from '../pages/MyExitExamRequests';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
@@ -85,6 +86,8 @@ export default function AppRoutes() {
             <Route path="/preferences" element={<StudentSchedulingPreferences />} />
             {/* Requirement 114: view the Coordinator-accepted graduation plan */}
             <Route path="/my-graduation-plan" element={<MyGraduationPlan />} />
+            {/* Requirement 115: view exit-exam request status and Coordinator response */}
+            <Route path="/my-exit-exam-requests" element={<MyExitExamRequests />} />
           </Route>
 
           {/* Advising tab: Req 58 preference lookup for advisors/coordinators, Req 15 "my advisor" for advising students */}
