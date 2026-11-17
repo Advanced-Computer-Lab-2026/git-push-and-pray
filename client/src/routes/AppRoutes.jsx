@@ -37,6 +37,7 @@ import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
 import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
+import MyGraduationPlan from '../pages/MyGraduationPlan';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
@@ -82,6 +83,8 @@ export default function AppRoutes() {
           {/* Requirement 57: advising students submit scheduling preferences */}
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
             <Route path="/preferences" element={<StudentSchedulingPreferences />} />
+            {/* Requirement 114: view the Coordinator-accepted graduation plan */}
+            <Route path="/my-graduation-plan" element={<MyGraduationPlan />} />
           </Route>
 
           {/* Advising tab: Req 58 preference lookup for advisors/coordinators, Req 15 "my advisor" for advising students */}
