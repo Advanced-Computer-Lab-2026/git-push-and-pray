@@ -3,9 +3,13 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import '@testing-library/jest-dom/vitest';
 import { MemoryRouter } from 'react-router-dom';
 import ScheduleActivityHistory from './ScheduleActivityHistory';
-import { listScheduleActivityHistory } from '../services/scheduleActivityHistoryService';
+import {
+  exportScheduleActivityHistoryCsv,
+  listScheduleActivityHistory,
+} from '../services/scheduleActivityHistoryService';
 
 vi.mock('../services/scheduleActivityHistoryService', () => ({
+  exportScheduleActivityHistoryCsv: vi.fn(),
   listScheduleActivityHistory: vi.fn(),
 }));
 
@@ -38,10 +42,11 @@ const renderPage = () =>
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 
-describe('ScheduleActivityHistory (Reqs 124-125)', () => {
+describe('ScheduleActivityHistory (Reqs 124-126)', () => {
   it('lists activity details and links back to the dashboard', async () => {
     listScheduleActivityHistory.mockResolvedValue(response());
 
@@ -125,5 +130,65 @@ describe('ScheduleActivityHistory (Reqs 124-125)', () => {
 
     await waitFor(() => expect(listScheduleActivityHistory).toHaveBeenCalledTimes(2));
     expect(await screen.findByText('58-10101')).toBeInTheDocument();
+  });
+
+  it('exports the currently displayed filtered results as a CSV download', async () => {
+    listScheduleActivityHistory.mockResolvedValue(response());
+    exportScheduleActivityHistoryCsv.mockResolvedValue({
+      data: new Blob(['history'], { type: 'text/csv' }),
+      headers: { 'content-disposition': 'attachment; filename="schedule-activity-history-2026-03-11.csv"' },
+    });
+    const createObjectURL = vi.fn(() => 'blob:history-export');
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal('URL', { createObjectURL, revokeObjectURL });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    renderPage();
+    await screen.findByText('58-10101');
+
+    fireEvent.change(screen.getByLabelText('Action type'), { target: { value: 'reopened' } });
+    fireEvent.change(screen.getByLabelText('Student or staff search'), { target: { value: 'Omar Nabil' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
+    await waitFor(() => {
+      expect(listScheduleActivityHistory).toHaveBeenLastCalledWith({
+        actionType: 'reopened',
+        startDate: '',
+        endDate: '',
+        search: 'Omar Nabil',
+      });
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+    await waitFor(() => {
+      expect(exportScheduleActivityHistoryCsv).toHaveBeenCalledWith({
+        actionType: 'reopened',
+        startDate: '',
+        endDate: '',
+        search: 'Omar Nabil',
+      });
+    });
+    expect(createObjectURL).toHaveBeenCalledWith(expect.any(Blob));
+    expect(click).toHaveBeenCalledOnce();
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:history-export');
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Schedule activity history exported as schedule-activity-history-2026-03-11.csv.',
+    );
+  });
+
+  it('shows export errors returned as JSON blobs', async () => {
+    listScheduleActivityHistory.mockResolvedValue(response());
+    exportScheduleActivityHistoryCsv.mockRejectedValue({
+      response: {
+        data: new Blob([JSON.stringify({ message: 'Export is unavailable.' })], {
+          type: 'application/json',
+        }),
+      },
+    });
+
+    renderPage();
+    await screen.findByText('58-10101');
+    fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Export is unavailable.');
   });
 });

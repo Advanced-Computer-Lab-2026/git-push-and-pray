@@ -12,6 +12,12 @@
   gap: 0.75rem;
 }
 
+.sah-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .sah-filter-panel {
   display: grid;
   grid-template-columns: minmax(150px, 0.8fr) minmax(140px, 0.65fr) minmax(140px, 0.65fr) minmax(240px, 1.4fr) auto;
@@ -55,6 +61,12 @@
   background: #fff2f2;
   border: 1px solid #e5a7a7;
   color: #8b1e1e;
+}
+
+.sah-feedback--success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
 }
 
 .sah-summary {
@@ -164,6 +176,10 @@
 }
 
 @media (max-width: 560px) {
+  .sah-topbar {
+    align-items: flex-start;
+  }
+
   .sah-filter-panel {
     grid-template-columns: minmax(0, 1fr);
   }
