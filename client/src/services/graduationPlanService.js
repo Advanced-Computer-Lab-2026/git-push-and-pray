@@ -1,5 +1,10 @@
 import { apiClient } from './apiClient';
 
+export async function getMyAcceptedGraduationPlan() {
+  const { data } = await apiClient.get('/my-graduation-plan/accepted');
+  return data.data.plan;
+}
+
 export async function listSubmittedGraduationPlans(search = '') {
   const params = search.trim() ? { search: search.trim() } : {};
   const { data } = await apiClient.get('/graduation-plans', { params });
