@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from './apiClient';
-import { listScheduleActivityHistory } from './scheduleActivityHistoryService';
+import {
+  exportScheduleActivityHistoryCsv,
+  listScheduleActivityHistory,
+} from './scheduleActivityHistoryService';
 
 vi.mock('./apiClient', () => ({
   apiClient: { get: vi.fn() },
@@ -27,6 +30,27 @@ describe('scheduleActivityHistoryService', () => {
         startDate: '2026-03-01',
         search: '58-10101',
       },
+    });
+  });
+
+  it('requests a CSV export with the same active filters as the displayed history', async () => {
+    apiClient.get.mockResolvedValue({ data: new Blob(['history']) });
+
+    await exportScheduleActivityHistoryCsv({
+      actionType: 'reopened',
+      startDate: '2026-03-01',
+      endDate: '2026-03-31',
+      search: '  Omar Nabil  ',
+    });
+
+    expect(apiClient.get).toHaveBeenCalledWith('/schedule-activity-history/export', {
+      params: {
+        actionType: 'reopened',
+        startDate: '2026-03-01',
+        endDate: '2026-03-31',
+        search: 'Omar Nabil',
+      },
+      responseType: 'blob',
     });
   });
 });
