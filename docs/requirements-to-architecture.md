@@ -12,10 +12,11 @@ The supplied workbook contains 128 functional requirements. This map preserves t
 | Academic history, preferences and mandatory-course decisions | Students/Advising routes, `mandatory-course-removals` API | Transcript, eligibility and approval workflow |
 | Extra-hours approvals, wallet and settlement | Finance route, `extra-hours-requests`, `financial-records` APIs | Requirement 89 wallet balance and transaction-history read API is implemented at `/api/advisor-wallet` (with `/api/view_advisor_wallet_bal_trans` retained as a compatibility alias) using `Wallet` and `WalletTransaction` models. Pricing, payment gateway, wallet funding/debits, refunds and receipts remain future work |
 | Graduation plans and exit exams | `server/src/models/GraduationPlan.js`, `server/src/models/ExitExamRequest.js`, `server/src/routes/graduationPlanRoutes.js`, `server/src/routes/graduationPlanStudentRoutes.js`, `server/src/routes/exitExamStudentRoutes.js` | Requirements 112-115 include Coordinator graduation-plan review and advising-student views of accepted plans and their own exit-exam request statuses/Coordinator responses. Exit-exam request creation/review remains future work. |
-| Notifications, email, calendar OAuth and audit exports | Settings/Dashboard routes, `notifications`, `calendar-integrations`, `activity-history` APIs | Providers, event delivery and exports |
+| Notifications, email, calendar OAuth and audit exports | `server/src/routes/calendarIntegrationRoutes.js`, `calendarintegrations`, `calendaroauthstates` | Requirement 116 Google Calendar and Microsoft Outlook OAuth plus processed-schedule recurring event sync are implemented. Notification delivery and audit exports remain future work |
 
 ## Assumptions retained for later design
 
-- The workbook specifies rules, but not final document formats, payment provider, token strategy, or external calendar provider. Those are integration decisions for their feature branches.
+- Requirement 116 uses `GET /api/calendar-integrations/providers/:provider/connect`, provider callback URLs, `GET /api/calendar-integrations/me`, and `POST /api/calendar-integrations/providers/:provider/sync`. Sync is limited to the caller's processed schedule in the current teaching term and uses `Africa/Cairo` (Google) / `Egypt Standard Time` (Outlook) recurring events.
+- Configure OAuth credentials and a base64-encoded 32-byte `CALENDAR_TOKEN_ENCRYPTION_KEY` in the ignored local environment file. Access and refresh tokens are encrypted before persistence.
 - `Schedule` uses a deliberately minimal entry shape. Capacity allocation, overlap validation and audit transactions require detailed design before implementation.
 - Placeholder API mutating endpoints return `501` and never claim a database write succeeded.
