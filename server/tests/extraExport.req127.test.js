@@ -10,6 +10,7 @@ import ExtraHoursPayment from '../src/models/ExtraHoursPayment.js';
 
 const oid = () => new mongoose.Types.ObjectId();
 const ENDPOINT = '/api/extra-hours-requests/financial-records/export';
+const LIST_ENDPOINT = '/api/extra-hours-requests/financial-records';
 const ids = {
   studentUser: oid(),
   profile: oid(),
@@ -174,11 +175,25 @@ test('Req 127: exports payment and deferred-charge records matching Req 99 searc
   assert.doesNotMatch(byDeferredReference.text, /WLT-REQ127-001|GTW-REQ127-002/);
 });
 
+test('Req 127: lists payment and deferred-charge records for Coordinators and Administrators', async () => {
+  const response = await asRole('coordinator', request(app).get(LIST_ENDPOINT));
+
+  assert.equal(response.status, 200, response.text);
+  assert.equal(response.body.success, true);
+  assert.equal(response.body.data.records.length, 3);
+  assert.ok(response.body.data.records.some((record) => record.reference === 'WLT-REQ127-001'));
+  assert.ok(response.body.data.records.some((record) => record.reference === 'GTW-REQ127-002'));
+  assert.ok(response.body.data.records.some((record) => record.reference === 'DEF-REQ127-003'));
+  assert.ok(response.body.data.records.every((record) => record.studentId === '58-60001'));
+});
+
 test('Req 127: validates search input and restricts export to Coordinators and Administrators', async () => {
   assert.equal((await asRole('coordinator', request(app).get(ENDPOINT).query({ search: 'x'.repeat(121) }))).status, 400);
   assert.equal((await request(app).get(ENDPOINT)).status, 401);
 
   for (const role of ['advisor', 'normal-student', 'advising-student']) {
     assert.equal((await asRole(role, request(app).get(ENDPOINT))).status, 403, role);
+    assert.equal((await asRole(role, request(app).get(LIST_ENDPOINT))).status, 403, role);
   }
+  assert.equal((await request(app).get(LIST_ENDPOINT)).status, 401);
 });
