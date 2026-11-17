@@ -1,4 +1,17 @@
-import { exportCoordinatorExtraHoursFinancialRecords } from '../services/coordinatorExtraHoursFinancialRecordsService.js';
+import {
+  exportCoordinatorExtraHoursFinancialRecords,
+  listCoordinatorExtraHoursFinancialRecords,
+} from '../services/coordinatorExtraHoursFinancialRecordsService.js';
+import { success } from '../utils/apiResponse.js';
+
+export async function listFinancialRecords(req, res, next) {
+  try {
+    const records = await listCoordinatorExtraHoursFinancialRecords();
+    return success(res, { records }, 'Extra-hours financial records retrieved');
+  } catch (error) {
+    return next(error);
+  }
+}
 
 export async function exportFinancialRecords(req, res, next) {
   try {
