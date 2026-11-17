@@ -146,3 +146,47 @@ export async function listScheduleActivityHistory(query = {}) {
   const activities = entries.map(presentActivity);
   return { activities, total: activities.length, actionTypes: ACTIVITY_ACTIONS };
 }
+
+function csvCell(value) {
+  const text = value === undefined || value === null ? '' : String(value);
+  const spreadsheetSafeText = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${spreadsheetSafeText.replace(/"/g, '""')}"`;
+}
+
+function csvDateTime(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+}
+
+export async function exportScheduleActivityHistoryCsv(query = {}) {
+  const { activities } = await listScheduleActivityHistory(query);
+  const rows = [
+    [
+      'Date and time (ISO 8601)',
+      'Student ID',
+      'Student name',
+      'Action',
+      'Staff member',
+      'GUC email',
+      'Staff role',
+      'Academic term',
+    ],
+    ...activities.map((activity) => [
+      csvDateTime(activity.occurredAt),
+      activity.student?.studentId,
+      activity.student?.fullName,
+      activity.actionLabel,
+      activity.staffMember?.fullName || (activity.staffMember ? '' : 'Not recorded'),
+      activity.staffMember?.email,
+      activity.staffMember?.role?.replace(/-/g, ' '),
+      [activity.term?.season, activity.term?.academicYear].filter(Boolean).join(' '),
+    ]),
+  ];
+  const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`;
+  const fileDate = new Date().toISOString().slice(0, 10);
+  return {
+    csv,
+    filename: `schedule-activity-history-${fileDate}.csv`,
+  };
+}
