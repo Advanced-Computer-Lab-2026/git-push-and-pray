@@ -1,0 +1,11 @@
+import { success } from '../utils/apiResponse.js';
+import { listScheduleActivityHistory } from '../services/scheduleActivityHistoryService.js';
+
+export async function list(req, res, next) {
+  try {
+    const data = await listScheduleActivityHistory(req.query);
+    return success(res, data, 'Schedule activity history retrieved successfully.');
+  } catch (error) {
+    return next(error);
+  }
+}
