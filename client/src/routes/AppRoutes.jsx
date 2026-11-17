@@ -34,6 +34,7 @@ import SlotManagement from '../pages/SlotManagement';
 import ScheduleValidation from '../pages/ScheduleValidation';
 import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
 import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
+import CoordinatorExtraHoursFinancialRecordsPage from '../pages/CoordinatorExtraHoursFinancialRecordsPage';
 import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
@@ -148,6 +149,10 @@ export default function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
             {/* Requirements 124-125: filter and search schedule activity history */}
             <Route path="/schedule-activity-history" element={<ScheduleActivityHistory />} />
+            <Route
+              path="/extra-hours-financial-records"
+              element={<CoordinatorExtraHoursFinancialRecordsPage />}
+            />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
