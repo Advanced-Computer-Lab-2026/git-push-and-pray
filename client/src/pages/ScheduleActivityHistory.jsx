@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { listScheduleActivityHistory } from '../services/scheduleActivityHistoryService';
+import {
+  exportScheduleActivityHistoryCsv,
+  listScheduleActivityHistory,
+} from '../services/scheduleActivityHistoryService';
 import './ScheduleActivityHistory.css';
 
 const EMPTY_FILTERS = { actionType: '', startDate: '', endDate: '', search: '' };
@@ -31,6 +34,30 @@ function getErrorMessage(error) {
   return error?.response?.data?.message || error?.message || 'Failed to load schedule activity history.';
 }
 
+async function getExportErrorMessage(error) {
+  const responseData = error?.response?.data;
+  if (responseData && typeof responseData.text === 'function') {
+    try {
+      const responseText = await responseData.text();
+      if (responseText) {
+        try {
+          return JSON.parse(responseText).message || responseText;
+        } catch {
+          return responseText;
+        }
+      }
+    } catch (readError) {
+      return readError?.message || 'Failed to export schedule activity history.';
+    }
+  }
+  return responseData?.message || error?.message || 'Failed to export schedule activity history.';
+}
+
+function getExportFilename(contentDisposition) {
+  const filename = /filename="?([^";]+)"?/i.exec(contentDisposition || '')?.[1];
+  return filename || `schedule-activity-history-${new Date().toISOString().slice(0, 10)}.csv`;
+}
+
 export default function ScheduleActivityHistory() {
   const [draftFilters, setDraftFilters] = useState(EMPTY_FILTERS);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -38,6 +65,9 @@ export default function ScheduleActivityHistory() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exportError, setExportError] = useState('');
+  const [exportNotice, setExportNotice] = useState('');
+  const [exporting, setExporting] = useState(false);
   const [filterError, setFilterError] = useState('');
   const [refreshVersion, setRefreshVersion] = useState(0);
 
@@ -96,6 +126,36 @@ export default function ScheduleActivityHistory() {
     setFilterError('');
   };
 
+  const exportHistory = async () => {
+    setExporting(true);
+    setExportError('');
+    setExportNotice('');
+    try {
+      const response = await exportScheduleActivityHistoryCsv(filters);
+      if (!(response.data instanceof Blob)) {
+        throw new Error('The server did not return a CSV file.');
+      }
+
+      const downloadUrl = URL.createObjectURL(response.data);
+      const anchor = document.createElement('a');
+      anchor.href = downloadUrl;
+      anchor.download = getExportFilename(response.headers?.['content-disposition']);
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      try {
+        anchor.click();
+      } finally {
+        anchor.remove();
+        URL.revokeObjectURL(downloadUrl);
+      }
+      setExportNotice(`Schedule activity history exported as ${anchor.download}.`);
+    } catch (exportFailure) {
+      setExportError(await getExportErrorMessage(exportFailure));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const hasFilters = Object.values(draftFilters).some(Boolean);
 
   return (
@@ -104,23 +164,33 @@ export default function ScheduleActivityHistory() {
         <Link to="/dashboard" className="records-back-link">
           ← Back to Dashboard
         </Link>
-        <button
-          type="button"
-          className="btn-secondary btn-sm"
-          onClick={() => setRefreshVersion((current) => current + 1)}
-          disabled={loading}
-        >
-          Refresh
-        </button>
+        <div className="sah-topbar-actions">
+          <button
+            type="button"
+            className="btn-primary btn-sm"
+            onClick={exportHistory}
+            disabled={loading || exporting || total === 0}
+          >
+            {exporting ? 'Exporting…' : 'Export CSV'}
+          </button>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => setRefreshVersion((current) => current + 1)}
+            disabled={loading || exporting}
+          >
+            Refresh
+          </button>
+        </div>
       </div>
 
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Coordinator / Administrator · Requirements 124–125</p>
+          <p className="eyebrow">Coordinator / Administrator · Requirements 124–126</p>
           <h1>Schedule Activity History</h1>
           <p className="page-subtitle">
-            Review advising schedule processing and reopening activity. Filter by action and date, or search for a
-            student or staff member.
+            Review and export advising schedule processing and reopening activity. Filter by action and date, or search
+            for a student or staff member.
           </p>
         </div>
       </header>
@@ -194,6 +264,21 @@ export default function ScheduleActivityHistory() {
       {filterError && (
         <div className="sah-feedback sah-feedback--error" role="alert">
           {filterError}
+        </div>
+      )}
+
+      {exportError && (
+        <div className="sah-feedback sah-feedback--error" role="alert">
+          <span>{exportError}</span>
+          <button type="button" className="btn-secondary btn-sm" onClick={exportHistory} disabled={exporting}>
+            Retry export
+          </button>
+        </div>
+      )}
+
+      {exportNotice && (
+        <div className="sah-feedback sah-feedback--success" role="status">
+          {exportNotice}
         </div>
       )}
 
