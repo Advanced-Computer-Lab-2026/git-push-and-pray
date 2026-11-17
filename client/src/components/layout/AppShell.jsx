@@ -21,6 +21,7 @@ const ROLE_LINKS = {
     { to: '/my-schedule', label: 'Print Schedule' },
     { to: '/advising', label: 'Advising' },
     { to: '/preferences', label: 'Preferences' },
+    { to: '/my-graduation-plan', label: 'Graduation Plan' },
     { to: '/academic-history', label: 'Academic History' },
     { to: '/transcript', label: 'Transcript' },
     { to: '/wallet', label: 'My Wallet' },
