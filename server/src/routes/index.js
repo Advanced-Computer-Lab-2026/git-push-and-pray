@@ -26,6 +26,7 @@ import mandatoryRemovalRequestRoutes from './mandatoryRemovalRequestRoutes.js';
 import coordinatorRemovalRequestRoutes from './coordinatorRemovalRequestRoutes.js';
 import graduationPlanRoutes from './graduationPlanRoutes.js';
 import graduationPlanStudentRoutes from './graduationPlanStudentRoutes.js';
+import exitExamStudentRoutes from './exitExamStudentRoutes.js';
 import mandatoryCourseSelectionRoutes from './mandatoryCourseSelectionRoutes.js';
 import extraHoursRequestRoutes from './extraHoursRequestRoutes.js';
 import extraHoursPaymentChoiceRoutes from './extraHoursPaymentChoiceRoutes.js';
@@ -63,6 +64,8 @@ router.use('/mandatory-removal-requests', coordinatorRemovalRequestRoutes);
 router.use('/graduation-plans', graduationPlanRoutes);
 // Requirement 114: advising students view their own accepted graduation plan.
 router.use('/my-graduation-plan', graduationPlanStudentRoutes);
+// Requirement 115: advising students view the status and Coordinator response for their exit-exam requests.
+router.use('/my-exit-exam-requests', exitExamStudentRoutes);
 router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
 
 // Requirements 33, 34, 49: student schedule routes share the /schedules prefix
