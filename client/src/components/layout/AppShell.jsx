@@ -50,11 +50,13 @@ const ROLE_LINKS = {
     { to: '/advisors/courses', label: 'Mandatory Courses', match: ['/advisors/courses', '/draft-courses'] },
     { to: '/removal-requests', label: 'Removal Requests' },
     { to: '/graduation-plans', label: 'Graduation Plans' },
+    { to: '/schedule-activity-history', label: 'Activity History' },
     { to: '/extra-hours-history', label: 'Extra Hours' },
   ],
   [ROLES.ADMINISTRATOR]: [
     { to: '/students', label: 'Students' },
     { to: '/schedules', label: 'Schedules' },
+    { to: '/schedule-activity-history', label: 'Activity History' },
     { to: '/catalogue', label: 'Catalogue & Terms' },
     { to: '/admin/courses/import', label: 'Import Courses' },
   ],
