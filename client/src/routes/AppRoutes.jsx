@@ -36,6 +36,7 @@ import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
 import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
 import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
+import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
@@ -122,6 +123,8 @@ export default function AppRoutes() {
             <Route path="/catalogue/templates/:id/students" element={<AssignStudentsPage />} />
             {/* Requirements 65-69: Coordinator mandatory-course removal requests */}
             <Route path="/removal-requests" element={<CoordinatorRemovalRequests />} />
+            {/* Requirements 112-113: Coordinator search and review of graduation plans */}
+            <Route path="/graduation-plans" element={<CoordinatorGraduationPlans />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>

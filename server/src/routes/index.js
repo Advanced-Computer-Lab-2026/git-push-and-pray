@@ -24,6 +24,7 @@ import slotAssignmentRoutes from './slotAssignmentRoutes.js';
 import scheduleWorkflowRoutes from './scheduleWorkflowRoutes.js';
 import mandatoryRemovalRequestRoutes from './mandatoryRemovalRequestRoutes.js';
 import coordinatorRemovalRequestRoutes from './coordinatorRemovalRequestRoutes.js';
+import graduationPlanRoutes from './graduationPlanRoutes.js';
 import mandatoryCourseSelectionRoutes from './mandatoryCourseSelectionRoutes.js';
 import extraHoursRequestRoutes from './extraHoursRequestRoutes.js';
 import extraHoursPaymentChoiceRoutes from './extraHoursPaymentChoiceRoutes.js';
@@ -57,6 +58,8 @@ router.use('/advisor-courses', mandatoryRemovalRequestRoutes);
 router.use('/advisor-courses', mandatoryCourseSelectionRoutes);
 // Requirements 65-69: coordinator views, searches, filters, inspects, and approves/rejects removal requests
 router.use('/mandatory-removal-requests', coordinatorRemovalRequestRoutes);
+// Requirements 112-113: Coordinators search and review submitted graduation plans.
+router.use('/graduation-plans', graduationPlanRoutes);
 router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
 
 // Requirements 33, 34, 49: student schedule routes share the /schedules prefix
