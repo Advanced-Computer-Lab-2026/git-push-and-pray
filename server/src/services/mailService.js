@@ -9,9 +9,10 @@ import Mail from '../models/Mail.js';
  * @param {string} [options.sender='GUC Advising System']
  * @param {string} options.subject
  * @param {string} options.body
- * @param {string} options.type - 'advisor_added' | 'advisor_removed'
- * @param {Object} options.triggeredBy - { user, fullName }
+ * @param {string} options.type - 'advisor_added' | 'advisor_removed' | 'probation_warning'
+ * @param {Object} options.triggeredBy - { user?, fullName }
  * @param {Date} [options.sentAt]
+ * @param {string} [options.idempotencyKey] - Prevents duplicate system-generated mail records.
  * @returns {Promise<import('mongoose').Document>}
  */
 export async function sendMail({
@@ -22,6 +23,7 @@ export async function sendMail({
   type,
   triggeredBy,
   sentAt = new Date(),
+  idempotencyKey,
 }) {
   const recipientUser = recipient?.user || recipient?._id || recipient?.id;
   const recipientEmail = recipient?.email ? String(recipient.email).trim().toLowerCase() : '';
@@ -29,24 +31,33 @@ export async function sendMail({
   const triggeredByUser = triggeredBy?.user || triggeredBy?._id || triggeredBy?.id;
   const triggeredByName = triggeredBy?.fullName || triggeredBy?.name || 'Coordinator';
 
-  const mail = await Mail.create({
-    recipient: {
-      user: recipientUser,
-      email: recipientEmail,
-    },
-    sender: sender || 'GUC Advising System',
-    subject,
-    body,
-    type,
-    triggeredBy: {
-      user: triggeredByUser,
-      fullName: triggeredByName,
-      name: triggeredByName,
-    },
-    sentAt,
-    read: false,
-    readAt: null,
-  });
+  let mail;
+  try {
+    mail = await Mail.create({
+      recipient: {
+        user: recipientUser,
+        email: recipientEmail,
+      },
+      sender: sender || 'GUC Advising System',
+      subject,
+      body,
+      type,
+      idempotencyKey,
+      triggeredBy: {
+        user: triggeredByUser,
+        fullName: triggeredByName,
+        name: triggeredByName,
+      },
+      sentAt,
+      read: false,
+      readAt: null,
+    });
+  } catch (error) {
+    if (!idempotencyKey || error?.code !== 11000) throw error;
+    mail = await Mail.findOne({ idempotencyKey });
+    if (!mail) throw error;
+    return mail;
+  }
 
   // No SMTP provider yet: the delivered mail is also printed to the server console.
   console.log(`\n================== [GUC DISPATCH: ${String(type).toUpperCase()}] ==================`);
