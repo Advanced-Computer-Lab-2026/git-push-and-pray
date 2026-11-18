@@ -1,77 +1,11 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
 import { MailProvider, useMail } from '../../context/MailContext';
 import NotificationBell from '../notifications/NotificationBell';
-import { ROLES } from '../../constants/roles';
+import { getNavigationLinks } from './navigation';
 import './AppShell.css';
-
-// Each role only sees the pages it is allowed to use, in the order it uses them.
-// `match` lists every path that belongs to a tab; `exclude` lists sub-paths owned by another tab.
-const ROLE_LINKS = {
-  [ROLES.NORMAL_STUDENT]: [
-    { to: '/schedules', label: 'My Schedule' },
-    { to: '/my-courses', label: 'Course Details' },
-    { to: '/swap-groups', label: 'Swap Groups' },
-    { to: '/my-schedule', label: 'Print Schedule' },
-  ],
-  [ROLES.ADVISING_STUDENT]: [
-    { to: '/schedules', label: 'My Schedule' },
-    { to: '/my-courses', label: 'Course Details' },
-    { to: '/my-schedule', label: 'Print Schedule' },
-    { to: '/advising', label: 'Advising' },
-    { to: '/preferences', label: 'Preferences' },
-    { to: '/my-graduation-plan', label: 'Graduation Plan' },
-    { to: '/my-exit-exam-requests', label: 'Exit-Exam Requests' },
-    { to: '/academic-history', label: 'Academic History' },
-    { to: '/transcript', label: 'Transcript' },
-    { to: '/wallet', label: 'My Wallet' },
-    { to: '/extra-hours', label: 'Extra Hours' },
-  ],
-  [ROLES.ADVISOR]: [
-    { to: '/advisor/students', label: 'Advisees', match: ['/advisor/students', '/academic-history', '/transcript'] },
-    { to: '/schedules', label: 'Schedules' },
-    { to: '/advising', label: 'Advising' },
-    { to: '/advisors/courses', label: 'Mandatory Courses', match: ['/advisors/courses', '/draft-courses'] },
-    { to: '/extra-hours-history', label: 'Extra Hours' },
-  ],
-  [ROLES.COORDINATOR]: [
-    { to: '/students', label: 'Students', match: ['/students', '/academic-history', '/transcript'] },
-    { to: '/schedules', label: 'Schedules' },
-    { to: '/catalogue', label: 'Catalogue', exclude: ['/catalogue/templates'] },
-    { to: '/catalogue/templates', label: 'Schedule Templates' },
-    {
-      to: '/advisors',
-      label: 'Advisor Management',
-      match: ['/advisors', '/add-advisor', '/remove-advisor', '/assign-advisor'],
-      exclude: ['/advisors/courses'],
-    },
-    { to: '/advising', label: 'Advising' },
-    { to: '/advisors/courses', label: 'Mandatory Courses', match: ['/advisors/courses', '/draft-courses'] },
-    { to: '/removal-requests', label: 'Removal Requests' },
-    { to: '/graduation-plans', label: 'Graduation Plans' },
-    { to: '/schedule-activity-history', label: 'Activity History' },
-    { to: '/extra-hours-financial-records', label: 'Extra-Hours Financial Export' },
-    { to: '/finance/extra-hours-records', label: 'Extra-Hours Records' },
-    { to: '/extra-hours-history', label: 'Extra Hours' },
-  ],
-  [ROLES.ADMINISTRATOR]: [
-    { to: '/students', label: 'Students' },
-    { to: '/schedules', label: 'Schedules' },
-    { to: '/schedule-activity-history', label: 'Activity History' },
-    { to: '/extra-hours-financial-records', label: 'Extra-Hours Financial Export' },
-    { to: '/finance/extra-hours-records', label: 'Extra-Hours Records' },
-    { to: '/catalogue', label: 'Catalogue & Terms' },
-    { to: '/admin/courses/import', label: 'Import Courses' },
-  ],
-};
-
-const COMMON_START = [{ to: '/dashboard', label: 'Dashboard' }];
-const COMMON_END = [
-  { to: '/notifications', label: 'Notifications' },
-  { to: '/mails', label: 'Mails', isMail: true },
-  { to: '/profile', label: 'Profile' },
-];
 
 const within = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
 const isActive = (pathname, link) =>
@@ -88,7 +22,8 @@ export default function AppShell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const role = user?.role?.toLowerCase();
-  const links = [...COMMON_START, ...(ROLE_LINKS[role] || []), ...COMMON_END];
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const links = getNavigationLinks(role);
 
   const handleLogout = async () => {
     await logout();
@@ -105,6 +40,16 @@ export default function AppShell() {
                 <span>GUC Schedule Portal</span>
               </Link>
             </div>
+
+            <button
+              type="button"
+              className="sidebar-toggle"
+              aria-expanded={isSidebarOpen}
+              aria-controls="workspace-sidebar"
+              onClick={() => setIsSidebarOpen((open) => !open)}
+            >
+              {isSidebarOpen ? 'Close menu' : 'Menu'}
+            </button>
 
             <div className="user-profile-controls">
               <NotificationBell />
@@ -124,27 +69,34 @@ export default function AppShell() {
               </button>
             </div>
 
-            <nav className="app-nav" aria-label="Main navigation">
-              {links.map((link) => {
-                const active = isActive(pathname, link);
-                return (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className={`nav-link${link.isMail ? ' mails-nav-link' : ''}${active ? ' active' : ''}`}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <span>{link.label}</span>
-                    {link.isMail && <MailsBadge />}
-                  </Link>
-                );
-              })}
-            </nav>
           </header>
 
-          <main className="app-main">
-            <Outlet />
-          </main>
+          <div className="app-layout">
+            <aside id="workspace-sidebar" className={`app-sidebar${isSidebarOpen ? ' is-open' : ''}`}>
+              <p className="sidebar-heading">Workspace</p>
+              <nav className="sidebar-nav" aria-label="Workspace navigation">
+                {links.map((link) => {
+                  const active = isActive(pathname, link);
+                  return (
+                    <Link
+                      key={link.to}
+                      to={link.to}
+                      className={`nav-link${link.isMail ? ' mails-nav-link' : ''}${active ? ' active' : ''}`}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setIsSidebarOpen(false)}
+                    >
+                      <span>{link.label}</span>
+                      {link.isMail && <MailsBadge />}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </aside>
+
+            <main className="app-main">
+              <Outlet />
+            </main>
+          </div>
         </div>
       </MailProvider>
     </NotificationProvider>

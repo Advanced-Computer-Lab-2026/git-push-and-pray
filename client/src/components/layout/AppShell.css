@@ -10,14 +10,11 @@
 .app-header {
   background: var(--header-bg);
   border-bottom: 1px solid var(--header-border);
-  padding: 0.75rem 1.75rem 0.65rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'brand user'
-    'nav nav';
+  padding: 0.75rem 1.75rem;
+  display: flex;
   align-items: center;
-  gap: 0.55rem 1rem;
+  justify-content: space-between;
+  gap: 1rem;
   box-shadow: var(--shadow-sm);
   position: sticky;
   top: 0;
@@ -25,7 +22,6 @@
 }
 
 .app-brand {
-  grid-area: brand;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -54,29 +50,23 @@
   font-weight: 650;
 }
 
-.app-nav {
-  grid-area: nav;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem;
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--border-subtle);
-  min-width: 0;
+.sidebar-toggle {
+  display: none;
 }
 
 .nav-link {
+  position: relative;
   color: var(--text-muted);
   text-decoration: none;
   font-size: 0.84rem;
   font-weight: 500;
-  padding: 0.42rem 0.7rem;
+  padding: 0.62rem 0.75rem;
   border-radius: var(--radius-sm);
   transition: var(--transition-normal);
-  white-space: nowrap;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.45rem;
+  min-height: 2.5rem;
 }
 
 .nav-link:hover {
@@ -90,10 +80,17 @@
   font-weight: 600;
 }
 
+.nav-link.active::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+}
+
 .mails-nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+  justify-content: space-between;
 }
 
 .nav-mail-badge {
@@ -107,7 +104,6 @@
 }
 
 .user-profile-controls {
-  grid-area: user;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -161,19 +157,52 @@
   display: inline;
 }
 
-.app-main {
+.app-layout {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  align-items: stretch;
   flex: 1;
-  max-width: 1360px;
   width: 100%;
-  min-width: 0;
+  max-width: 1680px;
   margin: 0 auto;
-  padding: 1.75rem 1.5rem;
+}
+
+.app-sidebar {
+  position: sticky;
+  top: 68px;
+  align-self: start;
+  height: calc(100vh - 68px);
+  overflow-y: auto;
+  padding: 1.35rem 1rem;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.sidebar-heading {
+  padding: 0 0.75rem;
+  margin-bottom: 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.sidebar-nav {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.app-main {
+  min-width: 0;
+  width: 100%;
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.5rem);
   box-sizing: border-box;
 }
 
 @media (max-width: 900px) {
   .app-header {
-    padding: 0.75rem 1rem 0.55rem;
+    padding: 0.75rem 1rem;
   }
 
   .brand-link {
@@ -188,31 +217,79 @@
     max-width: 140px;
   }
 
+  .app-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .app-sidebar {
+    padding-inline: 0.75rem;
+  }
+
   .app-main {
     padding: 1.5rem 1rem;
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 720px) {
   .app-header {
-    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.65rem;
     padding-inline: 0.75rem;
+  }
+
+  .sidebar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.7rem;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    border: 1px solid var(--badge-core-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .app-layout {
+    display: block;
+  }
+
+  .app-sidebar {
+    display: none;
+    position: static;
+    height: auto;
+    max-height: 55vh;
+    padding: 0.85rem 0.75rem;
+    overflow-y: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .app-sidebar.is-open {
+    display: block;
   }
 
   .user-badge-info {
     display: none;
   }
 
-  .app-nav {
-    gap: 0.1rem;
-  }
-
-  .nav-link {
-    padding: 0.38rem 0.55rem;
-    font-size: 0.8rem;
+  .user-profile-controls {
+    gap: 0.4rem;
   }
 
   .app-main {
     padding: 1.25rem 0.75rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-link {
+    font-size: 0.9rem;
+  }
+
+  .logout-action-btn {
+    padding: 0.38rem 0.55rem;
   }
 }
