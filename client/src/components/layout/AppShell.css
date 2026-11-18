@@ -1,7 +1,3 @@
-/* AppShell Navigation & Header Layout Styles
-   Uses the design-token variables defined in styles/variables.css
-   so both light and dark mode work correctly. */
-
 .app-shell {
   min-height: 100vh;
   display: flex;
@@ -11,24 +7,21 @@
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Two rows: brand + user controls on top, the tab row underneath.
-   Tabs wrap onto extra lines instead of pushing the page into horizontal scrolling. */
 .app-header {
   background: var(--header-bg);
-  border-bottom: 2px solid var(--header-border);
-  padding: 0.75rem 2rem 0.5rem;
+  border-bottom: 1px solid var(--header-border);
+  padding: 0.75rem 1.75rem 0.65rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     'brand user'
     'nav nav';
   align-items: center;
-  gap: 0.6rem 1rem;
+  gap: 0.55rem 1rem;
   box-shadow: var(--shadow-sm);
   position: sticky;
   top: 0;
   z-index: 100;
-  transition: var(--transition-normal);
 }
 
 .app-brand {
@@ -40,26 +33,25 @@
 }
 
 .brand-link {
-  color: #ffffff;
+  color: var(--text-primary);
   text-decoration: none;
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
 .brand-badge {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  background: var(--primary);
-  border: none;
-  color: #ffffff;
-  padding: 0.2rem 0.6rem;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  padding: 0.2rem 0.5rem;
   border-radius: var(--radius-sm);
-  letter-spacing: 0.05em;
-  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-weight: 650;
 }
 
 .app-nav {
@@ -67,18 +59,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  gap: 0.2rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border-subtle);
   min-width: 0;
 }
 
 .nav-link {
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--text-muted);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   font-weight: 500;
-  padding: 0.45rem 0.85rem;
+  padding: 0.42rem 0.7rem;
   border-radius: var(--radius-sm);
   transition: var(--transition-normal);
   white-space: nowrap;
@@ -88,14 +80,14 @@
 }
 
 .nav-link:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  background: var(--bg-surface-elevated);
 }
 
 .nav-link.active {
-  color: #ffffff;
-  background: var(--primary);
-  box-shadow: 0 0 12px var(--primary-glow);
+  color: var(--primary-dark);
+  background: var(--primary-light);
+  font-weight: 600;
 }
 
 .mails-nav-link {
@@ -105,22 +97,20 @@
 }
 
 .nav-mail-badge {
-  background: #ef4444;
+  background: var(--primary);
   color: #ffffff;
   font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.1rem 0.45rem;
-  border-radius: 9999px;
+  font-weight: 650;
+  padding: 0.1rem 0.42rem;
+  border-radius: var(--radius-full);
   line-height: 1.2;
-  box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
-  letter-spacing: -0.01em;
 }
 
 .user-profile-controls {
   grid-area: user;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
   min-width: 0;
 }
 
@@ -133,9 +123,9 @@
 }
 
 .user-name-text {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -144,50 +134,46 @@
 
 .user-role-tag {
   font-size: 0.7rem;
-  color: var(--primary-light);
+  color: var(--text-muted);
   text-transform: capitalize;
-  background: rgba(33, 150, 243, 0.15);
-  padding: 1px 6px;
-  border-radius: 4px;
   margin-top: 2px;
 }
 
 .logout-action-btn {
-  background: rgba(220, 38, 38, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-  padding: 0.45rem 0.9rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-body);
+  padding: 0.42rem 0.75rem;
   border-radius: var(--radius-sm);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 550;
   cursor: pointer;
   transition: var(--transition-normal);
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
 }
 
 .logout-action-btn:hover {
-  background: rgba(220, 38, 38, 0.35);
-  border-color: #ef4444;
-  color: #ffffff;
-  transform: translateY(-1px);
+  background: var(--bg-surface-elevated);
+  border-color: var(--primary);
+  color: var(--text-primary);
+}
+
+.logout-label {
+  display: inline;
 }
 
 .app-main {
   flex: 1;
-  max-width: 1300px;
+  max-width: 1360px;
   width: 100%;
   min-width: 0;
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 1.75rem 1.5rem;
   box-sizing: border-box;
 }
 
-/* Responsive */
 @media (max-width: 900px) {
   .app-header {
-    padding: 0.75rem 1rem 0.5rem;
+    padding: 0.75rem 1rem 0.55rem;
   }
 
   .brand-link {
@@ -195,7 +181,7 @@
   }
 
   .user-profile-controls {
-    gap: 0.6rem;
+    gap: 0.55rem;
   }
 
   .user-name-text {
@@ -208,13 +194,25 @@
 }
 
 @media (max-width: 560px) {
-  .user-badge-info,
-  .logout-label {
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 0.75rem;
+  }
+
+  .user-badge-info {
     display: none;
   }
 
+  .app-nav {
+    gap: 0.1rem;
+  }
+
   .nav-link {
-    padding: 0.4rem 0.65rem;
-    font-size: 0.85rem;
+    padding: 0.38rem 0.55rem;
+    font-size: 0.8rem;
+  }
+
+  .app-main {
+    padding: 1.25rem 0.75rem;
   }
 }

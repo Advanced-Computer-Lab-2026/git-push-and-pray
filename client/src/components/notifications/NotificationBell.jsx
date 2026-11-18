@@ -3,14 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '../../context/NotificationContext';
 import './NotificationBell.css';
 
-// Icon per category. Unknown categories fall back to the "system" icon.
-const CATEGORY_ICONS = {
-  schedule: '📅',
-  advising: '🎓',
-  academic: '📚',
-  system: '⚙️',
-};
-
 /**
  * Turns an ISO date into "Just now", "10 mins ago", "Yesterday"...
  * Educational note: users scan relative times faster than full dates in an inbox.
@@ -102,7 +94,10 @@ function NotificationBellInner() {
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications, none unread'}
         title="Notifications"
       >
-        <span aria-hidden="true">🔔</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21h4" />
+        </svg>
         {unreadCount > 0 && (
           <span className="notif-badge" aria-hidden="true">
             {badgeText}
@@ -127,14 +122,13 @@ function NotificationBellInner() {
             </button>
           </div>
 
-          {error && <div className="notif-error">⚠️ {error}</div>}
+          {error && <div className="notif-error">{error}</div>}
 
           <div className="notif-list-wrapper">
             {loading ? (
               <p className="notif-empty">Loading notifications...</p>
             ) : notifications.length === 0 ? (
               <div className="notif-empty">
-                <span className="notif-empty-icon" aria-hidden="true">📭</span>
                 <p>You have no notifications yet.</p>
               </div>
             ) : (
@@ -146,9 +140,6 @@ function NotificationBellInner() {
                   >
                     {/* Two sibling buttons (not nested): nesting buttons is invalid HTML. */}
                     <button type="button" className="notif-item-body" onClick={() => handleItemClick(item)}>
-                      <span className="notif-item-icon" aria-hidden="true">
-                        {CATEGORY_ICONS[item.category] || CATEGORY_ICONS.system}
-                      </span>
                       <span className="notif-item-text">
                         <span className="notif-item-title">
                           {!item.isRead && <span className="notif-unread-dot" aria-label="Unread" />}

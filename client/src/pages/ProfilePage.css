@@ -1,194 +1,173 @@
-/* Modern GUC Schedule Management System - Profile Page Styles */
-
 .profile-container {
   max-width: 960px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
+}
+
+.profile-header-card,
+.profile-section-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
 }
 
 .profile-header-card {
-  background: #1A1953;
-  border: 1px solid #162E93;
-  border-radius: 16px;
-  padding: 32px;
   display: flex;
   align-items: center;
-  gap: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-  position: relative;
-  overflow: hidden;
-}
-
-.profile-header-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #2F2FE4, #2196F3, #90CAF9);
+  gap: 20px;
 }
 
 .profile-avatar-circle {
-  width: 80px;
-  height: 80px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2F2FE4, #162E93);
-  border: 2px solid #2196F3;
+  background: var(--primary-light);
+  border: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
-  font-weight: 700;
-  color: #FFFFFF;
-  box-shadow: 0 0 20px rgba(47, 47, 228, 0.4);
+  font-size: 1.25rem;
+  font-weight: 650;
+  color: var(--primary-dark);
   flex-shrink: 0;
 }
 
 .profile-header-info {
   flex: 1;
+  min-width: 0;
 }
 
 .profile-name {
-  font-size: 26px;
-  font-weight: 700;
-  color: #FFFFFF;
-  margin: 0 0 6px 0;
+  font-size: 1.4rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  margin: 0 0 5px;
 }
 
 .profile-email {
-  font-size: 14.5px;
-  color: #90CAF9;
-  margin: 0 0 12px 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
 }
 
 .profile-badge-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
+}
+
+.role-badge,
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
 }
 
 .role-badge {
-  font-size: 11.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 4px 12px;
-  border-radius: 20px;
-  background: rgba(47, 47, 228, 0.3);
-  border: 1px solid #2F2FE4;
-  color: #E3F2FD;
-}
-
-.status-badge {
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 20px;
+  text-transform: capitalize;
+  color: var(--primary-dark);
+  background: var(--primary-light);
+  border: 1px solid var(--border-subtle);
 }
 
 .status-active {
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(52, 211, 153, 0.5);
-  color: #6ee7b7;
-}
-
-.profile-section-card {
-  background: #1A1953;
-  border: 1px solid #162E93;
-  border-radius: 16px;
-  padding: 28px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  background: var(--badge-active-bg);
+  border: 1px solid var(--badge-huma-border);
+  color: var(--badge-active-text);
 }
 
 .section-title-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid rgba(22, 46, 147, 0.6);
+  gap: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: 12px;
 }
 
 .section-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #FFFFFF;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--text-primary);
   margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .profile-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
 }
 
 .profile-field-item {
-  background: rgba(8, 6, 22, 0.55);
-  border: 1px solid rgba(22, 46, 147, 0.8);
-  border-radius: 12px;
-  padding: 16px;
+  min-width: 0;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 13px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .field-label {
-  font-size: 12px;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: #90CAF9;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
   font-weight: 600;
 }
 
 .field-value {
-  font-size: 15px;
-  color: #FFFFFF;
+  font-size: 0.9rem;
+  color: var(--text-body);
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .field-value-highlight {
-  color: #2196F3;
-  font-weight: 700;
+  color: var(--primary-dark);
+  font-weight: 650;
 }
 
 .standing-badge {
   display: inline-block;
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
 .standing-good {
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(52, 211, 153, 0.4);
-  color: #6ee7b7;
+  background: var(--badge-active-bg);
+  border: 1px solid var(--badge-huma-border);
+  color: var(--badge-active-text);
 }
 
 .standing-probation {
-  background: rgba(245, 158, 11, 0.2);
-  border: 1px solid rgba(245, 158, 11, 0.5);
-  color: #fcd34d;
+  background: var(--badge-upcoming-bg);
+  border: 1px solid #f0dfc0;
+  color: var(--badge-upcoming-text);
 }
 
 .advisor-card-box {
   grid-column: 1 / -1;
-  background: rgba(47, 47, 228, 0.12);
-  border: 1px solid rgba(47, 47, 228, 0.4);
-  border-radius: 12px;
-  padding: 18px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
 }
 
 .advisor-meta {
@@ -198,33 +177,53 @@
 }
 
 .advisor-name {
-  font-size: 16px;
-  font-weight: 700;
-  color: #FFFFFF;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--text-primary);
 }
 
 .advisor-email {
-  font-size: 13.5px;
-  color: #90CAF9;
+  font-size: 0.84rem;
+  color: var(--text-muted);
 }
 
 .advisor-contact-btn {
-  background: #2F2FE4;
-  border: none;
-  color: #FFFFFF;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 13px;
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  color: #ffffff;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
+  transition: var(--transition-normal);
+  white-space: nowrap;
 }
 
 .advisor-contact-btn:hover {
-  background: #162E93;
-  box-shadow: 0 0 12px rgba(47, 47, 228, 0.5);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+@media (max-width: 600px) {
+  .profile-header-card {
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .profile-section-card {
+    padding: 18px;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .advisor-card-box {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

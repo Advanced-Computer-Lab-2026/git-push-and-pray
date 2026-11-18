@@ -54,7 +54,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="profile-container" style={{ textAlign: 'center', padding: '60px 0' }}>
-        <p style={{ color: '#90CAF9', fontSize: '16px' }}>Loading profile information...</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: '16px' }}>Loading profile information...</p>
       </div>
     );
   }
@@ -63,7 +63,6 @@ export default function ProfilePage() {
     return (
       <div className="profile-container">
         <div className="login-alert login-alert-error" style={{ margin: '20px 0' }}>
-          <span>⚠️</span>
           <span>{error}</span>
         </div>
         <button
@@ -90,7 +89,6 @@ export default function ProfilePage() {
         <div className="profile-header-info">
           <h1 className="profile-name">{data.fullName}</h1>
           <div className="profile-email">
-            <span>✉️</span>
             <span>{data.email}</span>
           </div>
           <div className="profile-badge-row">
@@ -109,10 +107,9 @@ export default function ProfilePage() {
         <div className="profile-section-card">
           <div className="section-title-row">
             <h2 className="section-title">
-              <span>🎓</span>
               <span>Academic Record & Advising Status</span>
             </h2>
-            <span className="role-badge" style={{ borderColor: '#2196F3', color: '#90CAF9' }}>
+            <span className="role-badge">
               {data.role === 'advising-student' ? 'Advising' : 'Normal'} Track
             </span>
           </div>
@@ -159,7 +156,7 @@ export default function ProfilePage() {
 
             <div className="profile-field-item">
               <span className="field-label">Schedule Registration Status</span>
-              <span className="field-value" style={{ color: '#90CAF9', fontWeight: 600 }}>
+              <span className="field-value" style={{ fontWeight: 600 }}>
                 {data.scheduleStatus || 'Not started'}
               </span>
             </div>
@@ -168,14 +165,14 @@ export default function ProfilePage() {
             {data.role === 'advising-student' && (
               <div className="advisor-card-box">
                 <div className="advisor-meta">
-                  <span className="field-label" style={{ color: '#90CAF9' }}>Assigned Faculty Advisor</span>
+                  <span className="field-label">Assigned Faculty Advisor</span>
                   {data.assignedAdvisor ? (
                     <>
                       <span className="advisor-name">{data.assignedAdvisor.fullName}</span>
                       <span className="advisor-email">{data.assignedAdvisor.email}</span>
                     </>
                   ) : (
-                    <span className="advisor-name" style={{ color: '#627080' }}>
+                    <span className="advisor-name" style={{ color: 'var(--text-muted)' }}>
                       No advisor assigned currently
                     </span>
                   )}
@@ -185,7 +182,6 @@ export default function ProfilePage() {
                     href={`mailto:${data.assignedAdvisor.email}`}
                     className="advisor-contact-btn"
                   >
-                    <span>✉️</span>
                     <span>Contact Advisor</span>
                   </a>
                 )}
@@ -200,7 +196,6 @@ export default function ProfilePage() {
         <div className="profile-section-card">
           <div className="section-title-row">
             <h2 className="section-title">
-              <span>🏛️</span>
               <span>Institutional Staff Details</span>
             </h2>
           </div>
@@ -217,7 +212,7 @@ export default function ProfilePage() {
             </div>
             <div className="profile-field-item">
               <span className="field-label">Account Verification</span>
-              <span className="field-value" style={{ color: '#6ee7b7' }}>Active & Verified</span>
+              <span className="field-value" style={{ fontWeight: 600 }}>Active & Verified</span>
             </div>
             <div className="profile-field-item">
               <span className="field-label">Advising Access Scope</span>

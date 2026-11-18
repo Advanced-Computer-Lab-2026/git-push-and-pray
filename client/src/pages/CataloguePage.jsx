@@ -182,14 +182,14 @@ export default function CataloguePage() {
           className={`tab-btn ${activeTab === 'courses' ? 'active' : ''}`}
           onClick={() => setActiveTab('courses')}
         >
-          📚 Course Catalogue ({allCourses.length || courses.length})
+          Course Catalogue ({allCourses.length || courses.length})
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === 'terms' ? 'active' : ''}`}
           onClick={() => setActiveTab('terms')}
         >
-          🗓 Academic Terms & Deadlines ({terms.length})
+          Academic Terms & Deadlines ({terms.length})
         </button>
         {canManageCourses && (
           <button
@@ -197,7 +197,7 @@ export default function CataloguePage() {
             className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
             onClick={() => setActiveTab('offerings')}
           >
-            📋 Course Offerings (Req 23)
+            Course Offerings (Req 23)
           </button>
         )}
       </div>

@@ -28,13 +28,13 @@ export default function CourseCard({ course, onViewDetails, onEdit, onDelete }) 
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', margin: '0.5rem 0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
         <span style={{ background: 'var(--bg-surface-elevated)', padding: '0.2rem 0.5rem', borderRadius: '4px', border: '1px solid var(--border-subtle)' }}>
-          🏛 {course.faculty || 'MET'} ({course.major || 'All'})
+          {course.faculty || 'MET'} ({course.major || 'All'})
         </span>
         <span style={{ background: 'var(--bg-surface-elevated)', padding: '0.2rem 0.5rem', borderRadius: '4px', border: '1px solid var(--border-subtle)' }}>
-          📅 Semester {course.recommendedSemester || 1}
+          Semester {course.recommendedSemester || 1}
         </span>
         <span style={{ background: 'var(--bg-surface-elevated)', padding: '0.2rem 0.5rem', borderRadius: '4px', border: '1px solid var(--border-subtle)' }}>
-          ⚡ {course.creditHours || 4} Total Hours
+          {course.creditHours || 4} Total Hours
         </span>
       </div>
 

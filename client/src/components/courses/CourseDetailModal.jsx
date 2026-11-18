@@ -95,7 +95,7 @@ export default function CourseDetailModal({ isOpen, onClose, course, onEdit }) {
                     color: 'var(--text-primary)',
                   }}
                 >
-                  🌤 {season}
+                  {season}
                 </span>
               ))
             ) : (
