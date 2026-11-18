@@ -36,6 +36,7 @@ import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
 import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
 import CoordinatorExtraHoursFinancialRecordsPage from '../pages/CoordinatorExtraHoursFinancialRecordsPage';
 import ExtraHoursRecords from '../pages/ExtraHoursRecords';
+import ExtraHoursRecordDetails from '../pages/ExtraHoursRecordDetails';
 import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
@@ -155,6 +156,10 @@ export default function AppRoutes() {
               element={<CoordinatorExtraHoursFinancialRecordsPage />}
             />
             <Route path="/finance/extra-hours-records" element={<ExtraHoursRecords />} />
+            <Route
+              path="/finance/extra-hours-records/:requestId"
+              element={<ExtraHoursRecordDetails />}
+            />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
