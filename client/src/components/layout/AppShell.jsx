@@ -52,6 +52,7 @@ const ROLE_LINKS = {
     { to: '/graduation-plans', label: 'Graduation Plans' },
     { to: '/schedule-activity-history', label: 'Activity History' },
     { to: '/extra-hours-financial-records', label: 'Extra-Hours Financial Export' },
+    { to: '/finance/extra-hours-records', label: 'Extra-Hours Records' },
     { to: '/extra-hours-history', label: 'Extra Hours' },
   ],
   [ROLES.ADMINISTRATOR]: [
@@ -59,6 +60,7 @@ const ROLE_LINKS = {
     { to: '/schedules', label: 'Schedules' },
     { to: '/schedule-activity-history', label: 'Activity History' },
     { to: '/extra-hours-financial-records', label: 'Extra-Hours Financial Export' },
+    { to: '/finance/extra-hours-records', label: 'Extra-Hours Records' },
     { to: '/catalogue', label: 'Catalogue & Terms' },
     { to: '/admin/courses/import', label: 'Import Courses' },
   ],
