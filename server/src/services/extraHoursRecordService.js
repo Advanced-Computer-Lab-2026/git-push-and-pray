@@ -24,6 +24,40 @@ const normalizeSelectFilter = (value) => {
   return normalized.toLowerCase() === 'all' ? '' : normalized;
 };
 
+const loadRequests = (filter = {}) => ExtraHoursRequest.find(filter).lean();
+
+async function loadFinancialRecords(requestIds, { includeCancelled = false } = {}) {
+  const paymentFilter = { request: { $in: requestIds } };
+  const deferredChargeFilter = { request: { $in: requestIds } };
+
+  if (!includeCancelled) {
+    paymentFilter.status = { $ne: 'cancelled' };
+    deferredChargeFilter.status = { $ne: 'cancelled' };
+  }
+
+  const [payments, deferredCharges] = await Promise.all([
+    ExtraHoursPayment.find(paymentFilter)
+      .sort({ paidAt: -1, createdAt: -1, _id: -1 })
+      .lean(),
+    ExtraHoursDeferredCharge.find(deferredChargeFilter)
+      .sort({ confirmedAt: -1, createdAt: -1, _id: -1 })
+      .lean(),
+  ]);
+  return { payments, deferredCharges };
+}
+
+async function loadStudentDetails(studentIds, studentProfileIds, includeEmail = false) {
+  const [users, studentProfiles] = await Promise.all([
+    User.find({ _id: { $in: studentIds } })
+      .select(includeEmail ? 'fullName email' : 'fullName')
+      .lean(),
+    StudentProfile.find({ _id: { $in: studentProfileIds } })
+      .select('studentId')
+      .lean(),
+  ]);
+  return { users, studentProfiles };
+}
+
 export async function buildRecords(q = '', filters = {}) {
   const query = typeof q === 'string' ? q.trim() : '';
   const queryLower = query.toLowerCase();
@@ -32,7 +66,7 @@ export async function buildRecords(q = '', filters = {}) {
   const to = parseDateFilter(filters.to);
   const settlementOption = normalizeSelectFilter(filters.settlementOption);
   const status = normalizeSelectFilter(filters.status);
-  const requests = await ExtraHoursRequest.find({}).lean();
+  const requests = await loadRequests();
   if (requests.length === 0) return [];
 
   const requestIds = requests.map((request) => request._id);
@@ -41,26 +75,12 @@ export async function buildRecords(q = '', filters = {}) {
     ...new Set(requests.map((request) => String(request.studentProfile))),
   ];
 
-  const [payments, deferredCharges, users, studentProfiles] = await Promise.all([
-    ExtraHoursPayment.find({
-      request: { $in: requestIds },
-      status: { $ne: 'cancelled' },
-    })
-      .sort({ paidAt: -1, createdAt: -1, _id: -1 })
-      .lean(),
-    ExtraHoursDeferredCharge.find({
-      request: { $in: requestIds },
-      status: { $ne: 'cancelled' },
-    })
-      .sort({ confirmedAt: -1, createdAt: -1, _id: -1 })
-      .lean(),
-    User.find({ _id: { $in: studentIds } })
-      .select('fullName')
-      .lean(),
-    StudentProfile.find({ _id: { $in: studentProfileIds } })
-      .select('studentId')
-      .lean(),
+  const [financialRecords, studentDetails] = await Promise.all([
+    loadFinancialRecords(requestIds),
+    loadStudentDetails(studentIds, studentProfileIds),
   ]);
+  const { payments, deferredCharges } = financialRecords;
+  const { users, studentProfiles } = studentDetails;
 
   const latestByRequest = (records) => {
     const latest = new Map();
@@ -150,4 +170,31 @@ export async function buildRecords(q = '', filters = {}) {
       const timeB = b.date ? new Date(b.date).getTime() : 0;
       return timeB - timeA;
     });
+}
+
+export async function getRecordDetails(requestId) {
+  if (typeof requestId !== 'string' || !/^[a-f\d]{24}$/i.test(requestId)) {
+    throw new AppError('Request ID must be a valid ObjectId.', 400);
+  }
+
+  const [request] = await loadRequests({ _id: requestId });
+  if (!request) throw new AppError('Extra-hours request not found.', 404);
+
+  const [financialRecords, studentDetails] = await Promise.all([
+    loadFinancialRecords([request._id], { includeCancelled: true }),
+    loadStudentDetails([request.student], [request.studentProfile], true),
+  ]);
+  const user = studentDetails.users[0];
+  const studentProfile = studentDetails.studentProfiles[0];
+
+  return {
+    request,
+    student: {
+      fullName: user?.fullName ?? null,
+      email: user?.email ?? null,
+      studentId: studentProfile?.studentId ?? null,
+    },
+    payments: financialRecords.payments,
+    deferredCharges: financialRecords.deferredCharges,
+  };
 }
