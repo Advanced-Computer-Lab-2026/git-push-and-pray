@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getExtraHoursRecords } from '../services/extraHoursRecordService';
 import '../components/students/studentDirectory.css';
 import './ExtraHoursRecords.css';
@@ -35,6 +36,7 @@ function formatAmount(amount, currency) {
 }
 
 export default function ExtraHoursRecords() {
+  const navigate = useNavigate();
   const [records, setRecords] = useState([]);
   const [searchText, setSearchText] = useState('');
   const [submittedSearch, setSubmittedSearch] = useState('');
@@ -225,7 +227,21 @@ export default function ExtraHoursRecords() {
             </thead>
             <tbody>
               {records.map((record) => (
-                <tr key={record.request}>
+                <tr
+                  key={record.request}
+                  className="extra-hours-record-row"
+                  onClick={() =>
+                    navigate(`/finance/extra-hours-records/${encodeURIComponent(record.request)}`)
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      navigate(`/finance/extra-hours-records/${encodeURIComponent(record.request)}`);
+                    }
+                  }}
+                  role="link"
+                  tabIndex={0}
+                >
                   <td>
                     <div>{record.student?.fullName || '—'}</div>
                     <div>{record.student?.studentId || '—'}</div>

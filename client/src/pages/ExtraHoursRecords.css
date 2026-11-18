@@ -52,3 +52,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.extra-hours-record-row {
+  cursor: pointer;
+}
+
+.extra-hours-record-row:hover td,
+.extra-hours-record-row:focus-visible td {
+  background-color: var(--bg-surface-elevated);
+}
