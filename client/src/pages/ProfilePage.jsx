@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { userService } from '../services/userService';
 import { useAuth } from '../context/AuthContext';
+import CalendarIntegrationPanel from '../components/calendar/CalendarIntegrationPanel';
 import './ProfilePage.css';
 
 /**
@@ -293,6 +294,12 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+
+      {data.isStudent && (
+        <section id="calendar-sync" className="profile-section-card">
+          <CalendarIntegrationPanel />
+        </section>
+      )}
     </div>
   );
 }
