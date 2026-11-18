@@ -1,15 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getExtraHoursRecords } from '../services/extraHoursRecordService';
 import '../components/students/studentDirectory.css';
+import './ExtraHoursRecords.css';
 
 const STATUSES = [
-  'Pending Approval',
-  'Withdrawn',
-  'Rejected',
   'Awaiting Payment Choice',
-  'Paid',
   'Deferred to Next Installment',
-  'Refunded',
+  'Paid',
+  'Pending Approval',
+  'Rejected',
 ];
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -35,34 +34,21 @@ function formatAmount(amount, currency) {
   return new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(amount ?? 0);
 }
 
-function matchesDateRange(value, from, to) {
-  if (!from && !to) return true;
-  if (!value) return false;
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return false;
-
-  if (from) {
-    const start = new Date(`${from}T00:00:00`);
-    if (date < start) return false;
-  }
-  if (to) {
-    const end = new Date(`${to}T00:00:00`);
-    end.setDate(end.getDate() + 1);
-    if (date >= end) return false;
-  }
-  return true;
-}
-
 export default function ExtraHoursRecords() {
   const [records, setRecords] = useState([]);
   const [searchText, setSearchText] = useState('');
   const [submittedSearch, setSubmittedSearch] = useState('');
   const [filters, setFilters] = useState({
-    settlementOption: '',
-    status: '',
     from: '',
     to: '',
+    settlementOption: '',
+    status: '',
+  });
+  const [appliedFilters, setAppliedFilters] = useState({
+    from: '',
+    to: '',
+    settlementOption: '',
+    status: '',
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -72,7 +58,7 @@ export default function ExtraHoursRecords() {
     setLoading(true);
     setError('');
 
-    getExtraHoursRecords(submittedSearch)
+    getExtraHoursRecords({ q: submittedSearch, ...appliedFilters })
       .then((data) => {
         if (active) setRecords(data);
       })
@@ -92,22 +78,14 @@ export default function ExtraHoursRecords() {
     return () => {
       active = false;
     };
-  }, [submittedSearch]);
-
-  const filteredRecords = useMemo(
-    () =>
-      records.filter(
-        (record) =>
-          (!filters.settlementOption ||
-            record.settlementOption === filters.settlementOption) &&
-          (!filters.status || record.status === filters.status) &&
-          matchesDateRange(record.date, filters.from, filters.to),
-      ),
-    [filters, records],
-  );
+  }, [appliedFilters, submittedSearch]);
 
   const updateFilter = (key, value) => {
     setFilters((current) => ({ ...current, [key]: value }));
+  };
+
+  const applyFilters = () => {
+    setAppliedFilters(filters);
   };
 
   const submitSearch = () => {
@@ -120,7 +98,11 @@ export default function ExtraHoursRecords() {
   };
 
   const resetFilters = () => {
-    setFilters({ settlementOption: '', status: '', from: '', to: '' });
+    const clearedFilters = { from: '', to: '', settlementOption: '', status: '' };
+    setFilters(clearedFilters);
+    setAppliedFilters(clearedFilters);
+    setSearchText('');
+    setSubmittedSearch('');
   };
 
   return (
@@ -134,87 +116,98 @@ export default function ExtraHoursRecords() {
         </div>
       </header>
 
-      <div className="filters-bar">
-        <label className="student-search-label" htmlFor="extra-hours-record-search">
-          Search records
-        </label>
-        <input
-          id="extra-hours-record-search"
-          className="search-input"
-          type="search"
-          placeholder="Search by student ID, request ID, transaction or deferred-charge reference"
-          value={searchText}
-          onChange={(event) => setSearchText(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault();
-              submitSearch();
-            }
-          }}
-        />
-        <button type="button" className="btn-primary btn-sm" onClick={submitSearch}>
-          Search
-        </button>
-        <button type="button" className="btn-secondary btn-sm" onClick={clearSearch}>
-          Clear
-        </button>
-        <label className="student-directory-filter">
-          <span>Settlement option</span>
-          <select
-            className="filter-select"
-            value={filters.settlementOption}
-            onChange={(event) => updateFilter('settlementOption', event.target.value)}
-          >
-            <option value="">All</option>
-            <option value="pay_now">Pay now</option>
-            <option value="next_installment">Next installment</option>
-          </select>
-        </label>
-        <label className="student-directory-filter">
-          <span>Status</span>
-          <select
-            className="filter-select"
-            value={filters.status}
-            onChange={(event) => updateFilter('status', event.target.value)}
-          >
-            <option value="">All</option>
-            {STATUSES.map((status) => (
-              <option key={status} value={status}>{status}</option>
-            ))}
-          </select>
-        </label>
-        <label className="student-directory-filter">
-          <span>From</span>
-          <input
-            className="filter-select"
-            type="date"
-            value={filters.from}
-            onChange={(event) => updateFilter('from', event.target.value)}
-          />
-        </label>
-        <label className="student-directory-filter">
-          <span>To</span>
-          <input
-            className="filter-select"
-            type="date"
-            value={filters.to}
-            onChange={(event) => updateFilter('to', event.target.value)}
-          />
-        </label>
-        <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>
-          Reset
-        </button>
+      <div className="filters-bar extra-hours-records-filter-card">
+        <div className="extra-hours-records-search-row">
+          <label className="student-directory-filter" htmlFor="extra-hours-record-search">
+            <span>Search records</span>
+            <input
+              id="extra-hours-record-search"
+              className="search-input"
+              type="search"
+              placeholder="Search by student ID, request ID, transaction or deferred-charge reference"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  submitSearch();
+                }
+              }}
+            />
+          </label>
+          <div className="extra-hours-records-search-actions">
+            <button type="button" className="btn-primary btn-sm" onClick={submitSearch}>
+              Search
+            </button>
+            <button type="button" className="btn-secondary btn-sm" onClick={clearSearch}>
+              Clear
+            </button>
+          </div>
+        </div>
+        <div className="extra-hours-records-filter-row">
+          <label className="student-directory-filter">
+            <span>From</span>
+            <input
+              className="filter-select"
+              type="date"
+              value={filters.from}
+              onChange={(event) => updateFilter('from', event.target.value)}
+            />
+          </label>
+          <label className="student-directory-filter">
+            <span>To</span>
+            <input
+              className="filter-select"
+              type="date"
+              value={filters.to}
+              onChange={(event) => updateFilter('to', event.target.value)}
+            />
+          </label>
+          <label className="student-directory-filter">
+            <span>Settlement option</span>
+            <select
+              className="filter-select"
+              value={filters.settlementOption}
+              onChange={(event) => updateFilter('settlementOption', event.target.value)}
+            >
+              <option value="">All</option>
+              <option value="pay_now">Pay now</option>
+              <option value="next_installment">Next installment</option>
+            </select>
+          </label>
+          <label className="student-directory-filter">
+            <span>Status</span>
+            <select
+              className="filter-select"
+              value={filters.status}
+              onChange={(event) => updateFilter('status', event.target.value)}
+            >
+              <option value="">All</option>
+              {STATUSES.map((status) => (
+                <option key={status} value={status}>{status}</option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="btn-primary btn-sm" onClick={applyFilters}>
+            Apply
+          </button>
+          <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>
+            Reset
+          </button>
+        </div>
       </div>
 
       {error ? (
         <p className="student-directory-message" role="alert">{error}</p>
       ) : loading ? (
         <p className="student-directory-message" role="status">Loading records…</p>
-      ) : filteredRecords.length === 0 ? (
+      ) : records.length === 0 ? (
         <p className="student-directory-message">
-          {submittedSearch
-            ? 'No records match your search.'
-            : 'No extra-hours financial records yet.'}
+          {Object.values(appliedFilters).some(Boolean)
+            ? 'No records match these filters.'
+            : submittedSearch
+              ? 'No records match your search.'
+              : 'No extra-hours financial records yet.'}
         </p>
       ) : (
         <div className="student-directory-table-wrap">
@@ -231,7 +224,7 @@ export default function ExtraHoursRecords() {
               </tr>
             </thead>
             <tbody>
-              {filteredRecords.map((record) => (
+              {records.map((record) => (
                 <tr key={record.request}>
                   <td>
                     <div>{record.student?.fullName || '—'}</div>
