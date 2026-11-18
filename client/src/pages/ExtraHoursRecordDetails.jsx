@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getExtraHoursRecordDetails } from '../services/extraHoursRecordService';
 import '../components/students/studentDirectory.css';
+import './ExtraHoursRecordDetails.css';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -149,42 +150,67 @@ export default function ExtraHoursRecordDetails() {
       ) : loading ? (
         <p className="student-directory-message" role="status">Loading record…</p>
       ) : request ? (
-        <>
-          <section className="card">
-            <h2>Request summary</h2>
-            <dl>
-              <dt>Total hours</dt>
-              <dd>{request.totalHours ?? '—'}</dd>
-              <dt>Total cost</dt>
-              <dd>{formatAmount(request.totalCost, request.currency)}</dd>
-              <dt>Settlement option</dt>
-              <dd>{settlementLabel(request.settlementOption)}</dd>
-              <dt>Status</dt>
-              <dd>{request.status || '—'}</dd>
-              <dt>Decision date</dt>
-              <dd>{formatDate(request.decidedAt)}</dd>
+        <section className="card extra-hours-record-details-card">
+          <section className="extra-hours-record-details-section" aria-labelledby="record-student-heading">
+            <h2 id="record-student-heading">Student details</h2>
+            <dl className="student-details-list">
+              <div className="student-details-item">
+                <dt>Full name</dt>
+                <dd className="extra-hours-record-details-student-name">
+                  {details.student?.fullName || '—'}
+                </dd>
+              </div>
+              <div className="student-details-item">
+                <dt>Email</dt>
+                <dd>{details.student?.email || '—'}</dd>
+              </div>
+              <div className="student-details-item">
+                <dt>Student ID</dt>
+                <dd>{details.student?.studentId || '—'}</dd>
+              </div>
             </dl>
           </section>
 
-          <section className="card">
-            <h2>Student</h2>
-            <dl>
-              <dt>Name</dt>
-              <dd>{details.student?.fullName || '—'}</dd>
-              <dt>Email</dt>
-              <dd>{details.student?.email || '—'}</dd>
-              <dt>Student ID</dt>
-              <dd>{details.student?.studentId || '—'}</dd>
+          <section className="extra-hours-record-details-section" aria-labelledby="record-summary-heading">
+            <h2 id="record-summary-heading">Request summary</h2>
+            <dl className="student-details-list">
+              <div className="student-details-item">
+                <dt>Request ID</dt>
+                <dd>{request._id}</dd>
+              </div>
+              <div className="student-details-item">
+                <dt>Total hours</dt>
+                <dd>{request.totalHours ?? '—'}</dd>
+              </div>
+              <div className="student-details-item">
+                <dt>Total cost</dt>
+                <dd>{formatAmount(request.totalCost, request.currency)}</dd>
+              </div>
+              <div className="student-details-item">
+                <dt>Settlement option</dt>
+                <dd>{settlementLabel(request.settlementOption)}</dd>
+              </div>
+              <div className="student-details-item">
+                <dt>Status</dt>
+                <dd>{request.status || '—'}</dd>
+              </div>
+              <div className="student-details-item">
+                <dt>Decision date</dt>
+                <dd>{formatDate(request.decidedAt)}</dd>
+              </div>
             </dl>
           </section>
 
-          <section className="card">
-            <h2>Payments</h2>
+          <section className="extra-hours-record-details-section" aria-labelledby="record-payments-heading">
+            <h2 id="record-payments-heading">Payments</h2>
             <PaymentsTable payments={details.payments} />
-            <h2>Deferred charges</h2>
+          </section>
+
+          <section className="extra-hours-record-details-section" aria-labelledby="record-deferred-heading">
+            <h2 id="record-deferred-heading">Deferred charges</h2>
             <DeferredChargesTable deferredCharges={details.deferredCharges} />
           </section>
-        </>
+        </section>
       ) : null}
     </section>
   );
