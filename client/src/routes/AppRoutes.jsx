@@ -79,7 +79,10 @@ export default function AppRoutes() {
             <Route path="/academic-history/:studentId" element={<AcademicHistoryPage />} />
             <Route path="/transcript" element={<TranscriptPage />} />
             <Route path="/transcript/:studentId" element={<TranscriptPage />} />
-            {/* Requirement 95: view the status and decision history of an extra-hours request */}
+          </Route>
+
+          {/* Requirements 95, 96, 102: extra-hours status/decision history, withdrawal, and financial reversals */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT, ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
             <Route path="/extra-hours-history" element={<ExtraHoursStatusHistoryPage />} />
           </Route>
 

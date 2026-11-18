@@ -64,6 +64,20 @@ const extraHoursPaymentSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    refundedAt: {
+      type: Date,
+      default: null,
+    },
+    refundedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    refundReason: {
+      type: String,
+      trim: true,
+      default: '',
+    },
   },
   { timestamps: true, collection: 'extrahourspayments' },
 );
