@@ -420,3 +420,124 @@
     max-height: 400px;
   }
 }
+
+.mails-page-header,
+.mails-list-panel,
+.mails-detail-panel {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.mails-page-header {
+  padding: 1.15rem 1.25rem;
+}
+
+.mails-title {
+  color: var(--text-primary);
+  font-size: 1.4rem;
+  font-weight: 650;
+}
+
+.mails-subtitle {
+  color: var(--text-muted);
+}
+
+.mails-unread-pill {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border-color: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.mails-btn {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.84rem;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-normal);
+}
+
+.mails-btn-primary {
+  background: var(--primary);
+}
+
+.mails-btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: none;
+}
+
+.mails-btn-outline {
+  color: var(--text-body);
+  border-color: var(--border-color);
+}
+
+.mails-btn-outline:hover:not(:disabled) {
+  background: var(--bg-surface-elevated);
+  border-color: var(--primary);
+}
+
+.mails-list-header,
+.mail-metadata-card {
+  background: var(--bg-surface-elevated);
+}
+
+.mails-list-title {
+  color: var(--text-primary);
+}
+
+.mail-item {
+  border-bottom-color: var(--border-subtle);
+}
+
+.mail-item:hover,
+.mail-item.unread {
+  background: var(--bg-surface-elevated);
+}
+
+.mail-item.selected,
+.mail-item.unread.selected {
+  background: var(--primary-light);
+  border-left-color: var(--primary);
+}
+
+.mail-item-sender,
+.mail-item.unread .mail-item-sender {
+  color: var(--text-body);
+}
+
+.unread-dot {
+  background: var(--primary);
+  box-shadow: none;
+}
+
+.mail-item-subject,
+.mail-item.unread .mail-item-subject,
+.mail-detail-subject {
+  color: var(--text-primary);
+}
+
+.mail-detail-header,
+.mail-body-content {
+  border-color: var(--border-subtle);
+}
+
+.mail-metadata-card {
+  border-color: var(--border-subtle);
+}
+
+.meta-label,
+.mail-detail-empty-title {
+  color: var(--text-muted);
+}
+
+.meta-value,
+.mail-body-content {
+  color: var(--text-body);
+}
+
+.mails-spinner {
+  border-color: var(--border-subtle);
+  border-top-color: var(--primary);
+}

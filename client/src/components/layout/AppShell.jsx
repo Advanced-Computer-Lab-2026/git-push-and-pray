@@ -102,7 +102,6 @@ export default function AppShell() {
           <header className="app-header">
             <div className="app-brand">
               <Link to="/dashboard" className="brand-link">
-                <span aria-hidden="true">🏛️</span>
                 <span>GUC Schedule Portal</span>
               </Link>
             </div>
@@ -121,7 +120,6 @@ export default function AppShell() {
                 onClick={handleLogout}
                 title="Log out and terminate active session"
               >
-                <span aria-hidden="true">⎋</span>
                 <span className="logout-label">Sign Out</span>
               </button>
             </div>

@@ -233,7 +233,6 @@ export default function CreateCourseOffering() {
 
       {/* Curriculum Rule Banner from Screenshots */}
       <div className="curriculum-banner">
-        <div className="curriculum-banner-icon">📘</div>
         <div className="curriculum-banner-content">
           <h4>GUC Curriculum Guide (MET & DMET)</h4>
           <p>
@@ -252,8 +251,8 @@ export default function CreateCourseOffering() {
       </div>
 
       {/* Feedback Messages */}
-      {errorMessage && <div className="alert-box alert-error">⚠️ {errorMessage}</div>}
-      {successMessage && <div className="alert-box alert-success">✅ {successMessage}</div>}
+      {errorMessage && <div className="alert-box alert-error">{errorMessage}</div>}
+      {successMessage && <div className="alert-box alert-success">{successMessage}</div>}
 
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
         {/* Section 1: Offering Details */}
@@ -463,7 +462,6 @@ export default function CreateCourseOffering() {
 
           {slots.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-icon">📅</div>
               <h3>No slots added yet</h3>
               <p>Add lecture, tutorial, and lab groups using the buttons above.</p>
             </div>
@@ -643,7 +641,7 @@ export default function CreateCourseOffering() {
             Cancel
           </Link>
           <button type="submit" className="btn-primary" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving Course Offering...' : '✓ Save Course Offering'}
+            {isSubmitting ? 'Saving Course Offering...' : 'Save Course Offering'}
           </button>
         </div>
       </form>

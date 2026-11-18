@@ -168,14 +168,12 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
 
         {error && (
           <div className="login-alert login-alert-error">
-            <span>⚠️</span>
             <span>{error}</span>
           </div>
         )}
 
         {successMsg && (
           <div className="login-alert login-alert-success">
-            <span>✓</span>
             <span>{successMsg}</span>
           </div>
         )}
@@ -213,7 +211,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
             <div className="modal-header">
               <h2 className="modal-title">Verify OTP Code</h2>
               <p className="modal-subtitle">
-                Enter the 6-digit code sent to <strong style={{ color: '#FFFFFF' }}>{email}</strong>
+                Enter the 6-digit code sent to <strong style={{ color: 'var(--text-primary)' }}>{email}</strong>
               </p>
             </div>
 
@@ -297,7 +295,6 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
         {/* STEP 4: SUCCESS CONFIRMATION */}
         {step === 4 && (
           <div style={{ textAlign: 'center', padding: '12px 0' }}>
-            <div style={{ fontSize: '48px', marginBottom: '16px' }}>🎉</div>
             <h2 className="modal-title">Password Reset Complete</h2>
             <p className="modal-subtitle" style={{ marginBottom: '24px' }}>
               Your password has been securely updated. You can now log in with your new credentials.

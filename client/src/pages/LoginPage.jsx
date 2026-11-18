@@ -83,14 +83,12 @@ export default function LoginPage() {
 
         {successBanner && (
           <div className="login-alert login-alert-success" role="status">
-            <span>✓</span>
             <span>{successBanner}</span>
           </div>
         )}
 
         {errorMessage && (
           <div className="login-alert login-alert-error" role="alert">
-            <span>⚠️</span>
             <span>{errorMessage}</span>
           </div>
         )}
@@ -115,7 +113,7 @@ export default function LoginPage() {
               />
             </div>
             {hasDomainAttempt && (
-              <small style={{ color: '#fca5a5', fontSize: '11px', marginTop: '2px' }}>
+              <small style={{ color: 'var(--text-muted)', fontSize: '11px', marginTop: '2px' }}>
                 Note: Must end with @student.guc.edu.eg or @guc.edu.eg
               </small>
             )}
@@ -167,7 +165,6 @@ export default function LoginPage() {
               className="demo-pill-btn"
               onClick={() => handleQuickFill('seed.coordinator@guc.edu.eg', 'password123')}
             >
-              <span aria-hidden="true">🧭</span>
               <span>Coordinator</span>
             </button>
             <button
@@ -175,7 +172,6 @@ export default function LoginPage() {
               className="demo-pill-btn"
               onClick={() => handleQuickFill('seed.admin@guc.edu.eg', 'password123')}
             >
-              <span aria-hidden="true">🛡️</span>
               <span>Admin</span>
             </button>
             <button
@@ -183,7 +179,6 @@ export default function LoginPage() {
               className="demo-pill-btn"
               onClick={() => handleQuickFill('advisor@guc.edu.eg', 'password123')}
             >
-              <span aria-hidden="true">📋</span>
               <span>Advisor</span>
             </button>
             <button
@@ -191,7 +186,6 @@ export default function LoginPage() {
               className="demo-pill-btn"
               onClick={() => handleQuickFill('alice@student.guc.edu.eg', 'password123')}
             >
-              <span aria-hidden="true">🎓</span>
               <span>Student / Alice</span>
             </button>
             <button
@@ -199,7 +193,6 @@ export default function LoginPage() {
               className="demo-pill-btn"
               onClick={() => handleQuickFill('normal@student.guc.edu.eg', 'password123')}
             >
-              <span aria-hidden="true">👤</span>
               <span>Normal Student</span>
             </button>
           </div>

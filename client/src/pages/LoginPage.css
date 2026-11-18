@@ -1,135 +1,117 @@
-/* Modern GUC Schedule Management System - Login Theme Styles */
-
 .login-container {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #080616;
-  background-image: 
-    radial-gradient(circle at 15% 20%, rgba(47, 47, 228, 0.22) 0%, transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(22, 46, 147, 0.28) 0%, transparent 50%);
   padding: 24px;
   box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  color: #E3F2FD;
+  background: var(--bg-primary);
+  color: var(--text-body);
 }
 
 .login-card {
   width: 100%;
-  max-width: 480px;
-  background: rgba(26, 25, 83, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(22, 46, 147, 0.8);
-  border-radius: 16px;
-  padding: 40px 36px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(47, 47, 228, 0.15);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.login-card:hover {
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 32px rgba(47, 47, 228, 0.25);
+  max-width: 440px;
+  padding: 36px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
 }
 
 .login-header {
   text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 26px;
 }
 
 .login-badge {
   display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #90CAF9;
-  background: rgba(33, 150, 243, 0.15);
-  border: 1px solid rgba(144, 202, 249, 0.3);
-  padding: 4px 12px;
-  border-radius: 20px;
+  color: var(--primary-dark);
+  background: var(--primary-light);
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
   margin-bottom: 12px;
 }
 
 .login-title {
-  font-size: 26px;
-  font-weight: 700;
-  color: #FFFFFF;
-  margin: 0 0 8px 0;
-  letter-spacing: -0.5px;
+  font-size: 1.6rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
 }
 
 .login-subtitle {
-  font-size: 14px;
-  color: #90CAF9;
+  font-size: 0.9rem;
+  color: var(--text-muted);
   margin: 0;
   line-height: 1.5;
 }
 
 .login-alert {
-  padding: 12px 16px;
-  border-radius: 10px;
-  margin-bottom: 20px;
-  font-size: 13.5px;
-  line-height: 1.4;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 18px;
+  font-size: 0.86rem;
+  line-height: 1.45;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .login-alert-error {
-  background: rgba(220, 38, 38, 0.2);
-  border: 1px solid rgba(239, 68, 68, 0.5);
-  color: #fca5a5;
+  background: #fff1f1;
+  border: 1px solid #f2d4d4;
+  color: #963b3b;
 }
 
 .login-alert-success {
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(52, 211, 153, 0.5);
-  color: #6ee7b7;
+  background: #eff8f2;
+  border: 1px solid #d5ebdc;
+  color: #356a49;
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .form-label-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
 }
 
 .form-label {
-  font-size: 13px;
+  font-size: 0.84rem;
   font-weight: 600;
-  color: #E3F2FD;
+  color: var(--text-primary);
 }
 
 .domain-pill {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 6px;
+  font-size: 0.7rem;
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
   font-weight: 600;
 }
 
-.domain-pill-student {
-  background: rgba(33, 150, 243, 0.2);
-  color: #90CAF9;
-  border: 1px solid rgba(33, 150, 243, 0.4);
-}
-
+.domain-pill-student,
 .domain-pill-staff {
-  background: rgba(47, 47, 228, 0.25);
-  color: #c7d2fe;
-  border: 1px solid rgba(47, 47, 228, 0.6);
+  background: var(--bg-surface-elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
 }
 
 .input-wrapper {
@@ -140,25 +122,24 @@
 
 .form-input {
   width: 100%;
-  padding: 12px 14px;
-  background: rgba(8, 6, 22, 0.65);
-  border: 1px solid rgba(22, 46, 147, 0.9);
-  border-radius: 10px;
-  color: #FFFFFF;
-  font-size: 14px;
+  padding: 11px 13px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-body);
+  font-size: 0.9rem;
   outline: none;
-  transition: all 0.2s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
   box-sizing: border-box;
 }
 
 .form-input:focus {
-  border-color: #2F2FE4;
-  background: rgba(8, 6, 22, 0.9);
-  box-shadow: 0 0 0 3px rgba(47, 47, 228, 0.25);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .form-input::placeholder {
-  color: #627080;
+  color: var(--text-muted);
 }
 
 .toggle-pwd-btn {
@@ -166,45 +147,43 @@
   right: 12px;
   background: transparent;
   border: none;
-  color: #90CAF9;
+  color: var(--text-muted);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 0.78rem;
   font-weight: 600;
   padding: 4px;
 }
 
 .toggle-pwd-btn:hover {
-  color: #FFFFFF;
+  color: var(--primary-dark);
 }
 
 .forgot-link-btn {
   background: transparent;
   border: none;
-  color: #2196F3;
-  font-size: 12px;
-  font-weight: 500;
+  color: var(--primary-dark);
+  font-size: 0.78rem;
+  font-weight: 550;
   cursor: pointer;
   padding: 0;
-  text-decoration: underline;
-  transition: color 0.15s ease;
 }
 
 .forgot-link-btn:hover {
-  color: #90CAF9;
+  text-decoration: underline;
 }
 
 .submit-btn {
   width: 100%;
-  padding: 13px;
-  margin-top: 6px;
-  background: #2F2FE4;
-  border: none;
-  border-radius: 10px;
-  color: #FFFFFF;
-  font-size: 15px;
+  padding: 11px 14px;
+  margin-top: 4px;
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: var(--transition-normal);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -212,9 +191,8 @@
 }
 
 .submit-btn:hover:not(:disabled) {
-  background: #162E93;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(47, 47, 228, 0.4);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .submit-btn:disabled {
@@ -222,50 +200,58 @@
   cursor: not-allowed;
 }
 
-/* Quick Fill Demo Accounts Section */
 .demo-section {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(22, 46, 147, 0.4);
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .demo-title {
-  font-size: 12px;
+  font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #90CAF9;
-  margin: 0 0 10px 0;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 10px;
   text-align: center;
 }
 
 .demo-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
   justify-content: center;
 }
 
 .demo-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: rgba(22, 46, 147, 0.35);
-  border: 1px solid rgba(47, 47, 228, 0.4);
-  color: #E3F2FD;
-  font-size: 11px;
-  padding: 6px 10px;
-  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-body);
+  font-size: 0.74rem;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: var(--transition-normal);
 }
 
 .demo-pill-btn:hover {
-  background: rgba(47, 47, 228, 0.4);
-  border-color: #2F2FE4;
-  transform: scale(1.02);
+  background: var(--bg-surface-elevated);
+  border-color: var(--primary);
+  color: var(--text-primary);
 }
 
 .demo-pill-btn.inactive {
-  border-color: rgba(239, 68, 68, 0.5);
-  color: #fca5a5;
+  border-color: #e6caca;
+  color: #963b3b;
+}
+
+@media (max-width: 520px) {
+  .login-container {
+    padding: 16px;
+  }
+
+  .login-card {
+    padding: 28px 22px;
+  }
 }
