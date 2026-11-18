@@ -9,6 +9,28 @@ const CATEGORY_LABELS = {
   system: 'System',
 };
 
+const EVENT_LABELS = {
+  swap_opened: 'Swap opened',
+  swap_completed: 'Swap completed',
+  schedule_ready_for_review: 'Schedule ready for review',
+  slot_change_approved: 'Slot change approved',
+  slot_change_rejected: 'Slot change rejected',
+  schedule_processed: 'Schedule processed',
+  schedule_reopened: 'Schedule reopened',
+  extra_hours_approved: 'Extra hours approved',
+  extra_hours_rejected: 'Extra hours rejected',
+  extra_hours_payment_succeeded: 'Payment successful',
+  extra_hours_payment_failed: 'Payment failed',
+  extra_hours_payment_cancelled: 'Payment cancelled',
+  extra_hours_deferred: 'Charge deferred',
+  extra_hours_refunded: 'Payment refunded',
+  extra_hours_cancelled: 'Request cancelled',
+  graduation_plan_accepted: 'Graduation plan accepted',
+  graduation_plan_rejected: 'Graduation plan rejected',
+  exit_exam_approved: 'Exit-exam request approved',
+  exit_exam_rejected: 'Exit-exam request rejected',
+};
+
 function formatDate(dateInput) {
   const date = new Date(dateInput);
   return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleString();
@@ -74,6 +96,11 @@ export default function NotificationsPage() {
                   <span className="notifications-category">
                     {CATEGORY_LABELS[notification.category] || CATEGORY_LABELS.system}
                   </span>
+                  {EVENT_LABELS[notification.eventType] && (
+                    <span className="notifications-event-type">
+                      {EVENT_LABELS[notification.eventType]}
+                    </span>
+                  )}
                 </div>
                 <p>{notification.message}</p>
                 <time dateTime={notification.createdAt}>{formatDate(notification.createdAt)}</time>
