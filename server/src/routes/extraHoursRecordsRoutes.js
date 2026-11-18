@@ -19,6 +19,12 @@ router.get('/', requireAuth, coordinatorOrAdministrator, async (req, res, next) 
   try {
     const records = await buildRecords(
       typeof req.query.q === 'string' ? req.query.q : '',
+      {
+        from: req.query.from,
+        to: req.query.to,
+        settlementOption: req.query.settlementOption,
+        status: req.query.status,
+      },
     );
     return res.json(records);
   } catch (error) {

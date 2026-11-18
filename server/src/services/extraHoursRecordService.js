@@ -3,11 +3,35 @@ import ExtraHoursPayment from '../models/ExtraHoursPayment.js';
 import ExtraHoursRequest from '../models/ExtraHoursRequest.js';
 import StudentProfile from '../models/StudentProfile.js';
 import User from '../models/User.js';
+import { AppError } from '../utils/AppError.js';
 
-export async function buildRecords(q = '') {
+const parseDateFilter = (value) => {
+  if (value == null || value === '') return null;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new AppError('Date must be in YYYY-MM-DD format.', 400);
+  }
+
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    throw new AppError('Date must be in YYYY-MM-DD format.', 400);
+  }
+  return value;
+};
+
+const normalizeSelectFilter = (value) => {
+  if (typeof value !== 'string') return '';
+  const normalized = value.trim();
+  return normalized.toLowerCase() === 'all' ? '' : normalized;
+};
+
+export async function buildRecords(q = '', filters = {}) {
   const query = typeof q === 'string' ? q.trim() : '';
   const queryLower = query.toLowerCase();
   const requestIdQuery = /^[a-f\d]{24}$/i.test(query) ? queryLower : null;
+  const from = parseDateFilter(filters.from);
+  const to = parseDateFilter(filters.to);
+  const settlementOption = normalizeSelectFilter(filters.settlementOption);
+  const status = normalizeSelectFilter(filters.status);
   const requests = await ExtraHoursRequest.find({}).lean();
   if (requests.length === 0) return [];
 
@@ -90,27 +114,36 @@ export async function buildRecords(q = '') {
       };
     })
     .filter((record) => {
-      if (!query) return true;
+      if (query) {
+        const matchesStudentId =
+          record.student.studentId &&
+          String(record.student.studentId).toLowerCase() === queryLower;
+        const matchesRequestId =
+          requestIdQuery && record.request.toLowerCase() === requestIdQuery;
+        const payment = paymentByRequest.get(record.request);
+        const deferredCharge = deferredChargeByRequest.get(record.request);
+        const matchesReference =
+          String(payment?.transactionReference ?? '').toLowerCase().includes(queryLower) ||
+          String(deferredCharge?.deferredChargeReference ?? '')
+            .toLowerCase()
+            .includes(queryLower);
 
-      if (
-        record.student.studentId &&
-        String(record.student.studentId).toLowerCase() === queryLower
-      ) {
-        return true;
+        if (!matchesStudentId && !matchesRequestId && !matchesReference) return false;
       }
 
-      if (requestIdQuery && record.request.toLowerCase() === requestIdQuery) {
-        return true;
+      if (settlementOption && record.settlementOption !== settlementOption) return false;
+      if (status && record.status !== status) return false;
+
+      if (from || to) {
+        if (!record.date) return false;
+        const recordDate = new Date(record.date);
+        if (Number.isNaN(recordDate.getTime())) return false;
+        const dateOnly = recordDate.toISOString().slice(0, 10);
+        if (from && dateOnly < from) return false;
+        if (to && dateOnly > to) return false;
       }
 
-      const payment = paymentByRequest.get(record.request);
-      const deferredCharge = deferredChargeByRequest.get(record.request);
-      return (
-        String(payment?.transactionReference ?? '').toLowerCase().includes(queryLower) ||
-        String(deferredCharge?.deferredChargeReference ?? '')
-          .toLowerCase()
-          .includes(queryLower)
-      );
+      return true;
     })
     .sort((a, b) => {
       const timeA = a.date ? new Date(a.date).getTime() : 0;
