@@ -41,10 +41,8 @@
 }
 
 .ehwp-sample-btn {
-  padding: 0.5rem 0.95rem;
-  border-radius: 999px;
-  font-size: 0.84rem;
-  font-weight: 700;
+  padding: 0.48rem 0.85rem;
+  font-size: 0.85rem;
   white-space: nowrap;
 }
 
@@ -174,26 +172,19 @@
 }
 
 .ehwp-withdraw-btn {
-  padding: 0.45rem 0.9rem;
-  border-radius: 999px;
-  border: 1px solid #dc2626;
-  background: #fee2e2;
-  color: #991b1b;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.ehwp-withdraw-btn:hover:not(:disabled) {
-  background: #fecaca;
+  padding: 0.48rem 0.9rem;
+  font-size: 0.84rem;
+  white-space: nowrap;
 }
 
 .ehwp-withdraw-btn--disabled {
-  border-color: #cbd5e1;
-  background: #f1f5f9;
-  color: #64748b;
+  opacity: 0.6;
   cursor: not-allowed;
+}
+
+.ehwp-withdraw-btn--disabled:hover {
+  border-color: var(--border-color);
+  color: var(--text-body);
 }
 
 .ehwp-locked {

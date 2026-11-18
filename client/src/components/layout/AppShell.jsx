@@ -61,6 +61,7 @@ const ROLE_LINKS = {
     { to: '/extra-hours-financial-records', label: 'Extra-Hours Financial Export' },
     { to: '/catalogue', label: 'Catalogue & Terms' },
     { to: '/admin/courses/import', label: 'Import Courses' },
+    { to: '/extra-hours-history', label: 'Extra Hours' },
   ],
 };
 

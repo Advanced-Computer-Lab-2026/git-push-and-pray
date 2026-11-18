@@ -66,6 +66,20 @@ const extraHoursDeferredChargeSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    cancelledAt: {
+      type: Date,
+      default: null,
+    },
+    cancelledBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    cancelReason: {
+      type: String,
+      trim: true,
+      default: '',
+    },
   },
   { timestamps: true, collection: 'extrahoursdeferredcharges' },
 );

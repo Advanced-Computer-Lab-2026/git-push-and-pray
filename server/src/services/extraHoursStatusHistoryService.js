@@ -67,7 +67,11 @@ function deriveDisplaySettlementStatus(reqDoc, payments, deferredCharges) {
   }
 
   // Check if deferred charge was cancelled
-  if (deferredCharges.some((d) => d.status === 'cancelled')) {
+  if (
+    reqDoc.status === 'Cancelled' ||
+    reqDoc.settlementStatus === 'cancelled' ||
+    deferredCharges.some((d) => d.status === 'cancelled')
+  ) {
     return 'Cancelled';
   }
 
@@ -185,6 +189,21 @@ function buildDecisionAndStatusTimeline(reqDoc, payments, deferredCharges) {
       detail: `${def.installmentLabel} · Ref: ${def.deferredChargeReference} · ${reqDoc.currency || EXTRA_HOURS_CURRENCY} ${def.amountDue}`,
       reference: def.deferredChargeReference,
       occurredAt: def.confirmedAt || def.createdAt,
+    });
+  }
+
+  for (const rev of reqDoc.reversalHistory || []) {
+    const isRefund = rev.action === 'refund_paid_charge';
+    events.push({
+      stage: 'reversal',
+      status: isRefund ? 'Refunded' : 'Cancelled',
+      title: isRefund
+        ? 'Paid Extra-Hours Charge Refunded to Wallet'
+        : 'Unpaid Deferred Charge Removed from Next Installment',
+      actor: rev.reversedByRole ? `${rev.reversedByRole}` : 'Coordinator / Administrator',
+      detail: `${isRefund ? 'Credited to Student Wallet' : 'Removed without crediting Wallet'} · Ref: ${rev.reference} · Revoked ${rev.revokedHours} h (${(rev.revokedCourses || []).join(', ') || 'courses'})`,
+      reference: rev.reference,
+      occurredAt: rev.reversedAt,
     });
   }
 
