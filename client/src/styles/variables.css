@@ -7,19 +7,19 @@
   --text-heading: var(--text-primary);
   --muted: #7c8798;
 
-  --bg-primary: #f6f8fb;
+  --bg-primary: #f4f7fc;
   --bg-surface: #ffffff;
   --bg-surface-elevated: #f8fafc;
   --bg-surface-translucent: rgba(255, 255, 255, 0.94);
 
-  --primary: #5d87ff;
-  --primary-hover: #4b76ee;
-  --primary-dark: #3758a8;
-  --primary-light: #e8efff;
-  --primary-glow: rgba(93, 135, 255, 0.14);
+  --primary: #4f78ea;
+  --primary-hover: #4169d6;
+  --primary-dark: #3156a8;
+  --primary-light: #eaf0ff;
+  --primary-glow: rgba(79, 120, 234, 0.16);
 
-  --accent: #5d87ff;
-  --accent-subtle: #e8efff;
+  --accent: #4f78ea;
+  --accent-subtle: #eaf0ff;
   --border-color: #dfe5ef;
   --border-subtle: #e8edf4;
 
@@ -29,8 +29,8 @@
   --text-inverse: #ffffff;
 
   --badge-core-bg: #edf2ff;
-  --badge-core-text: #4968b2;
-  --badge-core-border: #d8e2ff;
+  --badge-core-text: #4162b0;
+  --badge-core-border: #d3def8;
   --badge-elective-bg: #f2effb;
   --badge-elective-text: #6b58a6;
   --badge-elective-border: #e4dcf7;

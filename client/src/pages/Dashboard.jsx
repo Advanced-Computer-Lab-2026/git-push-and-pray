@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { ROLES } from '../constants/roles';
+import { Link } from 'react-router-dom';
+import { getDashboardLinks } from '../components/layout/navigation';
+import './Dashboard.css';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -10,30 +11,42 @@ export default function Dashboard() {
     document.title = 'Dashboard · GUC Schedule';
   }, []);
 
-  const isAdmin = user?.role?.toLowerCase() === ROLES.ADMINISTRATOR;
-  const isCoordinator = user?.role?.toLowerCase() === ROLES.COORDINATOR;
+  const quickLinks = getDashboardLinks(user?.role?.toLowerCase()).slice(0, 4);
+  const roleLabel = user?.role?.replaceAll('-', ' ') || 'User';
 
   return (
     <section className="page dashboard-page">
-      <p className="eyebrow">Signed in</p>
-      <h1>Welcome{user?.fullName ? `, ${user.fullName}` : ''}</h1>
-      <p className="dashboard-lead">
-        You are logged in as <strong>{user?.role}</strong>. Use the navigation to open the tools available to your role.
-      </p>
-      {isAdmin && (
-        <Link to="/admin/courses/import" className="dashboard-card">
-          <span className="dashboard-card-kicker">Administrator</span>
-          <strong>Import courses</strong>
-          <span>Validate and upsert the course catalogue from a CSV file.</span>
-        </Link>
-      )}
-      {isCoordinator && (
-        <Link to="/removal-requests" className="dashboard-card">
-          <span className="dashboard-card-kicker">Coordinator</span>
-          <strong>Mandatory-course removal requests</strong>
-          <span>Review, search, filter, and approve or reject advisor removal requests.</span>
-        </Link>
-      )}
+      <header className="dashboard-welcome">
+        <p className="eyebrow">Your workspace</p>
+        <h1>Welcome{user?.fullName ? `, ${user.fullName}` : ''}</h1>
+        <p className="dashboard-lead">
+          Your {roleLabel} workspace is ready. Use the sidebar to navigate your available tools and pages.
+        </p>
+      </header>
+
+      <section className="dashboard-section" aria-labelledby="dashboard-quick-access-title">
+        <div className="dashboard-section-header">
+          <div>
+            <p className="eyebrow">Get started</p>
+            <h2 id="dashboard-quick-access-title">Quick access</h2>
+          </div>
+          <span className="dashboard-role-badge">{roleLabel}</span>
+        </div>
+        <div className="dashboard-links">
+          {quickLinks.map((link) => (
+            <Link key={link.to} to={link.to} className="dashboard-card">
+              <span className="dashboard-card-mark" aria-hidden="true">
+                {link.label.charAt(0)}
+              </span>
+              <span className="dashboard-card-content">
+                <strong>{link.label}</strong>
+                <span>Open this section</span>
+              </span>
+              <span className="dashboard-card-arrow" aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </section>
   );
 }
