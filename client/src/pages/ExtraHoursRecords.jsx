@@ -56,6 +56,8 @@ function matchesDateRange(value, from, to) {
 
 export default function ExtraHoursRecords() {
   const [records, setRecords] = useState([]);
+  const [searchText, setSearchText] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
   const [filters, setFilters] = useState({
     settlementOption: '',
     status: '',
@@ -67,8 +69,10 @@ export default function ExtraHoursRecords() {
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setError('');
 
-    getExtraHoursRecords()
+    getExtraHoursRecords(submittedSearch)
       .then((data) => {
         if (active) setRecords(data);
       })
@@ -88,7 +92,7 @@ export default function ExtraHoursRecords() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [submittedSearch]);
 
   const filteredRecords = useMemo(
     () =>
@@ -104,6 +108,15 @@ export default function ExtraHoursRecords() {
 
   const updateFilter = (key, value) => {
     setFilters((current) => ({ ...current, [key]: value }));
+  };
+
+  const submitSearch = () => {
+    setSubmittedSearch(searchText.trim());
+  };
+
+  const clearSearch = () => {
+    setSearchText('');
+    setSubmittedSearch('');
   };
 
   const resetFilters = () => {
@@ -122,6 +135,29 @@ export default function ExtraHoursRecords() {
       </header>
 
       <div className="filters-bar">
+        <label className="student-search-label" htmlFor="extra-hours-record-search">
+          Search records
+        </label>
+        <input
+          id="extra-hours-record-search"
+          className="search-input"
+          type="search"
+          placeholder="Search by student ID, request ID, transaction or deferred-charge reference"
+          value={searchText}
+          onChange={(event) => setSearchText(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              submitSearch();
+            }
+          }}
+        />
+        <button type="button" className="btn-primary btn-sm" onClick={submitSearch}>
+          Search
+        </button>
+        <button type="button" className="btn-secondary btn-sm" onClick={clearSearch}>
+          Clear
+        </button>
         <label className="student-directory-filter">
           <span>Settlement option</span>
           <select
@@ -174,8 +210,12 @@ export default function ExtraHoursRecords() {
         <p className="student-directory-message" role="alert">{error}</p>
       ) : loading ? (
         <p className="student-directory-message" role="status">Loading records…</p>
-      ) : records.length === 0 ? (
-        <p className="student-directory-message">No extra-hours financial records yet.</p>
+      ) : filteredRecords.length === 0 ? (
+        <p className="student-directory-message">
+          {submittedSearch
+            ? 'No records match your search.'
+            : 'No extra-hours financial records yet.'}
+        </p>
       ) : (
         <div className="student-directory-table-wrap">
           <table className="student-directory-table">
@@ -211,13 +251,6 @@ export default function ExtraHoursRecords() {
                   <td>{record.status || '—'}</td>
                 </tr>
               ))}
-              {filteredRecords.length === 0 && (
-                <tr>
-                  <td className="student-directory-empty" colSpan="7">
-                    No extra-hours financial records yet.
-                  </td>
-                </tr>
-              )}
             </tbody>
           </table>
         </div>
