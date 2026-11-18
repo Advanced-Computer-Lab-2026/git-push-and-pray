@@ -17,7 +17,9 @@ const coordinatorOrAdministrator = (req, res, next) => {
 
 router.get('/', requireAuth, coordinatorOrAdministrator, async (req, res, next) => {
   try {
-    const records = await buildRecords();
+    const records = await buildRecords(
+      typeof req.query.q === 'string' ? req.query.q : '',
+    );
     return res.json(records);
   } catch (error) {
     return next(error);

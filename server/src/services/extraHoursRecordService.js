@@ -4,7 +4,10 @@ import ExtraHoursRequest from '../models/ExtraHoursRequest.js';
 import StudentProfile from '../models/StudentProfile.js';
 import User from '../models/User.js';
 
-export async function buildRecords() {
+export async function buildRecords(q = '') {
+  const query = typeof q === 'string' ? q.trim() : '';
+  const queryLower = query.toLowerCase();
+  const requestIdQuery = /^[a-f\d]{24}$/i.test(query) ? queryLower : null;
   const requests = await ExtraHoursRequest.find({}).lean();
   if (requests.length === 0) return [];
 
@@ -85,6 +88,29 @@ export async function buildRecords() {
         date,
         status: request.status,
       };
+    })
+    .filter((record) => {
+      if (!query) return true;
+
+      if (
+        record.student.studentId &&
+        String(record.student.studentId).toLowerCase() === queryLower
+      ) {
+        return true;
+      }
+
+      if (requestIdQuery && record.request.toLowerCase() === requestIdQuery) {
+        return true;
+      }
+
+      const payment = paymentByRequest.get(record.request);
+      const deferredCharge = deferredChargeByRequest.get(record.request);
+      return (
+        String(payment?.transactionReference ?? '').toLowerCase().includes(queryLower) ||
+        String(deferredCharge?.deferredChargeReference ?? '')
+          .toLowerCase()
+          .includes(queryLower)
+      );
     })
     .sort((a, b) => {
       const timeA = a.date ? new Date(a.date).getTime() : 0;
