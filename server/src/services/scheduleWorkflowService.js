@@ -7,8 +7,11 @@ import StudentSchedule from '../models/StudentSchedule.js';
 import User from '../models/User.js';
 import { REOPEN_REASON_MAX_LENGTH, SCHEDULE_STATUS, SCHEDULE_STATUSES } from '../constants/scheduleStatus.js';
 import { AppError } from '../utils/AppError.js';
+import { ROLES } from '../constants/roles.js';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
 import { validateSchedule } from './scheduleValidationService.js';
 import { recordWorkflowAction } from './workflowStatusService.js';
+import { dispatchStudentNotification } from './notificationService.js';
 
 // Reqs 79-82: validation view and the draft -> ready -> processed -> (reopen) draft lifecycle.
 
@@ -197,6 +200,15 @@ async function recordWorkflow(profile, schedule, actions, actorId) {
   }
 }
 
+async function notifyAdvisingStudent(target, eventType, scheduleId) {
+  if (target.user.role !== ROLES.ADVISING_STUDENT) return;
+  await dispatchStudentNotification({
+    eventType,
+    recipientId: target.user._id,
+    resourceId: scheduleId,
+  });
+}
+
 const wrongStatus = (action, status) =>
   conflict(`Cannot ${action}: the schedule is "${status}".`);
 
@@ -217,6 +229,11 @@ export async function markReady(studentId, actorId, termId) {
   });
   await syncStudentCopy(target, SCHEDULE_STATUS.READY);
   await recordWorkflow(target.profile, updated, ['draft_started', 'draft_ready_for_review'], actorId);
+  await notifyAdvisingStudent(
+    target,
+    NOTIFICATION_EVENT_TYPES.SCHEDULE_READY_FOR_REVIEW,
+    updated._id,
+  );
   return buildView({ ...target, schedule: updated });
 }
 
@@ -246,6 +263,7 @@ export async function processSchedule(studentId, actorId, termId) {
     ['submitted_for_approval', 'ready_to_process', 'processed'],
     actorId,
   );
+  await notifyAdvisingStudent(target, NOTIFICATION_EVENT_TYPES.SCHEDULE_PROCESSED, updated._id);
   return buildView({ ...target, schedule: updated });
 }
 
@@ -269,6 +287,7 @@ export async function reopenSchedule(studentId, reason, actorId, termId) {
   });
   await syncStudentCopy(target, SCHEDULE_STATUS.DRAFT);
   await recordWorkflow(target.profile, updated, ['reopened'], actorId);
+  await notifyAdvisingStudent(target, NOTIFICATION_EVENT_TYPES.SCHEDULE_REOPENED, updated._id);
   return buildView({ ...target, schedule: updated });
 }
 
