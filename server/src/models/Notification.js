@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
 
 /**
  * Allowed notification categories.
@@ -41,6 +42,11 @@ const notificationSchema = new mongoose.Schema(
       type: String,
       enum: NOTIFICATION_CATEGORIES,
       default: 'system',
+    },
+    eventType: {
+      type: String,
+      enum: Object.values(NOTIFICATION_EVENT_TYPES),
+      default: null,
     },
     isRead: {
       type: Boolean,
