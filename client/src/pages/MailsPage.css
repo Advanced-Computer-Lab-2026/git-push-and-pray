@@ -417,6 +417,24 @@
   border: 1px solid var(--danger-border);
 }
 
+.mail-type-badge.probation-warning {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.probation-warning-callout {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  color: #78350f;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-left: 4px solid #d97706;
+  border-radius: 8px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 .mail-metadata-card {
   display: grid;
   grid-template-columns: auto 1fr;
