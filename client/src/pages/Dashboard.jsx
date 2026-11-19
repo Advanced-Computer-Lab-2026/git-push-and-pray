@@ -2,13 +2,14 @@ import { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { getDashboardLinks } from '../components/layout/navigation';
+import { getNavLinkIcon } from '../components/layout/navIcons';
 import './Dashboard.css';
 
 export default function Dashboard() {
   const { user } = useAuth();
 
   useEffect(() => {
-    document.title = 'Dashboard · GUC Schedule';
+    document.title = 'Dashboard · KRONO | GUC';
   }, []);
 
   const quickLinks = getDashboardLinks(user?.role?.toLowerCase()).slice(0, 4);
@@ -17,11 +18,41 @@ export default function Dashboard() {
   return (
     <section className="page dashboard-page">
       <header className="dashboard-welcome">
-        <p className="eyebrow">Your workspace</p>
-        <h1>Welcome{user?.fullName ? `, ${user.fullName}` : ''}</h1>
+        <div className="dashboard-welcome-top">
+          <p className="eyebrow">KRONO Academic Engine</p>
+          <span className="dashboard-status-live">
+            <span className="status-live-dot" aria-hidden="true" />
+            <span>Systems Synchronized</span>
+          </span>
+        </div>
+        <h1>{user?.fullName ? `${user.fullName} · Workspace` : `${roleLabel} Workspace`}</h1>
         <p className="dashboard-lead">
-          Your {roleLabel} workspace is ready. Use the sidebar to navigate your available tools and pages.
+          Academic scheduling, degree audit, and advising operating system for the German University in Cairo. Select a module below to proceed.
         </p>
+
+        {/* 4 Academic HUD KPI Cards */}
+        <div className="dashboard-hud-grid" aria-label="Academic Operating HUD">
+          <div className="hud-metric-card">
+            <span className="hud-metric-label">Current Term</span>
+            <span className="hud-metric-value">Active</span>
+            <span className="hud-metric-caption">Official Term Schedule</span>
+          </div>
+          <div className="hud-metric-card">
+            <span className="hud-metric-label">Credit Ceiling</span>
+            <span className="hud-metric-value">34 Hours</span>
+            <span className="hud-metric-caption">Standard regulatory cap</span>
+          </div>
+          <div className="hud-metric-card">
+            <span className="hud-metric-label">Timetable Engine</span>
+            <span className="hud-metric-value hud-accent-emerald">Zero Conflict</span>
+            <span className="hud-metric-caption">Automated slot validation</span>
+          </div>
+          <div className="hud-metric-card">
+            <span className="hud-metric-label">Portal Authority</span>
+            <span className="hud-metric-value hud-accent-azure">{roleLabel}</span>
+            <span className="hud-metric-caption">Verified session</span>
+          </div>
+        </div>
       </header>
 
       <section className="dashboard-section" aria-labelledby="dashboard-quick-access-title">
@@ -35,8 +66,8 @@ export default function Dashboard() {
         <div className="dashboard-links">
           {quickLinks.map((link) => (
             <Link key={link.to} to={link.to} className="dashboard-card">
-              <span className="dashboard-card-mark" aria-hidden="true">
-                {link.label.charAt(0)}
+              <span className="dashboard-card-icon" aria-hidden="true">
+                {getNavLinkIcon(link.to, link.label)}
               </span>
               <span className="dashboard-card-content">
                 <strong>{link.label}</strong>

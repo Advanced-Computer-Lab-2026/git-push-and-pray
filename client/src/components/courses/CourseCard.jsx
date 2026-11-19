@@ -71,7 +71,7 @@ export default function CourseCard({ course, onViewDetails, onEdit, onDelete }) 
           type="button"
           className="btn-secondary btn-sm"
           onClick={() => onViewDetails(course)}
-          title="View full course details (Req 19.0)"
+          title="View full course details"
         >
           Details
         </button>
@@ -83,7 +83,7 @@ export default function CourseCard({ course, onViewDetails, onEdit, onDelete }) 
                 type="button"
                 className="btn-secondary btn-sm"
                 onClick={() => onEdit(course)}
-                title="Edit Course (Req 20.0)"
+                title="Edit Course"
               >
                 Edit
               </button>
@@ -93,7 +93,7 @@ export default function CourseCard({ course, onViewDetails, onEdit, onDelete }) 
                 type="button"
                 className="btn-danger btn-sm"
                 onClick={() => onDelete(course._id, course.code)}
-                title="Delete Course (Req 21.0)"
+                title="Delete Course"
               >
                 Delete
               </button>

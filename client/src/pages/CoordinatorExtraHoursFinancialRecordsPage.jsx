@@ -103,7 +103,7 @@ export default function CoordinatorExtraHoursFinancialRecordsPage() {
 
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Coordinator / Administrator · Requirement 127</p>
+          <p className="eyebrow">Coordinator / Administrator · Financial Records</p>
           <h1>Extra-Hours Financial Records</h1>
           <p className="page-subtitle">
             Review and export payment and deferred-charge records. Extra-hours requests are included as context when

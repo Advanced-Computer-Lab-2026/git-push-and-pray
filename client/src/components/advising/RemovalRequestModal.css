@@ -1,3 +1,8 @@
+/* RemovalRequestModal — redesign v2
+   Inside the shared modal shell (globals.css): a compact category picker
+   as hairline radio rows, azure selected state, and token-driven
+   danger text/alerts instead of the legacy hardcoded reds. */
+
 .removal-form {
   display: grid;
   gap: 1rem;
@@ -12,34 +17,89 @@
 }
 
 .removal-categories legend {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
   margin-bottom: 0.4rem;
+  padding: 0;
 }
 
 .removal-category {
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
-  padding: 0.6rem 0.75rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  color: var(--text-body);
   cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.removal-category:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-tint);
+  /* calm hover */
+  box-shadow: var(--shadow-sm);
+}
+
+.removal-category:active {
+  transform: translateY(0) scale(0.995);
+}
+
+/* Selected category: azure hairline + soft glow ring */
+.removal-category:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--info-bg);
+  box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+.removal-category input[type='radio'] {
+  margin-top: 0.2rem;
+  accent-color: var(--primary);
+}
+
+.removal-category strong {
+  display: block;
+  font-weight: 650;
+  color: var(--text-primary);
+  line-height: 1.35;
 }
 
 .removal-category small {
   display: block;
+  margin-top: 0.15rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
   color: var(--text-muted);
 }
 
 .removal-error {
   margin-top: 0.35rem;
-  color: #991b1b;
-  font-size: 0.9rem;
+  color: var(--danger);
+  font-size: 0.86rem;
+  font-weight: 600;
 }
 
 .removal-error-box {
-  padding: 0.6rem 0.8rem;
-  border: 1px solid #dc2626;
-  border-radius: var(--radius-md, 8px);
-  background: #fee2e2;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  box-shadow: var(--shadow-xs);
+  color: var(--danger);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* Dark mode keeps the same token-driven look; only the alert box
+   needs a slightly stronger hairline so it survives on ink surfaces. */
+[data-theme='dark'] .removal-error-box {
+  border-color: rgba(255, 138, 128, 0.5);
+  background: rgba(220, 38, 38, 0.18);
+  color: #ffb3ab;
 }

@@ -1,127 +1,255 @@
+/* ============================================================
+   GUC Schedule Portal — Weekly Schedule Grid
+   Professional academic timetable with rich status colors:
+   - Royal Azure for Lectures
+   - Warm Amber for Tutorials
+   - Fresh Emerald for Labs
+   - Muted Slate for Days Off
+   ============================================================ */
+
 .weekly-schedule {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
+/* ============================================================
+   1. Summary Chips Bar
+   ============================================================ */
 .weekly-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.65rem;
+  align-items: center;
 }
 
 .weekly-chip {
-  padding: 0.35rem 0.65rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  color: var(--text-body);
-  font-size: 0.84rem;
-  font-weight: 550;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition-fast);
+}
+
+.weekly-chip:nth-child(1) { /* Term */
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+.weekly-chip:nth-child(2) { /* Group */
+  background: #faf5ff;
+  border: 1px solid #e9d5ff;
+  color: #7e22ce;
+}
+
+.weekly-chip:nth-child(3) { /* Status */
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.weekly-chip:nth-child(4) { /* Credit hours */
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .weekly-chip.days-off {
-  background: var(--primary-light);
-  color: var(--primary-dark);
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
 }
 
+/* ============================================================
+   2. Continuous Timetable Week Grid
+   ============================================================ */
 .weekly-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
 }
 
 .weekly-day {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  min-height: 140px;
-  padding: 0.75rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  gap: 0.65rem;
+  min-height: 200px;
+  padding: 0.85rem 0.75rem;
+  border-left: 1px solid var(--border-subtle);
+  background: transparent;
+  transition: background-color var(--transition-fast);
 }
 
+.weekly-day:first-child {
+  border-left: 0;
+}
+
+.weekly-day:hover {
+  background: #f8fafc;
+}
+
+/* Day Header */
 .weekly-day h3 {
-  margin: 0;
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border-subtle);
   color: var(--text-primary);
-  font-size: 0.92rem;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: -0.01em;
 }
 
 .weekly-day.is-off {
-  background: var(--bg-surface-elevated);
+  background: #f8fafc;
 }
 
 .weekly-off-label {
   margin: auto 0;
   text-align: center;
   color: var(--text-muted);
-  font-weight: 550;
-}
-
-.weekly-session {
-  padding: 0.55rem 0.6rem;
-  border-left: 3px solid var(--primary);
-  border-radius: var(--radius-sm);
-  background: var(--primary-light);
+  font-weight: 600;
   font-size: 0.82rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--bg-tint);
+  border-radius: var(--radius-xs);
+  border: 1px dashed var(--border-color);
 }
 
-.weekly-session.tutorial,
+/* ============================================================
+   3. Session Blocks (Lecture, Tutorial, Lab)
+   ============================================================ */
+.weekly-session {
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.weekly-session:hover {
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.weekly-session:active {
+  transform: scale(0.98);
+}
+
+/* Default / Lecture Session (Royal Azure) */
+.weekly-session,
+.weekly-session.lecture {
+  background: var(--lecture-bg);
+  border: 1px solid #bfdbfe;
+  border-left: 3.5px solid var(--lecture-border);
+}
+
+.weekly-session .weekly-code {
+  color: var(--lecture-text);
+}
+
+/* Tutorial Session (Warm Amber) */
+.weekly-session.tutorial {
+  background: var(--tutorial-bg);
+  border: 1px solid #fde68a;
+  border-left: 3.5px solid var(--tutorial-border);
+}
+
+.weekly-session.tutorial .weekly-code {
+  color: var(--tutorial-text);
+}
+
+/* Lab Session (Fresh Emerald) */
 .weekly-session.lab {
-  border-left-color: var(--border-color);
-  background: var(--bg-surface-elevated);
+  background: var(--lab-bg);
+  border: 1px solid #a7f3d0;
+  border-left: 3.5px solid var(--lab-border);
 }
 
-.weekly-time,
-.weekly-meta {
-  color: var(--text-muted);
+.weekly-session.lab .weekly-code {
+  color: var(--lab-text);
 }
 
 .weekly-time {
+  color: var(--text-muted);
   font-weight: 600;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
 }
 
-.weekly-code,
-.weekly-student strong {
-  color: var(--primary-dark);
-  font-weight: 650;
+.weekly-code {
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  letter-spacing: -0.01em;
 }
 
 .weekly-name {
-  color: var(--text-body);
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .weekly-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  align-items: center;
 }
 
 .weekly-type {
   text-transform: capitalize;
+  font-weight: 600;
 }
 
+/* ============================================================
+   4. Search & Controls (Admin/Advisor view)
+   ============================================================ */
 .weekly-search {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
 }
 
 .weekly-search input[type='search'] {
-  padding: 0.6rem 0.75rem;
+  padding: 0.65rem 0.95rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
-  color: var(--text-body);
-  font-size: 0.9rem;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .weekly-search input[type='search']:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
 }
 
 .weekly-student {
@@ -134,35 +262,78 @@
 }
 
 .weekly-student strong {
-  font-size: 1.05rem;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
 }
 
 .weekly-empty {
-  padding: 1.5rem;
+  padding: 2rem;
   border: 1px dashed var(--border-color);
   border-radius: var(--radius-md);
+  background: var(--bg-tint);
   text-align: center;
+  color: var(--text-muted);
 }
 
-.weekly-empty p {
-  margin: 0.25rem 0;
-}
-
+/* ============================================================
+   5. Registered Courses Summary Table
+   ============================================================ */
 .weekly-courses {
   width: 100%;
   border-collapse: collapse;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
 }
 
 .weekly-courses th {
-  padding: 0.6rem;
-  background: var(--bg-surface-elevated);
-  color: var(--text-muted);
+  padding: 0.75rem 1rem;
+  background: var(--bg-tint);
+  color: var(--text-primary);
   text-align: left;
-  font-size: 0.78rem;
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-bottom: 2px solid var(--border-subtle);
 }
 
 .weekly-courses td {
-  padding: 0.6rem;
+  padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-body);
+  font-size: 0.88rem;
+}
+
+.weekly-courses td:first-child {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.weekly-courses td:last-child {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.weekly-courses tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.weekly-courses tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.weekly-courses tbody tr:hover td {
+  background: var(--bg-tint);
+}
+
+@media (max-width: 768px) {
+  .weekly-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
 }

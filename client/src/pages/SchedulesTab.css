@@ -1,4 +1,57 @@
-.schedules-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-.schedules-tab { padding: 0.5rem 0.8rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-body); font-weight: 550; }
-.schedules-tab:hover { background: var(--bg-surface-elevated); border-color: var(--primary); }
-.schedules-tab.active { border-color: var(--primary); background: var(--primary); color: #ffffff; }
+/* Schedules tabs — redesign v2
+   Segmented pill control matching globals.css .tab-bar: tinted track,
+   white active pill, azure hover, hairline + micro-shadow layering. */
+
+.schedules-tabs {
+  display: inline-flex;
+  width: -moz-fit-content;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  padding: 0.3rem;
+  background: var(--bg-tint-strong);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+}
+
+.schedules-tab {
+  padding: 0.55rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.schedules-tab:hover {
+  background: var(--bg-surface);
+  color: var(--primary);
+}
+
+.schedules-tab:active {
+  transform: scale(0.98);
+}
+
+.schedules-tab.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 700;
+  box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--border-subtle);
+}
+
+[data-theme='dark'] .schedules-tab.active {
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--border-strong);
+}
+
+@media (max-width: 640px) {
+  .schedules-tab {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.86rem;
+  }
+}

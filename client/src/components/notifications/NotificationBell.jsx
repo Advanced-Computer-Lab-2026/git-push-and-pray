@@ -1,7 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '../../context/NotificationContext';
 import './NotificationBell.css';
+
+// Icon per category. Unknown categories fall back to the "system" icon.
+// Quiet monochrome line icons — one stroke voice, no emoji.
+const Icon = ({ d, size = 18 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+const CATEGORY_ICONS = {
+  schedule: <Icon d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm0 3h16M8 3.5V6m8-2.5V6" />,
+  advising: <Icon d="m3 8.5 9-4 9 4-9 4-9-4Zm3 3.2V16c0 1.1 2.7 2.5 6 2.5s6-1.4 6-2.5v-4.3M21 8.5V14" />,
+  academic: <Icon d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Zm16 0A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5v-13Z" />,
+  system: <Icon d="M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm7.4 4.9.1-.9-.1-.9 1.3-1.2-.6-1.7-1.7-.4-.6-1.6.6-1.7-1.2-1.3-1.7.6-1.3-1.2L9.7 4l-1.7-.6-1.2 1.3.6 1.7L5.8 8l-1.7.4-.6 1.7 1.3 1.2-.1.9.1.9-1.3 1.2.6 1.7 1.7.4.6 1.6-.6 1.7 1.2 1.3 1.7-.6 1.3 1.2 1.7-.5 1.7.5 1.2-1.2-.6-1.7.7-1.6 1.7-.4.6-1.7-1.3-1.2Z" />,
+};
 
 /**
  * Turns an ISO date into "Just now", "10 mins ago", "Yesterday"...
@@ -94,9 +109,8 @@ function NotificationBellInner() {
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications, none unread'}
         title="Notifications"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-          <path d="M10 21h4" />
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 9.5a6 6 0 0 1 12 0c0 3.2.8 4.8 1.7 5.9.4.5 0 1.3-.7 1.3H5c-.7 0-1.1-.8-.7-1.3C5.2 14.3 6 12.7 6 9.5ZM10 20a2 2 0 0 0 4 0" />
         </svg>
         {unreadCount > 0 && (
           <span className="notif-badge" aria-hidden="true">
@@ -122,13 +136,25 @@ function NotificationBellInner() {
             </button>
           </div>
 
-          {error && <div className="notif-error">{error}</div>}
+          {error && (
+            <div className="notif-error">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 6 }}>
+                <path d="M12 4.5 2.8 20h18.4L12 4.5Zm0 6v4m0 3v.2" />
+              </svg>
+              {error}
+            </div>
+          )}
 
           <div className="notif-list-wrapper">
             {loading ? (
               <p className="notif-empty">Loading notifications...</p>
             ) : notifications.length === 0 ? (
               <div className="notif-empty">
+                <span className="notif-empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 13.5 6 5h12l3 8.5M3 13.5v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M3 13.5h5l1 2h6l1-2h5" />
+                  </svg>
+                </span>
                 <p>You have no notifications yet.</p>
               </div>
             ) : (
@@ -140,6 +166,9 @@ function NotificationBellInner() {
                   >
                     {/* Two sibling buttons (not nested): nesting buttons is invalid HTML. */}
                     <button type="button" className="notif-item-body" onClick={() => handleItemClick(item)}>
+                      <span className="notif-item-icon" aria-hidden="true">
+                        {CATEGORY_ICONS[item.category] || CATEGORY_ICONS.system}
+                      </span>
                       <span className="notif-item-text">
                         <span className="notif-item-title">
                           {!item.isRead && <span className="notif-unread-dot" aria-label="Unread" />}
