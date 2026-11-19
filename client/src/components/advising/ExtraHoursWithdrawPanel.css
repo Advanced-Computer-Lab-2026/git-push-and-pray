@@ -239,6 +239,7 @@
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: var(--transition-normal);
 }
 
@@ -265,7 +266,13 @@
   background: var(--bg-tint-strong);
   color: var(--text-muted);
   box-shadow: none;
+  opacity: 0.6;
   cursor: not-allowed;
+}
+
+.ehwp-withdraw-btn--disabled:hover {
+  border-color: var(--border-color);
+  color: var(--text-body);
 }
 
 .ehwp-locked {
