@@ -1,26 +1,73 @@
 @import './variables.css';
 
+/* ============================================================
+   GUC Schedule Portal — global component styles (redesign v2)
+   Selector names are unchanged; only the visual system moved:
+   navy/azure/gold palette, display typeface, soft layering,
+   press & lift micro-interactions, consistent focus rings.
+   ============================================================ */
+
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--text-body);
   background-color: var(--bg-primary);
-  background-image: 
-    radial-gradient(at 0% 0%, var(--primary-glow) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, var(--primary-glow) 0px, transparent 50%);
-  background-attachment: fixed;
   min-height: 100vh;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::selection {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* Quiet scrollbars that match the surfaces */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+  background-clip: padding-box;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+  touch-action: manipulation;
 }
 
 button {
@@ -29,11 +76,39 @@ button {
   border: none;
   outline: none;
   background: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+button:active {
+  transform: var(--press-scale);
 }
 
 input, select, textarea {
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 16px; /* Prevents auto-zoom on mobile iOS per mobile-native skill */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  color: var(--text-primary);
 }
 
 /* App Shell layout is defined in components/layout/AppShell.css */
@@ -49,54 +124,146 @@ input, select, textarea {
 }
 
 .page-title-group h1 {
-  font-size: 1.85rem;
-  font-weight: 800;
+  font-size: 1.8rem;
+  font-weight: 600;
   color: var(--text-primary);
   letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .page-subtitle {
   color: var(--text-muted);
   font-size: 0.95rem;
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
 }
 
-/* Tabs */
-.tab-bar {
-  display: flex;
-  gap: 0.5rem;
-  border-bottom: 2px solid var(--border-subtle);
+/* Generic page section — used by Dashboard and placeholder routes */
+.page {
+  animation: pageRise 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.page > h1 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.page > p {
+  color: var(--text-body);
+  max-width: 640px;
+}
+
+.page > ul {
+  margin: 1rem 0 1rem 1.15rem;
+  color: var(--text-body);
+  display: grid;
+  gap: 0.3rem;
+}
+
+.dashboard-lead {
+  color: var(--text-muted);
   margin-bottom: 1.75rem;
 }
 
-.tab-btn {
-  padding: 0.75rem 1.5rem;
+.dashboard-lead strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.dashboard-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 560px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--primary);
+}
+
+.dashboard-card:hover {
+  background: var(--bg-tint);
+  border-color: var(--border-strong);
+}
+
+.dashboard-card:active {
+  transform: scale(0.995);
+}
+
+.dashboard-card-kicker {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--gold-ink);
+}
+
+.dashboard-card strong {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
   font-weight: 600;
-  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.dashboard-card > span:not(.dashboard-card-kicker) {
   color: var(--text-muted);
-  border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
+  font-size: 0.92rem;
+}
+
+/* Tabs — segmented control */
+.tab-bar {
+  display: inline-flex;
+  gap: 0.25rem;
+  background: var(--bg-tint-strong);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 0.3rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 0.55rem 1.35rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  border-radius: var(--radius-full);
   transition: var(--transition-normal);
 }
 
 .tab-btn:hover {
   color: var(--primary);
+  background: var(--bg-surface);
 }
 
 .tab-btn.active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
+  color: var(--text-primary);
+  background: var(--bg-surface);
   font-weight: 700;
+  box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--border-subtle);
 }
 
 /* Buttons */
 .btn-primary {
   background: var(--primary);
   color: #ffffff;
-  font-weight: 600;
-  padding: 0.65rem 1.25rem;
-  border-radius: var(--radius-md);
-  box-shadow: 0 4px 14px var(--primary-glow);
+  font-weight: 650;
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xs);
   transition: var(--transition-normal);
   display: inline-flex;
   align-items: center;
@@ -105,17 +272,30 @@ input, select, textarea {
 
 .btn-primary:hover {
   background: var(--primary-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px var(--primary-glow);
+  /* calm hover */
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 1px 3px rgba(10, 40, 80, 0.2);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .btn-secondary {
-  background: var(--bg-surface-elevated);
-  color: var(--text-body);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   border: 1px solid var(--border-color);
   font-weight: 600;
-  padding: 0.65rem 1.25rem;
-  border-radius: var(--radius-md);
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xs);
   transition: var(--transition-normal);
   display: inline-flex;
   align-items: center;
@@ -125,25 +305,43 @@ input, select, textarea {
 .btn-secondary:hover {
   border-color: var(--primary);
   color: var(--primary);
+  background: var(--info-bg);
+  /* calm hover */
+}
+
+.btn-secondary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .btn-danger {
-  background: #d32f2f;
+  background: linear-gradient(180deg, #d32f2f, #b71c1c);
   color: #ffffff;
-  font-weight: 600;
-  padding: 0.65rem 1.25rem;
-  border-radius: var(--radius-md);
+  font-weight: 650;
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 2px rgba(120, 20, 20, 0.2), 0 6px 16px -6px rgba(198, 40, 40, 0.4);
   transition: var(--transition-normal);
 }
 
 .btn-danger:hover {
-  background: #b71c1c;
+  background: linear-gradient(180deg, #c62828, #a51515);
+  /* calm hover */
+}
+
+.btn-danger:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .btn-sm {
-  padding: 0.4rem 0.8rem;
+  padding: 0.4rem 0.85rem;
   font-size: 0.82rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
 }
 
 /* Cards & Grid */
@@ -166,7 +364,7 @@ input, select, textarea {
 }
 
 .card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-md);
   border-color: var(--primary-light);
 }
@@ -175,12 +373,14 @@ input, select, textarea {
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.65rem;
-  font-size: 0.75rem;
+  gap: 0.3rem;
+  padding: 0.22rem 0.7rem;
+  font-size: 0.74rem;
   font-weight: 700;
   border-radius: var(--radius-full);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   border: 1px solid transparent;
+  line-height: 1.45;
 }
 
 .badge-core {
@@ -221,61 +421,73 @@ input, select, textarea {
   padding: 1rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-xs);
   margin-bottom: 1.5rem;
 }
 
 .search-input {
   flex: 1;
   min-width: 220px;
-  padding: 0.6rem 1rem;
+  padding: 0.62rem 1rem;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--bg-surface-elevated);
   color: var(--text-body);
   outline: none;
   transition: var(--transition-normal);
 }
 
+.search-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
 .search-input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  box-shadow: var(--focus-ring);
 }
 
 .filter-select {
-  padding: 0.6rem 0.9rem;
+  padding: 0.62rem 0.9rem;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--bg-surface-elevated);
   color: var(--text-body);
   outline: none;
   cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.filter-select:focus {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
 }
 
 /* Modals */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(8, 6, 22, 0.7);
-  backdrop-filter: blur(4px);
+  background: rgba(7, 22, 42, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
   z-index: 1000;
-  animation: fadeIn 0.15s ease-out;
+  animation: fadeIn 0.18s ease-out;
 }
 
 .modal-content {
   background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
   width: 100%;
   max-width: 650px;
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: var(--shadow-lg);
-  animation: slideUp 0.2s ease-out;
+  animation: slideUp 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
   display: flex;
   flex-direction: column;
 }
@@ -286,12 +498,14 @@ input, select, textarea {
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid var(--border-subtle);
+  background: linear-gradient(180deg, var(--bg-tint), transparent);
 }
 
 .modal-header h2 {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-primary);
+  letter-spacing: -0.015em;
 }
 
 .modal-body {
@@ -314,26 +528,32 @@ input, select, textarea {
 
 .form-group label {
   display: block;
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: 650;
+  font-size: 0.84rem;
   color: var(--text-primary);
   margin-bottom: 0.4rem;
+  letter-spacing: 0.01em;
 }
 
 .form-control {
   width: 100%;
   padding: 0.65rem 0.9rem;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--bg-surface-elevated);
   color: var(--text-body);
   outline: none;
   transition: var(--transition-normal);
 }
 
+.form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
 .form-control:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  box-shadow: var(--focus-ring);
 }
 
 .form-row {
@@ -348,6 +568,7 @@ input, select, textarea {
   gap: 0.75rem;
 }
 
+/* Advising preference lookup (Req 58) */
 .advising-preferences-page {
   display: grid;
   gap: 1.25rem;
@@ -397,9 +618,9 @@ input, select, textarea {
 }
 
 .advising-alert-error {
-  background: #fff0f0;
-  border: 1px solid #f3b7b7;
-  color: #9f2525;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
 }
 
 [data-theme='dark'] .advising-alert-error {
@@ -426,10 +647,16 @@ input, select, textarea {
   grid-template-columns: 120px minmax(0, 1fr);
   align-items: start;
   gap: 1rem;
-  padding: 1rem;
+  padding: 1rem 1.1rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--bg-surface-translucent);
+  transition: var(--transition-normal);
+}
+
+.advising-preferences-list li:hover {
+  border-color: var(--primary-light);
+  box-shadow: var(--shadow-xs);
 }
 
 .advising-preferences-list li strong {
@@ -463,6 +690,7 @@ input, select, textarea {
 
 .advising-priority {
   font-weight: 700;
+  font-family: var(--font-mono);
   color: var(--primary);
 }
 
@@ -472,7 +700,7 @@ input, select, textarea {
   padding: 1rem;
   border-radius: var(--radius-md);
   background: var(--bg-surface-translucent);
-  border: 1px solid var(--border-subtle);
+  border: 1px dashed var(--border-color);
 }
 
 .advising-note p {
@@ -502,10 +730,9 @@ input, select, textarea {
 
 /* Shared text helpers used across pages */
 .eyebrow {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--primary);
   margin-bottom: 0.25rem;
 }
@@ -516,14 +743,19 @@ input, select, textarea {
 
 /* Reqs 53-55: "← Back to …" link on the academic history and transcript pages */
 .records-back-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   margin-bottom: 0.75rem;
   color: var(--primary);
   font-size: 0.9rem;
+  font-weight: 500;
   text-decoration: none;
+  transition: var(--transition-fast);
 }
 
 .records-back-link:hover {
+  color: var(--primary-hover);
   text-decoration: underline;
 }
 
@@ -556,6 +788,42 @@ canvas {
   overflow-wrap: break-word;
 }
 
+/* Base table skin for plain tables; element-level so every feature's
+   own class-based table styles keep priority over these defaults. */
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+table caption {
+  text-align: left;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+th {
+  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+  background: var(--bg-tint);
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-body);
+  font-size: 0.92rem;
+}
+
+tbody tr:hover td {
+  background: var(--bg-tint);
+}
+
 /* Plain tables that are not already inside a scrolling wrapper scroll on their own on small screens */
 @media (max-width: 760px) {
   .app-main table {
@@ -572,6 +840,69 @@ canvas {
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pageRise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------------------------------------
+   Touch screens: hover is not available on mobile, and taps can
+   leave sticky :hover styles behind. Neutralize lift/translate
+   hover effects so touch users see the same resting state, and
+   enlarge tap targets to comfortable sizes on coarse pointers.
+   ------------------------------------------------------------ */
+@media (hover: none) {
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .btn-danger:hover,
+  .tab-btn:hover,
+  .records-back-link:hover {
+    transform: none;
+  }
+
+  .card:hover,
+  .dashboard-card:hover,
+  .advising-preferences-list li:hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+@media (pointer: coarse) {
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    min-height: 38px;
+    padding: 0.5rem 1rem;
+  }
+
+  .tab-btn {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .search-input,
+  .filter-select,
+  .form-control {
+    font-size: 16px; /* prevents mobile zoom-on-focus */
+  }
+}
+
+/* Respect reduced-motion preference (standard accessibility pattern) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

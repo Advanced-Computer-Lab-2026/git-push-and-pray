@@ -54,7 +54,7 @@ export default function MyGraduationPlan() {
     <section className="mgp-page">
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Advising Student · Requirement 114</p>
+          <p className="eyebrow">Advising Student · Degree Plan</p>
           <h1>My Graduation Plan</h1>
           <p className="page-subtitle">
             View the graduation plan accepted by your Coordinator and its planned course placements.

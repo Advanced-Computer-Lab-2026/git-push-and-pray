@@ -101,7 +101,7 @@ export default function AdvisingPreferencesPage() {
     <section className="advising-preferences-page">
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Advising workspace · Requirement 58</p>
+          <p className="eyebrow">Advising workspace · Student Schedule</p>
           <h1>Student scheduling preferences</h1>
           <p className="page-subtitle">
             Review an advising student’s latest submitted preferences while preparing a draft schedule.
@@ -170,7 +170,7 @@ export function SchedulePreferencesPage() {
   if (!result) {
     return (
       <section className="advising-preferences-page">
-        <p className="eyebrow">Advising workspace · Requirement 58</p>
+        <p className="eyebrow">Advising workspace · Student Schedule</p>
         <h1>No student selected</h1>
         <p className="page-subtitle">Look up a student before viewing submitted preferences.</p>
         <button className="btn-secondary" type="button" onClick={() => navigate('/advising')}>
@@ -184,7 +184,7 @@ export function SchedulePreferencesPage() {
     <section className="advising-preferences-page">
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Advising workspace · Requirement 58</p>
+          <p className="eyebrow">Advising workspace · Student Schedule</p>
           <h1>Student schedule preferences</h1>
           <p className="page-subtitle">
             Review these preferences while creating or updating the draft schedule.

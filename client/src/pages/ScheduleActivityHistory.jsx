@@ -186,7 +186,7 @@ export default function ScheduleActivityHistory() {
 
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Coordinator / Administrator · Requirements 124–126</p>
+          <p className="eyebrow">Coordinator / Administrator · Activity Audit</p>
           <h1>Schedule Activity History</h1>
           <p className="page-subtitle">
             Review and export advising schedule processing and reopening activity. Filter by action and date, or search

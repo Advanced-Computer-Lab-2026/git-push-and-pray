@@ -1,122 +1,234 @@
+/* ============================================================
+   KRONO Academic Operating System — Design Tokens (v3 Redesign)
+   Emil Kowalski Animation Philosophy + Apple Human Design Principles
+   + Unslop 9-Pass Craft + Impeccable Operative Mode + Mobile Native.
+   Institutional Palette: Deep Obsidian Slate (#091024), Electric Cobalt/Azure (#2563eb),
+   Academic Amber/Gold (#d97706), Tech Indigo (#4f46e5), Emerald (#059669), and Rose (#e11d48).
+   ============================================================ */
+
 :root {
-  /* Baseline system colors */
-  --guc-blue: #073b6b;
-  --guc-gold: #e5a823;
-  --surface: #ffffff;
-  --canvas: #f4f7fb;
-  --text: #16202a;
-  --muted: #627080;
+  /* Brand Identities */
+  --krono-brand: #091024;
+  --krono-azure: #2563eb;
+  --krono-indigo: #4f46e5;
+  --krono-gold: #d97706;
+  --krono-emerald: #059669;
+  --krono-rose: #e11d48;
+  --guc-navy: #091024;
+  --guc-navy-dark: #050b1a;
+  --guc-blue: #2563eb;
+  --guc-blue-deep: #1e40af;
+  --guc-azure: #2563eb;
+  --guc-gold: #d97706;
+  --guc-gold-hover: #b45309;
+  --guc-gold-soft: #fffbeb;
+  --guc-gold-border: #fde68a;
 
-  /* Required GUC Dark Palette */
-  --guc-dark-primary: #2F2FE4;
-  --guc-dark-navy: #162E93;
-  --guc-dark-surface: #1A1953;
-  --guc-dark-bg: #080616;
+  /* Typography Families: Space Grotesk (geometric editorial headings) + Plus Jakarta Sans (crisp UI) */
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Required GUC Light/Cold Sky Palette */
-  --guc-sky-ice: #E3F2FD;
-  --guc-sky-light: #90CAF9;
-  --guc-sky-primary: #2196F3;
-  --guc-sky-deep: #0D47A1;
-  /* Light Mode Palette (Default) */
-  --bg-primary: #E3F2FD;
+  /* Spacing Scale (strict 4px rhythm) */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-7: 3rem;     /* 48px */
+  --space-8: 4rem;     /* 64px */
+
+  /* Nested Radius Scale */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Surfaces & Canvas */
+  --bg-primary: #f8fafc;
+  --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
   --bg-surface-elevated: #ffffff;
-  --bg-surface-translucent: rgba(255, 255, 255, 0.88);
-  
-  --primary: #2196F3;
-  --primary-hover: #1976D2;
-  --primary-dark: #0D47A1;
-  --primary-light: #90CAF9;
-  --primary-glow: rgba(33, 150, 243, 0.25);
+  --bg-surface-translucent: rgba(255, 255, 255, 0.94);
+  --bg-tint: #f1f5f9;
+  --bg-tint-strong: #e2e8f0;
 
-  --accent: #2196F3;
-  --accent-subtle: #90CAF9;
-  --border-color: #90CAF9;
-  --border-subtle: rgba(144, 202, 249, 0.45);
+  --surface: #ffffff;
+  --canvas: #f8fafc;
 
-  --text-primary: #0D47A1;
-  --text-body: #1e293b;
-  --text-muted: #546e7a;
+  /* Interactive Primary Color (Electric Cobalt Azure) */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-dark: #091024;
+  --primary-light: #eff6ff;
+
+  /* Accent Gold */
+  --accent: #d97706;
+  --accent-subtle: #fffbeb;
+  --gold: #d97706;
+  --gold-ink: #92400e;
+  --gold-soft: #fffbeb;
+  --gold-border: #fde68a;
+
+  /* Hairline Borders */
+  --border-color: #cbd5e1;
+  --border-strong: #94a3b8;
+  --border-subtle: #e2e8f0;
+  --hairline: rgba(15, 23, 42, 0.08);
+
+  /* Text Roles */
+  --text-primary: #0b1329;
+  --text-body: #334155;
+  --text-muted: #64748b;
   --text-inverse: #ffffff;
+  --text: #0b1329;
+  --muted: #64748b;
 
-  --badge-core-bg: #E3F2FD;
-  --badge-core-text: #0D47A1;
-  --badge-core-border: #90CAF9;
+  /* Semantic Status Palette */
+  --success: #059669;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
 
-  --badge-elective-bg: #ede7f6;
-  --badge-elective-text: #4527a0;
-  --badge-elective-border: #b39ddb;
+  --warning: #d97706;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
 
-  --badge-huma-bg: #e8f5e9;
-  --badge-huma-text: #1b5e20;
-  --badge-huma-border: #a5d6a7;
+  --danger: #e11d48;
+  --danger-bg: #fff1f2;
+  --danger-border: #fecdd3;
 
-  --badge-active-bg: #e8f5e9;
-  --badge-active-text: #1b5e20;
-  --badge-upcoming-bg: #fff8e1;
-  --badge-upcoming-text: #f57f17;
+  --info: #0284c7;
+  --info-bg: #f0f9ff;
+  --info-border: #bae6fd;
 
-  --shadow-sm: 0 2px 8px rgba(13, 71, 161, 0.08);
-  --shadow-md: 0 8px 24px rgba(13, 71, 161, 0.12);
-  --shadow-lg: 0 16px 36px rgba(13, 71, 161, 0.16);
+  /* Timetable Session Colors */
+  --lecture-bg: #eff6ff;
+  --lecture-border: #3b82f6;
+  --lecture-text: #1d4ed8;
 
-  --header-bg: #0D47A1;
-  --header-text: #ffffff;
-  --header-border: #2196F3;
+  --tutorial-bg: #fffbeb;
+  --tutorial-border: #f59e0b;
+  --tutorial-text: #92400e;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-full: 9999px;
-  --transition-normal: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --lab-bg: #ecfdf5;
+  --lab-border: #10b981;
+  --lab-text: #065f46;
+
+  /* Sidebar Tokens (KRONO Collapsible Sidebar) */
+  --sidebar-width: 250px;
+  --sidebar-collapsed-width: 68px;
+  --sidebar-bg: #091024;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-text: #94a3b8;
+  --sidebar-text-hover: #ffffff;
+  --sidebar-text-active: #ffffff;
+  --sidebar-active-bg: rgba(37, 99, 235, 0.24);
+  --sidebar-active-border: #3b82f6;
+
+  /* Topbar Header Tokens */
+  --header-height: 60px;
+  --header-bg: #091024;
+  --header-bg-deep: #050b1a;
+  --header-border: rgba(255, 255, 255, 0.08);
+
+  /* Multi-stop shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+  --shadow-popover: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+
+  /* Emil Kowalski & Apple physics curves */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --press-scale: scale(0.975);
+  --transition-fast: 0.12s var(--ease-out);
+  --transition-normal: 0.18s var(--ease-out);
+  --transition-slow: 0.28s var(--ease-out);
+  --transition-press: transform 0.12s var(--ease-out);
+  --transition-card: transform 0.16s var(--ease-out), box-shadow 0.16s ease, border-color 0.16s ease;
+  --sidebar-transition: width 220ms var(--ease-spring), padding 220ms var(--ease-spring);
+
+  /* Legacy Badges */
+  --badge-core-bg: #eff6ff;
+  --badge-core-border: #bfdbfe;
+  --badge-core-text: #1d4ed8;
+
+  --badge-elective-bg: #fffbeb;
+  --badge-elective-border: #fde68a;
+  --badge-elective-text: #92400e;
+
+  --badge-retake-bg: #fef2f2;
+  --badge-retake-border: #fecaca;
+  --badge-retake-text: #dc2626;
+
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #1d4ed8;
 }
 
+/* Dark Mode Tokens */
 [data-theme='dark'] {
-  /* Dark Mode Palette */
-  --bg-primary: #080616;
-  --bg-surface: #1A1953;
-  --bg-surface-elevated: #222168;
-  --bg-surface-translucent: rgba(26, 25, 83, 0.85);
+  --bg-primary: #090d16;
+  --bg-surface: #0f172a;
+  --bg-surface-elevated: #1e293b;
+  --bg-surface-translucent: rgba(15, 23, 42, 0.94);
+  --bg-tint: #1e293b;
+  --bg-tint-strong: #334155;
 
-  --primary: #2F2FE4;
-  --primary-hover: #4343f5;
-  --primary-dark: #162E93;
-  --primary-light: #90CAF9;
-  --primary-glow: rgba(47, 47, 228, 0.4);
+  --surface: #0f172a;
+  --canvas: #090d16;
 
-  --accent: #2F2FE4;
-  --accent-subtle: #162E93;
-  --border-color: #162E93;
-  --border-subtle: rgba(22, 46, 147, 0.6);
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-dark: #1d4ed8;
+  --primary-light: #1e293b;
 
-  --text-primary: #E3F2FD;
-  --text-body: #d1d5db;
-  --text-muted: #90CAF9;
-  --text-inverse: #080616;
+  --accent: #f59e0b;
+  --accent-subtle: #292305;
+  --gold: #f59e0b;
+  --gold-ink: #fef08a;
+  --gold-soft: #292305;
+  --gold-border: #78350f;
 
-  --badge-core-bg: rgba(47, 47, 228, 0.25);
-  --badge-core-text: #90CAF9;
-  --badge-core-border: #162E93;
+  --border-color: #334155;
+  --border-strong: #475569;
+  --border-subtle: #1e293b;
+  --hairline: rgba(241, 245, 249, 0.08);
 
-  --badge-elective-bg: rgba(156, 39, 176, 0.25);
-  --badge-elective-text: #ce93d8;
-  --badge-elective-border: #6a1b9a;
+  --text-primary: #f8fafc;
+  --text-body: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #090d16;
+  --text: #f8fafc;
+  --muted: #94a3b8;
 
-  --badge-huma-bg: rgba(76, 175, 80, 0.2);
-  --badge-huma-text: #81c784;
-  --badge-huma-border: #2e7d32;
+  --sidebar-bg: #071322;
+  --sidebar-border: #0f2238;
+  --sidebar-text: #94a3b8;
+  --sidebar-text-hover: #ffffff;
+  --sidebar-text-active: #ffffff;
+  --sidebar-active-bg: rgba(59, 130, 246, 0.25);
+  --sidebar-active-border: #3b82f6;
 
-  --badge-active-bg: rgba(76, 175, 80, 0.25);
-  --badge-active-text: #81c784;
-  --badge-upcoming-bg: rgba(255, 193, 7, 0.2);
-  --badge-upcoming-text: #ffd54f;
+  --header-bg: #071322;
+  --header-bg-deep: #040c17;
+  --header-border: #0f2238;
 
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.7);
+  --lecture-bg: #172554;
+  --lecture-border: #3b82f6;
+  --lecture-text: #93c5fd;
 
-  --header-bg: #1A1953;
-  --header-text: #ffffff;
-  --header-border: #162E93;
+  --tutorial-bg: #451a03;
+  --tutorial-border: #f59e0b;
+  --tutorial-text: #fde68a;
+
+  --lab-bg: #064e3b;
+  --lab-border: #10b981;
+  --lab-text: #6ee7b7;
+
+  --focus-ring: 0 0 0 2px #090d16, 0 0 0 4px #3b82f6;
 }

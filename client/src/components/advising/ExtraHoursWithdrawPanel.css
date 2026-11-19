@@ -1,11 +1,29 @@
-/* Req 96: Advisor withdraws an extra-hours request before Coordinator approval */
+/* Req 96: Advisor withdraws an extra-hours request before Coordinator approval
+   — redesign v2: white panel card with a gold→azure edge accent, light
+   hairline table with tinted header row, token status pills, mono IDs /
+   hours / money, and a restrained danger pill action instead of the old
+   tailwind reds. */
 .ehwp-panel {
   margin-bottom: 2rem;
   padding: 1.5rem;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #d0e1fd);
-  border-radius: var(--radius-lg, 14px);
-  box-shadow: 0 6px 20px rgba(0, 56, 147, 0.06);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+/* Gold→azure edge tab, consistent with the shared dashboard-card skin */
+.ehwp-panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  opacity: 0.9;
 }
 
 .ehwp-header {
@@ -19,66 +37,72 @@
 
 .ehwp-eyebrow {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #0284c7;
+  letter-spacing: 0.12em;
+  color: var(--gold-ink);
   margin: 0 0 0.25rem;
 }
 
 .ehwp-header h2 {
+  font-family: var(--font-display);
   font-size: 1.2rem;
-  font-weight: 800;
-  color: var(--text-primary, #0f172a);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
   margin: 0 0 0.35rem;
 }
 
 .ehwp-subtitle {
   margin: 0;
   font-size: 0.9rem;
-  color: var(--text-muted, #475569);
+  line-height: 1.5;
+  color: var(--text-muted);
   max-width: 72ch;
 }
 
 .ehwp-sample-btn {
-  padding: 0.48rem 0.85rem;
-  font-size: 0.85rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-full);
+  font-size: 0.84rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .ehwp-alert {
   padding: 0.75rem 1rem;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1.45;
   margin-bottom: 1rem;
 }
 
 .ehwp-alert--error {
-  background: #fdecea;
-  color: #b3261e;
-  border: 1px solid #f5c2bd;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
 }
 
 .ehwp-alert--success {
-  background: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
 }
 
 .ehwp-empty {
-  padding: 1.25rem;
+  padding: 1.75rem 1.25rem;
   text-align: center;
-  color: var(--text-muted, #64748b);
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  border-radius: 10px;
+  color: var(--text-muted);
+  background: var(--bg-tint);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
 }
 
 .ehwp-table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
 }
 
 .ehwp-table {
@@ -91,28 +115,52 @@
 .ehwp-table td {
   padding: 0.85rem 1rem;
   text-align: left;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: top;
+  color: var(--text-body);
 }
 
 .ehwp-table th {
-  background: #f8fbff;
-  font-size: 0.75rem;
+  background: var(--bg-tint);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #475569;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.ehwp-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.ehwp-table tbody tr:hover td {
+  background: var(--bg-tint);
+}
+
+.ehwp-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .ehwp-student {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+  min-width: 0;
+}
+
+.ehwp-student strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .ehwp-student span {
-  font-size: 0.8rem;
-  color: #64748b;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
 }
 
 .ehwp-courses {
@@ -121,63 +169,103 @@
   gap: 0.2rem;
 }
 
+.ehwp-courses > span:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-body);
+}
+
 .ehwp-meta {
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
-  color: #0369a1;
+  color: var(--text-muted);
 }
 
 .ehwp-decision {
   font-weight: 700;
-  color: #1e293b;
+  color: var(--text-body);
 }
 
 .ehwp-badge {
   display: inline-block;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.76rem;
+  padding: 0.22rem 0.68rem;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
   font-weight: 700;
+  letter-spacing: 0.03em;
   white-space: nowrap;
+  border: 1px solid transparent;
+  line-height: 1.5;
 }
 
 .ehwp-badge--warning {
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
 }
 
 .ehwp-badge--success {
-  background: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
 }
 
 .ehwp-badge--info {
-  background: #e0f2fe;
-  color: #075985;
-  border: 1px solid #7dd3fc;
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
 }
 
 .ehwp-badge--danger {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fca5a5;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
 }
 
 .ehwp-badge--muted {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #cbd5e1;
+  background: var(--bg-tint-strong);
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
 }
 
 .ehwp-withdraw-btn {
-  padding: 0.48rem 0.9rem;
-  font-size: 0.84rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
   white-space: nowrap;
+  transition: var(--transition-normal);
+}
+
+.ehwp-withdraw-btn:hover:not(:disabled) {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+  /* calm hover */
+  box-shadow: var(--shadow-sm), 0 6px 14px -6px rgba(198, 40, 40, 0.45);
+}
+
+.ehwp-withdraw-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.ehwp-withdraw-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.22);
 }
 
 .ehwp-withdraw-btn--disabled {
+  border-color: var(--border-subtle);
+  background: var(--bg-tint-strong);
+  color: var(--text-muted);
+  box-shadow: none;
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -197,7 +285,12 @@
 .ehwp-locked-reason {
   margin: 0;
   font-size: 0.78rem;
-  color: #64748b;
-  line-height: 1.35;
+  line-height: 1.4;
+  color: var(--text-muted);
   max-width: 34ch;
+}
+
+/* Dark mode: hover fill needs the lighter ink danger token */
+[data-theme='dark'] .ehwp-withdraw-btn:hover:not(:disabled) {
+  color: #1a0202;
 }

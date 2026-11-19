@@ -38,6 +38,7 @@ import extraHoursFinancialHistoryRoutes from './extraHoursFinancialHistoryRoutes
 import extraHoursStatusHistoryRoutes from './extraHoursStatusHistoryRoutes.js';
 import extraHoursWithdrawRoutes from './extraHoursWithdrawRoutes.js';
 import scheduleActivityHistoryRoutes from './scheduleActivityHistoryRoutes.js';
+import extraHoursRecordsRoutes from './extraHoursRecordsRoutes.js';
 import extraHoursReversalRoutes from './extraHoursReversalRoutes.js';
 
 const router = Router();
@@ -100,6 +101,7 @@ router.use('/extra-hours-requests', extraHoursFinancialHistoryRoutes);
 router.use('/extra-hours-requests', extraHoursStatusHistoryRoutes);
 // Requirement 96: advisor withdraws an extra-hours request before Coordinator approval
 router.use('/extra-hours-requests', extraHoursWithdrawRoutes);
+router.use('/extra-hours-records', extraHoursRecordsRoutes);
 // Requirement 102: coordinator / administrator refunds a paid charge or cancels an unpaid deferred charge
 router.use('/extra-hours-requests', extraHoursReversalRoutes);
 
