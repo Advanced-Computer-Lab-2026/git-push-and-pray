@@ -168,12 +168,20 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
 
         {error && (
           <div className="login-alert login-alert-error">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
             <span>{error}</span>
           </div>
         )}
 
         {successMsg && (
           <div className="login-alert login-alert-success">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
             <span>{successMsg}</span>
           </div>
         )}
@@ -211,7 +219,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
             <div className="modal-header">
               <h2 className="modal-title">Verify OTP Code</h2>
               <p className="modal-subtitle">
-                Enter the 6-digit code sent to <strong style={{ color: 'var(--text-primary)' }}>{email}</strong>
+                Enter the 6-digit code sent to <strong style={{ color: '#FFFFFF' }}>{email}</strong>
               </p>
             </div>
 
@@ -295,6 +303,11 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
         {/* STEP 4: SUCCESS CONFIRMATION */}
         {step === 4 && (
           <div style={{ textAlign: 'center', padding: '12px 0' }}>
+            <div style={{ display: 'inline-flex', padding: '12px', borderRadius: '50%', background: 'var(--success-bg)', color: 'var(--success)', marginBottom: '16px' }}>
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </div>
             <h2 className="modal-title">Password Reset Complete</h2>
             <p className="modal-subtitle" style={{ marginBottom: '24px' }}>
               Your password has been securely updated. You can now log in with your new credentials.

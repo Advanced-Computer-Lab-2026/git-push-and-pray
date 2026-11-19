@@ -43,6 +43,7 @@ import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
 import MyGraduationPlan from '../pages/MyGraduationPlan';
 import MyExitExamRequests from '../pages/MyExitExamRequests';
 import ScheduleActivityHistory from '../pages/ScheduleActivityHistory';
+import ExtraHoursHubPage from '../pages/ExtraHoursHubPage';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
@@ -151,6 +152,7 @@ export default function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
             {/* Requirements 124-125: filter and search schedule activity history */}
             <Route path="/schedule-activity-history" element={<ScheduleActivityHistory />} />
+            <Route path="/extra-hours-hub" element={<ExtraHoursHubPage />} />
             <Route
               path="/extra-hours-financial-records"
               element={<CoordinatorExtraHoursFinancialRecordsPage />}

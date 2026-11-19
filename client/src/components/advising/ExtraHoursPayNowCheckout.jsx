@@ -169,7 +169,7 @@ export default function ExtraHoursPayNowCheckout({ request, onRequestUpdated }) 
     <section className="ehpn-panel" aria-labelledby="ehpn-heading" data-testid="ehpn-checkout">
       <div className="ehpn-header">
         <div>
-          <p className="ehpn-eyebrow">Immediate Payment (Req 91)</p>
+          <p className="ehpn-eyebrow">Immediate Payment</p>
           <h3 id="ehpn-heading">Pay {money(amountDue, request.currency)} Now</h3>
         </div>
         <span className="ehpn-sandbox-tag">Secure Sandbox</span>

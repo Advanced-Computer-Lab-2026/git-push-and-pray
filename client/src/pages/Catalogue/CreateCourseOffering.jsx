@@ -279,7 +279,7 @@ export default function CreateCourseOffering() {
                     </option>
                   ))}
                 </select>
-                <span className="form-hint">Referenced from course catalogue (Requirement 18)</span>
+                <span className="form-hint">Referenced from course catalogue</span>
               </div>
 
               {/* Term Selection */}
@@ -298,7 +298,7 @@ export default function CreateCourseOffering() {
                     </option>
                   ))}
                 </select>
-                <span className="form-hint">Referenced from academic terms (Requirement 16)</span>
+                <span className="form-hint">Referenced from academic terms</span>
               </div>
 
               {/* Academic Year */}

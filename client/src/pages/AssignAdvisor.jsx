@@ -226,7 +226,7 @@ export default function AssignAdvisor() {
       {/* Page Header */}
       <div style={{ marginBottom: '1.75rem' }}>
         <p className="eyebrow" style={{ color: 'var(--primary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem', fontSize: '0.82rem' }}>
-          Coordinator • Requirement 14
+          Coordinator • Advisor Assignment
         </p>
         <h1 style={{ fontSize: '1.7rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
           Assign or Reassign Advisor

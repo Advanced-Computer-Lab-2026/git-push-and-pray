@@ -112,7 +112,7 @@ export default function MyExitExamRequests() {
     <section className="meer-page">
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Advising Student · Requirement 115</p>
+          <p className="eyebrow">Advising Student · Exit-Exam Records</p>
           <h1>My Exit-Exam Requests</h1>
           <p className="page-subtitle">
             View the status of exit-exam requests submitted for you and any Coordinator response.

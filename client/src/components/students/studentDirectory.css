@@ -1,6 +1,10 @@
+/* GUC Schedule Portal — student directory (redesign v2)
+   Hairline table on a white card, light tinted uppercase header row,
+   pill status badges, navy display headings via tokens. */
+
 .student-search-label {
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 650;
   white-space: nowrap;
 }
 
@@ -10,7 +14,8 @@
   gap: 0.3rem;
   color: var(--text-primary);
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: 0.01em;
 }
 
 .student-directory-filter .filter-select {
@@ -19,15 +24,18 @@
 }
 
 .student-directory-name {
-  color: var(--primary-dark);
+  color: var(--primary);
   font-weight: 700;
   text-align: left;
   text-decoration: underline;
+  text-decoration-color: var(--primary-light);
   text-underline-offset: 0.15em;
+  transition: var(--transition-normal);
 }
 
 .student-directory-name:hover {
-  color: var(--primary);
+  color: var(--primary-dark);
+  text-decoration-color: currentColor;
 }
 
 .student-details-list {
@@ -43,7 +51,10 @@
 .student-details-item dt {
   margin-bottom: 0.2rem;
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .student-details-item dd {
@@ -55,27 +66,31 @@
 .student-account-status {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.65rem;
+  padding: 0.2rem 0.7rem;
   border: 1px solid transparent;
   border-radius: var(--radius-full);
   font-size: 0.75rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
   text-transform: capitalize;
 }
 
 .student-account-status-active {
-  background: var(--badge-active-bg);
-  color: var(--badge-active-text);
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
 }
 
 .student-account-status-inactive {
-  background: var(--badge-upcoming-bg);
-  color: var(--badge-upcoming-text);
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
 }
 
 .student-account-status-unknown {
-  background: var(--bg-surface-elevated);
+  background: var(--bg-tint-strong);
   color: var(--text-muted);
+  border-color: var(--border-color);
 }
 
 .student-account-actions {
@@ -87,14 +102,14 @@
 }
 
 .student-account-actions [role='alert'] {
-  color: #d32f2f;
+  color: var(--danger);
 }
 
 .student-directory-table-wrap {
   overflow-x: auto;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
 }
 
@@ -107,21 +122,29 @@
 
 .student-directory-table th,
 .student-directory-table td {
-  padding: 0.85rem 1rem;
+  padding: 0.8rem 1rem;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: top;
 }
 
 .student-directory-table th {
-  color: var(--text-primary);
-  background: var(--bg-surface-elevated);
-  font-size: 0.82rem;
+  color: var(--text-muted);
+  background: var(--bg-tint);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .student-directory-table td {
   color: var(--text-body);
   font-size: 0.9rem;
+  transition: background-color 0.15s ease;
+}
+
+.student-directory-table tbody tr:hover td {
+  background: var(--bg-tint);
 }
 
 .student-directory-table tbody tr:last-child td {
@@ -153,4 +176,10 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.25rem;
+}
+
+/* Student IDs and program codes read as data: monospace treatment */
+.student-directory-table td:first-child,
+.student-details-item dd {
+  font-variant-numeric: tabular-nums;
 }

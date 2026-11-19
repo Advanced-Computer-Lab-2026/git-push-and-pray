@@ -108,7 +108,7 @@ export default function MandatoryCourseCandidates() {
 
   return (
     <section className="page mandatory-candidates-page">
-      <p className="eyebrow">Advising workspace · Requirement 61</p>
+      <p className="eyebrow">Advising workspace · Mandatory Candidates</p>
       <h1>Mandatory-course candidates</h1>
       <p className="mandatory-candidates-intro">
         Review failed and unattended courses for an advising student. Courses with

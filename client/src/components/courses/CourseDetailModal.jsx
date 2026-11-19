@@ -30,7 +30,7 @@ export default function CourseDetailModal({ isOpen, onClose, course, onEdit }) {
                 onEdit(course);
               }}
             >
-              Edit Course (Req 20.0)
+              Edit Course
             </button>
           )}
         </>

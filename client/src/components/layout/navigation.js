@@ -43,25 +43,29 @@ export const ROLE_LINKS = {
     { to: '/removal-requests', label: 'Removal Requests' },
     { to: '/graduation-plans', label: 'Graduation Plans' },
     { to: '/schedule-activity-history', label: 'Activity History' },
-    { to: '/extra-hours-financial-records', label: 'Extra-Hours Financial Export' },
-    { to: '/finance/extra-hours-records', label: 'Extra-Hours Records' },
-    { to: '/extra-hours-history', label: 'Extra Hours' },
+    {
+      to: '/extra-hours-hub',
+      label: 'Extra Hours',
+      match: ['/extra-hours-hub', '/extra-hours-history', '/finance/extra-hours-records', '/extra-hours-financial-records'],
+    },
   ],
   [ROLES.ADMINISTRATOR]: [
     { to: '/students', label: 'Students' },
     { to: '/schedules', label: 'Schedules' },
     { to: '/schedule-activity-history', label: 'Activity History' },
-    { to: '/extra-hours-financial-records', label: 'Extra-Hours Financial Export' },
-    { to: '/finance/extra-hours-records', label: 'Extra-Hours Records' },
+    {
+      to: '/extra-hours-hub',
+      label: 'Extra Hours',
+      match: ['/extra-hours-hub', '/extra-hours-history', '/finance/extra-hours-records', '/extra-hours-financial-records'],
+    },
     { to: '/catalogue', label: 'Catalogue & Terms' },
     { to: '/admin/courses/import', label: 'Import Courses' },
   ],
 };
 
+// Profile & Notifications are placed as top-right header controls; Mails stays in sidebar.
 const COMMON_LINKS = [
-  { to: '/notifications', label: 'Notifications' },
   { to: '/mails', label: 'Mails', isMail: true },
-  { to: '/profile', label: 'Profile' },
 ];
 
 export const getNavigationLinks = (role) => [

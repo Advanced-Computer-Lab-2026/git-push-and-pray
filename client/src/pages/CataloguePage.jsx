@@ -169,8 +169,7 @@ export default function CataloguePage() {
         <div className="page-title-group">
           <h1>Curriculum & Terms Management</h1>
           <p className="page-subtitle">
-            Administer course catalogue (Req 18-21) and academic term dates & advising deadlines
-            (Req 16-17).
+            Administer course catalogue and academic term dates & advising deadlines.
           </p>
         </div>
       </div>
@@ -197,7 +196,7 @@ export default function CataloguePage() {
             className={`tab-btn ${activeTab === 'offerings' ? 'active' : ''}`}
             onClick={() => setActiveTab('offerings')}
           >
-            Course Offerings (Req 23)
+            Course Offerings
           </button>
         )}
       </div>

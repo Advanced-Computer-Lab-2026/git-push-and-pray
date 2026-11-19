@@ -1,4 +1,6 @@
-/* Req 88: approved extra-hours requests */
+/* Req 88: approved extra-hours requests — redesign v2
+   Master/detail layout on white surfaces with hairline borders,
+   navy display headings, mono money/course codes, gold-tinted chips. */
 .ehr-page {
   max-width: 1120px;
   margin: 0 auto;
@@ -7,24 +9,28 @@
 
 .ehr-alert {
   margin: 1rem 0;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-sm);
-  background: #fdecea;
-  color: #b3261e;
-  border: 1px solid #f5c2bd;
+  padding: 0.8rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+  font-size: 0.92rem;
+  line-height: 1.5;
 }
 
 .ehr-empty {
   margin-top: 1.5rem;
-  padding: 2rem;
+  padding: 2.25rem 2rem;
   text-align: center;
   color: var(--text-muted);
   background: var(--bg-surface);
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
 }
 
 .ehr-empty h2 {
+  font-family: var(--font-display);
   color: var(--text-primary);
   font-size: 1.15rem;
   margin-bottom: 0.4rem;
@@ -66,11 +72,17 @@
 
 .ehr-list__item:hover {
   border-color: var(--primary-light);
+  /* calm hover */
+  box-shadow: var(--shadow-md);
 }
 
 .ehr-list__item.is-active {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+.ehr-list__item:active {
+  transform: translateY(0) scale(0.99);
 }
 
 .ehr-list__title {
@@ -88,6 +100,9 @@
   grid-column: 2;
   grid-row: 1;
   font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--text-primary);
 }
 
 .ehr-list__item .ehr-badge {
@@ -116,16 +131,18 @@
 }
 
 .ehr-details__header h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
   color: var(--text-primary);
   font-size: 1.35rem;
 }
 
 .ehr-eyebrow {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--gold-ink);
   margin-bottom: 0.25rem;
 }
 
@@ -137,7 +154,10 @@
 }
 
 .ehr-meta dt {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -149,16 +169,19 @@
 
 .ehr-note {
   margin-top: 1rem;
-  padding: 0.7rem 0.9rem;
-  border-left: 3px solid var(--primary);
-  background: var(--bg-primary);
+  padding: 0.75rem 0.95rem;
+  border-left: 3px solid var(--gold);
+  background: var(--bg-tint);
   border-radius: var(--radius-sm);
   color: var(--text-body);
+  font-size: 0.92rem;
 }
 
 .ehr-table-wrap {
   overflow-x: auto;
   margin-top: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
 }
 
 .ehr-table {
@@ -176,16 +199,23 @@
 }
 
 .ehr-table thead th {
-  font-size: 0.78rem;
+  background: var(--bg-tint);
+  font-size: 0.72rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
+}
+
+.ehr-table tbody tr:hover td {
+  background: var(--bg-tint);
 }
 
 .ehr-table tfoot th,
 .ehr-table tfoot td {
+  background: var(--bg-tint-strong);
   border-bottom: none;
-  border-top: 2px solid var(--border-color);
+  border-top: 1px solid var(--border-color);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -193,6 +223,8 @@
 .ehr-num {
   text-align: right !important;
   white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
 }
 
 .ehr-total {
@@ -201,7 +233,9 @@
 
 .ehr-code {
   display: block;
+  font-family: var(--font-mono);
   font-weight: 700;
+  font-size: 0.88rem;
   color: var(--text-primary);
 }
 
@@ -213,48 +247,51 @@
 
 .ehr-chip {
   display: inline-block;
-  padding: 0.15rem 0.55rem;
+  padding: 0.15rem 0.6rem;
   border-radius: var(--radius-full);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   background: var(--badge-core-bg);
   color: var(--badge-core-text);
   border: 1px solid var(--badge-core-border);
 }
 
 .ehr-chip--repeated {
-  background: var(--badge-upcoming-bg);
-  color: var(--badge-upcoming-text);
-  border-color: transparent;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  border-color: var(--gold-border);
 }
 
 .ehr-badge {
   display: inline-block;
-  padding: 0.2rem 0.6rem;
+  padding: 0.22rem 0.7rem;
   border-radius: var(--radius-full);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
+  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 
 .ehr-badge--warning {
-  background: var(--badge-upcoming-bg);
-  color: var(--badge-upcoming-text);
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
 .ehr-badge--success {
-  background: var(--badge-active-bg);
-  color: var(--badge-active-text);
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .ehr-badge--info {
-  background: var(--badge-core-bg);
-  color: var(--badge-core-text);
+  background: var(--info-bg);
+  color: var(--info);
 }
 
 .ehr-badge--muted {
-  background: rgba(98, 112, 128, 0.15);
+  background: var(--bg-tint-strong);
   color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
 }
 
 .ehr-hint {
