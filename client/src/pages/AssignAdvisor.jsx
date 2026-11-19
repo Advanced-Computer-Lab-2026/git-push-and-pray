@@ -186,7 +186,7 @@ export default function AssignAdvisor() {
               fontSize: '0.9rem',
               fontWeight: 500,
               textDecoration: 'none',
-              background: isActive ? '#073b6b' : 'var(--bg-surface-elevated, #f1f5f9)',
+              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated, #f1f5f9)',
               color: isActive ? '#ffffff' : 'var(--text-body, #475569)',
             })}
           >
@@ -200,8 +200,8 @@ export default function AssignAdvisor() {
               fontSize: '0.9rem',
               fontWeight: 500,
               textDecoration: 'none',
-              background: isActive ? '#b91c1c' : 'var(--bg-surface-elevated, #f1f5f9)',
-              color: isActive ? '#ffffff' : 'var(--text-body, #475569)',
+              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
+              color: isActive ? '#ffffff' : 'var(--text-body)',
             })}
           >
             Remove Advisor
@@ -214,8 +214,8 @@ export default function AssignAdvisor() {
               fontSize: '0.9rem',
               fontWeight: 600,
               textDecoration: 'none',
-              background: isActive ? 'var(--primary, #2196F3)' : 'var(--bg-surface-elevated, #f1f5f9)',
-              color: isActive ? '#ffffff' : 'var(--text-body, #475569)',
+              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
+              color: isActive ? '#ffffff' : 'var(--text-body)',
             })}
           >
             Assign Advisor
@@ -225,10 +225,10 @@ export default function AssignAdvisor() {
 
       {/* Page Header */}
       <div style={{ marginBottom: '1.75rem' }}>
-        <p className="eyebrow" style={{ color: 'var(--primary, #2196F3)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem', fontSize: '0.82rem' }}>
-          Coordinator • Requirement 14
+        <p className="eyebrow" style={{ color: 'var(--primary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem', fontSize: '0.82rem' }}>
+          Coordinator • Advisor Assignment
         </p>
-        <h1 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary, #0D47A1)', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
+        <h1 style={{ fontSize: '1.7rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
           Assign or Reassign Advisor
         </h1>
         <p style={{ color: 'var(--text-muted, #546e7a)', lineHeight: 1.5, fontSize: '0.98rem' }}>
@@ -253,7 +253,6 @@ export default function AssignAdvisor() {
       {/* Success Notification */}
       {successMessage && (
         <div style={{ padding: '1rem', background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 8, color: '#065f46', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}>
-          <span>✅</span>
           <span>{successMessage}</span>
         </div>
       )}
@@ -263,14 +262,14 @@ export default function AssignAdvisor() {
         className="card"
         style={{
           background: 'var(--bg-surface, #ffffff)',
-          border: '1px solid var(--border-color, #90CAF9)',
+          border: '1px solid var(--border-color)',
           borderRadius: 12,
           padding: '1.75rem',
           boxShadow: 'var(--shadow-sm)',
           marginBottom: '2.5rem',
         }}
       >
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary, #0D47A1)', marginBottom: '1.25rem' }}>
+        <h2 style={{ fontSize: '1.15rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '1.25rem' }}>
           Assignment Workspace
         </h2>
 
@@ -336,7 +335,7 @@ export default function AssignAdvisor() {
                         className="badge"
                         style={{
                           background: '#eff6ff',
-                          color: '#1d4ed8',
+                          color: 'var(--primary-dark)',
                           border: '1px solid #bfdbfe',
                           padding: '0.2rem 0.5rem',
                           borderRadius: 4,
@@ -367,7 +366,7 @@ export default function AssignAdvisor() {
                         </span>
                       ) : (
                         <span style={{ color: '#b45309', fontWeight: 600 }}>
-                          ⚠️ Unassigned (No advisor)
+                          Unassigned (No advisor)
                         </span>
                       )}
                     </div>
@@ -451,15 +450,15 @@ export default function AssignAdvisor() {
                     {/* Reassignment vs Initial Assignment status notice */}
                     {isAlreadyAssigned ? (
                       <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 6, color: '#92400e', fontSize: '0.82rem' }}>
-                        ℹ️ This advisor is <strong>already assigned</strong> to the selected student.
+                        This advisor is <strong>already assigned</strong> to the selected student.
                       </div>
                     ) : isReassigning ? (
                       <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 6, color: '#92400e', fontSize: '0.82rem' }}>
-                        🔄 <strong>Reassignment:</strong> This will replace <em>{selectedStudent.assignedAdvisor?.fullName || 'the current advisor'}</em> with <em>{selectedAdvisor.fullName}</em> and log the transition in student history.
+                        <strong>Reassignment:</strong> This will replace <em>{selectedStudent.assignedAdvisor?.fullName || 'the current advisor'}</em> with <em>{selectedAdvisor.fullName}</em> and log the transition in student history.
                       </div>
                     ) : (
-                      <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 6, color: '#1e40af', fontSize: '0.82rem' }}>
-                        ✨ <strong>New Assignment:</strong> <em>{selectedAdvisor.fullName}</em> will be designated as the academic advisor.
+                      <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: 'var(--primary-light)', border: '1px solid var(--border-subtle)', borderRadius: 6, color: 'var(--primary-dark)', fontSize: '0.82rem' }}>
+                        <strong>New Assignment:</strong> <em>{selectedAdvisor.fullName}</em> will be designated as the academic advisor.
                       </div>
                     )}
                   </div>
@@ -510,7 +509,7 @@ export default function AssignAdvisor() {
                     cursor: (!selectedStudent || !selectedAdvisor || !confirmed || submitting || isAlreadyAssigned) ? 'not-allowed' : 'pointer',
                   }}
                 >
-                  {submitting ? 'Updating...' : isReassigning ? '🔄 Reassign Advisor' : '✔ Assign Advisor'}
+                  {submitting ? 'Updating...' : isReassigning ? 'Reassign Advisor' : 'Assign Advisor'}
                 </button>
 
                 {(selectedStudent || selectedAdvisor) && (
@@ -568,7 +567,7 @@ export default function AssignAdvisor() {
               cursor: 'pointer',
             }}
           >
-            🔄 Refresh Data
+            Refresh Data
           </button>
         </div>
 
@@ -617,7 +616,7 @@ export default function AssignAdvisor() {
                   borderRadius: 6,
                   fontSize: '0.82rem',
                   fontWeight: filterRole === tab.id ? 700 : 500,
-                  background: filterRole === tab.id ? 'var(--primary, #2196F3)' : 'transparent',
+                  background: filterRole === tab.id ? 'var(--primary)' : 'transparent',
                   color: filterRole === tab.id ? '#ffffff' : 'var(--text-body)',
                   border: filterRole === tab.id ? 'none' : '1px solid var(--border-subtle, #e2e8f0)',
                   cursor: 'pointer',
@@ -658,7 +657,7 @@ export default function AssignAdvisor() {
                       key={s.id}
                       style={{
                         borderBottom: '1px solid var(--border-subtle, #e2e8f0)',
-                        background: isSelected ? 'rgba(33, 150, 243, 0.08)' : 'transparent',
+                        background: isSelected ? 'var(--primary-light)' : 'transparent',
                         transition: 'background 0.15s ease',
                       }}
                     >
@@ -695,9 +694,9 @@ export default function AssignAdvisor() {
                             borderRadius: 6,
                             fontSize: '0.8rem',
                             fontWeight: 600,
-                            border: hasAdvisor ? '1px solid #90CAF9' : '1px solid #10b981',
-                            background: hasAdvisor ? '#eff6ff' : '#ecfdf5',
-                            color: hasAdvisor ? '#1d4ed8' : '#047857',
+                            border: hasAdvisor ? '1px solid var(--border-subtle)' : '1px solid #d5ebdc',
+                            background: hasAdvisor ? 'var(--primary-light)' : '#eff8f2',
+                            color: hasAdvisor ? 'var(--primary-dark)' : '#356a49',
                             cursor: 'pointer',
                           }}
                         >

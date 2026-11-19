@@ -35,12 +35,15 @@ import ScheduleValidation from '../pages/ScheduleValidation';
 import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
 import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
 import CoordinatorExtraHoursFinancialRecordsPage from '../pages/CoordinatorExtraHoursFinancialRecordsPage';
+import ExtraHoursRecords from '../pages/ExtraHoursRecords';
+import ExtraHoursRecordDetails from '../pages/ExtraHoursRecordDetails';
 import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
 import MyGraduationPlan from '../pages/MyGraduationPlan';
 import MyExitExamRequests from '../pages/MyExitExamRequests';
 import ScheduleActivityHistory from '../pages/ScheduleActivityHistory';
+import ExtraHoursHubPage from '../pages/ExtraHoursHubPage';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
@@ -152,9 +155,15 @@ export default function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
             {/* Requirements 124-125: filter and search schedule activity history */}
             <Route path="/schedule-activity-history" element={<ScheduleActivityHistory />} />
+            <Route path="/extra-hours-hub" element={<ExtraHoursHubPage />} />
             <Route
               path="/extra-hours-financial-records"
               element={<CoordinatorExtraHoursFinancialRecordsPage />}
+            />
+            <Route path="/finance/extra-hours-records" element={<ExtraHoursRecords />} />
+            <Route
+              path="/finance/extra-hours-records/:requestId"
+              element={<ExtraHoursRecordDetails />}
             />
           </Route>
 

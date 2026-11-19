@@ -214,7 +214,7 @@ export default function CoordinatorRemovalRequests() {
 
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Coordinator · Requirements 65–69</p>
+          <p className="eyebrow">Coordinator · Removal Requests</p>
           <h1>Mandatory-Course Removal Requests</h1>
           <p className="page-subtitle">
             Review advisor requests to remove mandatory courses, inspect full eligibility details, and approve or reject with a response note.
