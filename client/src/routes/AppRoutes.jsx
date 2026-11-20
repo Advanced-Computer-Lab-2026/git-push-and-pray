@@ -35,6 +35,7 @@ import ScheduleValidation from '../pages/ScheduleValidation';
 import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
 import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
 import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
+import CoordinatorExtraHoursRequests from '../pages/CoordinatorExtraHoursRequests';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -118,6 +119,10 @@ export default function AppRoutes() {
             <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/edit" element={<EditStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/students" element={<AssignStudentsPage />} />
+            {/* Requirements 84-87: Coordinator views, searches, filters, approves and rejects extra-hours requests */}
+            <Route path="/coordinator/extra-hours" element={<CoordinatorExtraHoursRequests />} />
+            <Route path="/coordinator/extra-hours-requests" element={<CoordinatorExtraHoursRequests />} />
+            <Route path="/extra-hours-requests" element={<CoordinatorExtraHoursRequests />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>

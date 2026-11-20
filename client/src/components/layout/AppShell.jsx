@@ -46,7 +46,11 @@ const ROLE_LINKS = {
     },
     { to: '/advising', label: 'Advising' },
     { to: '/advisors/courses', label: 'Mandatory Courses' },
-    { to: '/extra-hours-history', label: 'Extra Hours' },
+    {
+      to: '/coordinator/extra-hours',
+      label: 'Extra Hours',
+      match: ['/coordinator/extra-hours', '/coordinator/extra-hours-requests', '/extra-hours-requests', '/extra-hours-history'],
+    },
   ],
   [ROLES.ADMINISTRATOR]: [
     { to: '/students', label: 'Students' },
