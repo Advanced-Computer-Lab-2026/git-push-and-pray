@@ -10,6 +10,18 @@ export const createOffering = async (req, res, next) => {
   }
 };
 
+export const duplicateOfferings = async (req, res, next) => {
+  try {
+    const result = await offeringService.duplicateCourseOfferings(
+      req.body.sourceTermId,
+      req.body.targetTermId,
+    );
+    return success(res, result, 'Course offerings duplicated successfully.');
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export const getOfferings = async (req, res, next) => {
   try {
     const offerings = await offeringService.getCourseOfferings(req.query);

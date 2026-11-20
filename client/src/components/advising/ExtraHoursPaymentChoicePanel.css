@@ -1,0 +1,287 @@
+/* Req 90: Extra-hours payment choice panel
+   — redesign v2: hairline divider header with gold eyebrow, radio option
+   cards on white with azure selected ring, token status alerts. */
+.ehpc-panel {
+  position: relative;
+  margin-top: 1.5rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Gold tick sitting on the divider hairline */
+.ehpc-panel::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 84px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+}
+
+.ehpc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ehpc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+  margin: 0 0 0.25rem;
+}
+
+.ehpc-eyebrow::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+
+.ehpc-header h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.ehpc-selected-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+  white-space: nowrap;
+  background: var(--info-bg);
+  color: var(--info);
+  border: 1px solid var(--info-border);
+  box-shadow: var(--shadow-xs);
+}
+
+.ehpc-selected-pill::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--info);
+}
+
+.ehpc-locked-note {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-tint);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-body);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  box-shadow: var(--shadow-xs);
+}
+
+.ehpc-locked-note strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ehpc-form {
+  margin-top: 1rem;
+}
+
+.ehpc-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem;
+}
+
+.ehpc-option {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.95rem 1rem 0.95rem 1.2rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+/* Selection rail: invisible at rest, azure when this option is chosen */
+.ehpc-option::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--border-strong);
+  opacity: 0;
+  transition: var(--transition-normal);
+}
+
+.ehpc-option:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-tint);
+  box-shadow: var(--shadow-sm);
+  /* calm hover */
+}
+
+.ehpc-option:hover::before {
+  opacity: 0.45;
+}
+
+.ehpc-option:active {
+  transform: translateY(0) scale(0.995);
+}
+
+.ehpc-option.is-selected {
+  border-color: var(--primary);
+  background: var(--info-bg);
+  box-shadow: 0 0 0 2px var(--primary-light);
+  transform: translateY(0);
+}
+
+.ehpc-option.is-selected::before {
+  opacity: 1;
+  background: var(--primary);
+}
+
+/* Keyboard focus on the radio lifts the whole card */
+.ehpc-option:has(input:focus-visible) {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+.ehpc-option input[type='radio'] {
+  margin-top: 0.22rem;
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.ehpc-option__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ehpc-option__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.ehpc-option__desc {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.ehpc-alert {
+  margin: 0.85rem 0 0;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+  animation: fadeIn 0.18s ease-out;
+}
+
+.ehpc-alert--error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+  border-left: 3px solid var(--danger);
+}
+
+.ehpc-alert--success {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+  border-left: 3px solid var(--success);
+}
+
+.ehpc-actions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ehpc-status-note {
+  font-size: 0.83rem;
+  line-height: 1.45;
+  max-width: 52ch;
+  color: var(--text-muted);
+}
+
+.ehpc-status-note strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ehpc-submit {
+  padding: 0.55rem 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  justify-content: center;
+}
+
+[data-theme='dark'] .ehpc-locked-note {
+  background: var(--bg-tint-strong);
+}
+
+[data-theme='dark'] .ehpc-option {
+  background: var(--bg-surface-translucent);
+}
+
+@media (max-width: 560px) {
+  .ehpc-options {
+    grid-template-columns: 1fr;
+  }
+
+  .ehpc-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ehpc-status-note {
+    max-width: none;
+  }
+
+  .ehpc-submit {
+    width: 100%;
+  }
+}

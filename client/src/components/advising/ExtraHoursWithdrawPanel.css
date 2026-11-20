@@ -1,0 +1,296 @@
+/* Req 96: Advisor withdraws an extra-hours request before Coordinator approval
+   — redesign v2: white panel card with a gold→azure edge accent, light
+   hairline table with tinted header row, token status pills, mono IDs /
+   hours / money, and a restrained danger pill action instead of the old
+   tailwind reds. */
+.ehwp-panel {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+/* Gold→azure edge tab, consistent with the shared dashboard-card skin */
+.ehwp-panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.ehwp-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.ehwp-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold-ink);
+  margin: 0 0 0.25rem;
+}
+
+.ehwp-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0 0 0.35rem;
+}
+
+.ehwp-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 72ch;
+}
+
+.ehwp-sample-btn {
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-full);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ehwp-alert {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 1rem;
+}
+
+.ehwp-alert--error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+.ehwp-alert--success {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+}
+
+.ehwp-empty {
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--bg-tint);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.ehwp-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.ehwp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ehwp-table th,
+.ehwp-table td {
+  padding: 0.85rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+  color: var(--text-body);
+}
+
+.ehwp-table th {
+  background: var(--bg-tint);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.ehwp-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.ehwp-table tbody tr:hover td {
+  background: var(--bg-tint);
+}
+
+.ehwp-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ehwp-student {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.ehwp-student strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ehwp-student span {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ehwp-courses {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ehwp-courses > span:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-body);
+}
+
+.ehwp-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ehwp-decision {
+  font-weight: 700;
+  color: var(--text-body);
+}
+
+.ehwp-badge {
+  display: inline-block;
+  padding: 0.22rem 0.68rem;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  line-height: 1.5;
+}
+
+.ehwp-badge--warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+
+.ehwp-badge--success {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.ehwp-badge--info {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
+.ehwp-badge--danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.ehwp-badge--muted {
+  background: var(--bg-tint-strong);
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+}
+
+.ehwp-withdraw-btn {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition-normal);
+}
+
+.ehwp-withdraw-btn:hover:not(:disabled) {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+  /* calm hover */
+  box-shadow: var(--shadow-sm), 0 6px 14px -6px rgba(198, 40, 40, 0.45);
+}
+
+.ehwp-withdraw-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.ehwp-withdraw-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.22);
+}
+
+.ehwp-withdraw-btn--disabled {
+  border-color: var(--border-subtle);
+  background: var(--bg-tint-strong);
+  color: var(--text-muted);
+  box-shadow: none;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ehwp-withdraw-btn--disabled:hover {
+  border-color: var(--border-color);
+  color: var(--text-body);
+}
+
+.ehwp-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.ehwp-locked-reason {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  max-width: 34ch;
+}
+
+/* Dark mode: hover fill needs the lighter ink danger token */
+[data-theme='dark'] .ehwp-withdraw-btn:hover:not(:disabled) {
+  color: #1a0202;
+}

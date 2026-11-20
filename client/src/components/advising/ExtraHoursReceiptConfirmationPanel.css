@@ -1,0 +1,144 @@
+/* Req 94: View and download payment receipt or deferred-payment confirmation
+   — redesign v2: document card with a tinted definition grid, mono
+   references and amounts, status-tinted panel (green paid / blue deferred),
+   and a gold→azure edge accent echoing the shared card identity. */
+.ehrc-panel {
+  margin-top: 1.35rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition-normal);
+  position: relative;
+}
+
+/* Gold→azure edge tab, consistent with the shared dashboard-card skin */
+.ehrc-panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.ehrc-panel:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-color);
+}
+
+.ehrc-panel--paid {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.ehrc-panel--deferred {
+  background: var(--info-bg);
+  border-color: var(--info-border);
+}
+
+/* Tint the document badge with the settlement status it labels. */
+.ehrc-panel--paid .ehrc-badge {
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.ehrc-panel--deferred .ehrc-badge {
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
+.ehrc-loading {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.ehrc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ehrc-badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 0.4rem;
+}
+
+.ehrc-header h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.ehrc-download-btn {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.ehrc-grid {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.ehrc-grid dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ehrc-grid dd {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ehrc-alert {
+  margin: 0.85rem 0 0;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+/* On the tinted status panels the inner grid must stay a clean white card,
+   and the badge chip needs a hairline that reads against the wash. */
+[data-theme='dark'] .ehrc-grid {
+  background: var(--bg-tint-strong);
+}

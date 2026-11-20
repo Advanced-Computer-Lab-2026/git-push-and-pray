@@ -12,7 +12,10 @@
     "seed:records": "node scripts/seedAcademicRecords.mjs",
     "seed:notifications": "node scripts/seedDummyNotifications.mjs",
     "cleanup:normal-advisors": "node scripts/cleanupNormalStudentAdvisors.mjs",
-    "seed:schedules": "node scripts/seedStudentSchedules.mjs"
+    "seed:schedules": "node scripts/seedStudentSchedules.mjs",
+    "seed:advising-drafts": "node scripts/seedAdvisingDraftSchedules.mjs",
+    "seed:validation-scenarios": "node scripts/seedValidationWorkflowScenarios.mjs",
+    "seed:removal-requests": "node scripts/seedMandatoryRemovalRequests.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
