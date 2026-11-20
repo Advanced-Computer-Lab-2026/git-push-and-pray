@@ -4,6 +4,8 @@ import User from '../models/User.js';
 import { GRADUATION_PLAN_STATUSES } from '../constants/graduationPlan.js';
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
+import { dispatchStudentNotification } from './notificationService.js';
 import {
   validateGraduationPlanDecisionBody,
   validateGraduationPlanId,
@@ -137,6 +139,15 @@ async function decideGraduationPlan(planId, coordinatorId, decision, body) {
   if (!plan) {
     throw new AppError('This graduation plan was already reviewed by another Coordinator.', 409);
   }
+
+  await dispatchStudentNotification({
+    eventType:
+      decision === 'Accepted'
+        ? NOTIFICATION_EVENT_TYPES.GRADUATION_PLAN_ACCEPTED
+        : NOTIFICATION_EVENT_TYPES.GRADUATION_PLAN_REJECTED,
+    recipientId: plan.student.user._id,
+    resourceId: plan._id,
+  });
 
   return { plan: presentPlan(plan) };
 }
