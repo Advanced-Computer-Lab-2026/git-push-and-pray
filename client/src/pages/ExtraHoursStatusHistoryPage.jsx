@@ -39,6 +39,14 @@ export default function ExtraHoursStatusHistoryPage() {
         </>
       )}
 
+      {user?.role === ROLES.COORDINATOR && (
+        <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
+          <Link to="/coordinator/extra-hours" className="btn-primary" style={{ textDecoration: 'none' }}>
+            ← Review Extra-Hours Requests (Reqs 84–87)
+          </Link>
+        </div>
+      )}
+
       <ExtraHoursStatusHistorySection
         showStudentSearch={isStaff}
         refreshTrigger={historyRefresh}
