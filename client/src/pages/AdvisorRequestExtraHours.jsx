@@ -257,7 +257,7 @@ export default function AdvisorRequestExtraHours() {
       <header className="areh-header">
         <h1>Request Extra Credit Hours</h1>
         <p>
-          Requirement 83: Request extra credit hours for an advising student with itemized course pricing and allowance validation.
+          Request extra credit hours for an advising student with itemized course pricing and allowance validation.
         </p>
       </header>
 

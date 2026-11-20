@@ -190,7 +190,7 @@ export default function ExtraHoursWithdrawPanel({ onWithdrawn }) {
                       {req.canWithdraw ? (
                         <button
                           type="button"
-                          className="ehwp-withdraw-btn"
+                          className="btn-primary btn-sm ehwp-withdraw-btn"
                           onClick={() => handleWithdraw(req.id)}
                           disabled={busyId === req.id}
                           data-testid={`ehwp-withdraw-btn-${req.id}`}
@@ -201,7 +201,7 @@ export default function ExtraHoursWithdrawPanel({ onWithdrawn }) {
                         <div className="ehwp-locked">
                           <button
                             type="button"
-                            className="ehwp-withdraw-btn ehwp-withdraw-btn--disabled"
+                            className="btn-secondary btn-sm ehwp-withdraw-btn ehwp-withdraw-btn--disabled"
                             disabled
                             data-testid={`ehwp-withdraw-btn-${req.id}`}
                           >

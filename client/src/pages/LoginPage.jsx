@@ -73,135 +73,195 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <div className="login-header">
-          <div className="login-badge">German University in Cairo</div>
-          <h1 className="login-title">Schedule Portal</h1>
-          <p className="login-subtitle">Sign in to access advising, courses, and timetable records</p>
+    <div className="login-split-layout">
+      {/* Left Column: Visual Architectural Showcase & Platform Capabilities */}
+      <div className="login-showcase-panel" aria-hidden="true">
+        <div className="showcase-content">
+          <div className="showcase-tag">
+            <span className="showcase-tag-dot" />
+            <span>KRONO Academic Engine</span>
+          </div>
+          <h2 className="showcase-title">
+            Zero-Collision Scheduling. <br />
+            Continuous Degree Governance.
+          </h2>
+          <p className="showcase-desc">
+            Engineered exclusively for the German University in Cairo. Real-time timetable conflict resolution,
+            enforced credit ceilings, and streamlined academic advising clearance.
+          </p>
+
+          <div className="showcase-metrics-grid">
+            <div className="showcase-metric-card">
+              <span className="showcase-metric-number">34h</span>
+              <span className="showcase-metric-label">Credit Hours Hard Cap</span>
+            </div>
+            <div className="showcase-metric-card">
+              <span className="showcase-metric-number">0</span>
+              <span className="showcase-metric-label">Slot Collisions</span>
+            </div>
+            <div className="showcase-metric-card">
+              <span className="showcase-metric-number">100%</span>
+              <span className="showcase-metric-label">GUC Compliance</span>
+            </div>
+          </div>
+
+          <div className="showcase-preview-card">
+            <div className="preview-card-header">
+              <div className="preview-card-dots">
+                <span /><span /><span />
+              </div>
+              <span className="preview-card-title">Weekly Schedule Matrix · Spring 2026</span>
+            </div>
+            <div className="preview-schedule-pills">
+              <span className="preview-pill pill-lecture">CSEN 501 · Lecture · H14</span>
+              <span className="preview-pill pill-tut">CSEN 501 · Tutorial · C3.201</span>
+              <span className="preview-pill pill-lab">CSEN 502 · Lab · D4.102</span>
+            </div>
+          </div>
         </div>
+      </div>
 
-        {successBanner && (
-          <div className="login-alert login-alert-success" role="status">
-            <span>✓</span>
-            <span>{successBanner}</span>
-          </div>
-        )}
-
-        {errorMessage && (
-          <div className="login-alert login-alert-error" role="alert">
-            <span>⚠️</span>
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="login-form">
-          <div className="form-group">
-            <div className="form-label-row">
-              <label htmlFor="email" className="form-label">GUC Email Address</label>
-              {isStudentDomain && <span className="domain-pill domain-pill-student">Student Domain</span>}
-              {isStaffDomain && <span className="domain-pill domain-pill-staff">Staff / Admin Domain</span>}
+      {/* Right Column: Authentication Panel with Logo, Description, and Form to the Right */}
+      <div className="login-auth-panel">
+        <div className="login-card">
+          <div className="login-header">
+            <div className="login-crest" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" width="34" height="34">
+                <circle cx="12" cy="12" r="9" stroke="var(--gold)" strokeWidth="2" strokeDasharray="3 2" />
+                <path d="M12 6.5v5.5l3.5 2" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="12" cy="12" r="2" fill="var(--gold)" />
+              </svg>
             </div>
-            <div className="input-wrapper">
-              <input
-                id="email"
-                type="email"
-                className="form-input"
-                placeholder="name@student.guc.edu.eg or name@guc.edu.eg"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                required
-              />
-            </div>
-            {hasDomainAttempt && (
-              <small style={{ color: '#fca5a5', fontSize: '11px', marginTop: '2px' }}>
-                Note: Must end with @student.guc.edu.eg or @guc.edu.eg
-              </small>
-            )}
+            <div className="login-badge">KRONO · Academic Operating System</div>
+            <h1 className="login-title">Sign in to KRONO</h1>
+            <p className="login-subtitle">
+              German University in Cairo · Timetabling, advising clearance, and credit registrar engine.
+            </p>
           </div>
 
-          <div className="form-group">
-            <div className="form-label-row">
-              <label htmlFor="password" className="form-label">Password</label>
+          {successBanner && (
+            <div className="login-alert login-alert-success" role="status">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <span>{successBanner}</span>
+            </div>
+          )}
+
+          {errorMessage && (
+            <div className="login-alert login-alert-error" role="alert">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="login-form">
+            <div className="form-group">
+              <div className="form-label-row">
+                <label htmlFor="email" className="form-label">GUC Email Address</label>
+                {isStudentDomain && <span className="domain-pill domain-pill-student">Student Domain</span>}
+                {isStaffDomain && <span className="domain-pill domain-pill-staff">Staff / Admin Domain</span>}
+              </div>
+              <div className="input-wrapper">
+                <input
+                  id="email"
+                  type="email"
+                  className="form-input"
+                  placeholder="name@student.guc.edu.eg or name@guc.edu.eg"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+              {hasDomainAttempt && (
+                <small style={{ color: '#fca5a5', fontSize: '11px', marginTop: '2px' }}>
+                  Note: Must end with @student.guc.edu.eg or @guc.edu.eg
+                </small>
+              )}
+            </div>
+
+            <div className="form-group">
+              <div className="form-label-row">
+                <label htmlFor="password" className="form-label">Password</label>
+                <button
+                  type="button"
+                  className="forgot-link-btn"
+                  onClick={() => setIsForgotModalOpen(true)}
+                >
+                  Forgot Password?
+                </button>
+              </div>
+              <div className="input-wrapper">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  className="form-input"
+                  placeholder="••••••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="toggle-pwd-btn"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label="Toggle password visibility"
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" className="submit-btn" disabled={loading}>
+              {loading ? 'Authenticating...' : 'Sign In'}
+            </button>
+          </form>
+
+          <div className="demo-section">
+            <div className="demo-title">Quick test accounts</div>
+            <div className="demo-pills">
               <button
                 type="button"
-                className="forgot-link-btn"
-                onClick={() => setIsForgotModalOpen(true)}
+                className="demo-pill-btn"
+                onClick={() => handleQuickFill('seed.coordinator@guc.edu.eg', 'password123')}
               >
-                Forgot Password?
+                <span>Coordinator</span>
               </button>
-            </div>
-            <div className="input-wrapper">
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                className="form-input"
-                placeholder="••••••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
               <button
                 type="button"
-                className="toggle-pwd-btn"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label="Toggle password visibility"
+                className="demo-pill-btn"
+                onClick={() => handleQuickFill('seed.admin@guc.edu.eg', 'password123')}
               >
-                {showPassword ? 'Hide' : 'Show'}
+                <span>Admin</span>
+              </button>
+              <button
+                type="button"
+                className="demo-pill-btn"
+                onClick={() => handleQuickFill('advisor@guc.edu.eg', 'password123')}
+              >
+                <span>Advisor</span>
+              </button>
+              <button
+                type="button"
+                className="demo-pill-btn"
+                onClick={() => handleQuickFill('alice@student.guc.edu.eg', 'password123')}
+              >
+                <span>Student / Alice</span>
+              </button>
+              <button
+                type="button"
+                className="demo-pill-btn"
+                onClick={() => handleQuickFill('normal@student.guc.edu.eg', 'password123')}
+              >
+                <span>Normal Student</span>
               </button>
             </div>
-          </div>
-
-          <button type="submit" className="submit-btn" disabled={loading}>
-            {loading ? 'Authenticating...' : 'Sign In'}
-          </button>
-        </form>
-
-        <div className="demo-section">
-          <div className="demo-title">Quick Test Accounts (Pre-Seeded)</div>
-          <div className="demo-pills">
-            <button
-              type="button"
-              className="demo-pill-btn"
-              onClick={() => handleQuickFill('seed.coordinator@guc.edu.eg', 'password123')}
-            >
-              <span aria-hidden="true">🧭</span>
-              <span>Coordinator</span>
-            </button>
-            <button
-              type="button"
-              className="demo-pill-btn"
-              onClick={() => handleQuickFill('seed.admin@guc.edu.eg', 'password123')}
-            >
-              <span aria-hidden="true">🛡️</span>
-              <span>Admin</span>
-            </button>
-            <button
-              type="button"
-              className="demo-pill-btn"
-              onClick={() => handleQuickFill('advisor@guc.edu.eg', 'password123')}
-            >
-              <span aria-hidden="true">📋</span>
-              <span>Advisor</span>
-            </button>
-            <button
-              type="button"
-              className="demo-pill-btn"
-              onClick={() => handleQuickFill('alice@student.guc.edu.eg', 'password123')}
-            >
-              <span aria-hidden="true">🎓</span>
-              <span>Student / Alice</span>
-            </button>
-            <button
-              type="button"
-              className="demo-pill-btn"
-              onClick={() => handleQuickFill('normal@student.guc.edu.eg', 'password123')}
-            >
-              <span aria-hidden="true">👤</span>
-              <span>Normal Student</span>
-            </button>
           </div>
         </div>
       </div>

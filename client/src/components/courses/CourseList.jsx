@@ -41,12 +41,12 @@ export default function CourseList({
             Course Catalogue & Electives
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-            Showing {courses.length} of {totalCount} total courses. Requirements 18.0, 19.0, 20.0, 21.0.
+            Showing {courses.length} of {totalCount} total courses.
           </p>
         </div>
         {onAddNew && (
           <button type="button" className="btn-primary" onClick={onAddNew}>
-            + Add New Course (Req 18.0)
+            + Add New Course
           </button>
         )}
       </div>
@@ -81,7 +81,7 @@ export default function CourseList({
         <Modal
           isOpen={true}
           onClose={() => setDeleteCandidate(null)}
-          title="Delete Course (Req 21.0)"
+          title="Delete Course"
           footer={
             <>
               <button

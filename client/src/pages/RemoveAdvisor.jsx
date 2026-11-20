@@ -162,7 +162,7 @@ export default function RemoveAdvisor() {
               fontSize: '0.9rem',
               fontWeight: 500,
               textDecoration: 'none',
-              background: isActive ? '#073b6b' : '#f1f5f9',
+              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
               color: isActive ? '#ffffff' : '#475569',
             })}
           >
@@ -176,8 +176,8 @@ export default function RemoveAdvisor() {
               fontSize: '0.9rem',
               fontWeight: 600,
               textDecoration: 'none',
-              background: isActive ? '#b91c1c' : '#f1f5f9',
-              color: isActive ? '#ffffff' : '#475569',
+              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
+              color: isActive ? '#ffffff' : 'var(--text-body)',
             })}
           >
             Remove Advisor
@@ -190,8 +190,8 @@ export default function RemoveAdvisor() {
               fontSize: '0.9rem',
               fontWeight: 500,
               textDecoration: 'none',
-              background: isActive ? '#2196F3' : '#f1f5f9',
-              color: isActive ? '#ffffff' : '#475569',
+              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
+              color: isActive ? '#ffffff' : 'var(--text-body)',
             })}
           >
             Assign Advisor
@@ -278,7 +278,7 @@ export default function RemoveAdvisor() {
             </div>
 
             <p style={{ margin: 0, fontSize: '0.85rem', color: '#7f1d1d', lineHeight: 1.4 }}>
-              ⚠️ Removing this advisor will unassign their current students and revoke their advisor privileges. Their past schedule activity records will remain intact.
+              Removing this advisor will unassign their current students and revoke their advisor privileges. Their past schedule activity records will remain intact.
             </p>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600, color: '#991b1b' }}>
@@ -319,7 +319,7 @@ export default function RemoveAdvisor() {
 
         {successMessage && (
           <p style={{ margin: 0, color: '#0f6a3c', fontSize: '0.95rem', fontWeight: 600, background: '#ecfdf5', padding: '0.65rem 0.85rem', borderRadius: 6 }}>
-            ✓ {successMessage}
+            {successMessage}
           </p>
         )}
       </form>
@@ -344,7 +344,7 @@ export default function RemoveAdvisor() {
               cursor: 'pointer',
             }}
           >
-            {loadingAdvisors ? 'Refreshing…' : '↻ Sync List'}
+            {loadingAdvisors ? 'Refreshing…' : 'Sync list'}
           </button>
         </div>
 

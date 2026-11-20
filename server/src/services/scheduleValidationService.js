@@ -3,6 +3,8 @@ import CourseOffering from '../models/CourseOffering.js';
 import { CREDIT_LIMITS } from '../constants/scheduleStatus.js';
 import { hydratePrerequisites } from './courseCatalogService.js';
 import { getMandatoryCourseCandidates } from './view_advisor_failed_unattended_courses_service.js';
+import { getDraftCreditAllowance, settledCompanionIds } from './mandatoryCourseSelectionService.js';
+import { assertCompanionLimits } from '../utils/bachelorProjectRules.js';
 import { loadCompletedResults } from '../utils/transcript.js';
 
 // Req 79: every problem of a draft schedule, grouped by type. `blocking` issues stop "Ready for Student Review".
@@ -55,7 +57,7 @@ export async function validateSchedule({ schedule, profile, user }) {
 
   const entries = schedule.entries || [];
   const offerings = await CourseOffering.find({ _id: { $in: entries.map((entry) => entry.courseOffering) } })
-    .populate('course', 'code name creditHours prerequisites')
+    .populate('course', 'code name creditHours courseType prerequisites')
     .lean();
   const offeringById = new Map(offerings.map((offering) => [String(offering._id), offering]));
 
@@ -148,7 +150,22 @@ export async function validateSchedule({ schedule, profile, user }) {
 
   // Credit hours: no courses / above the allowed or approved maximum block; below the minimum only warns.
   const total = rows.reduce((sum, row) => sum + (Number(row.course?.creditHours) || 0), 0);
-  const maximum = Math.max(CREDIT_LIMITS.max, Number(profile.approvedCreditHourLimit) || 0);
+  const maximum = schedule.bachelorProjectSeason
+    ? (await getDraftCreditAllowance(profile, schedule.term)).maxAllowedHours
+    : Math.max(CREDIT_LIMITS.max, Number(profile.approvedCreditHourLimit) || 0);
+  if (schedule.bachelorProjectSeason) {
+    const companions = rows.map((row) => row.course).filter((course) =>
+      course && String(course._id) !== String(schedule.bachelorProjectCourse));
+    const settled = await settledCompanionIds(profile._id, schedule.term);
+    if (companions.some((course) => !settled.has(String(course._id)))) {
+      add('credit_hours', 'All bachelor project companion courses require settled extra-hours approval.');
+    }
+    try {
+      assertCompanionLimits(companions);
+    } catch (error) {
+      add('credit_hours', error.message);
+    }
+  }
   if (rows.length === 0 || total === 0) {
     add('credit_hours', 'The draft schedule has no courses.');
   } else if (total > maximum) {

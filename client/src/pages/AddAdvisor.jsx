@@ -143,8 +143,8 @@ export default function AddAdvisor() {
               fontSize: '0.9rem',
               fontWeight: 600,
               textDecoration: 'none',
-              background: isActive ? '#073b6b' : '#f1f5f9',
-              color: isActive ? '#ffffff' : '#475569',
+              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
+              color: isActive ? '#ffffff' : 'var(--text-body)',
             })}
           >
             Add Advisor
@@ -157,8 +157,8 @@ export default function AddAdvisor() {
               fontSize: '0.9rem',
               fontWeight: 500,
               textDecoration: 'none',
-              background: isActive ? '#b91c1c' : '#f1f5f9',
-              color: isActive ? '#ffffff' : '#475569',
+              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
+              color: isActive ? '#ffffff' : 'var(--text-body)',
             })}
           >
             Remove Advisor
@@ -171,8 +171,8 @@ export default function AddAdvisor() {
               fontSize: '0.9rem',
               fontWeight: 500,
               textDecoration: 'none',
-              background: isActive ? '#2196F3' : '#f1f5f9',
-              color: isActive ? '#ffffff' : '#475569',
+              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
+              color: isActive ? '#ffffff' : 'var(--text-body)',
             })}
           >
             Assign Advisor
@@ -180,13 +180,13 @@ export default function AddAdvisor() {
         </nav>
       </div>
 
-      <p className="eyebrow" style={{ color: '#073b6b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>
+      <p className="eyebrow" style={{ color: 'var(--primary-dark)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>
         Coordinator
       </p>
-      <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>
+      <h1 style={{ fontSize: '1.7rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
         Add advisor
       </h1>
-      <p style={{ color: '#475569', marginBottom: '1.5rem', lineHeight: 1.5 }}>
+      <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
         Enter an advisor's GUC email. The matching full name is loaded before you confirm. New advisors are
         added; advisors removed earlier are re-activated.
       </p>
@@ -197,14 +197,14 @@ export default function AddAdvisor() {
           display: 'grid',
           gap: '1.2rem',
           maxWidth: 520,
-          background: '#ffffff',
+          background: 'var(--bg-surface)',
           padding: '1.5rem',
-          borderRadius: 12,
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+          borderRadius: 'var(--radius-md)',
+          border: '1px solid var(--border-subtle)',
+          boxShadow: 'var(--shadow-sm)',
         }}
       >
-        <label style={{ display: 'grid', gap: '0.4rem', fontWeight: 500, color: '#1e293b' }}>
+        <label style={{ display: 'grid', gap: '0.4rem', fontWeight: 500, color: 'var(--text-primary)' }}>
           Advisor GUC email
           <input
             type="email"
@@ -214,9 +214,9 @@ export default function AddAdvisor() {
             placeholder="firstname.lastname@guc.edu.eg"
             style={{
               padding: '0.65rem 0.8rem',
-              border: lookupError ? '1px solid #ef4444' : '1px solid #cbd5e1',
-              borderRadius: 8,
-              fontSize: '0.95rem',
+              border: lookupError ? '1px solid #dc2626' : '1px solid var(--border-color)',
+              borderRadius: 'var(--radius-sm)',
+              fontSize: '0.9rem',
               outline: 'none',
             }}
           />
@@ -230,31 +230,31 @@ export default function AddAdvisor() {
               display: 'grid',
               gap: '0.75rem',
               padding: '1rem',
-              background: '#eff6ff',
-              border: '1px solid #bfdbfe',
-              borderRadius: 8,
+              background: 'var(--primary-light)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 'var(--radius-sm)',
             }}
           >
             <div>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: '#1e40af', fontWeight: 700, letterSpacing: '0.05em' }}>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--primary-dark)', fontWeight: 650, letterSpacing: '0.05em' }}>
                 Confirmation step: Advisor Found
               </span>
-              <p style={{ margin: '0.25rem 0 0', fontSize: '1.1rem', fontWeight: 700, color: '#0f172a' }}>
+              <p style={{ margin: '0.25rem 0 0', fontSize: '1.05rem', fontWeight: 650, color: 'var(--text-primary)' }}>
                 {advisor.fullName}
               </p>
-              <span style={{ display: 'block', color: '#475569', fontSize: '0.9rem' }}>
+              <span style={{ display: 'block', color: 'var(--text-body)', fontSize: '0.9rem' }}>
                 {advisor.email}
               </span>
             </div>
 
-            <p style={{ margin: 0, fontSize: '0.85rem', color: '#1e3a8a', lineHeight: 1.4 }}>
+            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-body)', lineHeight: 1.4 }}>
               {advisor.action === 'reactivate'
                 ? 'This advisor was removed earlier. Confirming re-activates them; their previous activity history is kept.'
                 : 'This advisor has not joined the advising system yet. Confirming adds them as an active advisor.'}{' '}
               No duplicate records are created.
             </p>
 
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600, color: '#1e40af' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
               <input
                 type="checkbox"
                 checked={confirmed}
@@ -272,8 +272,8 @@ export default function AddAdvisor() {
             width: 'fit-content',
             padding: '0.7rem 1.25rem',
             border: 0,
-            borderRadius: 8,
-            background: advisor && confirmed ? '#073b6b' : '#9aa7b5',
+            borderRadius: 'var(--radius-sm)',
+            background: advisor && confirmed ? 'var(--primary)' : '#9aa7b5',
             color: 'white',
             fontWeight: 600,
             cursor: advisor && confirmed && !submitting ? 'pointer' : 'not-allowed',
@@ -282,18 +282,18 @@ export default function AddAdvisor() {
           {submitting ? 'Adding…' : 'Add advisor'}
         </button>
         {submitError && <p role="alert" style={{ margin: 0, color: '#9b1c1c', fontSize: '0.9rem', fontWeight: 500 }}>{submitError}</p>}
-        {successMessage && <p style={{ margin: 0, color: '#0f6a3c', fontSize: '0.95rem', fontWeight: 600, background: '#ecfdf5', padding: '0.65rem 0.85rem', borderRadius: 6 }}>✓ {successMessage}</p>}
+        {successMessage && <p style={{ margin: 0, color: 'var(--badge-active-text)', fontSize: '0.9rem', fontWeight: 600, background: 'var(--badge-active-bg)', border: '1px solid var(--badge-huma-border)', padding: '0.65rem 0.85rem', borderRadius: 'var(--radius-sm)' }}>{successMessage}</p>}
       </form>
 
       {/* Active Advisor List */}
       <section style={{ marginTop: '2.5rem' }}>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1e293b', marginBottom: '0.75rem' }}>
+        <h2 style={{ fontSize: '1.05rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
           Active advisors ({advisors.length})
         </h2>
         {loadingAdvisors && advisors.length === 0 ? (
-          <p style={{ color: '#64748b', fontSize: '0.9rem' }}>Loading active advisors…</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Loading active advisors…</p>
         ) : advisors.length === 0 ? (
-          <p style={{ color: '#64748b', fontSize: '0.9rem' }}>No active advisors found.</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>No active advisors found.</p>
         ) : (
           <div style={{ display: 'grid', gap: '0.75rem' }}>
             {advisors.map((adv) => (
@@ -304,24 +304,24 @@ export default function AddAdvisor() {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '0.85rem 1rem',
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 8,
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-sm)',
+                  boxShadow: 'var(--shadow-sm)',
                 }}
               >
                 <div>
-                  <strong style={{ color: '#0f172a', fontSize: '0.95rem' }}>{adv.fullName}</strong>
-                  <span style={{ display: 'block', color: '#64748b', fontSize: '0.85rem' }}>{adv.email}</span>
+                  <strong style={{ color: 'var(--text-primary)', fontSize: '0.92rem' }}>{adv.fullName}</strong>
+                  <span style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.84rem' }}>{adv.email}</span>
                 </div>
                 <span
                   style={{
                     padding: '0.2rem 0.55rem',
-                    borderRadius: 9999,
+                    borderRadius: 'var(--radius-sm)',
                     fontSize: '0.75rem',
                     fontWeight: 600,
-                    background: '#dcfce7',
-                    color: '#15803d',
+                    background: 'var(--badge-active-bg)',
+                    color: 'var(--badge-active-text)',
                   }}
                 >
                   Active

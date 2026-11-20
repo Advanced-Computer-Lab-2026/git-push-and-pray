@@ -1,0 +1,272 @@
+/* Requirements 103-108 — graduation plan builder. */
+
+.gb-page {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.gb-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.gb-topbar > div {
+  flex: 1;
+  min-width: 220px;
+}
+
+.gb-topbar h1 {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--text-primary);
+}
+
+.gb-student {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 480px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.gb-student label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.gb-feedback {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.gb-feedback-ok {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+}
+
+.gb-feedback-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+.gb-loading {
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.gb-section-title {
+  margin: 0.5rem 0 0;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.gb-cell-sub {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* Term slots */
+.gb-terms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.9rem;
+}
+
+.gb-term-slot {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 0.95rem 1.1rem;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 0.5rem;
+}
+
+.gb-term-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.gb-term-index {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.gb-term-head select {
+  max-width: 210px;
+}
+
+.gb-term-hours {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--primary);
+}
+
+.gb-term-over {
+  border-color: var(--danger-border);
+}
+
+.gb-term-over .gb-term-hours {
+  color: var(--danger);
+}
+
+.gb-term-courses {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.83rem;
+  color: var(--text-body);
+  display: grid;
+  gap: 0.15rem;
+}
+
+/* Course table */
+.gb-table-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: auto;
+}
+
+.gb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.gb-table th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-tint);
+  padding: 0.7rem 0.95rem;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.gb-table td {
+  padding: 0.7rem 0.95rem;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-body);
+  vertical-align: middle;
+}
+
+.gb-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.gb-row-unplaced td {
+  background: var(--warning-bg);
+}
+
+.gb-table select {
+  min-width: 170px;
+}
+
+.gb-table .badge {
+  margin-right: 0.3rem;
+}
+
+/* Validation errors (Req 107) */
+.gb-validation {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.1rem;
+}
+
+.gb-validation h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.92rem;
+  color: var(--danger);
+}
+
+.gb-validation ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--danger);
+  font-size: 0.87rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.gb-actions {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+/* Exit exam panel (Req 108) */
+.gb-exam-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 0.6rem;
+}
+
+.gb-exam-eligible {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.gb-exam-eligible p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: 0.9rem;
+}
+
+.gb-exam-list {
+  margin: 0;
+  padding-left: 0.2rem;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.87rem;
+  color: var(--text-body);
+}
+
+.gb-exam-modal {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.gb-exam-modal p.muted {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.gb-exam-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}

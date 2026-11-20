@@ -1,0 +1,27 @@
+.extra-hours-record-details-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.extra-hours-record-details-section + .extra-hours-record-details-section {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.extra-hours-record-details-card h2 {
+  margin: 0 0 0.9rem;
+  color: var(--primary-dark);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.extra-hours-record-details-card .student-details-item dd {
+  margin: 0;
+}
+
+.extra-hours-record-details-student-name {
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+}

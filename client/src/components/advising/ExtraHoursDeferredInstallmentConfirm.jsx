@@ -113,7 +113,7 @@ export default function ExtraHoursDeferredInstallmentConfirm({ request, onReques
     <section className="ehdi-panel" aria-labelledby="ehdi-heading" data-testid="ehdi-confirm-panel">
       <div className="ehdi-header">
         <div>
-          <p className="ehdi-eyebrow">Deferred Installment Settlement (Req 92)</p>
+          <p className="ehdi-eyebrow">Deferred Installment Settlement</p>
           <h3 id="ehdi-heading">Confirm Adding {money(amountDue, request.currency)} to Next Installment</h3>
         </div>
         <span className="ehdi-tag">No Immediate Charge</span>

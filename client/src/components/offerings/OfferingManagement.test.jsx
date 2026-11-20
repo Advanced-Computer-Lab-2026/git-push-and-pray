@@ -14,6 +14,7 @@ vi.mock('../../services/offeringService', () => ({
     getOfferings: vi.fn(),
     getFormOptions: vi.fn(),
     createOffering: vi.fn(),
+    duplicateOfferings: vi.fn(),
     deleteOffering: vi.fn(),
     deleteSlot: vi.fn(),
     getOfferingById: vi.fn(),
@@ -23,6 +24,32 @@ vi.mock('../../services/offeringService', () => ({
 }));
 
 const terms = [{ _id: 'term-1', season: 'Fall', academicYear: '2026' }];
+const duplicationTerms = [
+  {
+    _id: 'target-term',
+    season: 'Fall',
+    academicYear: '2026/2027',
+    dates: { termStart: '2026-09-01' },
+  },
+  {
+    _id: 'source-term',
+    season: 'Spring',
+    academicYear: '2025/2026',
+    dates: { termStart: '2026-02-01' },
+  },
+  {
+    _id: 'old-fall',
+    season: 'Fall',
+    academicYear: '2024/2025',
+    dates: { termStart: '2024-09-01' },
+  },
+  {
+    _id: 'future-summer',
+    season: 'Summer',
+    academicYear: '2027/2028',
+    dates: { termStart: '2027-06-01' },
+  },
+];
 const offering = {
   _id: 'offering-1',
   course: { _id: 'course-1', code: 'CS101', name: 'Introduction to Computing' },
@@ -33,6 +60,27 @@ const offering = {
   published: false,
 };
 
+const sourceOfferingsForDuplication = [
+  {
+    _id: 'source-offering-1',
+    course: { _id: 'course-1', code: 'CS101', name: 'Introduction to Computing' },
+  },
+  {
+    _id: 'source-offering-2',
+    course: { _id: 'course-2', code: 'CS102', name: 'Data Structures' },
+  },
+];
+const targetOfferingsForDuplication = [{
+  _id: 'existing-offering-2',
+  course: { _id: 'course-2', code: 'CS102', name: 'Data Structures' },
+}];
+
+function mockDuplicationPreview() {
+  offeringService.getOfferings.mockImplementation(({ term }) => Promise.resolve(
+    term === 'source-term' ? sourceOfferingsForDuplication : targetOfferingsForDuplication,
+  ));
+}
+
 beforeEach(() => {
   useAuth.mockReturnValue({ user: { role: 'administrator' } });
   offeringService.getOfferings.mockResolvedValue([]);
@@ -42,6 +90,12 @@ beforeEach(() => {
     instructors: [],
   });
   offeringService.createOffering.mockResolvedValue(offering);
+  offeringService.duplicateOfferings.mockResolvedValue({
+    summary: { created: 1, skipped: 0, conflicted: 0 },
+    createdOfferings: [{ offeringId: 'copied-1', courseCode: 'CS101' }],
+    skippedOfferings: [],
+    conflicts: [],
+  });
   offeringService.deleteOffering.mockResolvedValue(offering);
   offeringService.deleteSlot.mockResolvedValue({ offeringId: 'offering-1', slotId: 'slot-1' });
 });
@@ -67,6 +121,86 @@ describe('OfferingManagement create and delete actions', () => {
       );
     });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('duplicates offerings into the selected target and displays conflict details', async () => {
+    mockDuplicationPreview();
+    offeringService.duplicateOfferings.mockResolvedValue({
+      summary: { created: 1, skipped: 1, conflicted: 1 },
+      createdOfferings: [{ offeringId: 'copied-1', courseCode: 'CS101' }],
+      skippedOfferings: [{
+        sourceOfferingId: 'source-offering-2',
+        courseCode: 'CS102',
+      }],
+      conflicts: [{
+        copiedOfferingId: 'copied-1',
+        copiedCourseCode: 'CS101',
+        copiedSlotId: 'copied-slot-1',
+        conflictingOfferingId: 'existing-1',
+        conflictingCourseCode: 'CS103',
+        conflictingSlotId: 'existing-slot-1',
+        type: 'instructor',
+        message: 'An assigned instructor already has an overlapping slot in this academic term.',
+      }],
+    });
+
+    render(<OfferingManagement terms={duplicationTerms} termsLoading={false} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Duplicate offerings' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Duplicate course offerings' });
+    const sourceTerm = within(dialog).getByLabelText('Source academic term');
+
+    expect(within(sourceTerm).getByRole('option', { name: 'Spring 2025/2026' }))
+      .toBeInTheDocument();
+    expect(within(sourceTerm).queryByRole('option', { name: 'Fall 2024/2025' }))
+      .not.toBeInTheDocument();
+    expect(within(sourceTerm).queryByRole('option', { name: 'Summer 2027/2028' }))
+      .not.toBeInTheDocument();
+
+    fireEvent.change(sourceTerm, { target: { value: 'source-term' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Review duplication' }));
+
+    expect(await within(dialog).findByRole('heading', { name: 'Review duplication' }))
+      .toBeInTheDocument();
+    expect(within(dialog).getByText(/Will be copied/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Will be skipped/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/CS102/)).toBeInTheDocument();
+    expect(offeringService.duplicateOfferings).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm duplication' }));
+
+    await waitFor(() => {
+      expect(offeringService.duplicateOfferings).toHaveBeenCalledWith({
+        sourceTermId: 'source-term',
+        targetTermId: 'target-term',
+      });
+    });
+    expect(await within(dialog).findByText(/Created 1 draft offering/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Skipped existing offerings/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Instructor conflict/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(offeringService.getOfferings).toHaveBeenCalledWith({ term: 'target-term' });
+    });
+  });
+
+  it('does not duplicate offerings when cancelled from the review step', async () => {
+    mockDuplicationPreview();
+
+    render(<OfferingManagement terms={duplicationTerms} termsLoading={false} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Duplicate offerings' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Duplicate course offerings' });
+    fireEvent.change(within(dialog).getByLabelText('Source academic term'), {
+      target: { value: 'source-term' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Review duplication' }));
+    await within(dialog).findByRole('heading', { name: 'Review duplication' });
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Duplicate course offerings' }))
+      .not.toBeInTheDocument();
+    expect(offeringService.duplicateOfferings).not.toHaveBeenCalled();
   });
 
   it('deletes an offering after confirmation', async () => {

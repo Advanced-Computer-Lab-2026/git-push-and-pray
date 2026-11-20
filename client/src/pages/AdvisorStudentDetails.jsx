@@ -1,28 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useLocation, useSearchParams } from 'react-router-dom';
 import apiClient from '../services/apiClient';
-
-const Badge = ({ status }) => {
-  const colors = {
-    'Processed': '#dcfce7',
-    'Draft': '#fef9c3',
-    'Pending Approval': '#dbeafe',
-    'Not Started': '#f3f4f6',
-    'Ready for Student Review': '#fef3c7',
-    'Reopened': '#fee2e2',
-  };
-  return (
-    <span style={{
-      padding: '2px 8px',
-      borderRadius: '12px',
-      fontSize: '0.85rem',
-      backgroundColor: colors[status] || '#f3f4f6',
-      border: '1px solid #ccc'
-    }}>
-      {status}
-    </span>
-  );
-};
+import AdvisingOverview from '../components/advising/AdvisingOverview';
 
 export default function AdvisorStudentDetails() {
   const { studentId } = useParams();
@@ -98,6 +77,7 @@ export default function AdvisorStudentDetails() {
             <>
               <Link to={`/academic-history/${student.userId}`} state={recordsState} className="btn-secondary">Academic history</Link>
               <Link to={`/transcript/${student.userId}`} state={recordsState} className="btn-secondary">Transcript</Link>
+              <Link to={`/draft-courses/${student.userId}`} state={recordsState} className="btn-secondary">Draft courses</Link>
               <Link to={`/slot-management/${student.userId}`} className="btn-secondary">Manage slots</Link>
               <Link to={`/schedule-validation/${student.userId}`} className="btn-secondary">Validate schedule</Link>
               <Link
@@ -158,22 +138,11 @@ export default function AdvisorStudentDetails() {
           <h2 style={{ marginTop: 0, fontSize: '1.2rem', borderBottom: '1px solid #ddd', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
             Advising Information
           </h2>
+          {student.userId && <AdvisingOverview studentId={student.userId} />}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Advisor</label>
               <div style={{ fontWeight: '500' }}>{student.advisor?.fullName || 'Unassigned'}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Schedule Status</label>
-              <div style={{ marginTop: '4px' }}><Badge status={student.scheduleStatus} /></div>
-            </div>
-            <div style={{ gridColumn: 'span 2' }}>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Advising Reason</label>
-              <div style={{ fontWeight: '500' }}>{student.advisingReason || 'N/A'}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Blocking Step</label>
-              <div style={{ fontWeight: '500' }}>{student.blockingStep || 'None'}</div>
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Last Updated</label>
