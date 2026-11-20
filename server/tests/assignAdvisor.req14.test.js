@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import app from '../src/app.js';
 import User from '../src/models/User.js';
+import Notification from '../src/models/Notification.js';
 import StudentProfile, { StudentSearchProfile } from '../src/models/StudentProfile.js';
 import { assignAdvisorToStudent } from '../src/controllers/studentController.js';
 
@@ -31,6 +32,7 @@ const responseRecorder = () => ({
 
 // Runs the controller with the given users/profile and returns { status, body, error, profile }.
 async function runAssign({ users, profile, params = { id: PROFILE_ID }, body = { advisorId: ADVISOR_ID } }) {
+  const notifications = [];
   const originals = {
     readyState: mongoose.connection.readyState,
     findById: User.findById,
@@ -39,6 +41,7 @@ async function runAssign({ users, profile, params = { id: PROFILE_ID }, body = {
     profileFindOne: StudentProfile.findOne,
     profileFindById: StudentProfile.findById,
     bulkWrite: StudentSearchProfile.bulkWrite,
+    createNotification: Notification.create,
   };
   mongoose.connection.readyState = 1;
   User.findById = async (id) => users[String(id)] ?? null;
@@ -54,6 +57,10 @@ async function runAssign({ users, profile, params = { id: PROFILE_ID }, body = {
     return chain;
   };
   StudentSearchProfile.bulkWrite = async () => ({});
+  Notification.create = async (document) => {
+    notifications.push(document);
+    return document;
+  };
 
   const res = responseRecorder();
   let error = null;
@@ -67,8 +74,14 @@ async function runAssign({ users, profile, params = { id: PROFILE_ID }, body = {
     StudentProfile.findOne = originals.profileFindOne;
     StudentProfile.findById = originals.profileFindById;
     StudentSearchProfile.bulkWrite = originals.bulkWrite;
+    Notification.create = originals.createNotification;
   }
-  return { status: error ? error.statusCode : res.statusCode, message: error?.message ?? res.body?.message, profile };
+  return {
+    status: error ? error.statusCode : res.statusCode,
+    message: error?.message ?? res.body?.message,
+    profile,
+    notifications,
+  };
 }
 
 const studentProfile = (overrides = {}) => {
@@ -155,6 +168,29 @@ test('Req 14: reassigning an ADVISING student saves the new advisor and keeps th
   assert.ok(profile.advisorHistory[0].removedAt instanceof Date, 'previous assignment is closed, not deleted');
   assert.equal(profile.advisorHistory[0].reason, 'reassigned');
   assert.equal(String(profile.advisorHistory[1].advisor), ADVISOR_ID);
+});
+
+test('Req 119: assigning an advising student notifies the newly assigned advisor with a deep link', async () => {
+  const profile = studentProfile();
+  const result = await runAssign({
+    profile,
+    users: {
+      [ADVISOR_ID]: advisor(),
+      [STUDENT_USER_ID]: {
+        _id: new mongoose.Types.ObjectId(STUDENT_USER_ID),
+        fullName: 'Hana Student',
+        role: 'advising-student',
+      },
+    },
+  });
+
+  assert.equal(result.status, 200);
+  assert.equal(result.notifications.length, 1);
+  assert.equal(String(result.notifications[0].recipient), ADVISOR_ID);
+  assert.equal(result.notifications[0].eventType, 'advisor_student_assigned');
+  assert.match(result.notifications[0].message, /Hana Student \(52-10001\)/);
+  assert.equal(result.notifications[0].link, `/advisor/students/${STUDENT_USER_ID}`);
+  assert.equal(result.notifications[0].metadata.studentId, '52-10001');
 });
 
 test('Req 14: only Coordinators may call the assign endpoint', async () => {
