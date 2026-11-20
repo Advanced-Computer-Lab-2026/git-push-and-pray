@@ -226,6 +226,16 @@
   text-transform: capitalize;
 }
 
+.notifications-event-type {
+  padding: 0.15rem 0.45rem;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
 .notifications-unread-dot {
   width: 6px;
   height: 6px;
