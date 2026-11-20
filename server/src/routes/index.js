@@ -37,6 +37,7 @@ import extraHoursReceiptConfirmationRoutes from './extraHoursReceiptConfirmation
 import extraHoursFinancialHistoryRoutes from './extraHoursFinancialHistoryRoutes.js';
 import extraHoursStatusHistoryRoutes from './extraHoursStatusHistoryRoutes.js';
 import extraHoursWithdrawRoutes from './extraHoursWithdrawRoutes.js';
+import calendarIntegrationRoutes from './calendarIntegrationRoutes.js';
 import scheduleActivityHistoryRoutes from './scheduleActivityHistoryRoutes.js';
 import extraHoursRecordsRoutes from './extraHoursRecordsRoutes.js';
 import extraHoursReversalRoutes from './extraHoursReversalRoutes.js';
@@ -46,6 +47,7 @@ const router = Router();
 router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
+router.use('/calendar-integrations', calendarIntegrationRoutes);
 router.use('/mails', mailRoutes);
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);

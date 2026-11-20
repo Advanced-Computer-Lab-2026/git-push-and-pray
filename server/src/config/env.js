@@ -41,4 +41,16 @@ export const env = Object.freeze({
   nodeEnv,
   jwtSecret: process.env.JWT_SECRET || 'insecure-development-secret-change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
+  calendarTokenEncryptionKey: process.env.CALENDAR_TOKEN_ENCRYPTION_KEY || '',
+  googleCalendar: Object.freeze({
+    clientId: process.env.GOOGLE_CALENDAR_CLIENT_ID || '',
+    clientSecret: process.env.GOOGLE_CALENDAR_CLIENT_SECRET || '',
+    redirectUri: process.env.GOOGLE_CALENDAR_REDIRECT_URI || '',
+  }),
+  microsoftCalendar: Object.freeze({
+    clientId: process.env.MICROSOFT_CALENDAR_CLIENT_ID || '',
+    clientSecret: process.env.MICROSOFT_CALENDAR_CLIENT_SECRET || '',
+    tenantId: process.env.MICROSOFT_CALENDAR_TENANT_ID || 'common',
+    redirectUri: process.env.MICROSOFT_CALENDAR_REDIRECT_URI || '',
+  }),
 });
