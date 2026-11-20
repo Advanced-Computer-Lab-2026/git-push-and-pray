@@ -44,6 +44,7 @@ import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorExtraHoursRequests from '../pages/CoordinatorExtraHoursRequests';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
+import CoordinatorPendingWork from '../pages/CoordinatorPendingWork';
 import MyGraduationPlan from '../pages/MyGraduationPlan';
 import MyExitExamRequests from '../pages/MyExitExamRequests';
 import ScheduleActivityHistory from '../pages/ScheduleActivityHistory';
@@ -152,15 +153,12 @@ export default function AppRoutes() {
             <Route path="/graduation-plans" element={<CoordinatorGraduationPlans />} />
             {/* Requirement 109: Coordinator approves or rejects exit-exam requests */}
             <Route path="/exit-exams" element={<CoordinatorExitExams />} />
-          </Route>
-
-          {/* Requirements 110/111: submitted graduation plans (role-scoped inside the page) */}
-          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
-            <Route path="/graduation" element={<GraduationPlansPage />} />
+            <Route path="/coordinator/pending-work" element={<CoordinatorPendingWork />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
             <Route path="/advisors/courses" element={<ViewAdvisorFailedUnattendedCourses />} />
+            <Route path="/graduation" element={<GraduationPlansPage />} />
             {/* Requirement 63: select mandatory courses and manage draft schedule courses */}
             <Route path="/draft-courses" element={<DraftCourseSelection />} />
             <Route path="/draft-courses/:studentId" element={<DraftCourseSelection />} />
