@@ -13,7 +13,7 @@ vi.mock('../services/notificationService', () => ({
 }));
 
 const NOTIFICATIONS = [
-  { _id: 'n1', title: 'Draft schedule ready for review', message: 'Review it.', category: 'advising', isRead: false, createdAt: '2026-10-11T10:00:00Z' },
+  { _id: 'n1', title: 'Draft schedule ready for review', message: 'Review it.', category: 'advising', eventType: 'schedule_ready_for_review', link: '/my-schedule?scheduleId=schedule-1', isRead: false, createdAt: '2026-10-11T10:00:00Z' },
   { _id: 'n2', title: 'Scheduling preferences deadline', message: 'Submit soon.', category: 'advising', isRead: false, createdAt: '2026-10-11T08:00:00Z' },
   { _id: 'n3', title: 'Wallet refund credited', message: 'Refund added.', category: 'system', isRead: true, createdAt: '2026-10-07T08:00:00Z' },
 ];
@@ -47,6 +47,11 @@ describe('Notifications tab (Req 5)', () => {
     expect(screen.getByRole('button', { name: 'Notifications, 1 unread' })).toBeInTheDocument();
     expect(notificationService.setReadStatus).toHaveBeenCalledWith('n1', true);
     expect(screen.getByRole('button', { name: 'Mark Draft schedule ready for review as unread' })).toBeInTheDocument();
+    expect(screen.getByText('Schedule ready for review')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open related page' })).toHaveAttribute(
+      'href',
+      '/my-schedule?scheduleId=schedule-1',
+    );
   });
 
   it('marks everything as read with one request', async () => {
