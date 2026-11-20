@@ -1,0 +1,205 @@
+/* Req 97: Student extra-hours payment and deferred-charge history
+   — redesign v2: white section card, light hairline table (tinted header
+   row, quiet uppercase th labels, tinted hover rows), mono money & refs,
+   status pills from the token families. */
+.ehfh-section {
+  margin-top: 2.25rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.ehfh-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.ehfh-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+  margin: 0 0 0.25rem;
+}
+
+.ehfh-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.ehfh-alert {
+  margin: 1rem 0 0;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.ehfh-empty {
+  margin-top: 1.25rem;
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  background: var(--bg-tint);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.ehfh-table-wrap {
+  margin-top: 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.ehfh-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.ehfh-table th,
+.ehfh-table td {
+  padding: 0.72rem 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  color: var(--text-body);
+}
+
+.ehfh-table thead th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  background: var(--bg-tint);
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.ehfh-table thead th:first-child {
+  padding-left: 1rem;
+}
+
+.ehfh-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ehfh-table tbody tr {
+  transition: var(--transition-normal);
+}
+
+.ehfh-table tbody tr:hover td {
+  background: var(--bg-tint);
+}
+
+.ehfh-num {
+  text-align: right !important;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ehfh-ref {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.ehfh-type {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-body);
+}
+
+.ehfh-courses {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ehfh-term {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.ehfh-option {
+  font-weight: 600;
+  color: var(--text-body);
+  white-space: nowrap;
+}
+
+.ehfh-amount {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ehfh-date {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ehfh-badge {
+  display: inline-block;
+  padding: 0.2rem 0.68rem;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  line-height: 1.5;
+}
+
+.ehfh-badge--success {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.ehfh-badge--info {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
+.ehfh-badge--danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.ehfh-badge--warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+
+.ehfh-badge--muted {
+  background: var(--bg-tint-strong);
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+}
