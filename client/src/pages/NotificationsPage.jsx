@@ -79,7 +79,6 @@ export default function NotificationsPage() {
         <p className="notifications-state" role="status">Loading notifications...</p>
       ) : notifications.length === 0 ? (
         <div className="notifications-state">
-          <span aria-hidden="true">📭</span>
           <p>You have no notifications yet.</p>
         </div>
       ) : (

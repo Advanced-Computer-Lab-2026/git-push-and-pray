@@ -102,7 +102,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={termToEdit ? 'Edit Academic Term (Req 17.0)' : 'Create Academic Term (Req 16.0)'}
+      title={termToEdit ? 'Edit Academic Term' : 'Create Academic Term'}
       footer={
         <>
           <button type="button" className="btn-secondary" onClick={onClose} disabled={isSubmitting}>

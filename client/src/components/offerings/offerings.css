@@ -1,3 +1,8 @@
+/* GUC Schedule Portal — course offerings browser (redesign v2)
+   Navy headings, azure interactive accents, gold details on white
+   surfaces over the cool slate canvas. Tokens from styles/variables.css
+   keep light and dark mode coherent. */
+
 .offering-browser {
   display: flex;
   flex-direction: column;
@@ -13,9 +18,11 @@
 }
 
 .offering-browser-header h2 {
+  font-family: var(--font-display);
   color: var(--text-primary);
   font-size: 1.3rem;
-  font-weight: 800;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .offering-browser-header p {
@@ -42,6 +49,7 @@
   color: var(--text-primary);
   font-size: 0.82rem;
   font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .offering-requirement-banner {
@@ -49,11 +57,11 @@
   align-items: flex-start;
   gap: 0.8rem;
   padding: 1rem 1.15rem;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--info-border);
   border-left: 4px solid var(--primary);
   border-radius: var(--radius-md);
-  background: var(--bg-surface-translucent);
-  box-shadow: var(--shadow-sm);
+  background: var(--info-bg);
+  box-shadow: var(--shadow-xs);
 }
 
 .offering-requirement-banner > span {
@@ -66,7 +74,7 @@
   background: var(--primary);
   color: #fff;
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .offering-requirement-banner p {
@@ -77,10 +85,10 @@
 
 .offering-alert {
   padding: 0.9rem 1rem;
-  border: 1px solid #ef9a9a;
+  border: 1px solid var(--danger-border);
   border-radius: var(--radius-md);
-  background: #ffebee;
-  color: #b71c1c;
+  background: var(--danger-bg);
+  color: var(--danger);
   font-size: 0.9rem;
 }
 
@@ -108,6 +116,7 @@
 }
 
 .offering-state h3 {
+  font-family: var(--font-display);
   color: var(--text-primary);
   font-size: 1.05rem;
 }
@@ -119,7 +128,7 @@
 
 .offering-empty-icon {
   margin-bottom: 0.35rem;
-  color: var(--primary);
+  color: var(--primary-light);
   font-size: 2rem;
   line-height: 1;
 }
@@ -137,6 +146,7 @@
 }
 
 .offering-state h3 {
+  font-family: var(--font-display);
   color: var(--text-primary);
   font-size: 1.05rem;
 }
@@ -147,7 +157,7 @@
 }
 
 .offering-empty-icon {
-  color: var(--primary);
+  color: var(--primary-light);
   font-size: 2rem;
   line-height: 1;
   margin-bottom: 0.35rem;
@@ -166,13 +176,15 @@
 }
 
 .offering-table th {
-  padding: 0.95rem 1rem;
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.035em;
+  padding: 0.72rem 1rem;
+  background: var(--bg-tint);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   white-space: nowrap;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .offering-table td {
@@ -186,11 +198,15 @@
 }
 
 .offering-table tbody tr:hover {
-  background: var(--bg-surface-translucent);
+  background: var(--info-bg);
 }
 
 .offering-table td:first-child {
   min-width: 180px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .offering-cell-secondary {
@@ -198,6 +214,9 @@
   margin-top: 0.2rem;
   color: var(--text-muted);
   font-size: 0.77rem;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .offering-row-actions {
@@ -227,7 +246,9 @@
   margin-bottom: 0.85rem;
   color: var(--text-primary);
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 600;
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
 
 .offering-info-grid,
@@ -246,8 +267,10 @@
 .offering-slot-info dt {
   margin-bottom: 0.25rem;
   color: var(--text-muted);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .offering-info-grid dd,
@@ -289,7 +312,15 @@
   padding: 1rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--bg-surface-translucent);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition-normal);
+}
+
+.offering-slot-card:hover {
+  border-color: var(--primary-light);
+  box-shadow: var(--shadow-sm);
+  /* calm hover */
 }
 
 .offering-slot-heading,
@@ -307,32 +338,38 @@
 .offering-slot-heading strong {
   color: var(--text-primary);
   font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .offering-type-badge {
-  padding: 0.2rem 0.55rem;
+  padding: 0.2rem 0.6rem;
   border-radius: var(--radius-full);
   background: var(--badge-core-bg);
   color: var(--badge-core-text);
+  border: 1px solid var(--badge-core-border);
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   text-transform: capitalize;
 }
 
 .offering-type-tutorial {
   background: var(--badge-elective-bg);
   color: var(--badge-elective-text);
+  border-color: var(--badge-elective-border);
 }
 
 .offering-type-lab {
   background: var(--badge-huma-bg);
   color: var(--badge-huma-text);
+  border-color: var(--badge-huma-border);
 }
 
 .offering-capacity {
   color: var(--text-muted);
   font-size: 0.77rem;
   font-weight: 700;
+  font-family: var(--font-mono);
   text-align: right;
 }
 
@@ -348,51 +385,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   margin: 1rem 0;
-}
-
-.offering-duplicate-intro {
-  color: var(--text-body);
-  font-size: 0.88rem;
-  line-height: 1.5;
-}
-
-.offering-duplicate-result {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  margin-top: 1.25rem;
-  padding: 1rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface-translucent);
-}
-
-.offering-duplicate-result h3,
-.offering-duplicate-result h4 {
-  color: var(--text-primary);
-}
-
-.offering-duplicate-result h3 {
-  font-size: 1rem;
-}
-
-.offering-duplicate-result h4 {
-  margin-bottom: 0.35rem;
-  font-size: 0.84rem;
-}
-
-.offering-duplicate-result-group ul {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding-left: 1.2rem;
-  color: var(--text-body);
-  font-size: 0.82rem;
-  line-height: 1.45;
-}
-
-.offering-conflict-list li + li {
-  margin-top: 0.45rem;
 }
 
 .offering-form-field {
@@ -417,6 +409,7 @@
   padding: 0.9rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
+  background: var(--bg-tint);
 }
 
 .offering-instructor-fieldset legend {
@@ -443,10 +436,11 @@
   border-radius: var(--radius-sm);
   color: var(--text-body);
   cursor: pointer;
+  transition: var(--transition-normal);
 }
 
 .offering-instructor-option:hover {
-  background: var(--bg-surface-elevated);
+  background: var(--info-bg);
 }
 
 .offering-instructor-option input {
@@ -498,9 +492,9 @@
 .offering-readonly-value {
   min-height: 42px;
   padding: 0.65rem 0.9rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface-translucent);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tint);
   color: var(--text-muted);
 }
 
@@ -517,6 +511,15 @@
 .offering-row-actions button:disabled {
   cursor: not-allowed;
   opacity: 0.65;
+}
+
+/* Course codes and section IDs read as data: monospace treatment */
+.offering-code,
+.offering-section-id {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 @media (max-width: 640px) {

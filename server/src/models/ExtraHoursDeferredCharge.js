@@ -29,6 +29,7 @@ const extraHoursDeferredChargeSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'StudentProfile',
       required: true,
+      index: true,
     },
     term: {
       type: mongoose.Schema.Types.ObjectId,
@@ -59,10 +60,25 @@ const extraHoursDeferredChargeSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      index: true,
     },
     confirmedAt: {
       type: Date,
       default: Date.now,
+    },
+    cancelledAt: {
+      type: Date,
+      default: null,
+    },
+    cancelledBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    cancelReason: {
+      type: String,
+      trim: true,
+      default: '',
     },
   },
   { timestamps: true, collection: 'extrahoursdeferredcharges' },

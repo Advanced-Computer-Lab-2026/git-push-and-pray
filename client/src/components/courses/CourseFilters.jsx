@@ -4,7 +4,7 @@ export default function CourseFilters({ filters, onFilterChange, onReset }) {
       <input
         type="text"
         className="search-input"
-        placeholder="🔍 Search course code, title, or description..."
+        placeholder="Search course code, title, or description..."
         value={filters.search || ''}
         onChange={(e) => onFilterChange('search', e.target.value)}
       />

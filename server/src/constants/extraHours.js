@@ -16,15 +16,17 @@ export const EXTRA_HOURS_STATUSES = Object.freeze({
   AWAITING_PAYMENT_CHOICE: 'Awaiting Payment Choice', // approved, student has not chosen how to settle (Req 90)
   PAID: 'Paid', // Req 91
   DEFERRED: 'Deferred to Next Installment', // Req 92
-  REFUNDED: 'Refunded',
+  CANCELLED: 'Cancelled', // Req 102: unpaid deferred charge cancelled for an eligible cancelled request
+  REFUNDED: 'Refunded', // Req 102: paid charge refunded to wallet
 });
 
-// Settlement (Reqs 90-92).
+// Settlement (Reqs 90-92, 102).
 export const SETTLEMENT_OPTIONS = Object.freeze(['pay_now', 'next_installment']);
 export const SETTLEMENT_STATUSES = Object.freeze({
   UNSETTLED: 'unsettled',
   PAID: 'paid',
   DEFERRED: 'deferred',
+  CANCELLED: 'cancelled',
   REFUNDED: 'refunded',
 });
 

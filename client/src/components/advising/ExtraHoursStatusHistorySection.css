@@ -1,11 +1,14 @@
-/* Req 95: View status and decision history of an extra-hours request */
+/* Req 95: View status and decision history of an extra-hours request
+   — redesign v2: white section card, tinted request cards, token status
+   pills, gold-ink eyebrow, azure timeline spine with status dots,
+   mono student IDs and event timestamps. */
 .ehsh-section {
   margin-top: 2.25rem;
   padding: 1.5rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .ehsh-header {
@@ -18,16 +21,19 @@
 
 .ehsh-eyebrow {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--gold-ink);
   margin: 0 0 0.25rem;
 }
 
 .ehsh-header h2 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
@@ -48,10 +54,29 @@
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
-  background: var(--bg-surface);
+  background: var(--bg-tint);
   color: var(--text-body);
   font-size: 0.88rem;
+  font-family: var(--font-mono);
   min-width: 220px;
+  outline: none;
+  transition: var(--transition-normal);
+}
+
+.ehsh-search-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+  font-family: var(--font-ui);
+}
+
+.ehsh-search-input:hover {
+  border-color: var(--border-strong);
+}
+
+.ehsh-search-input:focus {
+  border-color: var(--primary);
+  background: var(--bg-surface);
+  box-shadow: var(--focus-ring);
 }
 
 .ehsh-search-btn {
@@ -63,17 +88,20 @@
   margin: 1rem 0 0;
   padding: 0.7rem 0.95rem;
   border-radius: var(--radius-sm);
-  background: #fdecea;
-  color: #b3261e;
-  border: 1px solid #f5c2bd;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
   font-size: 0.88rem;
+  line-height: 1.45;
 }
 
 .ehsh-empty {
   margin-top: 1.25rem;
-  padding: 1.5rem;
+  padding: 1.75rem 1.5rem;
   text-align: center;
   color: var(--text-muted);
+  font-size: 0.92rem;
+  background: var(--bg-tint);
   border: 1px dashed var(--border-color);
   border-radius: var(--radius-md);
 }
@@ -89,7 +117,15 @@
   padding: 1.2rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  background: var(--bg-primary);
+  background: var(--bg-tint);
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition-normal);
+}
+
+.ehsh-card:hover {
+  border-color: var(--border-color);
+  box-shadow: var(--shadow-sm);
+  /* calm hover */
 }
 
 .ehsh-card__top {
@@ -105,13 +141,17 @@
   align-items: center;
   gap: 0.45rem;
   flex-wrap: wrap;
+  font-family: var(--font-display);
   font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
 }
 
 .ehsh-card__student-id,
 .ehsh-card__term {
-  font-size: 0.86rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
@@ -135,59 +175,70 @@
 }
 
 .ehsh-badge-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.07em;
   color: var(--text-muted);
 }
 
 .ehsh-badge,
 .ehsh-pill {
   display: inline-block;
-  padding: 0.2rem 0.65rem;
+  padding: 0.2rem 0.68rem;
   border-radius: var(--radius-full);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
+  letter-spacing: 0.03em;
   white-space: nowrap;
+  border: 1px solid transparent;
+  line-height: 1.5;
 }
 
 .ehsh-badge--success,
 .ehsh-pill--success {
-  background: var(--badge-active-bg);
-  color: var(--badge-active-text);
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
 }
 
 .ehsh-badge--info,
 .ehsh-pill--info {
-  background: var(--badge-core-bg);
-  color: var(--badge-core-text);
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
 }
 
 .ehsh-badge--warning,
 .ehsh-pill--warning {
-  background: var(--badge-upcoming-bg);
-  color: var(--badge-upcoming-text);
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
 }
 
 .ehsh-badge--danger,
 .ehsh-pill--danger {
-  background: #fdecea;
-  color: #b3261e;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
 }
 
 .ehsh-badge--muted,
 .ehsh-pill--muted {
-  background: rgba(98, 112, 128, 0.15);
+  background: var(--bg-tint-strong);
   color: var(--text-muted);
+  border-color: var(--border-subtle);
 }
 
+/* Advisor note: azure spine on a clean white slip */
 .ehsh-note {
   margin: 0.85rem 0 0;
-  padding: 0.6rem 0.85rem;
+  padding: 0.65rem 0.9rem;
   border-left: 3px solid var(--primary);
   background: var(--bg-surface);
   border-radius: var(--radius-sm);
   font-size: 0.86rem;
+  line-height: 1.5;
   color: var(--text-body);
 }
 
@@ -195,7 +246,7 @@
   list-style: none;
   margin: 1rem 0 0;
   padding: 0 0 0 0.5rem;
-  border-left: 2px solid var(--border-color);
+  border-left: 2px solid var(--primary-light);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -214,19 +265,20 @@
   height: 10px;
   border-radius: 50%;
   background: var(--primary);
-  border: 2px solid var(--bg-surface);
+  border: 2px solid var(--bg-tint);
+  box-shadow: var(--shadow-xs);
 }
 
 .ehsh-dot--success {
-  background: #2e7d32;
+  background: var(--success);
 }
 
 .ehsh-dot--danger {
-  background: #b3261e;
+  background: var(--danger);
 }
 
 .ehsh-dot--warning {
-  background: #f57f17;
+  background: var(--gold);
 }
 
 .ehsh-timeline__body {
@@ -234,6 +286,13 @@
   padding: 0.7rem 0.9rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition-normal);
+}
+
+.ehsh-timeline__body:hover {
+  border-color: var(--primary-light);
+  box-shadow: var(--shadow-sm);
 }
 
 .ehsh-timeline__head {
@@ -254,9 +313,21 @@
   margin: 0.25rem 0;
   font-size: 0.84rem;
   color: var(--text-body);
+  line-height: 1.45;
 }
 
 .ehsh-timeline__meta {
-  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.01em;
   color: var(--text-muted);
+}
+
+[data-theme='dark'] .ehsh-timeline__body,
+[data-theme='dark'] .ehsh-note {
+  background: var(--bg-surface-elevated);
+}
+
+[data-theme='dark'] .ehsh-dot {
+  border-color: var(--bg-surface);
 }
