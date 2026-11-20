@@ -32,6 +32,7 @@ import ProcessedSchedule from '../pages/ProcessedSchedule';
 import SchedulesTab from '../pages/SchedulesTab';
 import GraduationPlansPage from '../pages/GraduationPlansPage';
 import GraduationPlanBuilder from '../pages/GraduationPlanBuilder';
+import CoordinatorExitExams from '../pages/CoordinatorExitExams';
 import SlotManagement from '../pages/SlotManagement';
 import ScheduleValidation from '../pages/ScheduleValidation';
 import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
@@ -144,6 +145,8 @@ export default function AppRoutes() {
             <Route path="/removal-requests" element={<CoordinatorRemovalRequests />} />
             {/* Requirements 112-113: Coordinator search and review of graduation plans */}
             <Route path="/graduation-plans" element={<CoordinatorGraduationPlans />} />
+            {/* Requirement 109: Coordinator approves or rejects exit-exam requests */}
+            <Route path="/exit-exams" element={<CoordinatorExitExams />} />
           </Route>
 
           {/* Requirements 110/111: submitted graduation plans (role-scoped inside the page) */}
