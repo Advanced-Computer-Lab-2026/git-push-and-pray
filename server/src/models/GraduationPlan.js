@@ -1,5 +1,31 @@
 import mongoose from 'mongoose';
-import { GRADUATION_PLAN_DECISIONS, GRADUATION_PLAN_STATUSES } from '../constants/graduationPlan.js';
+import { DRAFT, PLAN_SEASONS, PLAN_STATUSES } from '../constants/graduation.js';
+import { GRADUATION_PLAN_DECISIONS } from '../constants/graduationPlan.js';
+
+/**
+ * GraduationPlan (Reqs 103-114): an Advisor's plan assigning every remaining
+ * course of an advising student to the next Winter/Spring/Summer terms.
+ * - Draft: private to the creating Advisor (Req 106); editable (Req 104) and
+ *   deletable (Req 105) only while Draft.
+ * - Submitted: read-only, awaiting the Coordinator's decision (Req 107).
+ * - Accepted/Rejected: Coordinator review decisions (Req 113).
+ */
+const planTermSchema = new mongoose.Schema(
+  {
+    season: { type: String, enum: PLAN_SEASONS, required: true },
+    academicYear: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+);
+
+const planAssignmentSchema = new mongoose.Schema(
+  {
+    course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', required: true },
+    season: { type: String, enum: PLAN_SEASONS, required: true },
+    academicYear: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+);
 
 const graduationPlanSchema = new mongoose.Schema(
   {
@@ -7,9 +33,17 @@ const graduationPlanSchema = new mongoose.Schema(
     advisor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     status: {
       type: String,
-      enum: Object.values(GRADUATION_PLAN_STATUSES),
-      default: GRADUATION_PLAN_STATUSES.DRAFT,
+      enum: PLAN_STATUSES,
+      default: DRAFT,
       required: true,
+    },
+    terms: [planTermSchema],
+    assignments: [planAssignmentSchema],
+    // Set when an approved exit exam replaces the single failed unassigned
+    // course at submission time (Reqs 103/107).
+    exitExamOverride: {
+      request: { type: mongoose.Schema.Types.ObjectId, ref: 'ExitExamRequest', default: null },
+      course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', default: null },
     },
     submittedAt: { type: Date, default: null },
     lastDecision: { type: String, enum: [...GRADUATION_PLAN_DECISIONS, null], default: null },
@@ -19,13 +53,13 @@ const graduationPlanSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    // Req 107 owns plan-entry validation; preserve those fields until its workflow is integrated.
-    strict: false,
   },
 );
 
 graduationPlanSchema.index({ status: 1, submittedAt: -1 });
 graduationPlanSchema.index({ student: 1, status: 1 });
 graduationPlanSchema.index({ advisor: 1, status: 1 });
+graduationPlanSchema.index({ advisor: 1, status: 1, updatedAt: -1 });
 
-export default mongoose.models.GraduationPlan || mongoose.model('GraduationPlan', graduationPlanSchema);
+export default mongoose.models.GraduationPlan ||
+  mongoose.model('GraduationPlan', graduationPlanSchema);

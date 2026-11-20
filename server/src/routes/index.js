@@ -20,6 +20,7 @@ import swapGroupsRoutes from './swapGroupsRoutes.js';
 import processedScheduleRoutes from './processedScheduleRoutes.js';
 import scheduleTemplateRoutes from './scheduleTemplateRoutes.js';
 import weeklyScheduleRoutes from './weeklyScheduleRoutes.js';
+import graduationRoutes from './graduationRoutes.js';
 import slotAssignmentRoutes from './slotAssignmentRoutes.js';
 import scheduleWorkflowRoutes from './scheduleWorkflowRoutes.js';
 import mandatoryRemovalRequestRoutes from './mandatoryRemovalRequestRoutes.js';
@@ -106,6 +107,9 @@ router.use('/extra-hours-requests', extraHoursWithdrawRoutes);
 router.use('/extra-hours-records', extraHoursRecordsRoutes);
 // Requirement 102: coordinator / administrator refunds a paid charge or cancels an unpaid deferred charge
 router.use('/extra-hours-requests', extraHoursReversalRoutes);
+
+// Requirements 103-111: graduation plans and exit-exam requests
+router.use('/graduation', graduationRoutes);
 
 router.use(academicRecordsRoutes);
 
