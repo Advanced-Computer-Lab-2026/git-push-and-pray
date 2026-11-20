@@ -30,6 +30,8 @@ import CourseDetails from '../pages/CourseDetails';
 import SwapGroups from '../pages/SwapGroups';
 import ProcessedSchedule from '../pages/ProcessedSchedule';
 import SchedulesTab from '../pages/SchedulesTab';
+import GraduationPlansPage from '../pages/GraduationPlansPage';
+import GraduationPlanBuilder from '../pages/GraduationPlanBuilder';
 import SlotManagement from '../pages/SlotManagement';
 import ScheduleValidation from '../pages/ScheduleValidation';
 import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
@@ -124,6 +126,9 @@ export default function AppRoutes() {
             {/* Requirement 83: Advisor requests extra credit hours for an advising student */}
             <Route path="/extra-hours/request" element={<AdvisorRequestExtraHours />} />
             <Route path="/extra-hours/request/:studentId" element={<AdvisorRequestExtraHours />} />
+            {/* Requirements 103-108: graduation plan builder and exit-exam requests */}
+            <Route path="/graduation/new" element={<GraduationPlanBuilder />} />
+            <Route path="/graduation/:planId" element={<GraduationPlanBuilder />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR]} />}>
@@ -139,6 +144,11 @@ export default function AppRoutes() {
             <Route path="/removal-requests" element={<CoordinatorRemovalRequests />} />
             {/* Requirements 112-113: Coordinator search and review of graduation plans */}
             <Route path="/graduation-plans" element={<CoordinatorGraduationPlans />} />
+          </Route>
+
+          {/* Requirements 110/111: submitted graduation plans (role-scoped inside the page) */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
+            <Route path="/graduation" element={<GraduationPlansPage />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
