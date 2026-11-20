@@ -13,8 +13,8 @@ vi.mock('../services/notificationService', () => ({
 }));
 
 const NOTIFICATIONS = [
-  { _id: 'n1', title: 'Draft schedule ready for review', message: 'Review it.', category: 'advising', eventType: 'schedule_ready_for_review', link: '/my-schedule?scheduleId=schedule-1', isRead: false, createdAt: '2026-10-11T10:00:00Z' },
-  { _id: 'n2', title: 'Scheduling preferences deadline', message: 'Submit soon.', category: 'advising', isRead: false, createdAt: '2026-10-11T08:00:00Z' },
+  { _id: 'n1', title: 'Extra-hours request', message: 'Hana Student submitted a request.', category: 'advising', eventType: 'coordinator_extra_hours_submitted', isRead: false, createdAt: '2026-10-11T10:00:00Z' },
+  { _id: 'n2', title: 'Draft schedule ready for review', message: 'Review it.', category: 'advising', eventType: 'schedule_ready_for_review', link: '/my-schedule?scheduleId=schedule-1', isRead: false, createdAt: '2026-10-11T08:00:00Z' },
   { _id: 'n3', title: 'Wallet refund credited', message: 'Refund added.', category: 'system', isRead: true, createdAt: '2026-10-07T08:00:00Z' },
 ];
 
@@ -41,17 +41,25 @@ describe('Notifications tab (Req 5)', () => {
     expect(await screen.findByText('2 unread notifications')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notifications, 2 unread' })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mark Draft schedule ready for review as read' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark Extra-hours request as read' }));
 
     expect(await screen.findByText('1 unread notification')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notifications, 1 unread' })).toBeInTheDocument();
     expect(notificationService.setReadStatus).toHaveBeenCalledWith('n1', true);
-    expect(screen.getByRole('button', { name: 'Mark Draft schedule ready for review as unread' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mark Extra-hours request as unread' })).toBeInTheDocument();
     expect(screen.getByText('Schedule ready for review')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open related page' })).toHaveAttribute(
       'href',
       '/my-schedule?scheduleId=schedule-1',
     );
+  });
+
+  it('labels coordinator request types and provides explicit dashboard navigation', async () => {
+    notificationService.getNotifications.mockResolvedValue({ notifications: NOTIFICATIONS, unreadCount: 2 });
+    renderInbox();
+
+    expect(await screen.findByText('Extra-hours request')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← Back to dashboard' })).toHaveAttribute('href', '/dashboard');
   });
 
   it('marks everything as read with one request', async () => {
@@ -72,7 +80,7 @@ describe('Notifications tab (Req 5)', () => {
     notificationService.setReadStatus.mockRejectedValue({ response: { data: { message: 'Database is not connected.' } } });
     renderInbox();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Mark Draft schedule ready for review as read' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark Extra-hours request as read' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Database is not connected.');
     await waitFor(() => expect(screen.getByText('2 unread notifications')).toBeInTheDocument());

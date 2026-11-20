@@ -48,6 +48,7 @@ const notificationSchema = new mongoose.Schema(
       enum: Object.values(NOTIFICATION_EVENT_TYPES),
       default: null,
     },
+    metadata: { type: mongoose.Schema.Types.Mixed, default: null },
     isRead: {
       type: Boolean,
       default: false,
