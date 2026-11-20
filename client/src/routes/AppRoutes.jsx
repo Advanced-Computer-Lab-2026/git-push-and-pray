@@ -41,6 +41,7 @@ import CoordinatorExtraHoursFinancialRecordsPage from '../pages/CoordinatorExtra
 import ExtraHoursRecords from '../pages/ExtraHoursRecords';
 import ExtraHoursRecordDetails from '../pages/ExtraHoursRecordDetails';
 import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
+import CoordinatorExtraHoursRequests from '../pages/CoordinatorExtraHoursRequests';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
 import MyGraduationPlan from '../pages/MyGraduationPlan';
@@ -141,6 +142,10 @@ export default function AppRoutes() {
             <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/edit" element={<EditStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/students" element={<AssignStudentsPage />} />
+            {/* Requirements 84-87: Coordinator views, searches, filters, approves and rejects extra-hours requests */}
+            <Route path="/coordinator/extra-hours" element={<CoordinatorExtraHoursRequests />} />
+            <Route path="/coordinator/extra-hours-requests" element={<CoordinatorExtraHoursRequests />} />
+            <Route path="/extra-hours-requests" element={<CoordinatorExtraHoursRequests />} />
             {/* Requirements 65-69: Coordinator mandatory-course removal requests */}
             <Route path="/removal-requests" element={<CoordinatorRemovalRequests />} />
             {/* Requirements 112-113: Coordinator search and review of graduation plans */}

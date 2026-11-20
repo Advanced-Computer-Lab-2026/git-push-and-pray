@@ -8,7 +8,6 @@ import { getNavigationLinks } from './navigation';
 import { getNavLinkIcon } from './navIcons';
 import './AppShell.css';
 
-
 const within = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
 const isActive = (pathname, link) =>
   (link.match || [link.to]).some((path) => within(pathname, path)) &&

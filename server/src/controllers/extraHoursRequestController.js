@@ -1,9 +1,11 @@
 import {
   createExtraHoursRequest,
+  decideExtraHoursRequest,
   getApprovedRequestForStudent,
   getExtraHoursRequestDetails,
   getStudentExtraHoursEligibility,
   listApprovedRequestsForStudent,
+  listCoordinatorExtraHoursRequests,
 } from '../services/extraHoursRequestService.js';
 import { success } from '../utils/apiResponse.js';
 
@@ -61,6 +63,53 @@ export async function getRequestDetails(req, res, next) {
   try {
     const request = await getExtraHoursRequestDetails(req.params.id);
     return success(res, { request }, 'Extra-hours request retrieved successfully');
+  } catch (error) {
+    return next(error);
+  }
+}
+
+// Req 84, 85, 86: GET /api/extra-hours-requests (Coordinator view, search, filter)
+export async function listCoordinatorRequests(req, res, next) {
+  try {
+    const requests = await listCoordinatorExtraHoursRequests(req.query);
+    return success(res, { requests }, 'Extra-hours requests retrieved successfully');
+  } catch (error) {
+    return next(error);
+  }
+}
+
+// Req 87: PATCH /api/extra-hours-requests/:id/decision
+export async function submitDecision(req, res, next) {
+  try {
+    const request = await decideExtraHoursRequest(currentUserId(req), req.params.id, req.body);
+    const actionLabel = request.coordinatorDecision === 'Approved' ? 'approved' : 'rejected';
+    return success(res, { request }, `Extra-hours request ${actionLabel} successfully`);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+// Req 87: POST /api/extra-hours-requests/:id/approve
+export async function approveRequest(req, res, next) {
+  try {
+    const request = await decideExtraHoursRequest(currentUserId(req), req.params.id, {
+      ...req.body,
+      decision: 'Approved',
+    });
+    return success(res, { request }, 'Extra-hours request approved successfully');
+  } catch (error) {
+    return next(error);
+  }
+}
+
+// Req 87: POST /api/extra-hours-requests/:id/reject
+export async function rejectRequest(req, res, next) {
+  try {
+    const request = await decideExtraHoursRequest(currentUserId(req), req.params.id, {
+      ...req.body,
+      decision: 'Rejected',
+    });
+    return success(res, { request }, 'Extra-hours request rejected successfully');
   } catch (error) {
     return next(error);
   }
