@@ -7,6 +7,7 @@ export const MAKEUP_TYPES = Object.freeze(['first-makeup', 'second-makeup']);
 export const REMOVAL_STATUSES = Object.freeze(['Pending', 'Approved', 'Rejected']);
 
 export const REASON_MAX_LENGTH = 1000;
+export const RESPONSE_NOTE_MAX_LENGTH = 1000;
 
 // Deferral rule (b). ASSUMPTION (no rule is defined elsewhere in the project): the hours threshold is strictly
 // greater than 157, and a course may not be taken in the same term as a course of a different subject of this list.

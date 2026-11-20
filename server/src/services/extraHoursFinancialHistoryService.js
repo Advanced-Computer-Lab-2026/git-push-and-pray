@@ -5,47 +5,16 @@ import ExtraHoursPayment from '../models/ExtraHoursPayment.js';
 import ExtraHoursRequest from '../models/ExtraHoursRequest.js';
 import { EXTRA_HOURS_CURRENCY } from '../constants/extraHours.js';
 import { AppError } from '../utils/AppError.js';
+import {
+  formatDeferredStatus,
+  formatPaymentChannel,
+  formatPaymentStatus,
+} from '../utils/extraHoursFinancialRecordFormatters.js';
 
 /**
  * Req 97: An Advising Student views their extra-hours payment and deferred-charge history
  * including each record's settlement option and status.
  */
-
-const formatPaymentStatus = (status) => {
-  switch (String(status || '').toLowerCase()) {
-    case 'paid':
-      return 'Paid';
-    case 'failed':
-      return 'Failed';
-    case 'cancelled':
-      return 'Cancelled';
-    case 'refunded':
-      return 'Refunded';
-    default:
-      return status || 'Paid';
-  }
-};
-
-const formatDeferredStatus = (status) => {
-  switch (String(status || '').toLowerCase()) {
-    case 'outstanding':
-      return 'Deferred to Next Installment';
-    case 'settled':
-      return 'Paid';
-    case 'cancelled':
-      return 'Cancelled';
-    default:
-      return status || 'Deferred to Next Installment';
-  }
-};
-
-const formatPaymentChannel = (method, cardLast4) => {
-  if (method === 'wallet') return 'Student Wallet';
-  if (method === 'gateway') {
-    return cardLast4 ? `Payment Gateway (•••• ${cardLast4})` : 'Payment Gateway';
-  }
-  return 'Immediate Payment';
-};
 
 export async function listExtraHoursFinancialHistoryForStudent(userId) {
   if (!userId || !mongoose.isValidObjectId(userId)) {

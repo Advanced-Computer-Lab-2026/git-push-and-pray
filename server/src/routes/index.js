@@ -20,9 +20,15 @@ import swapGroupsRoutes from './swapGroupsRoutes.js';
 import processedScheduleRoutes from './processedScheduleRoutes.js';
 import scheduleTemplateRoutes from './scheduleTemplateRoutes.js';
 import weeklyScheduleRoutes from './weeklyScheduleRoutes.js';
+import graduationRoutes from './graduationRoutes.js';
 import slotAssignmentRoutes from './slotAssignmentRoutes.js';
 import scheduleWorkflowRoutes from './scheduleWorkflowRoutes.js';
 import mandatoryRemovalRequestRoutes from './mandatoryRemovalRequestRoutes.js';
+import coordinatorRemovalRequestRoutes from './coordinatorRemovalRequestRoutes.js';
+import graduationPlanRoutes from './graduationPlanRoutes.js';
+import graduationPlanStudentRoutes from './graduationPlanStudentRoutes.js';
+import exitExamStudentRoutes from './exitExamStudentRoutes.js';
+import mandatoryCourseSelectionRoutes from './mandatoryCourseSelectionRoutes.js';
 import extraHoursRequestRoutes from './extraHoursRequestRoutes.js';
 import extraHoursPaymentChoiceRoutes from './extraHoursPaymentChoiceRoutes.js';
 import extraHoursPaymentNowRoutes from './extraHoursPaymentNowRoutes.js';
@@ -32,12 +38,17 @@ import extraHoursReceiptConfirmationRoutes from './extraHoursReceiptConfirmation
 import extraHoursFinancialHistoryRoutes from './extraHoursFinancialHistoryRoutes.js';
 import extraHoursStatusHistoryRoutes from './extraHoursStatusHistoryRoutes.js';
 import extraHoursWithdrawRoutes from './extraHoursWithdrawRoutes.js';
+import calendarIntegrationRoutes from './calendarIntegrationRoutes.js';
+import scheduleActivityHistoryRoutes from './scheduleActivityHistoryRoutes.js';
+import extraHoursRecordsRoutes from './extraHoursRecordsRoutes.js';
+import extraHoursReversalRoutes from './extraHoursReversalRoutes.js';
 
 const router = Router();
 
 router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
+router.use('/calendar-integrations', calendarIntegrationRoutes);
 router.use('/mails', mailRoutes);
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
@@ -51,6 +62,16 @@ router.use('/advisors', advisorRouter);
 router.use('/advisor-courses', viewAdvisorFailedUnattendedCoursesRouter);
 // Requirement 64: advisor requests removal of a mandatory course
 router.use('/advisor-courses', mandatoryRemovalRequestRoutes);
+// Requirement 63: advisor / coordinator selects mandatory courses for an advising student's draft schedule
+router.use('/advisor-courses', mandatoryCourseSelectionRoutes);
+// Requirements 65-69: coordinator views, searches, filters, inspects, and approves/rejects removal requests
+router.use('/mandatory-removal-requests', coordinatorRemovalRequestRoutes);
+// Requirements 112-113: Coordinators search and review submitted graduation plans.
+router.use('/graduation-plans', graduationPlanRoutes);
+// Requirement 114: advising students view their own accepted graduation plan.
+router.use('/my-graduation-plan', graduationPlanStudentRoutes);
+// Requirement 115: advising students view the status and Coordinator response for their exit-exam requests.
+router.use('/my-exit-exam-requests', exitExamStudentRoutes);
 router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
 
 // Requirements 33, 34, 49: student schedule routes share the /schedules prefix
@@ -63,6 +84,8 @@ router.use('/weekly-schedules', weeklyScheduleRoutes);
 router.use('/slot-management', slotAssignmentRoutes);
 // Requirements 79-82: validation and status workflow of a student's draft schedule
 router.use('/schedule-workflow', scheduleWorkflowRoutes);
+// Requirements 124-125: Coordinators and Administrators filter and search schedule activity history.
+router.use('/schedule-activity-history', scheduleActivityHistoryRoutes);
 // Requirement 88: advising student views Coordinator-approved extra-hours requests
 router.use('/extra-hours-requests', extraHoursRequestRoutes);
 // Requirement 90: advising student chooses payment option for an approved extra-hours request
@@ -81,6 +104,12 @@ router.use('/extra-hours-requests', extraHoursFinancialHistoryRoutes);
 router.use('/extra-hours-requests', extraHoursStatusHistoryRoutes);
 // Requirement 96: advisor withdraws an extra-hours request before Coordinator approval
 router.use('/extra-hours-requests', extraHoursWithdrawRoutes);
+router.use('/extra-hours-records', extraHoursRecordsRoutes);
+// Requirement 102: coordinator / administrator refunds a paid charge or cancels an unpaid deferred charge
+router.use('/extra-hours-requests', extraHoursReversalRoutes);
+
+// Requirements 103-111: graduation plans and exit-exam requests
+router.use('/graduation', graduationRoutes);
 
 router.use(academicRecordsRoutes);
 

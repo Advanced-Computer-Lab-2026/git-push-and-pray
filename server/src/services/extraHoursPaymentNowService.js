@@ -7,6 +7,7 @@ import {
   MAX_TOTAL_HOURS,
   SETTLEMENT_STATUSES,
 } from '../constants/extraHours.js';
+import { computeScheduleSelectedHours } from '../utils/creditHours.js';
 import { CREDIT_LIMITS } from '../constants/scheduleStatus.js';
 import CourseOffering from '../models/CourseOffering.js';
 import ExtraHoursPayment from '../models/ExtraHoursPayment.js';
@@ -18,6 +19,8 @@ import Wallet from '../models/Wallet.js';
 import WalletTransaction from '../models/WalletTransaction.js';
 import { AppError } from '../utils/AppError.js';
 import { presentApprovedRequest } from './extraHoursRequestService.js';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
+import { dispatchStudentNotification } from './notificationService.js';
 
 /**
  * Req 91: An Advising Student chooses their wallet or a third-party payment gateway
@@ -92,24 +95,28 @@ export async function applyApprovedHoursAndCourses(request, profile) {
     : [];
   const offeringByCourseId = new Map(offerings.map((o) => [String(o.course), o]));
 
-  const draftSchedule = await Schedule.findOne({ student: request.studentProfile }).sort({ updatedAt: -1 });
+  const draftSchedule = await Schedule.findOne({ student: request.studentProfile,
+    ...(request.term ? { term: request.term } : {}) }).sort({ updatedAt: -1 });
   if (draftSchedule) {
     const existingOfferingIds = new Set((draftSchedule.entries || []).map((e) => String(e.courseOffering)));
     let addedToSchedule = false;
     for (const item of request.courses || []) {
       const offering = item.course ? offeringByCourseId.get(String(item.course)) : null;
       if (offering && !existingOfferingIds.has(String(offering._id))) {
-        draftSchedule.entries.push({ courseOffering: offering._id, assignedSlots: [] });
+        draftSchedule.entries.push({ courseOffering: offering._id, course: item.course, assignedSlots: [] });
         existingOfferingIds.add(String(offering._id));
         addedToSchedule = true;
       }
     }
     if (addedToSchedule) {
+      draftSchedule.selectedCreditHours = await computeScheduleSelectedHours(draftSchedule.toObject(), profile);
       await draftSchedule.save();
     }
   }
 
-  const studentSchedule = await StudentSchedule.findOne({ studentProfile: request.studentProfile }).sort({ updatedAt: -1 });
+  const studentSchedule = draftSchedule?.bachelorProjectSeason ? null : await StudentSchedule.findOne({
+    studentProfile: request.studentProfile, ...(request.term ? { termId: request.term } : {}),
+  }).sort({ updatedAt: -1 });
   if (studentSchedule) {
     const existingCodes = new Set((studentSchedule.courses || []).map((c) => String(c.courseCode).trim().toUpperCase()));
     let addedToStudentSchedule = false;
@@ -192,6 +199,11 @@ export async function payApprovedExtraHoursNow(userId, requestId, payload = {}) 
     const wallet = await Wallet.findOne({ student: userId }).lean();
     const currentBalance = roundMoney(wallet?.balance ?? 0);
     if (!wallet || currentBalance < amountDue) {
+      await dispatchStudentNotification({
+        eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_FAILED,
+        recipientId: userId,
+        resourceId: request._id,
+      });
       throw new AppError(
         `Insufficient wallet balance. Available: EGP ${currentBalance.toFixed(2)}, required: EGP ${amountDue.toFixed(2)}. Split payments are not supported.`,
         409,
@@ -206,6 +218,11 @@ export async function payApprovedExtraHoursNow(userId, requestId, payload = {}) 
     ).lean();
 
     if (!updatedWallet) {
+      await dispatchStudentNotification({
+        eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_FAILED,
+        recipientId: userId,
+        resourceId: request._id,
+      });
       throw new AppError('Insufficient wallet balance to complete this payment.', 409);
     }
 
@@ -246,6 +263,11 @@ export async function payApprovedExtraHoursNow(userId, requestId, payload = {}) 
 
   const profile = await StudentProfile.findById(request.studentProfile).lean();
   const activation = await applyApprovedHoursAndCourses(request, profile);
+  await dispatchStudentNotification({
+    eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_SUCCEEDED,
+    recipientId: userId,
+    resourceId: request._id,
+  });
 
   return {
     request: presentApprovedRequest(request.toObject()),

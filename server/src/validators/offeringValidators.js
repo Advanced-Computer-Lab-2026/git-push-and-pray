@@ -91,6 +91,18 @@ export const validateCreateOffering = (req, res, next) => {
   return next();
 };
 
+export const validateDuplicateOfferings = (req, res, next) => {
+  const { sourceTermId, targetTermId } = req.body || {};
+  if (!mongoose.Types.ObjectId.isValid(sourceTermId)) {
+    return next(new AppError('A valid source academic term ID is required.', 400));
+  }
+  if (!mongoose.Types.ObjectId.isValid(targetTermId)) {
+    return next(new AppError('A valid target academic term ID is required.', 400));
+  }
+
+  return next();
+};
+
 export function validateOfferingPublication(req, res, next) {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
     return next(new AppError('Invalid Course Offering ID format.', 400));
