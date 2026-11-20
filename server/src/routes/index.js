@@ -37,12 +37,14 @@ import extraHoursReceiptConfirmationRoutes from './extraHoursReceiptConfirmation
 import extraHoursFinancialHistoryRoutes from './extraHoursFinancialHistoryRoutes.js';
 import extraHoursStatusHistoryRoutes from './extraHoursStatusHistoryRoutes.js';
 import extraHoursWithdrawRoutes from './extraHoursWithdrawRoutes.js';
+import scheduleActivityHistoryRoutes from './scheduleActivityHistoryRoutes.js';
 
 const router = Router();
 
 router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
+router.use('/schedule-history', scheduleActivityHistoryRoutes);
 router.use('/mails', mailRoutes);
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);

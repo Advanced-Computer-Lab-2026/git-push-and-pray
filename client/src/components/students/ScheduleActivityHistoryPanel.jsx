@@ -1,0 +1,51 @@
+import { useEffect, useState } from 'react';
+import { getStudentScheduleHistory } from '../../services/scheduleHistoryService';
+
+const formatTimestamp = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleString();
+};
+
+export default function ScheduleActivityHistoryPanel({ studentId }) {
+  const [activities, setActivities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    getStudentScheduleHistory(studentId)
+      .then((result) => {
+        if (active) setActivities(result.activities);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.response?.data?.message || 'Could not load schedule activity history.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [studentId]);
+
+  return (
+    <section className="schedule-activity-panel" aria-label="Schedule activity history">
+      <h3>Schedule activity history</h3>
+      {error && <p role="alert">{error}</p>}
+      {loading ? (
+        <p role="status">Loading schedule history…</p>
+      ) : activities.length === 0 ? (
+        <p>No processing or reopening actions have been recorded.</p>
+      ) : (
+        <ol>
+          {activities.map((activity) => (
+            <li key={activity._id}>
+              <strong>{activity.action} · Version {activity.scheduleVersion}</strong>
+              <span>{formatTimestamp(activity.timestamp)} · {activity.staffFullName} ({activity.staffRole})</span>
+              {activity.action === 'Reopened' && <p>{activity.reopeningReason}</p>}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}

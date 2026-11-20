@@ -37,6 +37,7 @@ import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
 import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
+import ScheduleActivityHistoryPage from '../pages/ScheduleActivityHistoryPage';
 import MyGraduationPlan from '../pages/MyGraduationPlan';
 import MyExitExamRequests from '../pages/MyExitExamRequests';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
@@ -131,6 +132,9 @@ export default function AppRoutes() {
             <Route path="/removal-requests" element={<CoordinatorRemovalRequests />} />
             {/* Requirements 112-113: Coordinator search and review of graduation plans */}
             <Route path="/graduation-plans" element={<CoordinatorGraduationPlans />} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/schedule-history" element={<ScheduleActivityHistoryPage />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
