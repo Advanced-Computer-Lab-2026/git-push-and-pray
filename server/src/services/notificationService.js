@@ -36,8 +36,9 @@ export async function createNotification({
   category = 'system',
   link = null,
   eventType = null,
+  metadata = null,
 }) {
-  return Notification.create({ recipient, title, message, category, link, eventType });
+  return Notification.create({ recipient, title, message, category, link, eventType, metadata });
 }
 
 /**
@@ -45,8 +46,19 @@ export async function createNotification({
  * (e.g. "Schedules published" for every student). insertMany is much cheaper than
  * calling createNotification() in a loop.
  */
-export async function createNotifications(recipients, { title, message, category = 'system', link = null }) {
-  const documents = recipients.map((recipient) => ({ recipient, title, message, category, link }));
+export async function createNotifications(
+  recipients,
+  { title, message, category = 'system', link = null, eventType = null, metadata = null },
+) {
+  const documents = recipients.map((recipient) => ({
+    recipient,
+    title,
+    message,
+    category,
+    link,
+    eventType,
+    metadata,
+  }));
   return Notification.insertMany(documents);
 }
 
