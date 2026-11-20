@@ -48,7 +48,15 @@ export const ROLE_LINKS = {
     {
       to: '/extra-hours-hub',
       label: 'Extra Hours',
-      match: ['/extra-hours-hub', '/extra-hours-history', '/finance/extra-hours-records', '/extra-hours-financial-records'],
+      match: [
+        '/extra-hours-hub',
+        '/coordinator/extra-hours',
+        '/coordinator/extra-hours-requests',
+        '/extra-hours-requests',
+        '/extra-hours-history',
+        '/finance/extra-hours-records',
+        '/extra-hours-financial-records',
+      ],
     },
   ],
   [ROLES.ADMINISTRATOR]: [
@@ -58,7 +66,15 @@ export const ROLE_LINKS = {
     {
       to: '/extra-hours-hub',
       label: 'Extra Hours',
-      match: ['/extra-hours-hub', '/extra-hours-history', '/finance/extra-hours-records', '/extra-hours-financial-records'],
+      match: [
+        '/extra-hours-hub',
+        '/coordinator/extra-hours',
+        '/coordinator/extra-hours-requests',
+        '/extra-hours-requests',
+        '/extra-hours-history',
+        '/finance/extra-hours-records',
+        '/extra-hours-financial-records',
+      ],
     },
     { to: '/catalogue', label: 'Catalogue & Terms' },
     { to: '/admin/courses/import', label: 'Import Courses' },

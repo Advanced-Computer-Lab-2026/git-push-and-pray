@@ -43,6 +43,14 @@ export default function ExtraHoursStatusHistoryPage() {
         </>
       )}
 
+      {isCoordinator && (
+        <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
+          <Link to="/coordinator/extra-hours" className="btn-primary" style={{ textDecoration: 'none' }}>
+            ← Review Extra-Hours Requests (Reqs 84–87)
+          </Link>
+        </div>
+      )}
+
       {(isCoordinator || isAdmin) && (
         <ExtraHoursReversalPanel onReversed={() => setHistoryRefresh((n) => n + 1)} />
       )}

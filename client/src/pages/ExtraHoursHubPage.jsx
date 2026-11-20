@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import ExtraHoursStatusHistorySection from '../components/advising/ExtraHoursStatusHistorySection';
@@ -101,6 +101,13 @@ export default function ExtraHoursHubPage() {
       <div className="hub-content-container">
         {activeTab === 'status' && (
           <div className="hub-panel">
+            {isCoordinator && (
+              <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
+                <Link to="/coordinator/extra-hours" className="btn-primary" style={{ textDecoration: 'none' }}>
+                  Review Extra-Hours Requests (Reqs 84–87) →
+                </Link>
+              </div>
+            )}
             {isAdvisor && (
               <ExtraHoursWithdrawPanel onWithdrawn={() => setHistoryRefresh((n) => n + 1)} />
             )}
