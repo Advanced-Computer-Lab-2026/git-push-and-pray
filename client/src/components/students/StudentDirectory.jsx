@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { getStudents, setStudentAccountStatus } from '../../services/studentService';
 import StudentDetailsModal from './StudentDetailsModal';
 import './studentDirectory.css';
@@ -42,6 +43,8 @@ const filterLabel = (student, key, value) => {
 // canChangeAccountStatus: only Administrators activate / deactivate accounts (Req 10).
 // canViewRecords: Coordinators may open advising students' academic records (Reqs 54-56).
 export default function StudentDirectory({ canChangeAccountStatus = false, canViewRecords = false }) {
+  const [searchParams] = useSearchParams();
+  const openOnly = searchParams.get('openOnly') === 'true';
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({});
@@ -80,9 +83,11 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
       const matchesFilters = filterFields.every(({ key }) =>
         !filters[key] || filterValue(student, key) === filters[key],
       );
-      return matchesSearch && matchesFilters;
+      const matchesOpen = !openOnly ||
+        (student.studentType === ADVISING_STUDENT && student.workflowStatus !== 'Processed');
+      return matchesSearch && matchesFilters && matchesOpen;
     });
-  }, [filters, search, students]);
+  }, [filters, openOnly, search, students]);
 
   const filterOptions = useMemo(() => Object.fromEntries(
     filterFields.map(({ key }) => {
@@ -117,6 +122,7 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
   return (
     <section className="page students-page">
       <header className="page-header-container">
+        {openOnly && <Link to="/dashboard">← Back to dashboard</Link>}
         <div className="page-title-group">
           <h1>Student Directory</h1>
           <p className="page-subtitle">GUC students and their current scheduling workflow status.</p>
