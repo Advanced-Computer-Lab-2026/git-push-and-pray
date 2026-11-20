@@ -26,6 +26,7 @@ const extraHoursPaymentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'StudentProfile',
       required: true,
+      index: true,
     },
     method: {
       type: String,
@@ -51,6 +52,7 @@ const extraHoursPaymentSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      index: true,
     },
     cardLast4: {
       type: String,
@@ -61,6 +63,20 @@ const extraHoursPaymentSchema = new mongoose.Schema(
     paidAt: {
       type: Date,
       default: Date.now,
+    },
+    refundedAt: {
+      type: Date,
+      default: null,
+    },
+    refundedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    refundReason: {
+      type: String,
+      trim: true,
+      default: '',
     },
   },
   { timestamps: true, collection: 'extrahourspayments' },

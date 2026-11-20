@@ -1,10 +1,19 @@
-/* Req 92: Confirm adding approved extra-hours amount to next university installment */
+/* Req 92: Confirm adding approved extra-hours amount to next university installment
+   — redesign v2: white inset panel on the slate canvas, gold/azure eyebrow,
+   hairline definition grid, mono money & references, token-driven alerts. */
 .ehdi-panel {
   margin-top: 1.35rem;
   padding: 1.25rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition-normal);
+}
+
+.ehdi-panel:hover {
+  box-shadow: var(--shadow-sm);
+  border-color: var(--border-color);
 }
 
 .ehdi-header {
@@ -17,35 +26,39 @@
 
 .ehdi-eyebrow {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--gold-ink);
   margin: 0 0 0.25rem;
 }
 
 .ehdi-header h3 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
 }
 
 .ehdi-tag {
   display: inline-block;
-  padding: 0.2rem 0.65rem;
+  padding: 0.22rem 0.7rem;
   border-radius: var(--radius-full);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  background: var(--badge-core-bg);
-  color: var(--badge-core-text);
-  border: 1px solid var(--badge-core-border);
+  letter-spacing: 0.03em;
+  background: var(--info-bg);
+  color: var(--info);
+  border: 1px solid var(--info-border);
 }
 
 .ehdi-summary {
   margin: 1rem 0 0;
   padding: 0.9rem 1rem;
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: var(--bg-tint);
   border: 1px solid var(--border-subtle);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -53,14 +66,20 @@
 }
 
 .ehdi-summary dt {
-  font-size: 0.76rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .ehdi-summary dd {
-  margin: 0.15rem 0 0;
+  margin: 0.25rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .ehdi-form {
@@ -74,11 +93,23 @@
   padding: 0.9rem 1rem;
   border-radius: var(--radius-md);
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-color);
   cursor: pointer;
   font-size: 0.88rem;
   line-height: 1.45;
   color: var(--text-body);
+  transition: var(--transition-normal);
+}
+
+.ehdi-checkbox:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-tint);
+}
+
+.ehdi-checkbox:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--info-bg);
+  box-shadow: 0 0 0 2px var(--primary-light);
 }
 
 .ehdi-checkbox input[type='checkbox'] {
@@ -88,15 +119,16 @@
 
 .ehdi-alert {
   margin: 0.85rem 0 0;
-  padding: 0.65rem 0.9rem;
+  padding: 0.7rem 0.95rem;
   border-radius: var(--radius-sm);
   font-size: 0.88rem;
+  line-height: 1.45;
 }
 
 .ehdi-alert--error {
-  background: #fdecea;
-  color: #b3261e;
-  border: 1px solid #f5c2bd;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
 }
 
 .ehdi-actions {
@@ -116,27 +148,32 @@
 .ehdi-submit {
   padding: 0.55rem 1.2rem;
   font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
+/* Confirmed state: quiet green wash with a success hairline */
 .ehdi-confirmed {
-  background: var(--badge-core-bg);
-  border-color: var(--badge-core-border);
+  background: var(--success-bg);
+  border-color: var(--success-border);
 }
 
 .ehdi-confirmed__badge {
   display: inline-block;
-  padding: 0.2rem 0.65rem;
+  padding: 0.2rem 0.7rem;
   border-radius: var(--radius-full);
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   background: var(--bg-surface);
-  color: var(--badge-core-text);
+  color: var(--success);
+  border: 1px solid var(--success-border);
   margin-bottom: 0.5rem;
 }
 
 .ehdi-confirmed h3 {
   margin: 0 0 0.35rem;
+  font-family: var(--font-display);
   color: var(--text-primary);
 }
 
@@ -154,12 +191,26 @@
 }
 
 .ehdi-confirmed__meta dt {
-  font-size: 0.76rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .ehdi-confirmed__meta dd {
-  margin: 0.15rem 0 0;
+  margin: 0.25rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme='dark'] .ehdi-summary {
+  background: var(--bg-tint-strong);
+}
+
+[data-theme='dark'] .ehdi-confirmed__badge {
+  background: rgba(19, 18, 52, 0.9);
 }

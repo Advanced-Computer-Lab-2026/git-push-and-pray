@@ -598,7 +598,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
       <div className="offering-requirement-banner">
         <span aria-hidden="true">i</span>
         <p>
-          Requirement 25: update an offering&apos;s course, term, instructors, eligible groups, or
+          Update an offering&apos;s course, term, instructors, eligible groups, or
           publication status, and edit its lecture, tutorial, or lab groups. Schedule conflicts and
           capacity below assigned students are rejected.
         </p>

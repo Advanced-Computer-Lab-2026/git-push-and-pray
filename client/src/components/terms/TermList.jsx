@@ -23,7 +23,7 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
             Academic Terms & Registration Deadlines
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Requirements 16.0 & 17.0: Define terms, teaching intervals, and advising/swap deadlines.
+            Define terms, teaching intervals, and advising/swap deadlines.
           </p>
         </div>
         {onAddNew && (
@@ -69,7 +69,7 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
                       type="button"
                       className="btn-secondary btn-sm"
                       onClick={() => onEdit(term)}
-                      title="Edit Term (Req 17.0)"
+                      title="Edit Term"
                     >
                       Edit
                     </button>
