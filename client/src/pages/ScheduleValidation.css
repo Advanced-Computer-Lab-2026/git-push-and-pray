@@ -1,0 +1,133 @@
+/* Schedule Validation — redesign v2
+   Issue list as soft white cards on slate, a red-tinted left rail on
+   blocking issues, hairline separators and mono metadata. */
+
+.validation-page {
+  display: grid;
+  gap: 1.25rem;
+  color: var(--text-body);
+  animation: pageRise 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.validation-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.validation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.validation-hint {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.validation-group + .validation-group {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.validation-group h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.validation-issues {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.validation-issue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-surface);
+  font-size: 0.92rem;
+  color: var(--text-body);
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition-normal);
+}
+
+.validation-issue:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  /* calm hover */
+}
+
+.validation-issue.is-blocking {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.validation-issue.is-blocking:hover {
+  border-color: var(--danger);
+}
+
+.validation-issue-text {
+  flex: 1 1 260px;
+}
+
+.validation-issue-meta {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+}
+
+.validation-reason textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-elevated);
+  color: var(--text-body);
+  font: inherit;
+  line-height: 1.55;
+  outline: none;
+  resize: vertical;
+  transition: var(--transition-normal);
+}
+
+.validation-reason textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.validation-reason textarea:hover {
+  border-color: var(--border-strong);
+}
+
+.validation-reason textarea:focus {
+  border-color: var(--primary);
+  background: var(--bg-surface);
+  box-shadow: var(--focus-ring);
+}
+
+.validation-field-error {
+  margin-top: 0.35rem;
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 0.85rem;
+}

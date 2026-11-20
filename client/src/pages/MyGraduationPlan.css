@@ -1,0 +1,188 @@
+.mgp-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.mgp-state {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.mgp-state--empty {
+  padding: 2rem;
+  text-align: center;
+  border-style: dashed;
+}
+
+.mgp-state--empty h2 {
+  margin-bottom: 0.45rem;
+  color: var(--text-primary);
+  font-size: 1.2rem;
+}
+
+.mgp-state--error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #8b1e1e;
+  background: #fff2f2;
+  border-color: #e5a7a7;
+}
+
+.mgp-plan {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.mgp-plan__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mgp-eyebrow {
+  margin-bottom: 0.25rem;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mgp-plan__header h2 {
+  color: var(--text-primary);
+  font-size: 1.4rem;
+}
+
+.mgp-status {
+  display: inline-flex;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-full);
+  color: var(--badge-active-text);
+  background: var(--badge-active-bg);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mgp-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+}
+
+.mgp-meta dt {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.mgp-meta dd {
+  margin-top: 0.2rem;
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+.mgp-note {
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+  color: var(--text-body);
+  background: var(--bg-primary);
+  line-height: 1.5;
+}
+
+.mgp-courses {
+  margin-top: 1.5rem;
+}
+
+.mgp-courses h3 {
+  margin-bottom: 0.65rem;
+  color: var(--text-primary);
+  font-size: 1.05rem;
+}
+
+.mgp-courses__empty {
+  color: var(--text-muted);
+}
+
+.mgp-table-wrap {
+  overflow-x: auto;
+}
+
+.mgp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.mgp-table th,
+.mgp-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.mgp-table thead th {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.mgp-course-code,
+.mgp-course-name,
+.mgp-course-prerequisites {
+  display: block;
+}
+
+.mgp-course-code {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.mgp-course-name,
+.mgp-course-prerequisites {
+  margin-top: 0.15rem;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.mgp-back-link {
+  display: inline-block;
+  margin-top: 1.25rem;
+  color: var(--primary-dark);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.mgp-back-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .mgp-plan {
+    padding: 1rem;
+  }
+
+  .mgp-plan__header {
+    flex-direction: column;
+  }
+
+  .mgp-state--error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

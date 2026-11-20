@@ -1,0 +1,581 @@
+/* Advisor Request Extra Hours (Req 83) — redesign v2
+   Navy headings, azure interactive, gold-tinted panels and hairline
+   tables on the cool slate canvas; token-driven so dark mode follows. */
+.areh-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3.5rem;
+}
+
+.areh-nav {
+  margin-bottom: 1.5rem;
+}
+
+.areh-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  transition: var(--transition-normal);
+}
+
+.areh-back-link:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+  transform: translateX(-2px);
+}
+
+.areh-header {
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1rem;
+  position: relative;
+}
+
+.areh-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 72px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--gold);
+}
+
+.areh-header h1 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.areh-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* Lookup bar when no studentId is in URL */
+.areh-lookup-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.areh-lookup-form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.areh-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 220px;
+}
+
+.areh-form-group label {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+
+.areh-input,
+.areh-select,
+.areh-textarea {
+  padding: 0.62rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  background: var(--bg-surface-elevated);
+  color: var(--text-body);
+  transition: var(--transition-normal);
+}
+
+.areh-input:hover,
+.areh-select:hover,
+.areh-textarea:hover {
+  border-color: var(--border-strong);
+}
+
+.areh-input:focus,
+.areh-select:focus,
+.areh-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+/* Alert banners */
+.areh-alert {
+  padding: 0.9rem 1.15rem;
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+
+.areh-alert--danger {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+
+.areh-alert--warning {
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
+}
+
+.areh-alert--success {
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
+}
+
+.areh-alert--info {
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--info);
+}
+
+/* Student & Eligibility metrics section */
+.areh-student-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.areh-student-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--primary);
+  opacity: 0.85;
+}
+
+.areh-student-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.areh-metric-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 650;
+}
+
+.areh-metric-value {
+  font-size: 1.08rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.areh-badge {
+  display: inline-block;
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--radius-full);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+}
+
+.areh-badge--good {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.areh-badge--probation {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+/* Graduation toggle card — restrained gold panel */
+.areh-grad-toggle-card {
+  background: var(--accent-subtle);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  margin-top: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.areh-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 650;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.areh-checkbox-label input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--primary);
+}
+
+.areh-grad-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* Candidate courses suggestions */
+.areh-candidate-courses {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius-md);
+}
+
+.areh-candidate-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--success);
+  margin-bottom: 0.6rem;
+}
+
+.areh-candidate-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.areh-chip-button {
+  background: var(--bg-surface);
+  border: 1px solid var(--success-border);
+  color: var(--success);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.areh-chip-button:hover {
+  background: var(--success-bg);
+  border-color: var(--success);
+  /* calm hover */
+  box-shadow: var(--shadow-sm);
+}
+
+.areh-chip-button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Courses table / builder */
+.areh-courses-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.areh-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.areh-section-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.areh-pricing-notice {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.areh-courses-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+.areh-courses-table th {
+  background: var(--bg-tint);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.areh-courses-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+  color: var(--text-body);
+}
+
+.areh-courses-table tbody tr:hover td {
+  background: var(--bg-tint);
+}
+
+.areh-type-radios {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.areh-type-radio-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  color: var(--text-body);
+}
+
+.areh-remove-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+.areh-remove-btn:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+
+.areh-remove-btn:active {
+  transform: scale(0.98);
+}
+
+.areh-add-btn {
+  background: var(--bg-tint);
+  border: 1px dashed var(--border-strong);
+  color: var(--primary);
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  width: 100%;
+  transition: var(--transition-normal);
+}
+
+.areh-add-btn:hover {
+  background: var(--info-bg);
+  border-color: var(--primary);
+}
+
+.areh-add-btn:active {
+  transform: scale(0.995);
+}
+
+/* Calculation & Summary Panel — gold institution-note styling */
+.areh-summary-card {
+  background: var(--accent-subtle);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.areh-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0;
+  font-size: 0.95rem;
+  color: var(--text-body);
+}
+
+.areh-summary-row--highlight {
+  font-size: 1.15rem;
+  font-weight: 700;
+  border-top: 1px solid var(--gold-border);
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  color: var(--text-primary);
+}
+
+.areh-summary-badge {
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+}
+
+.areh-summary-badge--ok {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.areh-summary-badge--warn {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+  font-weight: 700;
+}
+
+/* Form actions */
+.areh-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+  border: none;
+  padding: 0.7rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  /* calm hover */
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-primary:disabled {
+  background: var(--border-strong);
+  color: var(--text-inverse);
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.7;
+}
+
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 0.7rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-normal);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-secondary:hover {
+  background: var(--info-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+  /* calm hover */
+}
+
+.btn-secondary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .areh-courses-table,
+  .areh-courses-table thead,
+  .areh-courses-table tbody,
+  .areh-courses-table th,
+  .areh-courses-table td,
+  .areh-courses-table tr {
+    display: block;
+  }
+
+  .areh-courses-table thead {
+    display: none;
+  }
+
+  .areh-courses-table tr {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .areh-courses-table td {
+    padding: 0.4rem 0;
+    border-bottom: none;
+  }
+
+  .areh-grad-toggle-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

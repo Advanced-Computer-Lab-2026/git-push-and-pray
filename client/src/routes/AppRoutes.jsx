@@ -33,6 +33,21 @@ import SchedulesTab from '../pages/SchedulesTab';
 import GraduationPlansPage from '../pages/GraduationPlansPage';
 import GraduationPlanBuilder from '../pages/GraduationPlanBuilder';
 import CoordinatorExitExams from '../pages/CoordinatorExitExams';
+import SlotManagement from '../pages/SlotManagement';
+import ScheduleValidation from '../pages/ScheduleValidation';
+import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
+import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
+import CoordinatorExtraHoursFinancialRecordsPage from '../pages/CoordinatorExtraHoursFinancialRecordsPage';
+import ExtraHoursRecords from '../pages/ExtraHoursRecords';
+import ExtraHoursRecordDetails from '../pages/ExtraHoursRecordDetails';
+import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
+import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
+import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
+import MyGraduationPlan from '../pages/MyGraduationPlan';
+import MyExitExamRequests from '../pages/MyExitExamRequests';
+import ScheduleActivityHistory from '../pages/ScheduleActivityHistory';
+import ExtraHoursHubPage from '../pages/ExtraHoursHubPage';
+import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -72,9 +87,18 @@ export default function AppRoutes() {
             <Route path="/transcript/:studentId" element={<TranscriptPage />} />
           </Route>
 
+          {/* Requirements 95, 96, 102: extra-hours status/decision history, withdrawal, and financial reversals */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT, ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/extra-hours-history" element={<ExtraHoursStatusHistoryPage />} />
+          </Route>
+
           {/* Requirement 57: advising students submit scheduling preferences */}
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
             <Route path="/preferences" element={<StudentSchedulingPreferences />} />
+            {/* Requirement 114: view the Coordinator-accepted graduation plan */}
+            <Route path="/my-graduation-plan" element={<MyGraduationPlan />} />
+            {/* Requirement 115: view exit-exam request status and Coordinator response */}
+            <Route path="/my-exit-exam-requests" element={<MyExitExamRequests />} />
           </Route>
 
           {/* Advising tab: Req 58 preference lookup for advisors/coordinators, Req 15 "my advisor" for advising students */}
@@ -100,6 +124,9 @@ export default function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR]} />}>
             <Route path="/advisor/students" element={<AdvisorStudents />} />
             <Route path="/advisor/students/:studentId" element={<AdvisorStudentDetails />} />
+            {/* Requirement 83: Advisor requests extra credit hours for an advising student */}
+            <Route path="/extra-hours/request" element={<AdvisorRequestExtraHours />} />
+            <Route path="/extra-hours/request/:studentId" element={<AdvisorRequestExtraHours />} />
             {/* Requirements 103-108: graduation plan builder and exit-exam requests */}
             <Route path="/graduation/new" element={<GraduationPlanBuilder />} />
             <Route path="/graduation/:planId" element={<GraduationPlanBuilder />} />
@@ -114,6 +141,10 @@ export default function AppRoutes() {
             <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/edit" element={<EditStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/students" element={<AssignStudentsPage />} />
+            {/* Requirements 65-69: Coordinator mandatory-course removal requests */}
+            <Route path="/removal-requests" element={<CoordinatorRemovalRequests />} />
+            {/* Requirements 112-113: Coordinator search and review of graduation plans */}
+            <Route path="/graduation-plans" element={<CoordinatorGraduationPlans />} />
             {/* Requirement 109: Coordinator approves or rejects exit-exam requests */}
             <Route path="/exit-exams" element={<CoordinatorExitExams />} />
           </Route>
@@ -125,10 +156,34 @@ export default function AppRoutes() {
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
             <Route path="/advisors/courses" element={<ViewAdvisorFailedUnattendedCourses />} />
+            {/* Requirement 63: select mandatory courses and manage draft schedule courses */}
+            <Route path="/draft-courses" element={<DraftCourseSelection />} />
+            <Route path="/draft-courses/:studentId" element={<DraftCourseSelection />} />
+            {/* Requirements 75-78: slot management in a student's draft schedule */}
+            <Route path="/slot-management/:studentId" element={<SlotManagement />} />
+            {/* Requirements 79-82: validation and status workflow of a draft schedule */}
+            <Route path="/schedule-validation/:studentId" element={<ScheduleValidation />} />
+          </Route>
+
+          <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            {/* Requirements 124-125: filter and search schedule activity history */}
+            <Route path="/schedule-activity-history" element={<ScheduleActivityHistory />} />
+            <Route path="/extra-hours-hub" element={<ExtraHoursHubPage />} />
+            <Route
+              path="/extra-hours-financial-records"
+              element={<CoordinatorExtraHoursFinancialRecordsPage />}
+            />
+            <Route path="/finance/extra-hours-records" element={<ExtraHoursRecords />} />
+            <Route
+              path="/finance/extra-hours-records/:requestId"
+              element={<ExtraHoursRecordDetails />}
+            />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
             <Route path="/wallet" element={<ViewAdvisorWalletBalTrans />} />
+            {/* Requirement 88: Coordinator-approved extra-hours requests */}
+            <Route path="/extra-hours" element={<ApprovedExtraHoursRequests />} />
           </Route>
         </Route>
       </Route>

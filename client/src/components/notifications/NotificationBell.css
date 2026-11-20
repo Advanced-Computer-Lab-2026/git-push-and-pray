@@ -1,71 +1,96 @@
-/* Notification bell + flyout (Requirement 5) - uses the project's dark GUC palette */
+/* Notification bell + flyout (Requirement 5) — unslopped
+   Quiet monochrome icon voice, clean flyout panel,
+   no glowing badges or gradients. */
 
 .notif-bell-root {
-  position: relative; /* anchors the absolutely-positioned flyout under the bell */
+  position: relative;
 }
 
 .notif-bell-btn {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  color: #e3f2fd;
-  background: rgba(47, 47, 228, 0.18);
-  border: 1px solid #162e93;
-  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-xs);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.notif-bell-btn:hover,
+.notif-bell-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.notif-bell-btn:active {
+  transform: scale(0.98);
+}
+
 .notif-bell-btn--active {
-  background: rgba(47, 47, 228, 0.4);
-  border-color: #2196f3;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: var(--gold);
 }
 
 .notif-bell-btn:focus-visible,
 .notif-markall-btn:focus-visible,
 .notif-toggle-btn:focus-visible,
 .notif-item-body:focus-visible {
-  outline: 2px solid #90caf9;
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
-/* Unread badge: the always-visible "you have something new" indicator */
+/* Unread badge: clear red tag without glowing shadows */
 .notif-badge {
   position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   color: #ffffff;
-  background: #ef4444;
-  border: 2px solid #1a1953;
-  border-radius: 10px;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+  background: var(--danger);
+  border: 2px solid var(--header-bg);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .notif-flyout {
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% + 10px);
   right: 0;
-  width: 380px;
+  width: 360px;
   max-width: 92vw;
-  background: #1a1953;
-  border: 1px solid #162e93;
-  border-radius: 14px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+  background: var(--bg-surface);
+  color: var(--text-body);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
   z-index: 1000;
   overflow: hidden;
+  transform-origin: top right;
+  animation: notifFlyoutEnter 160ms var(--ease-out) both;
+}
+
+@keyframes notifFlyoutEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .notif-flyout-header {
@@ -73,57 +98,65 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
-  border-bottom: 1px solid #162e93;
-  background: linear-gradient(90deg, rgba(47, 47, 228, 0.25), transparent);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
 }
 
 .notif-flyout-title {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
 }
 
 .notif-flyout-sub {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #90caf9;
+  color: var(--text-muted);
 }
 
 .notif-markall-btn {
   font-size: 12px;
-  font-weight: 600;
-  color: #e3f2fd;
-  background: rgba(33, 150, 243, 0.2);
-  border: 1px solid #2196f3;
-  border-radius: 8px;
-  padding: 6px 10px;
+  font-weight: 500;
+  color: var(--primary);
+  background: var(--bg-tint);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  padding: 5px 9px;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .notif-markall-btn:hover:not(:disabled) {
-  background: rgba(33, 150, 243, 0.45);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.notif-markall-btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .notif-markall-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .notif-error {
   padding: 8px 16px;
   font-size: 12.5px;
-  color: #fca5a5;
-  background: rgba(220, 38, 38, 0.15);
-  border-bottom: 1px solid rgba(239, 68, 68, 0.4);
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-bottom: 1px solid var(--danger-border);
 }
 
 .notif-list-wrapper {
-  max-height: 420px;
-  overflow-y: auto; /* only the list scrolls; the header stays visible */
+  max-height: 400px;
+  overflow-y: auto;
 }
 
 .notif-list {
@@ -136,47 +169,49 @@
   display: flex;
   align-items: stretch;
   gap: 4px;
-  border-bottom: 1px solid rgba(22, 46, 147, 0.6);
+  border-bottom: 1px solid var(--border-subtle);
   border-left: 3px solid transparent;
 }
 
-/* Unread rows: glowing accent border + subtle blue fill, as specified in the plan */
+/* Unread rows: quiet accent indicator + soft tint */
 .notif-item--unread {
-  background: rgba(47, 47, 228, 0.16);
-  border-left-color: #2f2fe4;
-  box-shadow: inset 4px 0 12px -6px rgba(47, 47, 228, 0.9);
+  background: var(--bg-tint);
+  border-left-color: var(--primary);
 }
 
 .notif-item--read {
-  opacity: 0.72;
+  opacity: 0.7;
 }
 
 .notif-item-body {
   flex: 1;
   display: flex;
   gap: 10px;
-  padding: 12px 8px 12px 14px;
+  padding: 10px 8px 10px 14px;
   text-align: left;
   color: inherit;
   font: inherit;
   background: none;
   border: none;
   cursor: pointer;
+  transition: background-color var(--transition-fast);
 }
 
 .notif-item-body:hover {
-  background: rgba(144, 202, 249, 0.07);
+  background: var(--bg-tint-strong);
 }
 
 .notif-item-icon {
-  font-size: 20px;
-  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .notif-item-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -184,73 +219,78 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .notif-unread-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #2196f3;
-  box-shadow: 0 0 8px #2196f3;
+  background: var(--primary);
 }
 
 .notif-item-message {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.4;
-  color: #e3f2fd;
+  color: var(--text-body);
   overflow-wrap: anywhere;
 }
 
 .notif-item-time {
   font-size: 11px;
-  color: #90caf9;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
 }
 
 .notif-toggle-btn {
   align-self: center;
   margin-right: 10px;
-  padding: 5px 8px;
+  padding: 4px 8px;
   font-size: 11px;
-  font-weight: 600;
-  color: #90caf9;
+  font-weight: 500;
+  color: var(--text-muted);
   background: transparent;
-  border: 1px solid #162e93;
-  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .notif-toggle-btn:hover {
-  color: #ffffff;
-  border-color: #2196f3;
-  background: rgba(33, 150, 243, 0.2);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
 }
 
 .notif-empty {
   padding: 32px 16px;
   text-align: center;
-  font-size: 13.5px;
-  color: #90caf9;
+  font-size: 13px;
+  color: var(--text-muted);
 }
 
 .notif-empty-icon {
   display: block;
-  font-size: 32px;
+  font-size: 24px;
   margin-bottom: 6px;
+  opacity: 0.7;
+}
+
+[data-theme='dark'] .notif-flyout {
+  background: var(--bg-surface);
+  color: var(--text-body);
+  border-color: var(--border-color);
 }
 
 @media (max-width: 520px) {
-  /* On phones the flyout would overflow the screen if it stayed anchored to the bell. */
   .notif-flyout {
     position: fixed;
-    top: 70px;
-    right: 4vw;
-    left: 4vw;
+    top: 60px;
+    right: 16px;
+    left: 16px;
     width: auto;
     max-width: none;
   }
