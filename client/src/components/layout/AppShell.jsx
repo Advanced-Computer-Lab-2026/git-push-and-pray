@@ -46,8 +46,9 @@ const ROLE_LINKS = {
     },
     { to: '/advising', label: 'Advising' },
     { to: '/advisors/courses', label: 'Mandatory Courses' },
-    // Requirements 110-111: submitted graduation plans
+    // Requirements 109-111: exit-exam review and submitted graduation plans
     { to: '/graduation', label: 'Graduation Plans' },
+    { to: '/exit-exams', label: 'Exit Exams' },
   ],
   [ROLES.ADMINISTRATOR]: [
     { to: '/students', label: 'Students' },

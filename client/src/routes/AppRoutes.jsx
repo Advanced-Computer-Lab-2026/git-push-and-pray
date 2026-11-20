@@ -32,6 +32,7 @@ import ProcessedSchedule from '../pages/ProcessedSchedule';
 import SchedulesTab from '../pages/SchedulesTab';
 import GraduationPlansPage from '../pages/GraduationPlansPage';
 import GraduationPlanBuilder from '../pages/GraduationPlanBuilder';
+import CoordinatorExitExams from '../pages/CoordinatorExitExams';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -113,6 +114,8 @@ export default function AppRoutes() {
             <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/edit" element={<EditStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/students" element={<AssignStudentsPage />} />
+            {/* Requirement 109: Coordinator approves or rejects exit-exam requests */}
+            <Route path="/exit-exams" element={<CoordinatorExitExams />} />
           </Route>
 
           {/* Requirements 110/111: submitted graduation plans (role-scoped inside the page) */}
