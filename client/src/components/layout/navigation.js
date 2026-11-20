@@ -43,6 +43,7 @@ export const ROLE_LINKS = {
     { to: '/advisors/courses', label: 'Mandatory Courses', match: ['/advisors/courses', '/draft-courses'] },
     { to: '/removal-requests', label: 'Removal Requests' },
     { to: '/graduation-plans', label: 'Graduation Plans' },
+    { to: '/exit-exams', label: 'Exit Exams' },
     { to: '/schedule-activity-history', label: 'Activity History' },
     {
       to: '/extra-hours-hub',
