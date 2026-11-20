@@ -20,6 +20,7 @@ import swapGroupsRoutes from './swapGroupsRoutes.js';
 import processedScheduleRoutes from './processedScheduleRoutes.js';
 import scheduleTemplateRoutes from './scheduleTemplateRoutes.js';
 import weeklyScheduleRoutes from './weeklyScheduleRoutes.js';
+import graduationRoutes from './graduationRoutes.js';
 
 const router = Router();
 
@@ -45,6 +46,9 @@ router.use('/schedules', swapGroupsRoutes);
 router.use('/schedules', processedScheduleRoutes);
 router.use('/schedule-templates', scheduleTemplateRoutes);
 router.use('/weekly-schedules', weeklyScheduleRoutes);
+
+// Requirements 103-111: graduation plans and exit-exam requests
+router.use('/graduation', graduationRoutes);
 
 router.use(academicRecordsRoutes);
 

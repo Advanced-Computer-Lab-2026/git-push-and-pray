@@ -72,3 +72,24 @@ Run from the repository root. Every script is safe to re-run (no duplicates) and
 | `npm run seed:schedules --workspace=@guc-schedule/server` | Req 31: assigns every seeded normal student to a published standard schedule group of Spring 2026/2027 through the Req 30 mechanism, and seeds one advising student per schedule state. Dry run by default; `-- --apply` writes. |
 
 Accounts used for testing: `seif.ashraf@student.guc.edu.eg` (normal student), `ahmed.hassan@student.guc.edu.eg` (advising, Draft), `salma.youssef@student.guc.edu.eg` (advising, Ready for Student Review), `youssef.ali@student.guc.edu.eg` (advising, Processed), `nour.ibrahim@student.guc.edu.eg` (advising, no schedule), `seed.advisor1@guc.edu.eg`, `seed.coordinator@guc.edu.eg`, `seed.admin@guc.edu.eg`.
+
+## Requirements 103-111: Graduation plans and exit-exam requests
+
+Server tests: `node --test tests/graduationPlans.req103-111.test.js` (run from `server/`). API prefix `/api/graduation`, Advisor + Coordinator only.
+
+| Req | Endpoint | Role | Behavior |
+| --- | --- | --- | --- |
+| 103 | `GET /students/:studentId/remaining` | Advisor | Remaining courses (curriculum − passed − approved removals) with offering seasons and failed flags, the next Winter/Spring/Summer terms, and per-term credit-hour limits (Req 88 util). |
+| 103/106 | `POST /plans` | Advisor | Creates a plan that always starts as a private `Draft` (invisible to other Advisors, the Coordinator and the student). |
+| 104 | `PUT /plans/:id` | Creator | Updates a draft. `403` for other Advisors, `409` once submitted. |
+| 105 | `DELETE /plans/:id` | Creator | Deletes a draft only (`409` after submission). |
+| 107 | `POST /plans/:id/submit` | Creator | Validates: every remaining course assigned (exception: one failed course with an approved exit exam), offering seasons, prerequisite order across terms, per-term credit-hour limit. `422` returns `data.errors = [{field, message}]`; submitted plans are read-only. |
+| 108 | `POST /students/:studentId/exit-exam-requests` | Advisor | Allowed only when the student has exactly one remaining failed course; one `Pending` request per student+course. |
+| 109 | `GET /exit-exam-requests`, `POST /exit-exam-requests/:id/approve` / `.../reject` | Coordinator | Decisions require a `responseNote`. Approval lets the plan override the course (Req 103/107). |
+| 110 | `GET /plans`, `GET /plans/:id` | Advisor / Coordinator | Advisors see their own plans (drafts included); the Coordinator sees every non-draft plan. Foreign drafts return `404`. |
+| 111 | `GET /plans?status=&advisorId=&submittedFrom=&submittedTo=` | Coordinator | Filters by status, advisor and submission date; `status=Draft` is rejected and drafts never appear. |
+
+Request/plan markers are mirrored in `StudentProfile.pendingRequestTypes` using the existing directory vocabulary (`'Exit Exam'`, `'Graduation Plan'`), so Req 52 filtering keeps working. Coordinator decisions on the plan itself (Accepted/Rejected) are Req 113 and only the statuses are pre-declared here.
+
+In the app: the Advisor **Graduation Plans** tab lists plans and opens the builder (`/graduation/new`, `/graduation/:id`); the Coordinator gets **Graduation Plans** (all submitted, with filters) and **Exit Exams** (review queue). Tests run against isolated `guc_test_*` databases on Atlas and never touch dev data.
+

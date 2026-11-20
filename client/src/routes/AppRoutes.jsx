@@ -30,6 +30,8 @@ import CourseDetails from '../pages/CourseDetails';
 import SwapGroups from '../pages/SwapGroups';
 import ProcessedSchedule from '../pages/ProcessedSchedule';
 import SchedulesTab from '../pages/SchedulesTab';
+import GraduationPlansPage from '../pages/GraduationPlansPage';
+import GraduationPlanBuilder from '../pages/GraduationPlanBuilder';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -97,6 +99,9 @@ export default function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR]} />}>
             <Route path="/advisor/students" element={<AdvisorStudents />} />
             <Route path="/advisor/students/:studentId" element={<AdvisorStudentDetails />} />
+            {/* Requirements 103-108: graduation plan builder and exit-exam requests */}
+            <Route path="/graduation/new" element={<GraduationPlanBuilder />} />
+            <Route path="/graduation/:planId" element={<GraduationPlanBuilder />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR]} />}>
@@ -108,6 +113,11 @@ export default function AppRoutes() {
             <Route path="/catalogue/templates/new" element={<CreateStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/edit" element={<EditStudentTemplatePage />} />
             <Route path="/catalogue/templates/:id/students" element={<AssignStudentsPage />} />
+          </Route>
+
+          {/* Requirements 110/111: submitted graduation plans (role-scoped inside the page) */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
+            <Route path="/graduation" element={<GraduationPlansPage />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>

@@ -1,0 +1,234 @@
+/* Requirements 110/111 — graduation plans list (Advisor + Coordinator views). */
+
+.gp-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.gp-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.gp-topbar h1 {
+  margin: 0.15rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  color: var(--text-primary);
+}
+
+.gp-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(170px, 1fr)) repeat(2, minmax(150px, 1fr)) auto;
+  gap: 0.85rem;
+  align-items: end;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.gp-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.gp-field label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.gp-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gp-feedback {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.gp-feedback-ok {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+}
+
+.gp-feedback-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+.gp-loading,
+.gp-empty {
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 2.2rem 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.gp-empty a {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.gp-table-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: auto;
+}
+
+.gp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.gp-table th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-tint);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.gp-table td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-body);
+  vertical-align: top;
+}
+
+.gp-table tbody tr:hover {
+  background: var(--bg-tint);
+}
+
+.gp-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.gp-cell-sub {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.gp-actions-cell {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+/* Detail modal */
+.gp-detail {
+  display: grid;
+  gap: 1rem;
+}
+
+.gp-detail-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.gp-detail-meta dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+
+.gp-detail-meta dd {
+  margin: 0;
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+.gp-override-note {
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.9rem;
+  font-size: 0.88rem;
+}
+
+.gp-terms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.gp-term-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  background: var(--bg-tint);
+}
+
+.gp-term-card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.gp-term-hours {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--primary);
+}
+
+.gp-term-over .gp-term-hours {
+  color: var(--danger);
+}
+
+.gp-term-card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.84rem;
+  color: var(--text-body);
+  display: grid;
+  gap: 0.2rem;
+}
+
+.gp-response-note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-body);
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.9rem;
+}
+
+@media (max-width: 900px) {
+  .gp-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
