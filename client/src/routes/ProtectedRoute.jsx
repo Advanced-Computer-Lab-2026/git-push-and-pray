@@ -23,8 +23,8 @@ export default function ProtectedRoute() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#080616',
-          color: '#90CAF9',
+          backgroundColor: 'var(--bg-primary)',
+          color: 'var(--text-muted)',
           fontFamily: 'sans-serif',
           fontSize: '15px',
         }}
