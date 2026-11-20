@@ -232,6 +232,16 @@
   background: var(--primary);
 }
 
+.notif-item-event {
+  width: fit-content;
+  padding: 0.1rem 0.4rem;
+  color: #90caf9;
+  background: rgba(33, 150, 243, 0.13);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
 .notif-item-message {
   font-size: 12px;
   line-height: 1.4;
