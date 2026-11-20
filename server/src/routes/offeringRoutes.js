@@ -4,6 +4,7 @@ import {
   createOffering,
   deleteOffering,
   deleteOfferingSlot,
+  duplicateOfferings,
   getOfferingFormOptions,
   getOfferingById,
   getOfferings,
@@ -16,6 +17,7 @@ import { authenticate as requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
 import {
   validateCreateOffering,
+  validateDuplicateOfferings,
   validateOfferingPublication,
   validateOfferingUpdate,
   validateSlotUpdate,
@@ -25,6 +27,7 @@ const router = Router();
 const administratorOnly = [requireAuth, allowRoles(ROLES.ADMINISTRATOR)];
 
 router.route('/form-options').get(...administratorOnly, getOfferingFormOptions);
+router.post('/duplicate', ...administratorOnly, validateDuplicateOfferings, duplicateOfferings);
 router
   .route('/')
   .get(...administratorOnly, getOfferings)

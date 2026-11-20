@@ -1,6 +1,11 @@
-/* AppShell Navigation & Header Layout Styles
-   Uses the design-token variables defined in styles/variables.css
-   so both light and dark mode work correctly. */
+/* ============================================================
+   AppShell Styles — Sidebar + Topbar Layout
+   Emil Kowalski's interaction physics & Unslop clean craft.
+   Features:
+   - Fixed topbar with brand on left, profile & notifications on right
+   - Left sidebar with clean active/hover indicators (no profile/notifs)
+   - Tight, productive content spacing without dead white gutters
+   ============================================================ */
 
 .app-shell {
   min-height: 100vh;
@@ -8,213 +13,665 @@
   flex-direction: column;
   background-color: var(--bg-primary);
   color: var(--text-body);
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-ui);
 }
 
-/* Two rows: brand + user controls on top, the tab row underneath.
-   Tabs wrap onto extra lines instead of pushing the page into horizontal scrolling. */
-.app-header {
+/* ============================================================
+   1. Topbar Header (Full Width)
+   ============================================================ */
+.app-topbar {
+  height: 60px;
   background: var(--header-bg);
-  border-bottom: 2px solid var(--header-border);
-  padding: 0.75rem 2rem 0.5rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'brand user'
-    'nav nav';
+  border-bottom: 2px solid var(--gold);
+  padding: 0 1.5rem;
+  display: flex;
   align-items: center;
-  gap: 0.6rem 1rem;
-  box-shadow: var(--shadow-sm);
+  justify-content: space-between;
   position: sticky;
   top: 0;
   z-index: 100;
-  transition: var(--transition-normal);
+  box-shadow: var(--shadow-sm);
 }
 
-.app-brand {
-  grid-area: brand;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.brand-link {
-  color: #ffffff;
-  text-decoration: none;
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.brand-badge {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  background: var(--primary);
-  border: none;
-  color: #ffffff;
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-sm);
-  letter-spacing: 0.05em;
-  font-weight: 700;
-}
-
-.app-nav {
-  grid-area: nav;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  min-width: 0;
-}
-
-.nav-link {
-  color: rgba(255, 255, 255, 0.82);
-  text-decoration: none;
-  font-size: 0.9rem;
-  font-weight: 500;
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-sm);
-  transition: var(--transition-normal);
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.nav-link:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.nav-link.active {
-  color: #ffffff;
-  background: var(--primary);
-  box-shadow: 0 0 12px var(--primary-glow);
-}
-
-.mails-nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.nav-mail-badge {
-  background: #ef4444;
-  color: #ffffff;
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.1rem 0.45rem;
-  border-radius: 9999px;
-  line-height: 1.2;
-  box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
-  letter-spacing: -0.01em;
-}
-
-.user-profile-controls {
-  grid-area: user;
+.topbar-left {
   display: flex;
   align-items: center;
   gap: 1rem;
-  min-width: 0;
 }
 
-.user-badge-info {
+.sidebar-toggle-btn {
+  display: none;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  padding: 6px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast);
+}
+
+.sidebar-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-toggle-btn:active {
+  transform: scale(0.96);
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.brand-mark-tile {
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-titles {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  text-decoration: none;
-  min-width: 0;
 }
 
-.user-name-text {
-  font-size: 0.85rem;
+.brand-main {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--gold-border);
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   2. Topbar Right Controls (Notifications & Profile Menu)
+   ============================================================ */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.topbar-action-item {
+  display: flex;
+  align-items: center;
+}
+
+.topbar-profile-container {
+  position: relative;
+}
+
+.topbar-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 4px 10px 4px 4px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: #ffffff;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.topbar-profile-btn:hover,
+.topbar-profile-btn.is-active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.topbar-profile-btn:active {
+  transform: scale(0.98);
+}
+
+.topbar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  background: var(--primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.topbar-user-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.topbar-user-name {
+  font-size: 0.82rem;
   font-weight: 600;
   color: #ffffff;
-  max-width: 220px;
+  max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.user-role-tag {
-  font-size: 0.7rem;
-  color: var(--primary-light);
+.topbar-user-role {
+  font-size: 0.68rem;
+  color: var(--gold-border);
   text-transform: capitalize;
-  background: rgba(33, 150, 243, 0.15);
-  padding: 1px 6px;
-  border-radius: 4px;
-  margin-top: 2px;
 }
 
-.logout-action-btn {
-  background: rgba(220, 38, 38, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
-  padding: 0.45rem 0.9rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: var(--transition-normal);
+.profile-caret-icon {
+  color: #94a3b8;
+  transition: transform 180ms var(--ease-out);
+}
+
+.profile-caret-icon.open {
+  transform: rotate(180deg);
+  color: #ffffff;
+}
+
+/* ============================================================
+   LinkedIn-Style Profile Popover Menu (Reference Image 1)
+   ============================================================ */
+.profile-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 300px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.35), 0 4px 12px -2px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  overflow: hidden;
+  color: var(--text-body);
+  transform-origin: top right;
+  animation: notifFlyoutEnter 160ms var(--ease-out) both;
+}
+
+.profile-dropdown-user-card {
+  padding: 1rem 1.15rem;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.dropdown-user-header {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.85rem;
 }
 
-.logout-action-btn:hover {
-  background: rgba(220, 38, 38, 0.35);
-  border-color: #ef4444;
+.dropdown-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--primary);
   color: #ffffff;
-  transform: translateY(-1px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
 }
 
-.app-main {
-  flex: 1;
-  max-width: 1300px;
-  width: 100%;
+.dropdown-user-details {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
-  box-sizing: border-box;
+  line-height: 1.35;
 }
 
-/* Responsive */
-@media (max-width: 900px) {
-  .app-header {
-    padding: 0.75rem 1rem 0.5rem;
-  }
-
-  .brand-link {
-    font-size: 1rem;
-  }
-
-  .user-profile-controls {
-    gap: 0.6rem;
-  }
-
-  .user-name-text {
-    max-width: 140px;
-  }
-
-  .app-main {
-    padding: 1.5rem 1rem;
-  }
+.dropdown-user-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-@media (max-width: 560px) {
-  .user-badge-info,
-  .logout-label {
+.dropdown-user-email {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+.dropdown-role-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-light);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  width: fit-content;
+  margin-top: 3px;
+  text-transform: capitalize;
+}
+
+.dropdown-view-profile-btn {
+  display: block;
+  text-align: center;
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.dropdown-view-profile-btn:hover {
+  background: var(--primary-light);
+}
+
+.dropdown-view-profile-btn:active {
+  transform: scale(0.98);
+}
+
+.profile-dropdown-divider {
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.profile-dropdown-links {
+  padding: 0.4rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-xs);
+  color: var(--text-body);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.profile-dropdown-item:hover {
+  background: var(--bg-tint);
+  color: var(--text-primary);
+}
+
+.profile-dropdown-item:active {
+  transform: scale(0.98);
+}
+
+.profile-dropdown-signout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.15rem;
+  background: #ffffff;
+  color: var(--text-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.profile-dropdown-signout-btn:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.profile-dropdown-signout-btn:active {
+  transform: scale(0.98);
+}
+
+/* ============================================================
+   3. Main App Layout & Hover-Collapsible Sidebar (CMS Reference)
+   ============================================================ */
+.app-layout {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 60px);
+}
+
+.app-sidebar {
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 50;
+}
+
+/* Desktop Sidebar: Permanently Expanded & Non-Collapsing (Unslop Design) */
+@media (min-width: 769px) {
+  .app-sidebar {
+    width: 240px;
+    box-shadow: none;
+    border-right: 1px solid var(--sidebar-border);
+  }
+
+  .sidebar-header {
+    padding: 1rem 1rem 0.85rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 48px;
+  }
+
+  .sidebar-role-badge {
+    opacity: 1;
+    width: auto;
+    overflow: visible;
+    white-space: nowrap;
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--gold);
+    background: rgba(217, 119, 6, 0.15);
+    border: 1px solid rgba(217, 119, 6, 0.3);
+    padding: 2px 8px;
+    border-radius: var(--radius-xs);
+  }
+
+  .sidebar-nav {
+    padding: 0.75rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .sidebar-nav::-webkit-scrollbar {
     display: none;
   }
 
-  .nav-link {
-    padding: 0.4rem 0.65rem;
-    font-size: 0.85rem;
+  .sidebar-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    position: relative;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .sidebar-nav-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .sidebar-nav-link.active {
+    background: rgba(37, 99, 235, 0.18);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .sidebar-link-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-xs);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .sidebar-nav-link:hover .sidebar-link-icon {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .sidebar-nav-link.active .sidebar-link-icon {
+    color: #ffffff;
+    background: var(--primary);
+    border-color: #60a5fa;
+    box-shadow: 0 0 12px rgba(37, 99, 235, 0.5);
+  }
+
+  .sidebar-link-label {
+    opacity: 1;
+    transform: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    pointer-events: auto;
+  }
+
+  .sidebar-footer {
+    padding: 0.85rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .sidebar-footer-text {
+    opacity: 1;
+    font-size: 0.72rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+}
+
+/* Mobile Drawer Behavior (< 768px) */
+@media (max-width: 768px) {
+  .app-sidebar {
+    width: 250px;
+    position: fixed;
+    top: 60px;
+    left: -260px;
+    bottom: 0;
+    transition: transform 240ms var(--ease-spring);
+    box-shadow: none;
+  }
+
+  .app-sidebar.is-open {
+    transform: translateX(260px);
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.6);
+  }
+
+  .sidebar-header {
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .sidebar-role-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--gold);
+    background: rgba(217, 119, 6, 0.15);
+    border: 1px solid rgba(217, 119, 6, 0.3);
+    padding: 2px 8px;
+    border-radius: var(--radius-xs);
+  }
+
+  .sidebar-nav {
+    padding: 0.75rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .sidebar-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 500;
+    border-radius: var(--radius-xs);
+  }
+
+  .sidebar-link-icon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #94a3b8;
+  }
+
+  .sidebar-link-label {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-footer {
+    padding: 0.85rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .sidebar-footer-text {
+    font-size: 0.72rem;
+    color: #64748b;
+  }
+}
+
+.sidebar-nav-link:active {
+  transform: scale(0.98);
+}
+
+.sidebar-nav-link.active {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-text-active);
+  font-weight: 600;
+}
+
+.sidebar-mail-badge {
+  background: var(--danger);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  line-height: 1.3;
+  min-width: 1rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+
+.sidebar-footer {
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-footer-text {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ============================================================
+   4. Fluid Content Area (No Wasted Space)
+   ============================================================ */
+.app-main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem 2rem;
+  max-width: 1380px;
+  box-sizing: border-box;
+}
+
+/* ============================================================
+   5. Mobile Off-Canvas Sidebar
+   ============================================================ */
+@media (max-width: 768px) {
+  .sidebar-toggle-btn {
+    display: flex;
+  }
+
+  .topbar-user-text {
+    display: none;
+  }
+
+  .logout-text {
+    display: none;
+  }
+
+  .app-sidebar {
+    position: fixed;
+    top: 60px;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+    transition: transform var(--transition-normal);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .app-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 60px 0 0 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 45;
+  }
+
+  .app-main-content {
+    padding: 1rem;
   }
 }

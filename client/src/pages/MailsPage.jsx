@@ -36,7 +36,6 @@ export default function MailsPage() {
       {/* Top Header */}
       <header className="mails-page-header">
         <div className="mails-header-title-group">
-          <span className="mails-title-icon" aria-hidden="true">✉️</span>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
               <h1 className="mails-title">Institutional Mails</h1>
@@ -60,7 +59,6 @@ export default function MailsPage() {
             disabled={loading}
             title="Refresh inbox"
           >
-            <span>⟳</span>
             <span>Refresh</span>
           </button>
           <button
@@ -70,7 +68,6 @@ export default function MailsPage() {
             disabled={unreadCount === 0 || loading}
             title="Mark all mails as read"
           >
-            <span>✓✓</span>
             <span>Mark all as read</span>
           </button>
         </div>
@@ -78,7 +75,7 @@ export default function MailsPage() {
 
       {error && (
         <div className="mails-error-banner" role="alert">
-          <span>⚠️ {error}</span>
+          <span>{error}</span>
           <button
             type="button"
             onClick={fetchMails}
@@ -117,7 +114,6 @@ export default function MailsPage() {
               </div>
             ) : mails.length === 0 ? (
               <div className="mails-state-message">
-                <span style={{ fontSize: '2rem' }}>📭</span>
                 <p style={{ margin: 0, fontWeight: 600, color: '#334155' }}>Your mailbox is empty</p>
                 <p style={{ margin: 0, fontSize: '0.82rem', color: '#94a3b8' }}>
                   No advising dispatches have been sent to your account yet.
@@ -156,7 +152,6 @@ export default function MailsPage() {
         <section className="mails-detail-panel" aria-label="Selected mail message">
           {!selectedMail ? (
             <div className="mail-detail-empty">
-              <span className="mail-detail-empty-icon" aria-hidden="true">📬</span>
               <h2 className="mail-detail-empty-title">No mail selected</h2>
               <p className="mail-detail-empty-desc">
                 Select an institutional email from the list on the left to read its full message and details.
@@ -207,10 +202,10 @@ export default function MailsPage() {
                   <span className="meta-value">
                     {selectedMail.read ? (
                       <span style={{ color: '#16a34a', fontWeight: 600 }}>
-                        ✓ Read {selectedMail.readAt ? `(${new Date(selectedMail.readAt).toLocaleTimeString()})` : ''}
+                        Read {selectedMail.readAt ? `(${new Date(selectedMail.readAt).toLocaleTimeString()})` : ''}
                       </span>
                     ) : (
-                      <span style={{ color: '#2563eb', fontWeight: 600 }}>● Unread</span>
+                      <span style={{ color: 'var(--primary-dark)', fontWeight: 600 }}>Unread</span>
                     )}
                   </span>
                 </div>
