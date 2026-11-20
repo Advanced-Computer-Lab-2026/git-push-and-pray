@@ -30,6 +30,8 @@ const ROLE_LINKS = {
     { to: '/schedules', label: 'Schedules' },
     { to: '/advising', label: 'Advising' },
     { to: '/advisors/courses', label: 'Mandatory Courses' },
+    // Requirements 103-110: graduation plans and exit exams
+    { to: '/graduation', label: 'Graduation Plans', match: ['/graduation'] },
   ],
   [ROLES.COORDINATOR]: [
     { to: '/students', label: 'Students', match: ['/students', '/academic-history', '/transcript'] },
@@ -44,6 +46,8 @@ const ROLE_LINKS = {
     },
     { to: '/advising', label: 'Advising' },
     { to: '/advisors/courses', label: 'Mandatory Courses' },
+    // Requirements 110-111: submitted graduation plans
+    { to: '/graduation', label: 'Graduation Plans' },
   ],
   [ROLES.ADMINISTRATOR]: [
     { to: '/students', label: 'Students' },
