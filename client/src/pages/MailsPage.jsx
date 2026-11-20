@@ -46,7 +46,7 @@ export default function MailsPage() {
               )}
             </div>
             <p className="mails-subtitle">
-              Official system dispatches and academic advising membership notifications
+              Official system dispatches, including academic warnings and advising updates
             </p>
           </div>
         </div>
@@ -168,6 +168,9 @@ export default function MailsPage() {
                   {selectedMail.type === 'advisor_removed' && (
                     <span className="mail-type-badge removed">Advisor Removed</span>
                   )}
+                  {selectedMail.type === 'probation_warning' && (
+                    <span className="mail-type-badge probation-warning">Academic Probation Warning</span>
+                  )}
                 </div>
 
                 <div className="mail-metadata-card">
@@ -183,7 +186,9 @@ export default function MailsPage() {
 
                   {selectedMail.triggeredBy?.fullName && (
                     <>
-                      <span className="meta-label">Coordinator:</span>
+                      <span className="meta-label">
+                        {selectedMail.type === 'probation_warning' ? 'Issued by:' : 'Coordinator:'}
+                      </span>
                       <span className="meta-value">
                         {selectedMail.triggeredBy.fullName}
                       </span>
@@ -210,6 +215,13 @@ export default function MailsPage() {
                   </span>
                 </div>
               </div>
+
+              {selectedMail.type === 'probation_warning' && (
+                <aside className="probation-warning-callout" role="note">
+                  If you do not leave probation in the following semester, you may be exposed to
+                  termination from the university.
+                </aside>
+              )}
 
               <div className="mail-body-content">
                 {selectedMail.body}
