@@ -1,0 +1,172 @@
+.extra-hours-records-filter-card {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 1.15rem;
+  border-radius: var(--radius-md);
+}
+
+.extra-hours-records-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.extra-hours-records-search-row .student-directory-filter {
+  min-width: 0;
+}
+
+.extra-hours-records-search-row .search-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.extra-hours-records-search-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.extra-hours-records-filter-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
+  align-items: end;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.extra-hours-records-filter-row .filter-select {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+@media (max-width: 900px) {
+  .extra-hours-records-filter-row {
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .extra-hours-records-search-row,
+  .extra-hours-records-filter-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.extra-hours-records-results-card {
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.extra-hours-records-results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.extra-hours-records-results-header h2 {
+  color: var(--text-primary);
+  font-size: 0.98rem;
+  font-weight: 650;
+}
+
+.extra-hours-records-results-header p {
+  margin-top: 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.extra-hours-records-count {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.extra-hours-records-table-wrap {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.extra-hours-records-table-wrap .student-directory-table {
+  min-width: 1000px;
+}
+
+.extra-hours-records-table-wrap .student-directory-table th {
+  color: var(--text-muted);
+  background: var(--bg-surface-elevated);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.extra-hours-record-student-name {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.extra-hours-record-student-id {
+  margin-top: 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.extra-hours-record-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.extra-hours-record-status.is-paid {
+  color: var(--badge-active-text);
+  background: var(--badge-active-bg);
+}
+
+.extra-hours-record-status.is-rejected {
+  color: #983f3f;
+  background: #fff1f1;
+}
+
+.extra-hours-record-status.is-pending,
+.extra-hours-record-status.is-deferred {
+  color: var(--badge-upcoming-text);
+  background: var(--badge-upcoming-bg);
+}
+
+.extra-hours-record-status.is-neutral {
+  color: var(--text-muted);
+  background: var(--bg-surface-elevated);
+}
+
+.extra-hours-record-row {
+  cursor: pointer;
+}
+
+.extra-hours-record-row:hover td,
+.extra-hours-record-row:focus-visible td {
+  background-color: var(--bg-surface-elevated);
+}
+
+.extra-hours-record-row:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.extra-hours-records-results-card .student-directory-message {
+  padding: 2rem 1.25rem;
+}

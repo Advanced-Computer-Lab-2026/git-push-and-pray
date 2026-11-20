@@ -1,4 +1,6 @@
-/* Advisor Request Extra Hours (Req 83) */
+/* Advisor Request Extra Hours (Req 83) — redesign v2
+   Navy headings, azure interactive, gold-tinted panels and hairline
+   tables on the cool slate canvas; token-driven so dark mode follows. */
 .areh-page {
   max-width: 1040px;
   margin: 0 auto;
@@ -13,46 +15,65 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: var(--primary, #0066cc);
+  color: var(--primary);
   text-decoration: none;
-  font-weight: 500;
-  font-size: 0.95rem;
+  font-weight: 600;
+  font-size: 0.9rem;
   cursor: pointer;
   background: none;
   border: none;
   padding: 0;
+  transition: var(--transition-normal);
 }
 
 .areh-back-link:hover {
+  color: var(--primary-dark);
   text-decoration: underline;
+  transform: translateX(-2px);
 }
 
 .areh-header {
   margin-bottom: 1.75rem;
-  border-bottom: 2px solid var(--border-color, #e5e7eb);
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: 1rem;
+  position: relative;
+}
+
+.areh-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 72px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--gold);
 }
 
 .areh-header h1 {
   margin: 0 0 0.4rem;
+  font-family: var(--font-display);
   font-size: 1.75rem;
-  color: var(--text-primary, #111827);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text-primary);
 }
 
 .areh-header p {
   margin: 0;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted);
   font-size: 0.95rem;
 }
 
 /* Lookup bar when no studentId is in URL */
 .areh-lookup-card {
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 8px;
-  padding: 1.25rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.5rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .areh-lookup-form {
@@ -65,77 +86,97 @@
 .areh-form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
   flex: 1;
   min-width: 220px;
 }
 
 .areh-form-group label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-secondary, #374151);
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
 }
 
 .areh-input,
 .areh-select,
 .areh-textarea {
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--border-color, #d1d5db);
-  border-radius: 6px;
+  padding: 0.62rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
   font-size: 0.95rem;
-  background: #fff;
-  transition: border-color 0.2s;
+  background: var(--bg-surface-elevated);
+  color: var(--text-body);
+  transition: var(--transition-normal);
+}
+
+.areh-input:hover,
+.areh-select:hover,
+.areh-textarea:hover {
+  border-color: var(--border-strong);
 }
 
 .areh-input:focus,
 .areh-select:focus,
 .areh-textarea:focus {
   outline: none;
-  border-color: var(--primary, #0066cc);
-  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.15);
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
 }
 
 /* Alert banners */
 .areh-alert {
-  padding: 1rem 1.25rem;
-  border-radius: 8px;
+  padding: 0.9rem 1.15rem;
+  border-radius: var(--radius-md);
   margin-bottom: 1.5rem;
-  font-size: 0.95rem;
-  line-height: 1.45;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  border: 1px solid transparent;
 }
 
 .areh-alert--danger {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
 }
 
 .areh-alert--warning {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  color: #92400e;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
 }
 
 .areh-alert--success {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #166534;
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
 }
 
 .areh-alert--info {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: #1e40af;
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--info);
 }
 
 /* Student & Eligibility metrics section */
 .areh-student-card {
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.areh-student-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--primary);
+  opacity: 0.85;
 }
 
 .areh-student-grid {
@@ -146,42 +187,48 @@
 }
 
 .areh-metric-label {
-  font-size: 0.8rem;
-  color: var(--text-muted, #6b7280);
-  margin-bottom: 0.2rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.08em;
+  font-weight: 650;
 }
 
 .areh-metric-value {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary, #111827);
+  font-size: 1.08rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .areh-badge {
   display: inline-block;
-  padding: 0.2rem 0.6rem;
-  border-radius: 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--radius-full);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
 }
 
 .areh-badge--good {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
 }
 
 .areh-badge--probation {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
 }
 
-/* Graduation toggle card */
+/* Graduation toggle card — restrained gold panel */
 .areh-grad-toggle-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  background: var(--accent-subtle);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
   padding: 1rem 1.25rem;
   margin-top: 1.25rem;
   display: flex;
@@ -195,20 +242,21 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-weight: 600;
+  font-weight: 650;
   font-size: 0.95rem;
+  color: var(--text-primary);
   cursor: pointer;
 }
 
 .areh-checkbox-label input[type="checkbox"] {
   width: 1.15rem;
   height: 1.15rem;
-  accent-color: var(--primary, #0066cc);
+  accent-color: var(--primary);
 }
 
 .areh-grad-hint {
   font-size: 0.85rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted);
   margin-top: 0.25rem;
 }
 
@@ -216,16 +264,18 @@
 .areh-candidate-courses {
   margin-bottom: 1.5rem;
   padding: 1rem 1.25rem;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 8px;
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius-md);
 }
 
 .areh-candidate-title {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #166534;
-  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--success);
+  margin-bottom: 0.6rem;
 }
 
 .areh-candidate-chips {
@@ -235,32 +285,40 @@
 }
 
 .areh-chip-button {
-  background: #ffffff;
-  border: 1px solid #86efac;
-  color: #15803d;
+  background: var(--bg-surface);
+  border: 1px solid var(--success-border);
+  color: var(--success);
   padding: 0.35rem 0.75rem;
-  border-radius: 20px;
+  border-radius: var(--radius-full);
   font-size: 0.85rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transition-normal);
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  box-shadow: var(--shadow-xs);
 }
 
 .areh-chip-button:hover {
-  background: #dcfce7;
-  border-color: #4ade80;
+  background: var(--success-bg);
+  border-color: var(--success);
+  /* calm hover */
+  box-shadow: var(--shadow-sm);
+}
+
+.areh-chip-button:active {
+  transform: translateY(0) scale(0.98);
 }
 
 /* Courses table / builder */
 .areh-courses-section {
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .areh-section-header {
@@ -268,17 +326,22 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .areh-section-header h2 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 1.25rem;
-  color: var(--text-primary, #111827);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
 }
 
 .areh-pricing-notice {
   font-size: 0.85rem;
-  color: var(--text-muted, #6b7280);
+  color: var(--text-muted);
 }
 
 .areh-courses-table {
@@ -288,19 +351,26 @@
 }
 
 .areh-courses-table th {
-  background: #f8fafc;
-  padding: 0.65rem 0.75rem;
+  background: var(--bg-tint);
+  padding: 0.6rem 0.75rem;
   text-align: left;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #475569;
-  border-bottom: 2px solid #e2e8f0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .areh-courses-table td {
   padding: 0.75rem;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
+  color: var(--text-body);
+}
+
+.areh-courses-table tbody tr:hover td {
+  background: var(--bg-tint);
 }
 
 .areh-type-radios {
@@ -312,47 +382,59 @@
 .areh-type-radio-label {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.35rem;
   cursor: pointer;
+  color: var(--text-body);
 }
 
 .areh-remove-btn {
-  background: none;
-  border: 1px solid #fecaca;
-  color: #dc2626;
-  border-radius: 6px;
-  padding: 0.35rem 0.65rem;
-  font-size: 0.85rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transition-normal);
 }
 
 .areh-remove-btn:hover {
-  background: #fef2f2;
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+
+.areh-remove-btn:active {
+  transform: scale(0.98);
 }
 
 .areh-add-btn {
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  color: var(--primary, #0066cc);
-  padding: 0.6rem 1rem;
-  border-radius: 6px;
+  background: var(--bg-tint);
+  border: 1px dashed var(--border-strong);
+  color: var(--primary);
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm);
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 650;
   cursor: pointer;
   width: 100%;
-  transition: background 0.2s;
+  transition: var(--transition-normal);
 }
 
 .areh-add-btn:hover {
-  background: #f1f5f9;
+  background: var(--info-bg);
+  border-color: var(--primary);
 }
 
-/* Calculation & Summary Panel */
+.areh-add-btn:active {
+  transform: scale(0.995);
+}
+
+/* Calculation & Summary Panel — gold institution-note styling */
 .areh-summary-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  background: var(--accent-subtle);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
   padding: 1.5rem;
   margin-bottom: 1.5rem;
 }
@@ -363,32 +445,37 @@
   align-items: center;
   padding: 0.4rem 0;
   font-size: 0.95rem;
+  color: var(--text-body);
 }
 
 .areh-summary-row--highlight {
   font-size: 1.15rem;
   font-weight: 700;
-  border-top: 2px solid #cbd5e1;
+  border-top: 1px solid var(--gold-border);
   margin-top: 0.5rem;
   padding-top: 0.75rem;
-  color: var(--text-primary, #111827);
+  color: var(--text-primary);
 }
 
 .areh-summary-badge {
-  font-size: 0.85rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
 }
 
 .areh-summary-badge--ok {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
 }
 
 .areh-summary-badge--warn {
-  background: #fee2e2;
-  color: #991b1b;
-  font-weight: 600;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+  font-weight: 700;
 }
 
 /* Form actions */
@@ -400,44 +487,62 @@
 }
 
 .btn-primary {
-  background: var(--primary, #0066cc);
+  background: var(--primary);
   color: #ffffff;
   border: none;
   padding: 0.7rem 1.5rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: var(--transition-normal);
+  box-shadow: var(--shadow-xs);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #0052a3;
+  background: var(--primary-hover);
+  /* calm hover */
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
 }
 
 .btn-primary:disabled {
-  background: #9ca3af;
+  background: var(--border-strong);
+  color: var(--text-inverse);
   cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.7;
 }
 
 .btn-secondary {
-  background: #ffffff;
-  color: #374151;
-  border: 1px solid #d1d5db;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
   padding: 0.7rem 1.25rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  transition: var(--transition-normal);
+  box-shadow: var(--shadow-xs);
 }
 
 .btn-secondary:hover {
-  background: #f9fafb;
+  background: var(--info-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+  /* calm hover */
+}
+
+.btn-secondary:active {
+  transform: translateY(0) scale(0.98);
 }
 
 /* Responsive tweaks */
@@ -456,11 +561,12 @@
   }
 
   .areh-courses-table tr {
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
     padding: 0.75rem;
     margin-bottom: 0.75rem;
-    background: #fff;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-xs);
   }
 
   .areh-courses-table td {
@@ -473,4 +579,3 @@
     align-items: flex-start;
   }
 }
-

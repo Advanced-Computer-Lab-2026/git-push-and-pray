@@ -22,5 +22,7 @@ const workflowActionSchema = new mongoose.Schema(
 );
 
 workflowActionSchema.index({ studentProfile: 1, occurredAt: 1 });
+workflowActionSchema.index({ action: 1, occurredAt: -1 });
+workflowActionSchema.index({ actor: 1, occurredAt: -1 });
 
 export default mongoose.models.WorkflowAction || mongoose.model('WorkflowAction', workflowActionSchema);

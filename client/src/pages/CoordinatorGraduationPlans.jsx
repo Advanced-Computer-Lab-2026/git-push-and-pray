@@ -149,7 +149,7 @@ export default function CoordinatorGraduationPlans() {
 
       <header className="page-header-container">
         <div className="page-title-group">
-          <p className="eyebrow">Coordinator · Requirements 112–113</p>
+          <p className="eyebrow">Coordinator · Graduation Plans</p>
           <h1>Graduation Plans</h1>
           <p className="page-subtitle">
             Search submitted plans by student ID or Advisor name/email, then accept or reject with a response note.

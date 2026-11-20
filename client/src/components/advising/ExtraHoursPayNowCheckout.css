@@ -1,10 +1,32 @@
-/* Req 91: Extra-hours Pay Now checkout (Wallet or Sandbox Gateway) */
+/* Req 91: Extra-hours Pay Now checkout (Wallet or Sandbox Gateway)
+   — redesign v2: white checkout panel, method radio cards with azure ring,
+   gold warning strip for wallet balance, mono card fields, receipt state
+   in a quiet green wash. */
 .ehpn-panel {
+  position: relative;
+  overflow: hidden;
   margin-top: 1.35rem;
   padding: 1.25rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition-normal);
+}
+
+/* Gold → azure crown rail, echoing the login card treatment */
+.ehpn-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--primary) 55%, var(--primary-dark) 100%);
+  opacity: 0.9;
+}
+
+.ehpn-panel:hover {
+  box-shadow: var(--shadow-sm);
+  border-color: var(--border-color);
 }
 
 .ehpn-header {
@@ -16,29 +38,63 @@
 }
 
 .ehpn-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--primary);
+  color: var(--gold-ink);
   margin: 0 0 0.25rem;
+}
+
+.ehpn-eyebrow::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
 }
 
 .ehpn-header h3 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 
 .ehpn-sandbox-tag {
-  display: inline-block;
-  padding: 0.2rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.7rem;
   border-radius: var(--radius-full);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  background: var(--badge-huma-bg);
-  color: var(--badge-huma-text);
-  border: 1px solid var(--badge-huma-border);
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+  box-shadow: var(--shadow-xs);
+}
+
+.ehpn-sandbox-tag::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--success);
 }
 
 .ehpn-form {
@@ -52,24 +108,70 @@
 }
 
 .ehpn-method {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
-  padding: 0.85rem 0.95rem;
+  padding: 0.85rem 0.95rem 0.85rem 1.15rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  background: var(--bg-tint);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
   transition: var(--transition-normal);
 }
 
+/* Selection rail: invisible at rest, azure when this method is chosen */
+.ehpn-method::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--border-strong);
+  opacity: 0;
+  transition: var(--transition-normal);
+}
+
+.ehpn-method:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  /* calm hover */
+}
+
+.ehpn-method:hover::before {
+  opacity: 0.45;
+}
+
+.ehpn-method:active {
+  transform: translateY(0) scale(0.995);
+}
+
 .ehpn-method.is-selected {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  background: var(--info-bg);
+  box-shadow: 0 0 0 2px var(--primary-light);
+  transform: translateY(0);
+}
+
+.ehpn-method.is-selected::before {
+  opacity: 1;
+  background: var(--primary);
+}
+
+/* Keyboard focus on the radio lifts the whole card */
+.ehpn-method:has(input:focus-visible) {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
 }
 
 .ehpn-method input[type='radio'] {
   margin-top: 0.2rem;
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
   accent-color: var(--primary);
 }
 
@@ -77,35 +179,47 @@
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+  min-width: 0;
 }
 
 .ehpn-method__title {
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.92rem;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   color: var(--text-primary);
 }
 
 .ehpn-method__desc {
   font-size: 0.82rem;
   color: var(--text-muted);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 
+/* Insufficient wallet balance: restrained gold notice strip */
 .ehpn-wallet-warning {
   margin: 0.9rem 0 0;
   padding: 0.7rem 0.95rem;
   border-radius: var(--radius-sm);
-  background: var(--badge-upcoming-bg);
-  color: var(--badge-upcoming-text);
+  background: var(--warning-bg);
+  color: var(--warning);
+  border: 1px solid var(--warning-border);
+  border-left: 3px solid var(--warning);
   font-size: 0.86rem;
   font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
 
 .ehpn-gateway-fields {
   margin-top: 1rem;
   padding: 1rem;
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: var(--bg-tint);
   border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
@@ -115,11 +229,13 @@
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+  min-width: 0;
 }
 
 .ehpn-field label {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--text-primary);
 }
 
@@ -130,6 +246,40 @@
   background: var(--bg-surface);
   color: var(--text-body);
   font-size: 0.92rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  outline: none;
+  transition: var(--transition-normal);
+}
+
+.ehpn-field input:hover {
+  border-color: var(--border-strong);
+}
+
+.ehpn-field input:focus {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+  background: var(--bg-surface-elevated);
+}
+
+.ehpn-field input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.75;
+  font-family: var(--font-ui);
+  letter-spacing: normal;
+}
+
+/* Card inputs lock while the payment is in flight */
+.ehpn-field input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: var(--bg-tint-strong);
+  box-shadow: none;
+}
+
+.ehpn-field input:invalid:not(:placeholder-shown):not(:focus) {
+  border-color: var(--danger-border);
 }
 
 .ehpn-field-row {
@@ -140,21 +290,28 @@
 
 .ehpn-security-note {
   margin: 0;
+  padding-top: 0.2rem;
+  border-top: 1px dashed var(--border-subtle);
   font-size: 0.78rem;
   color: var(--text-muted);
+  line-height: 1.45;
 }
 
 .ehpn-alert {
   margin: 0.85rem 0 0;
-  padding: 0.65rem 0.9rem;
+  padding: 0.7rem 0.95rem;
   border-radius: var(--radius-sm);
   font-size: 0.88rem;
+  line-height: 1.45;
 }
 
 .ehpn-alert--error {
-  background: #fdecea;
-  color: #b3261e;
-  border: 1px solid #f5c2bd;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+  border-left: 3px solid var(--danger);
+  font-weight: 600;
+  animation: fadeIn 0.18s ease-out;
 }
 
 .ehpn-actions {
@@ -168,33 +325,52 @@
 
 .ehpn-note {
   font-size: 0.82rem;
+  line-height: 1.45;
+  max-width: 48ch;
   color: var(--text-muted);
 }
 
 .ehpn-submit {
   padding: 0.55rem 1.2rem;
+  font-size: 0.9rem;
   font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
 }
 
+/* Paid receipt state: quiet green wash with a success hairline */
 .ehpn-receipt {
-  background: var(--badge-active-bg);
-  border-color: var(--badge-huma-border);
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.ehpn-panel.ehpn-receipt::before {
+  background: linear-gradient(90deg, var(--success) 0%, var(--success-border) 100%);
 }
 
 .ehpn-receipt__badge {
   display: inline-block;
-  padding: 0.2rem 0.65rem;
+  padding: 0.2rem 0.7rem;
   border-radius: var(--radius-full);
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   background: var(--bg-surface);
-  color: var(--badge-active-text);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+  box-shadow: var(--shadow-xs);
   margin-bottom: 0.5rem;
 }
 
 .ehpn-receipt h3 {
   margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   color: var(--text-primary);
 }
 
@@ -202,6 +378,12 @@
   margin: 0;
   font-size: 0.9rem;
   color: var(--text-body);
+}
+
+.ehpn-receipt__desc strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
 }
 
 .ehpn-receipt__meta {
@@ -212,12 +394,54 @@
 }
 
 .ehpn-receipt__meta dt {
-  font-size: 0.76rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .ehpn-receipt__meta dd {
-  margin: 0.15rem 0 0;
+  margin: 0.25rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
+}
+
+[data-theme='dark'] .ehpn-gateway-fields {
+  background: var(--bg-tint-strong);
+}
+
+[data-theme='dark'] .ehpn-method {
+  background: var(--bg-tint);
+}
+
+[data-theme='dark'] .ehpn-receipt__badge {
+  background: var(--bg-surface-translucent);
+}
+
+@media (max-width: 560px) {
+  .ehpn-methods {
+    grid-template-columns: 1fr;
+  }
+
+  .ehpn-field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ehpn-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ehpn-note {
+    max-width: none;
+  }
+
+  .ehpn-submit {
+    width: 100%;
+  }
 }

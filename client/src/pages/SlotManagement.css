@@ -1,7 +1,12 @@
+/* Slot Management — redesign v2
+   Navy/azure/gold system: white panels on cool slate, segmented course rail,
+   hairline table rows with a light tinted header, tinted status feedback. */
+
 .slot-page {
   display: grid;
   gap: 1.25rem;
   color: var(--text-body);
+  animation: pageRise 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .slot-page .slot-back {
@@ -13,6 +18,13 @@
   color: var(--primary);
   font-weight: 600;
   font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-normal);
+}
+
+.slot-page .slot-back:hover {
+  color: var(--primary-dark);
+  transform: translateX(-2px);
 }
 
 .slot-layout {
@@ -27,10 +39,14 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .slot-panel h2 {
+  font-family: var(--font-display);
   font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
   margin-bottom: 0.75rem;
 }
@@ -52,82 +68,165 @@
   background: var(--bg-surface);
   color: var(--text-body);
   cursor: pointer;
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition-normal);
 }
 
 .slot-course-btn:hover,
 .slot-course-btn:focus-visible {
   border-color: var(--primary);
+  background: var(--info-bg);
+  color: var(--text-primary);
+  /* calm hover */
+  box-shadow: var(--shadow-sm);
+}
+
+.slot-course-btn:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .slot-course-btn[aria-current='true'] {
   background: var(--primary);
-  border-color: var(--primary);
+  border-color: var(--primary-dark);
   color: var(--text-inverse);
+  box-shadow: var(--shadow-xs);
+}
+
+.slot-course-btn[aria-current='true']:hover,
+.slot-course-btn[aria-current='true']:focus-visible {
+  background: var(--primary-hover);
+  color: var(--text-inverse);
+  box-shadow: var(--shadow-sm);
 }
 
 .slot-course-btn small {
   display: block;
   opacity: 0.85;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+}
+
+.slot-course-btn[aria-current='true'] small {
+  opacity: 0.9;
 }
 
 .slot-type-title {
-  margin: 1rem 0 0.5rem;
+  margin: 1.25rem 0 0.5rem;
+  font-family: var(--font-display);
   font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
   text-transform: capitalize;
 }
 
 .slot-table-wrap {
   overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
 }
 
 .slot-table {
   width: 100%;
   min-width: 560px;
   border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.slot-table th {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-tint);
+  white-space: nowrap;
+}
+
+.slot-table td {
+  color: var(--text-body);
 }
 
 .slot-table th,
 .slot-table td {
-  padding: 0.6rem 0.65rem;
+  padding: 0.65rem 0.75rem;
   text-align: left;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
 }
 
+.slot-table tr:last-child th,
+.slot-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.slot-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.slot-table tbody tr:hover td {
+  background: var(--bg-tint);
+}
+
 .slot-table tr.is-assigned {
-  background: var(--badge-core-bg);
+  background: var(--info-bg);
+}
+
+.slot-table tr.is-assigned td {
+  box-shadow: inset 0 1px 0 var(--info-border), inset 0 -1px 0 var(--info-border);
+}
+
+.slot-table tr.is-assigned:hover td {
+  background: var(--info-bg);
 }
 
 .slot-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem;
 }
 
 .slot-feedback {
-  padding: 0.7rem 0.9rem;
+  padding: 0.75rem 0.95rem;
   border-radius: var(--radius-md, 8px);
   border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-body);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-xs);
 }
 
 .slot-feedback.is-error {
-  border-color: #dc2626;
-  color: #991b1b;
-  background: #fee2e2;
+  border-color: var(--danger-border);
+  color: var(--danger);
+  background: var(--danger-bg);
 }
 
 .slot-feedback.is-success {
-  border-color: #16a34a;
-  color: #166534;
-  background: #dcfce7;
+  border-color: var(--success-border);
+  color: var(--success);
+  background: var(--success-bg);
 }
 
 .slot-muted {
   color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+[data-theme='dark'] .slot-course-btn[aria-current='true'] {
+  border-color: var(--border-strong);
 }
 
 @media (max-width: 800px) {
   .slot-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .slot-panel {
+    padding: 1.1rem;
   }
 }

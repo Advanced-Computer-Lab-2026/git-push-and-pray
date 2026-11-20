@@ -34,11 +34,16 @@ import SlotManagement from '../pages/SlotManagement';
 import ScheduleValidation from '../pages/ScheduleValidation';
 import ApprovedExtraHoursRequests from '../pages/ApprovedExtraHoursRequests';
 import ExtraHoursStatusHistoryPage from '../pages/ExtraHoursStatusHistoryPage';
+import CoordinatorExtraHoursFinancialRecordsPage from '../pages/CoordinatorExtraHoursFinancialRecordsPage';
+import ExtraHoursRecords from '../pages/ExtraHoursRecords';
+import ExtraHoursRecordDetails from '../pages/ExtraHoursRecordDetails';
 import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
 import MyGraduationPlan from '../pages/MyGraduationPlan';
 import MyExitExamRequests from '../pages/MyExitExamRequests';
+import ScheduleActivityHistory from '../pages/ScheduleActivityHistory';
+import ExtraHoursHubPage from '../pages/ExtraHoursHubPage';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
@@ -77,7 +82,10 @@ export default function AppRoutes() {
             <Route path="/academic-history/:studentId" element={<AcademicHistoryPage />} />
             <Route path="/transcript" element={<TranscriptPage />} />
             <Route path="/transcript/:studentId" element={<TranscriptPage />} />
-            {/* Requirement 95: view the status and decision history of an extra-hours request */}
+          </Route>
+
+          {/* Requirements 95, 96, 102: extra-hours status/decision history, withdrawal, and financial reversals */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT, ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
             <Route path="/extra-hours-history" element={<ExtraHoursStatusHistoryPage />} />
           </Route>
 
@@ -142,6 +150,21 @@ export default function AppRoutes() {
             <Route path="/slot-management/:studentId" element={<SlotManagement />} />
             {/* Requirements 79-82: validation and status workflow of a draft schedule */}
             <Route path="/schedule-validation/:studentId" element={<ScheduleValidation />} />
+          </Route>
+
+          <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            {/* Requirements 124-125: filter and search schedule activity history */}
+            <Route path="/schedule-activity-history" element={<ScheduleActivityHistory />} />
+            <Route path="/extra-hours-hub" element={<ExtraHoursHubPage />} />
+            <Route
+              path="/extra-hours-financial-records"
+              element={<CoordinatorExtraHoursFinancialRecordsPage />}
+            />
+            <Route path="/finance/extra-hours-records" element={<ExtraHoursRecords />} />
+            <Route
+              path="/finance/extra-hours-records/:requestId"
+              element={<ExtraHoursRecordDetails />}
+            />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
