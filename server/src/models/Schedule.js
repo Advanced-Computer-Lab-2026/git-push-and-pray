@@ -5,6 +5,7 @@ const scheduleSchema = new mongoose.Schema({ student: { type: mongoose.Schema.Ty
      template: { type: mongoose.Schema.Types.ObjectId, ref: 'ScheduleTemplate' },
      // Reqs 79-82: 'draft' -> 'ready_for_student_review' -> 'processed'; reopening a processed schedule returns it to 'draft'.
      status: { type: String, default: 'draft' },
+     activityVersion: { type: Number, default: 0, min: 0 },
      // Reqs 80-82: audit of the last status change, the reopen reason, and whether pre-processing slot-change requests are open.
      statusChangedAt: Date,
      statusChangedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

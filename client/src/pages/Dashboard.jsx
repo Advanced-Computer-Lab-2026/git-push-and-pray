@@ -28,10 +28,24 @@ export default function Dashboard() {
         </Link>
       )}
       {isCoordinator && (
-        <Link to="/removal-requests" className="dashboard-card">
-          <span className="dashboard-card-kicker">Coordinator</span>
-          <strong>Mandatory-course removal requests</strong>
-          <span>Review, search, filter, and approve or reject advisor removal requests.</span>
+        <>
+          <Link to="/removal-requests" className="dashboard-card">
+            <span className="dashboard-card-kicker">Coordinator</span>
+            <strong>Mandatory-course removal requests</strong>
+            <span>Review, search, filter, and approve or reject advisor removal requests.</span>
+          </Link>
+          <Link to="/schedule-history" className="dashboard-card">
+            <span className="dashboard-card-kicker">Coordinator</span>
+            <strong>Schedule activity history</strong>
+            <span>Review processing and reopening records.</span>
+          </Link>
+        </>
+      )}
+      {isAdmin && (
+        <Link to="/schedule-history" className="dashboard-card">
+          <span className="dashboard-card-kicker">Administrator</span>
+          <strong>Schedule activity history</strong>
+          <span>Review processing and reopening records.</span>
         </Link>
       )}
     </section>
