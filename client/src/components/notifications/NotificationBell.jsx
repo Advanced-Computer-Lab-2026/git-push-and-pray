@@ -18,6 +18,17 @@ const CATEGORY_ICONS = {
   system: <Icon d="M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm7.4 4.9.1-.9-.1-.9 1.3-1.2-.6-1.7-1.7-.4-.6-1.6.6-1.7-1.2-1.3-1.7.6-1.3-1.2L9.7 4l-1.7-.6-1.2 1.3.6 1.7L5.8 8l-1.7.4-.6 1.7 1.3 1.2-.1.9.1.9-1.3 1.2.6 1.7 1.7.4.6 1.6-.6 1.7 1.2 1.3 1.7-.6 1.3 1.2 1.7-.5 1.7.5 1.2-1.2-.6-1.7.7-1.6 1.7-.4.6-1.7-1.3-1.2Z" />,
 };
 
+const EVENT_TYPE_LABELS = {
+  coordinator_graduation_plan_submitted: 'Graduation plan submitted',
+  coordinator_exit_exam_submitted: 'Exit-exam request',
+  coordinator_mandatory_removal_submitted: 'Mandatory-course removal request',
+  coordinator_extra_hours_submitted: 'Extra-hours request',
+  coordinator_financial_reversal_submitted: 'Financial reversal request',
+  advisor_student_assigned: 'Student assignment',
+  advisor_slot_change_submitted: 'Slot change submitted',
+  advisor_slot_change_withdrawn: 'Slot change withdrawn',
+};
+
 /**
  * Turns an ISO date into "Just now", "10 mins ago", "Yesterday"...
  * Educational note: users scan relative times faster than full dates in an inbox.
@@ -174,6 +185,11 @@ function NotificationBellInner() {
                           {!item.isRead && <span className="notif-unread-dot" aria-label="Unread" />}
                           {item.title}
                         </span>
+                        {item.eventType && (
+                          <span className="notif-item-event">
+                            {EVENT_TYPE_LABELS[item.eventType] || item.eventType.replaceAll('_', ' ')}
+                          </span>
+                        )}
                         <span className="notif-item-message">{item.message}</span>
                         <span className="notif-item-time">{formatRelativeTime(item.createdAt)}</span>
                       </span>

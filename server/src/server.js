@@ -1,6 +1,9 @@
 import app from './app.js';
 import { connectDatabase } from './config/database.js';
 import { env } from './config/env.js';
+import { checkAdvisingDeadlineReminders } from './services/advisingDeadlineReminderService.js';
+
+const REMINDER_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
 async function startServer() {
   try {
@@ -15,6 +18,15 @@ async function startServer() {
     process.exitCode = 1;
     return;
   }
+
+  const checkReminders = () => {
+    checkAdvisingDeadlineReminders().catch((error) => {
+      console.error('[Req 121] Scheduled advising reminder check failed:', error);
+    });
+  };
+  checkReminders();
+  const reminderInterval = setInterval(checkReminders, REMINDER_CHECK_INTERVAL_MS);
+  reminderInterval.unref();
 
   app.listen(env.port, () => {
     console.info(`API listening on port ${env.port}`);

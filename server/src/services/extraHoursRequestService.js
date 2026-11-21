@@ -22,6 +22,7 @@ import { AppError } from '../utils/AppError.js';
 import { calculateExtraHoursLimits, isProbationStudent } from '../utils/creditHours.js';
 import { createNotification } from './notificationService.js';
 import { validateBachelorCompanions } from './mandatoryCourseSelectionService.js';
+import { COORDINATOR_REQUEST_EVENTS, notifyCoordinatorsOfRequest } from './coordinatorNotificationService.js';
 
 const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const roundMoney = (value) => Math.round(Number(value || 0) * 100) / 100;
@@ -539,7 +540,22 @@ export async function createExtraHoursRequest(advisorUserId, body = {}, { bachel
     .populate({ path: 'term', select: 'academicYear season', model: AcademicTerm })
     .lean();
 
-  return presentExtraHoursRequest(populated);
+  let notificationWarning = null;
+  try {
+    await notifyCoordinatorsOfRequest({
+      eventType: COORDINATOR_REQUEST_EVENTS.EXTRA_HOURS_SUBMITTED,
+      title: 'Extra-hours request',
+      requestType: 'Extra-hours request',
+      requestId: created._id,
+      studentProfileId: profile._id,
+      advisorId: advisorUserId,
+      link: `/extra-hours-history?requestId=${encodeURIComponent(String(created._id))}`,
+    });
+  } catch (error) {
+    console.error('[Req 120] Failed to notify Coordinators about extra-hours request:', error);
+    notificationWarning = 'The request was saved, but Coordinator notifications could not be sent.';
+  }
+  return { ...presentExtraHoursRequest(populated), notificationWarning };
 }
 
 function ensureReady(userId) {

@@ -134,6 +134,11 @@ export default function AdvisorStudents() {
   return (
     <div style={{ padding: '2rem' }}>
       <header style={{ marginBottom: '2rem' }}>
+        {searchParams.get('openOnly') === 'true' && (
+          <Link to="/dashboard" style={{ display: 'inline-block', marginBottom: '1rem' }}>
+            ← Back to dashboard
+          </Link>
+        )}
         <h1 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Advising Students</h1>
 
         <div style={{
