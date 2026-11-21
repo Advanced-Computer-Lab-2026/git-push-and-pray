@@ -22,7 +22,7 @@ const FILTER_VOCABULARIES = {
 export const advisorController = {
   async getAdvisingStudents(req, res, next) {
     try {
-      let { page = 1, limit = 20, q, advisorId, major, advisingReason, scheduleStatus, pendingRequestType } = req.query;
+      let { page = 1, limit = 20, q, advisorId, major, advisingReason, scheduleStatus, pendingRequestType, openOnly } = req.query;
 
       page = Number(page);
       limit = Number(limit);
@@ -55,10 +55,14 @@ export const advisorController = {
 
       // Build match stage for StudentProfile fields
       const match = {};
+      if (openOnly !== undefined && !['true', 'false'].includes(String(openOnly))) {
+        return next(new AppError('openOnly must be true or false.', 400));
+      }
       if (major) match.major = major;
       if (advisingReason) match.advisingReason = advisingReason;
       // An advising student's schedule status is the calculated workflow status (Req 6)
       if (scheduleStatus) match.workflowStatus = scheduleStatus;
+      if (openOnly === 'true') match.$and = [{ workflowStatus: { $ne: 'Processed' } }];
       if (pendingRequestType) match.pendingRequestTypes = { $all: [pendingRequestType] };
 
       if (advisorId) {

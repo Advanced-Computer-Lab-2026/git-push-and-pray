@@ -20,6 +20,7 @@ export const NOTIFICATION_EVENT_TYPES = Object.freeze({
   GRADUATION_PLAN_REJECTED: 'graduation_plan_rejected',
   EXIT_EXAM_APPROVED: 'exit_exam_approved',
   EXIT_EXAM_REJECTED: 'exit_exam_rejected',
+  ADVISING_DEADLINE_REMINDER: 'advising_deadline_reminder',
   COORDINATOR_GRADUATION_PLAN_SUBMITTED: 'coordinator_graduation_plan_submitted',
   COORDINATOR_EXIT_EXAM_SUBMITTED: 'coordinator_exit_exam_submitted',
   COORDINATOR_MANDATORY_REMOVAL_SUBMITTED: 'coordinator_mandatory_removal_submitted',
