@@ -11,6 +11,7 @@ import { ROLES } from '../constants/roles.js';
 import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
 import { validateSchedule } from './scheduleValidationService.js';
 import { recordWorkflowAction } from './workflowStatusService.js';
+import { recordScheduleActivity } from './scheduleActivityHistoryService.js';
 import { dispatchStudentNotification } from './notificationService.js';
 
 // Reqs 79-82: validation view and the draft -> ready -> processed -> (reopen) draft lifecycle.
@@ -126,13 +127,13 @@ const versionFilter = (schedule, status) => ({
 });
 
 // Atomic status change: only succeeds if the schedule still has the status and version that were validated.
-async function changeStatus(schedule, from, to, actorId, extra = {}) {
+async function changeStatus(schedule, from, to, actorId, extra = {}, incrementActivityVersion = false) {
   const now = new Date();
   const updated = await Schedule.findOneAndUpdate(
     versionFilter(schedule, from),
     {
       $set: { status: to, statusChangedAt: now, statusChangedBy: actorId || undefined, ...extra },
-      $inc: { __v: 1 },
+      $inc: { __v: 1, ...(incrementActivityVersion ? { activityVersion: 1 } : {}) },
     },
     { new: true },
   ).lean();
@@ -255,7 +256,8 @@ export async function processSchedule(studentId, actorId, termId) {
   const updated = await changeStatus(target.schedule, SCHEDULE_STATUS.READY, SCHEDULE_STATUS.PROCESSED, actorId, {
     processedAt: new Date(),
     slotChangeRequestsOpen: false,
-  });
+  }, true);
+  await recordScheduleActivity({ target, schedule: updated, action: 'Processed', actorId });
   await syncStudentCopy(target, SCHEDULE_STATUS.PROCESSED);
   await recordWorkflow(
     target.profile,
@@ -284,6 +286,13 @@ export async function reopenSchedule(studentId, reason, actorId, termId) {
     reopenReason: text,
     reopenedAt: new Date(),
     slotChangeRequestsOpen: false,
+  }, true);
+  await recordScheduleActivity({
+    target,
+    schedule: updated,
+    action: 'Reopened',
+    actorId,
+    reopeningReason: text,
   });
   await syncStudentCopy(target, SCHEDULE_STATUS.DRAFT);
   await recordWorkflow(target.profile, updated, ['reopened'], actorId);
