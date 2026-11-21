@@ -29,6 +29,14 @@ const EVENT_LABELS = {
   graduation_plan_rejected: 'Graduation plan rejected',
   exit_exam_approved: 'Exit-exam request approved',
   exit_exam_rejected: 'Exit-exam request rejected',
+  coordinator_graduation_plan_submitted: 'Graduation plan submitted',
+  coordinator_exit_exam_submitted: 'Exit-exam request',
+  coordinator_mandatory_removal_submitted: 'Mandatory-course removal request',
+  coordinator_extra_hours_submitted: 'Extra-hours request',
+  coordinator_financial_reversal_submitted: 'Financial reversal request',
+  advisor_student_assigned: 'Student assignment',
+  advisor_slot_change_submitted: 'Slot change submitted',
+  advisor_slot_change_withdrawn: 'Slot change withdrawn',
 };
 
 function formatDate(dateInput) {
@@ -50,6 +58,7 @@ export default function NotificationsPage() {
 
   return (
     <section className="notifications-page" aria-labelledby="notifications-heading">
+      <Link className="notifications-back" to="/dashboard">← Back to dashboard</Link>
       <header className="notifications-page-header">
         <div>
           <p className="notifications-eyebrow">Your updates</p>
@@ -95,9 +104,9 @@ export default function NotificationsPage() {
                   <span className="notifications-category">
                     {CATEGORY_LABELS[notification.category] || CATEGORY_LABELS.system}
                   </span>
-                  {EVENT_LABELS[notification.eventType] && (
+                  {notification.eventType && (
                     <span className="notifications-event-type">
-                      {EVENT_LABELS[notification.eventType]}
+                      {EVENT_LABELS[notification.eventType] || notification.eventType.replaceAll('_', ' ')}
                     </span>
                   )}
                 </div>

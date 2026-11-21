@@ -43,6 +43,7 @@ import scheduleActivityHistoryRoutes from './scheduleActivityHistoryRoutes.js';
 import extraHoursRecordsRoutes from './extraHoursRecordsRoutes.js';
 import extraHoursReversalRoutes from './extraHoursReversalRoutes.js';
 import coordinatorPendingWorkRoutes from './coordinatorPendingWorkRoutes.js';
+import advisingDeadlineReminderRoutes from './advisingDeadlineReminderRoutes.js';
 
 const router = Router();
 
@@ -51,6 +52,7 @@ router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
 router.use('/calendar-integrations', calendarIntegrationRoutes);
 router.use('/coordinator', coordinatorPendingWorkRoutes);
+router.use('/reminders', advisingDeadlineReminderRoutes);
 router.use('/mails', mailRoutes);
 router.use('/terms', termRoutes);
 router.use('/courses', courseRoutes);
