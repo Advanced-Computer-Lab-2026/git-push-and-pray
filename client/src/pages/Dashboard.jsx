@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { getDashboardLinks } from '../components/layout/navigation';
 import { getNavLinkIcon } from '../components/layout/navIcons';
 import './Dashboard.css';
+import { ROLES } from '../constants/roles';
+import AdvisingDeadlineBanner from '../components/AdvisingDeadlineBanner';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -17,6 +19,7 @@ export default function Dashboard() {
   if (role === 'coordinator') quickLinks.push({ to: '/notifications', label: 'Notifications' });
   if (role === 'advisor') quickLinks.push({ to: '/notifications', label: 'Notifications' });
   const roleLabel = user?.role?.replaceAll('-', ' ') || 'User';
+  const isAdvisorOrCoordinator = [ROLES.ADVISOR, ROLES.COORDINATOR].includes(user?.role?.toLowerCase());
 
   return (
     <section className="page dashboard-page">
@@ -81,6 +84,7 @@ export default function Dashboard() {
           ))}
         </div>
       </section>
+      {isAdvisorOrCoordinator && <AdvisingDeadlineBanner />}
     </section>
   );
 }
