@@ -28,6 +28,17 @@ const advisorHistorySchema = new mongoose.Schema(
   { _id: false }
 );
 
+const probationSemesterSchema = new mongoose.Schema(
+  {
+    term: { type: mongoose.Schema.Types.ObjectId, ref: 'AcademicTerm', required: true },
+    termEnd: { type: Date, required: true },
+    gpa: { type: Number, required: true },
+    onProbation: { type: Boolean, required: true },
+    evaluatedAt: { type: Date, default: Date.now },
+  },
+  { _id: false },
+);
+
 /**
  * Ends the open history entry of an advisor on a profile document (Reqs 12, 14).
  * Profiles created before history was recorded get a closed entry with an unknown start.
@@ -108,6 +119,24 @@ const studentProfileSchema = new mongoose.Schema(
       type: String,
       default: 'Good Standing',
       // Tracks academic warnings or probation status critical for advising workflows
+    },
+    probationSemesterHistory: {
+      type: [probationSemesterSchema],
+      default: [],
+    },
+    consecutiveProbationSemesters: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    probationWarningStreakStartTerm: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'AcademicTerm',
+      default: null,
+    },
+    probationWarningSentAt: {
+      type: Date,
+      default: null,
     },
     advisor: {
       type: mongoose.Schema.Types.ObjectId,

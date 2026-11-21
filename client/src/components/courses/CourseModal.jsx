@@ -114,7 +114,7 @@ export default function CourseModal({ isOpen, onClose, onSave, courseToEdit, all
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={courseToEdit ? 'Edit Course in Catalogue (Req 20.0)' : 'Create Course in Catalogue (Req 18.0)'}
+      title={courseToEdit ? 'Edit Course in Catalogue' : 'Create Course in Catalogue'}
       footer={
         <>
           <button type="button" className="btn-secondary" onClick={onClose} disabled={isSubmitting}>

@@ -19,6 +19,8 @@ import Wallet from '../models/Wallet.js';
 import WalletTransaction from '../models/WalletTransaction.js';
 import { AppError } from '../utils/AppError.js';
 import { presentApprovedRequest } from './extraHoursRequestService.js';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
+import { dispatchStudentNotification } from './notificationService.js';
 
 /**
  * Req 91: An Advising Student chooses their wallet or a third-party payment gateway
@@ -197,6 +199,11 @@ export async function payApprovedExtraHoursNow(userId, requestId, payload = {}) 
     const wallet = await Wallet.findOne({ student: userId }).lean();
     const currentBalance = roundMoney(wallet?.balance ?? 0);
     if (!wallet || currentBalance < amountDue) {
+      await dispatchStudentNotification({
+        eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_FAILED,
+        recipientId: userId,
+        resourceId: request._id,
+      });
       throw new AppError(
         `Insufficient wallet balance. Available: EGP ${currentBalance.toFixed(2)}, required: EGP ${amountDue.toFixed(2)}. Split payments are not supported.`,
         409,
@@ -211,6 +218,11 @@ export async function payApprovedExtraHoursNow(userId, requestId, payload = {}) 
     ).lean();
 
     if (!updatedWallet) {
+      await dispatchStudentNotification({
+        eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_FAILED,
+        recipientId: userId,
+        resourceId: request._id,
+      });
       throw new AppError('Insufficient wallet balance to complete this payment.', 409);
     }
 
@@ -251,6 +263,11 @@ export async function payApprovedExtraHoursNow(userId, requestId, payload = {}) 
 
   const profile = await StudentProfile.findById(request.studentProfile).lean();
   const activation = await applyApprovedHoursAndCourses(request, profile);
+  await dispatchStudentNotification({
+    eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_SUCCEEDED,
+    recipientId: userId,
+    resourceId: request._id,
+  });
 
   return {
     request: presentApprovedRequest(request.toObject()),

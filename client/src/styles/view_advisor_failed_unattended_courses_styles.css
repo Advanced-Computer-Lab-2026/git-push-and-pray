@@ -1,6 +1,11 @@
+/* Advisor — failed / unattended course candidates (redesign v2)
+   White candidate cards with soft layering, mono course codes,
+   token-driven status pills (danger / warning / success) on the slate canvas. */
+
 .mandatory-candidates-page {
   max-width: 980px;
   margin: 0 auto;
+  animation: pageRise 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .mandatory-candidates-intro {
@@ -14,11 +19,18 @@
   gap: 0.55rem;
   max-width: 620px;
   margin: 1.75rem 0;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
 }
 
 .candidate-search label {
   color: var(--text-primary);
-  font-weight: 700;
+  font-weight: 650;
+  font-size: 0.84rem;
+  letter-spacing: 0.01em;
 }
 
 .candidate-search-controls {
@@ -31,35 +43,53 @@
   min-width: 0;
   padding: 0.72rem 0.85rem;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-elevated);
   color: var(--text-body);
   font: inherit;
+  outline: none;
+  transition: var(--transition-normal);
+}
+
+.candidate-search-controls input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.candidate-search-controls input:hover {
+  border-color: var(--border-strong);
 }
 
 .candidate-search-controls input:focus {
-  outline: 3px solid var(--primary-glow);
+  outline: none;
   border-color: var(--primary);
+  background: var(--bg-surface);
+  box-shadow: var(--focus-ring);
 }
 
 .candidate-search-controls button:disabled {
   cursor: wait;
-  opacity: 0.7;
+  opacity: 0.6;
+  transform: none;
+  box-shadow: none;
 }
 
 .candidate-search > small {
   color: var(--text-muted);
+  font-size: 0.84rem;
 }
 
 .candidate-feedback {
   padding: 0.85rem 1rem;
   border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  box-shadow: var(--shadow-xs);
 }
 
 .candidate-feedback-error {
-  border: 1px solid #e5a7a7;
-  background: #fff2f2;
-  color: #8b1e1e;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .candidate-results {
@@ -84,6 +114,8 @@
 .candidate-attempt h3 {
   margin: 0;
   color: var(--text-primary);
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
 }
 
 .candidate-results-heading .eyebrow {
@@ -94,6 +126,7 @@
 .candidate-credit-hours {
   color: var(--text-muted);
   font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .candidate-list {
@@ -107,12 +140,20 @@
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   box-shadow: var(--shadow-sm);
+  transition: var(--transition-normal);
+}
+
+.candidate-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary-light);
 }
 
 .candidate-course-code {
   margin: 0 0 0.25rem;
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -120,6 +161,7 @@
 
 .candidate-card h2 {
   font-size: 1.12rem;
+  font-weight: 700;
 }
 
 .candidate-reasons {
@@ -130,23 +172,25 @@
 }
 
 .candidate-reason {
-  padding: 0.3rem 0.65rem;
+  padding: 0.3rem 0.7rem;
   border: 1px solid transparent;
   border-radius: var(--radius-full);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
 }
 
 .candidate-reason-failed {
-  border-color: #e7b7b7;
-  background: #fff0f0;
-  color: #9b2525;
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .candidate-reason-unattended {
-  border-color: #edd49d;
-  background: #fff8e6;
-  color: #805d12;
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 
 .candidate-attempts {
@@ -163,13 +207,25 @@
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--bg-primary);
+  background: var(--bg-tint);
+  transition: var(--transition-normal);
+}
+
+.candidate-attempt:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
 }
 
 .candidate-attempt-term,
 .candidate-attempt-type {
   color: var(--text-muted);
   font-size: 0.85rem;
+}
+
+.candidate-attempt-term {
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
 }
 
 .candidate-attempt-type {
@@ -181,16 +237,17 @@
 }
 
 .candidate-empty {
-  padding: 2rem 1.25rem;
+  padding: 2.25rem 1.25rem;
   border: 1px dashed var(--border-color);
   border-radius: var(--radius-lg);
-  background: var(--bg-surface);
+  background: var(--bg-tint);
   text-align: center;
 }
 
 .candidate-empty h3 {
   margin: 0 0 0.4rem;
   color: var(--text-primary);
+  font-family: var(--font-display);
 }
 
 .candidate-empty p {
@@ -210,14 +267,20 @@
     flex-direction: column;
     gap: 0.45rem;
   }
+
+  .candidate-card {
+    padding: 1.1rem;
+  }
 }
 
 .candidate-feedback-success {
-  border: 1px solid #16a34a;
-  background: #dcfce7;
-  color: #166534;
+  border: 1px solid var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .candidate-removal {
   margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-subtle);
 }

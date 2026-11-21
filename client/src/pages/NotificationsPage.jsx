@@ -9,6 +9,36 @@ const CATEGORY_LABELS = {
   system: 'System',
 };
 
+const EVENT_LABELS = {
+  swap_opened: 'Swap opened',
+  swap_completed: 'Swap completed',
+  schedule_ready_for_review: 'Schedule ready for review',
+  slot_change_approved: 'Slot change approved',
+  slot_change_rejected: 'Slot change rejected',
+  schedule_processed: 'Schedule processed',
+  schedule_reopened: 'Schedule reopened',
+  extra_hours_approved: 'Extra hours approved',
+  extra_hours_rejected: 'Extra hours rejected',
+  extra_hours_payment_succeeded: 'Payment successful',
+  extra_hours_payment_failed: 'Payment failed',
+  extra_hours_payment_cancelled: 'Payment cancelled',
+  extra_hours_deferred: 'Charge deferred',
+  extra_hours_refunded: 'Payment refunded',
+  extra_hours_cancelled: 'Request cancelled',
+  graduation_plan_accepted: 'Graduation plan accepted',
+  graduation_plan_rejected: 'Graduation plan rejected',
+  exit_exam_approved: 'Exit-exam request approved',
+  exit_exam_rejected: 'Exit-exam request rejected',
+  coordinator_graduation_plan_submitted: 'Graduation plan submitted',
+  coordinator_exit_exam_submitted: 'Exit-exam request',
+  coordinator_mandatory_removal_submitted: 'Mandatory-course removal request',
+  coordinator_extra_hours_submitted: 'Extra-hours request',
+  coordinator_financial_reversal_submitted: 'Financial reversal request',
+  advisor_student_assigned: 'Student assignment',
+  advisor_slot_change_submitted: 'Slot change submitted',
+  advisor_slot_change_withdrawn: 'Slot change withdrawn',
+};
+
 function formatDate(dateInput) {
   const date = new Date(dateInput);
   return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleString();
@@ -28,6 +58,7 @@ export default function NotificationsPage() {
 
   return (
     <section className="notifications-page" aria-labelledby="notifications-heading">
+      <Link className="notifications-back" to="/dashboard">← Back to dashboard</Link>
       <header className="notifications-page-header">
         <div>
           <p className="notifications-eyebrow">Your updates</p>
@@ -57,7 +88,6 @@ export default function NotificationsPage() {
         <p className="notifications-state" role="status">Loading notifications...</p>
       ) : notifications.length === 0 ? (
         <div className="notifications-state">
-          <span aria-hidden="true">📭</span>
           <p>You have no notifications yet.</p>
         </div>
       ) : (
@@ -74,6 +104,11 @@ export default function NotificationsPage() {
                   <span className="notifications-category">
                     {CATEGORY_LABELS[notification.category] || CATEGORY_LABELS.system}
                   </span>
+                  {notification.eventType && (
+                    <span className="notifications-event-type">
+                      {EVENT_LABELS[notification.eventType] || notification.eventType.replaceAll('_', ' ')}
+                    </span>
+                  )}
                 </div>
                 <p>{notification.message}</p>
                 <time dateTime={notification.createdAt}>{formatDate(notification.createdAt)}</time>
