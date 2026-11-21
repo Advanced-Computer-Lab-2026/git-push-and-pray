@@ -56,6 +56,28 @@ const eligibilitySnapshotSchema = new mongoose.Schema(
   { _id: false },
 );
 
+const reversalHistoryItemSchema = new mongoose.Schema(
+  {
+    action: {
+      type: String,
+      enum: ['refund_paid_charge', 'cancel_deferred_charge'],
+      required: true,
+    },
+    reference: { type: String, required: true, trim: true },
+    amount: { type: Number, required: true, min: 0 },
+    currency: { type: String, default: EXTRA_HOURS_CURRENCY },
+    walletCredited: { type: Boolean, required: true },
+    resultingWalletBalance: { type: Number, default: null },
+    revokedHours: { type: Number, required: true, min: 0 },
+    revokedCourses: { type: [String], default: [] },
+    reason: { type: String, trim: true, default: '' },
+    reversedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    reversedByRole: { type: String, trim: true, default: '' },
+    reversedAt: { type: Date, default: Date.now },
+  },
+  { _id: false },
+);
+
 const extraHoursRequestSchema = new mongoose.Schema(
   {
     student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -112,6 +134,7 @@ const extraHoursRequestSchema = new mongoose.Schema(
       enum: [...Object.values(SETTLEMENT_STATUSES), ...Object.values(REQ83_SETTLEMENT_STATUSES)],
       default: REQ83_SETTLEMENT_STATUSES.NOT_APPLICABLE,
     },
+    reversalHistory: { type: [reversalHistoryItemSchema], default: [] },
     submissionDate: { type: Date, default: Date.now },
   },
   { timestamps: true, collection: 'extrahoursrequests' },

@@ -1,3 +1,6 @@
+/* GUC Schedule Portal — course import page (redesign v2)
+   Token-driven surfaces, hairline tables, status families instead of raw reds/greens. */
+
 .import-page {
   display: grid;
   gap: 1.25rem;
@@ -12,6 +15,12 @@
 .import-page .breadcrumb a {
   color: var(--primary);
   font-weight: 600;
+  transition: var(--transition-normal);
+}
+
+.import-page .breadcrumb a:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
 }
 
 .import-page .page-header {
@@ -20,9 +29,10 @@
 
 .import-page .page-header h1 {
   color: var(--text-primary);
+  font-family: var(--font-display);
   font-size: 1.85rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 .import-page .page-header p {
@@ -44,7 +54,10 @@
 .import-page h2 {
   margin-bottom: 0.75rem;
   color: var(--text-primary);
+  font-family: var(--font-display);
   font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .import-page p {
@@ -53,13 +66,19 @@
 
 .import-page code {
   color: var(--text-primary);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--bg-tint);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 0.08rem 0.35rem;
 }
 
 .import-page .table-container,
 .import-page .error-table-container {
   margin-top: 1rem;
   overflow-x: auto;
+  border-radius: var(--radius-md);
 }
 
 .import-page .contract-table,
@@ -80,9 +99,26 @@
 
 .import-page .contract-table th,
 .import-page .error-table th {
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
+  background: var(--bg-tint);
+  color: var(--text-muted);
   font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.import-page .contract-table code,
+.import-page .error-table code {
+  font-family: var(--font-mono);
+  color: var(--primary-dark);
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.import-page .contract-table tbody tr:hover td,
+.import-page .error-table tbody tr:hover td {
+  background: var(--bg-tint);
 }
 
 .import-page .example-row,
@@ -95,7 +131,8 @@
   display: block;
   margin-bottom: 0.4rem;
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: 0.01em;
 }
 
 .import-page .input-group,
@@ -113,6 +150,17 @@
   border-radius: var(--radius-sm);
   background: var(--bg-surface-elevated);
   color: var(--text-body);
+  transition: var(--transition-normal);
+}
+
+.import-page input[type='file']:hover {
+  border-color: var(--border-strong);
+}
+
+.import-page input[type='file']:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
 }
 
 .import-page .actions {
@@ -126,31 +174,52 @@
   justify-content: center;
   padding: 0.65rem 1.1rem;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 650;
   transition: var(--transition-normal);
 }
 
 .import-page .btn-success {
-  background: var(--badge-active-bg);
-  border-color: var(--badge-active-bg);
-  color: var(--badge-active-text);
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success);
+  box-shadow: var(--shadow-xs);
+}
+
+.import-page .btn-success:hover:not(:disabled) {
+  background: var(--success-border);
+  border-color: var(--success);
+  color: var(--success);
+  box-shadow: var(--shadow-xs);
 }
 
 .import-page .btn-remove {
-  background: var(--bg-surface-elevated);
+  background: var(--bg-surface);
+}
+
+.import-page .btn-remove:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--info-bg);
 }
 
 .import-page .btn-success:hover:not(:disabled),
 .import-page .btn-remove:hover {
-  transform: translateY(-1px);
+  /* calm hover */
   box-shadow: var(--shadow-sm);
+}
+
+.import-page .btn-success:active:not(:disabled),
+.import-page .btn-remove:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .import-page button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+  transform: none;
+  box-shadow: none;
 }
 
 .import-page .results-region {
@@ -160,11 +229,12 @@
 .import-page .results-focus:focus {
   outline: 2px solid var(--primary);
   outline-offset: 4px;
+  border-radius: var(--radius-md);
 }
 
 .import-page .error-banner,
 .import-page .results-panel.is-invalid {
-  border-color: #ef4444;
+  border-color: var(--danger-border);
 }
 
 .import-page .error-banner {
@@ -173,18 +243,19 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem;
-  border: 1px solid;
+  border: 1px solid var(--danger-border);
   border-radius: var(--radius-md);
-  background: rgba(239, 68, 68, 0.08);
-  color: var(--text-body);
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .import-page .results-panel.is-valid {
-  border-color: var(--badge-active-text);
+  border-color: var(--success-border);
 }
 
 .import-page .success-state {
-  border-color: var(--badge-active-text);
+  border-color: var(--success-border);
+  background: linear-gradient(180deg, var(--success-bg), var(--bg-surface) 55%);
 }
 
 .import-page .success-state .btn-secondary {

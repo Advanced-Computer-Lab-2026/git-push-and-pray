@@ -1,16 +1,34 @@
 import { Router } from 'express';
 import { ROLES } from '../constants/roles.js';
 import {
+  approveRequest,
   createRequest,
   getEligibility,
   getMyApproved,
   getRequestDetails,
+  listCoordinatorRequests,
   listMyApproved,
+  rejectRequest,
+  submitDecision,
 } from '../controllers/extraHoursRequestController.js';
 import { authenticate as requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
 
 const router = Router();
+
+// Req 84, 85, 86: Coordinator views, searches (by studentId), and filters extra-hours requests
+router.get(
+  '/',
+  requireAuth,
+  allowRoles(ROLES.COORDINATOR, ROLES.ADMINISTRATOR),
+  listCoordinatorRequests,
+);
+router.get(
+  '/coordinator',
+  requireAuth,
+  allowRoles(ROLES.COORDINATOR, ROLES.ADMINISTRATOR),
+  listCoordinatorRequests,
+);
 
 // Req 88: the Advising Student views their own Coordinator-approved extra-hours requests.
 router.get('/approved', requireAuth, allowRoles(ROLES.ADVISING_STUDENT), listMyApproved);
@@ -44,11 +62,49 @@ router.post(
   createRequest,
 );
 
-// Req 83: View request details by ID
+// Req 87: Coordinator approves or rejects an extra-hours request with a response note
+router.patch(
+  '/:id/decision',
+  requireAuth,
+  allowRoles(ROLES.COORDINATOR, ROLES.ADMINISTRATOR),
+  submitDecision,
+);
+router.put(
+  '/:id/decision',
+  requireAuth,
+  allowRoles(ROLES.COORDINATOR, ROLES.ADMINISTRATOR),
+  submitDecision,
+);
+router.post(
+  '/:id/decision',
+  requireAuth,
+  allowRoles(ROLES.COORDINATOR, ROLES.ADMINISTRATOR),
+  submitDecision,
+);
+router.post(
+  '/:id/approve',
+  requireAuth,
+  allowRoles(ROLES.COORDINATOR, ROLES.ADMINISTRATOR),
+  approveRequest,
+);
+router.post(
+  '/:id/reject',
+  requireAuth,
+  allowRoles(ROLES.COORDINATOR, ROLES.ADMINISTRATOR),
+  rejectRequest,
+);
+
+// Req 83 / Req 84: View request details by ID
 router.get(
   '/requests/:id',
   requireAuth,
-  allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR),
+  allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR),
+  getRequestDetails,
+);
+router.get(
+  '/:id',
+  requireAuth,
+  allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR),
   getRequestDetails,
 );
 

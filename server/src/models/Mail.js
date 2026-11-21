@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
  * Mail Model (Requirement 13)
  *
  * Represents an in-app institutional mail / dispatch delivered to a user's mailbox.
- * Provides immutable recipient and coordinator snapshots alongside user references.
+ * Provides immutable recipient and actor snapshots alongside user references.
  */
 const mailSchema = new mongoose.Schema(
   {
@@ -38,14 +38,20 @@ const mailSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['advisor_added', 'advisor_removed'],
+      enum: ['advisor_added', 'advisor_removed', 'probation_warning'],
       required: true,
+    },
+    idempotencyKey: {
+      type: String,
+      trim: true,
+      default: undefined,
+      select: false,
     },
     triggeredBy: {
       user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
-        required: true,
+        default: null,
       },
       fullName: {
         type: String,
@@ -103,5 +109,9 @@ mailSchema.pre('save', function (next) {
 mailSchema.index({ 'recipient.user': 1, sentAt: -1 });
 mailSchema.index({ 'recipient.email': 1, sentAt: -1 });
 mailSchema.index({ 'recipient.user': 1, read: 1 });
+mailSchema.index(
+  { idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } },
+);
 
 export default mongoose.models.Mail || mongoose.model('Mail', mailSchema);

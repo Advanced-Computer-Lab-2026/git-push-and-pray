@@ -9,6 +9,7 @@ import CourseRecord from '../models/view_advisor_failed_unattended_courses_cours
 import {
   COORDINATOR_DECISIONS,
   EXTRA_HOURS_CURRENCY,
+  EXTRA_HOURS_STATUSES,
   MAX_TOTAL_HOURS,
   PRICE_PER_HOUR,
   REQ83_COORDINATOR_DECISIONS,
@@ -19,7 +20,9 @@ import {
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { calculateExtraHoursLimits, isProbationStudent } from '../utils/creditHours.js';
+import { createNotification } from './notificationService.js';
 import { validateBachelorCompanions } from './mandatoryCourseSelectionService.js';
+import { COORDINATOR_REQUEST_EVENTS, notifyCoordinatorsOfRequest } from './coordinatorNotificationService.js';
 
 const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const roundMoney = (value) => Math.round(Number(value || 0) * 100) / 100;
@@ -90,16 +93,38 @@ export function presentExtraHoursRequest(doc) {
   const studentUser = reqObj.student && typeof reqObj.student === 'object' ? reqObj.student : null;
   const advisorUser = reqObj.advisor && typeof reqObj.advisor === 'object' ? reqObj.advisor : reqObj.requestingAdvisor;
 
+  const studentData = studentUser
+    ? {
+        id: String(studentUser._id),
+        _id: String(studentUser._id),
+        fullName: studentUser.fullName,
+        email: studentUser.email,
+        studentId: reqObj.studentId || studentProfile?.studentId || '',
+        semester: studentProfile?.currentSemester ?? reqObj.eligibilitySnapshot?.currentSemester ?? null,
+        currentSemester: studentProfile?.currentSemester ?? reqObj.eligibilitySnapshot?.currentSemester ?? null,
+        gpa: studentProfile?.gpa ?? reqObj.eligibilitySnapshot?.gpa ?? null,
+        academicStanding: studentProfile?.academicStanding ?? reqObj.eligibilitySnapshot?.academicStanding ?? 'Good Standing',
+        major: studentProfile?.major ?? null,
+      }
+    : studentProfile
+      ? {
+          id: String(reqObj.student || ''),
+          _id: String(reqObj.student || ''),
+          fullName: 'Student',
+          email: '',
+          studentId: reqObj.studentId || studentProfile.studentId || '',
+          semester: studentProfile.currentSemester ?? reqObj.eligibilitySnapshot?.currentSemester ?? null,
+          currentSemester: studentProfile.currentSemester ?? reqObj.eligibilitySnapshot?.currentSemester ?? null,
+          gpa: studentProfile.gpa ?? reqObj.eligibilitySnapshot?.gpa ?? null,
+          academicStanding: studentProfile.academicStanding ?? reqObj.eligibilitySnapshot?.academicStanding ?? 'Good Standing',
+          major: studentProfile.major ?? null,
+        }
+      : String(reqObj.student || '');
+
   return {
     id: String(reqObj._id),
     _id: String(reqObj._id),
-    student: studentUser
-      ? {
-          id: String(studentUser._id),
-          fullName: studentUser.fullName,
-          email: studentUser.email,
-        }
-      : String(reqObj.student || ''),
+    student: studentData,
     studentId: reqObj.studentId || studentProfile?.studentId || '',
     studentProfile: studentProfile ? String(studentProfile._id) : String(reqObj.studentProfile || ''),
     advisor: advisorUser
@@ -131,6 +156,9 @@ export function presentExtraHoursRequest(doc) {
     advisorNote: reqObj.advisorNote || '',
     coordinatorDecision: reqObj.coordinatorDecision || REQ83_COORDINATOR_DECISIONS.PENDING,
     responseNote: (reqObj.responseNote || reqObj.coordinatorNote) ? (reqObj.responseNote || reqObj.coordinatorNote) : null,
+    coordinatorNote: reqObj.coordinatorNote || reqObj.responseNote || '',
+    decidedBy: personOf(reqObj.decidedBy),
+    decidedAt: reqObj.decidedAt ?? null,
     status: reqObj.status || 'Pending Approval',
     settlementOption: reqObj.settlementOption || REQ83_SETTLEMENT_OPTIONS.NONE,
     settlementStatus: reqObj.settlementStatus || REQ83_SETTLEMENT_STATUSES.NOT_APPLICABLE,
@@ -512,7 +540,22 @@ export async function createExtraHoursRequest(advisorUserId, body = {}, { bachel
     .populate({ path: 'term', select: 'academicYear season', model: AcademicTerm })
     .lean();
 
-  return presentExtraHoursRequest(populated);
+  let notificationWarning = null;
+  try {
+    await notifyCoordinatorsOfRequest({
+      eventType: COORDINATOR_REQUEST_EVENTS.EXTRA_HOURS_SUBMITTED,
+      title: 'Extra-hours request',
+      requestType: 'Extra-hours request',
+      requestId: created._id,
+      studentProfileId: profile._id,
+      advisorId: advisorUserId,
+      link: `/extra-hours-history?requestId=${encodeURIComponent(String(created._id))}`,
+    });
+  } catch (error) {
+    console.error('[Req 120] Failed to notify Coordinators about extra-hours request:', error);
+    notificationWarning = 'The request was saved, but Coordinator notifications could not be sent.';
+  }
+  return { ...presentExtraHoursRequest(populated), notificationWarning };
 }
 
 function ensureReady(userId) {
@@ -558,7 +601,7 @@ export async function getExtraHoursRequestDetails(requestId) {
   }
   const request = await ExtraHoursRequest.findById(requestId)
     .populate({ path: 'student', select: 'fullName email', model: User })
-    .populate({ path: 'studentProfile', select: 'studentId major currentSemester', model: StudentProfile })
+    .populate({ path: 'studentProfile', select: 'studentId major currentSemester gpa academicStanding', model: StudentProfile })
     .populate({ path: 'advisor', select: 'fullName email', model: User })
     .populate({ path: 'requestingAdvisor', select: 'fullName email', model: User })
     .populate({ path: 'decidedBy', select: 'fullName email', model: User })
@@ -568,4 +611,317 @@ export async function getExtraHoursRequestDetails(requestId) {
     throw new AppError('Extra-hours request not found.', 404);
   }
   return presentExtraHoursRequest(request);
+}
+
+// Req 84, 85, 86: Coordinator views, searches (by studentId), and filters extra-hours requests
+export async function listCoordinatorExtraHoursRequests(filters = {}) {
+  const query = {};
+
+  // Req 85: Search extra-hours requests using student ID
+  const searchId = (filters.studentId || filters.search || '').trim();
+  if (searchId) {
+    const escaped = escapeRegex(searchId);
+    const regex = new RegExp(escaped, 'i');
+
+    const matchingProfiles = await StudentProfile.find({
+      studentId: regex,
+    })
+      .select('_id user')
+      .lean();
+
+    const profileIds = matchingProfiles.map((p) => p._id);
+    const userIds = matchingProfiles.map((p) => p.user).filter(Boolean);
+
+    query.$or = [
+      { studentId: regex },
+      { studentProfile: { $in: profileIds } },
+      { student: { $in: userIds } },
+    ];
+  }
+
+  // Req 86: Filter 1 - Requesting Advisor
+  const advisorFilter = filters.advisor || filters.requestingAdvisor;
+  if (advisorFilter && advisorFilter !== 'All') {
+    if (mongoose.isValidObjectId(advisorFilter)) {
+      query.$and = query.$and || [];
+      query.$and.push({
+        $or: [
+          { advisor: new mongoose.Types.ObjectId(advisorFilter) },
+          { requestingAdvisor: new mongoose.Types.ObjectId(advisorFilter) },
+        ],
+      });
+    } else {
+      const matchingAdvisors = await User.find({
+        $or: [
+          { fullName: new RegExp(escapeRegex(advisorFilter), 'i') },
+          { email: new RegExp(escapeRegex(advisorFilter), 'i') },
+        ],
+      })
+        .select('_id')
+        .lean();
+      const advisorIds = matchingAdvisors.map((u) => u._id);
+      query.$and = query.$and || [];
+      query.$and.push({
+        $or: [
+          { advisor: { $in: advisorIds } },
+          { requestingAdvisor: { $in: advisorIds } },
+        ],
+      });
+    }
+  }
+
+  // Req 86: Filter 2 - Coordinator Decision
+  const decisionFilter = filters.coordinatorDecision || filters.decision;
+  if (decisionFilter && decisionFilter !== 'All') {
+    const lower = decisionFilter.toLowerCase();
+    if (lower === 'pending') {
+      query.coordinatorDecision = { $in: ['Pending', 'pending'] };
+    } else if (lower === 'approved') {
+      query.coordinatorDecision = { $in: ['Approved', 'approved'] };
+    } else if (lower === 'rejected') {
+      query.coordinatorDecision = { $in: ['Rejected', 'rejected'] };
+    } else {
+      query.coordinatorDecision = decisionFilter;
+    }
+  }
+
+  // Req 86: Filter 3 - Settlement Option
+  const optionFilter = filters.settlementOption;
+  if (optionFilter && optionFilter !== 'All') {
+    const lower = optionFilter.toLowerCase();
+    if (lower === 'none') {
+      query.settlementOption = { $in: ['None', 'none', null] };
+    } else if (lower === 'paynow' || lower === 'pay_now') {
+      query.settlementOption = { $in: ['PayNow', 'pay_now'] };
+    } else if (lower === 'installment' || lower === 'next_installment') {
+      query.settlementOption = { $in: ['Installment', 'next_installment'] };
+    } else {
+      query.settlementOption = optionFilter;
+    }
+  }
+
+  // Req 86: Filter 4 - Settlement Status
+  const statusFilter = filters.settlementStatus;
+  if (statusFilter && statusFilter !== 'All') {
+    const lower = statusFilter.toLowerCase();
+    if (lower === 'notapplicable' || lower === 'not_applicable') {
+      query.settlementStatus = { $in: ['NotApplicable', 'not_applicable', null] };
+    } else if (
+      lower === 'awaitingpaymentchoice' ||
+      lower === 'awaiting_payment_choice' ||
+      lower === 'unsettled'
+    ) {
+      query.settlementStatus = { $in: ['AwaitingPaymentChoice', 'unsettled'] };
+    } else if (lower === 'pendingpayment' || lower === 'pending_payment') {
+      query.settlementStatus = { $in: ['PendingPayment', 'pending_payment'] };
+    } else if (lower === 'settled' || lower === 'paid') {
+      query.settlementStatus = { $in: ['Settled', 'paid', 'deferred'] };
+    } else if (lower === 'failed') {
+      query.settlementStatus = { $in: ['Failed', 'failed'] };
+    } else {
+      query.settlementStatus = statusFilter;
+    }
+  }
+
+  const requests = await ExtraHoursRequest.find(query)
+    .populate({ path: 'student', select: 'fullName email', model: User })
+    .populate({
+      path: 'studentProfile',
+      select: 'studentId major currentSemester gpa academicStanding',
+      model: StudentProfile,
+    })
+    .populate({ path: 'advisor', select: 'fullName email', model: User })
+    .populate({ path: 'requestingAdvisor', select: 'fullName email', model: User })
+    .populate({ path: 'decidedBy', select: 'fullName email', model: User })
+    .populate({ path: 'term', select: 'academicYear season', model: AcademicTerm })
+    .sort({ submissionDate: -1, createdAt: -1, _id: -1 })
+    .lean();
+
+  return requests.map(presentExtraHoursRequest);
+}
+
+// Req 87: Coordinator approves or rejects an extra-hours request with a response note
+export async function decideExtraHoursRequest(coordinatorUserId, requestId, body = {}) {
+  if (!requestId || !mongoose.isValidObjectId(requestId)) {
+    throw new AppError('Invalid extra-hours request ID.', 400);
+  }
+
+  const rawDecision = String(body.decision || '').trim();
+  let normalizedDecision = null;
+  if (/^approved$/i.test(rawDecision)) {
+    normalizedDecision = 'Approved';
+  } else if (/^rejected$/i.test(rawDecision)) {
+    normalizedDecision = 'Rejected';
+  } else {
+    throw new AppError("Coordinator decision must be either 'Approved' or 'Rejected'.", 400);
+  }
+
+  const request = await ExtraHoursRequest.findById(requestId);
+  if (!request) {
+    throw new AppError('Extra-hours request not found.', 404);
+  }
+
+  if (request.status === 'Withdrawn' || request.status === 'Cancelled') {
+    throw new AppError('Cannot decide on a withdrawn or cancelled extra-hours request.', 400);
+  }
+
+  const note =
+    typeof body.responseNote === 'string'
+      ? body.responseNote.trim()
+      : typeof body.coordinatorNote === 'string'
+        ? body.coordinatorNote.trim()
+        : typeof body.note === 'string'
+          ? body.note.trim()
+          : '';
+
+  if (normalizedDecision === 'Approved') {
+    // Re-verify eligibility upon approval (Req 87)
+    let profile = null;
+    if (request.studentProfile) {
+      profile = await StudentProfile.findById(request.studentProfile).populate('user').lean();
+    }
+    if (!profile && request.student) {
+      profile = await StudentProfile.findOne({ user: request.student }).populate('user').lean();
+    }
+
+    if (profile) {
+      if (isProbationStudent(profile)) {
+        throw new AppError(
+          'Cannot approve request: student is on academic probation (standing Probation or GPA >= 3.70).',
+          422,
+        );
+      }
+
+      const isGraduating = Boolean(
+        request.graduatingWithinYear ?? request.isGraduatingWithinOneYear ?? profile.graduatingWithinYear,
+      );
+      const limits = calculateExtraHoursLimits(profile, { isGraduatingWithinOneYear: isGraduating });
+      const totalHours = Number(request.totalHours || request.totalRequestedHours || 0);
+
+      if (limits.standardAllowance + totalHours > MAX_TOTAL_HOURS) {
+        throw new AppError(
+          `Cannot approve request: total hours (${limits.standardAllowance + totalHours} hrs) exceed the ${MAX_TOTAL_HOURS}-hour hard cap.`,
+          422,
+        );
+      }
+
+      if (totalHours > limits.maxAllowedExtraHours) {
+        throw new AppError(
+          `Cannot approve request: requested hours (${totalHours} hrs) exceed maximum allowed extra hours (${limits.maxAllowedExtraHours} hrs).`,
+          422,
+        );
+      }
+    }
+
+    // Re-verify itemized cost
+    const courseList = request.courses?.length ? request.courses : request.requestedCourses || [];
+    let verifiedTotalCost = 0;
+    for (const c of courseList) {
+      const creditHours = Number(c.creditHours) || 0;
+      const rate = c.isRepeated ? PRICE_PER_HOUR.REPEATED : PRICE_PER_HOUR.NEW;
+      c.pricePerHour = rate;
+      c.subtotal = roundMoney(creditHours * rate);
+      verifiedTotalCost += c.subtotal;
+    }
+    request.totalCost = roundMoney(verifiedTotalCost);
+
+    request.coordinatorDecision = REQ83_COORDINATOR_DECISIONS.APPROVED;
+    request.status = EXTRA_HOURS_STATUSES.AWAITING_PAYMENT_CHOICE;
+    request.settlementStatus = REQ83_SETTLEMENT_STATUSES.AWAITING_PAYMENT_CHOICE;
+    request.responseNote = note;
+    request.coordinatorNote = note;
+    request.decidedBy = coordinatorUserId || null;
+    request.decidedAt = new Date();
+
+    // CRITICAL RULE: Approval alone MUST NOT activate extra hours on student's usable schedule allowance
+    // or add courses to usable schedule. (Verified: StudentProfile.maxCreditHours and schedule remain unchanged).
+
+    try {
+      if (request.student) {
+        await createNotification({
+          recipient: request.student,
+          title: 'Extra-hours request approved',
+          message: `Your extra-hours request (${request.totalHours} hrs) has been approved by the Coordinator. Please choose your payment or installment option.`,
+          category: 'advising',
+          link: '/extra-hours',
+        });
+      }
+      const advisorTarget = request.advisor || request.requestingAdvisor;
+      if (advisorTarget && String(advisorTarget) !== String(coordinatorUserId)) {
+        await createNotification({
+          recipient: advisorTarget,
+          title: 'Extra-hours request approved',
+          message: `Extra-hours request for student ${request.studentId || ''} (${request.totalHours} hrs) has been approved by the Coordinator.`,
+          category: 'advising',
+          link: '/extra-hours-history',
+        });
+      }
+    } catch (notifErr) {
+      console.warn('[extraHours] Failed to send notification:', notifErr?.message);
+    }
+  } else {
+    // Rejection
+    request.coordinatorDecision = REQ83_COORDINATOR_DECISIONS.REJECTED;
+    request.status = EXTRA_HOURS_STATUSES.REJECTED;
+    request.settlementStatus = REQ83_SETTLEMENT_STATUSES.NOT_APPLICABLE;
+    request.responseNote = note;
+    request.coordinatorNote = note;
+    request.decidedBy = coordinatorUserId || null;
+    request.decidedAt = new Date();
+
+    try {
+      if (request.student) {
+        await createNotification({
+          recipient: request.student,
+          title: 'Extra-hours request rejected',
+          message: `Your extra-hours request was rejected by the Coordinator.${note ? ` Reason: ${note}` : ''}`,
+          category: 'advising',
+          link: '/extra-hours',
+        });
+      }
+      const advisorTarget = request.advisor || request.requestingAdvisor;
+      if (advisorTarget && String(advisorTarget) !== String(coordinatorUserId)) {
+        await createNotification({
+          recipient: advisorTarget,
+          title: 'Extra-hours request rejected',
+          message: `Extra-hours request for student ${request.studentId || ''} was rejected by the Coordinator.${note ? ` Reason: ${note}` : ''}`,
+          category: 'advising',
+          link: '/extra-hours-history',
+        });
+      }
+    } catch (notifErr) {
+      console.warn('[extraHours] Failed to send notification:', notifErr?.message);
+    }
+  }
+
+  await request.save();
+
+  if (request.studentProfile) {
+    const hasOtherPending = await ExtraHoursRequest.exists({
+      _id: { $ne: request._id },
+      studentProfile: request.studentProfile,
+      status: { $in: ['Pending Approval', 'Pending'] },
+    });
+    if (!hasOtherPending) {
+      await StudentProfile.updateOne(
+        { _id: request.studentProfile },
+        { $pull: { pendingRequestTypes: 'Extra Hours' } },
+      );
+    }
+  }
+
+  const populated = await ExtraHoursRequest.findById(request._id)
+    .populate({ path: 'student', select: 'fullName email', model: User })
+    .populate({
+      path: 'studentProfile',
+      select: 'studentId major currentSemester gpa academicStanding',
+      model: StudentProfile,
+    })
+    .populate({ path: 'advisor', select: 'fullName email', model: User })
+    .populate({ path: 'requestingAdvisor', select: 'fullName email', model: User })
+    .populate({ path: 'decidedBy', select: 'fullName email', model: User })
+    .populate({ path: 'term', select: 'academicYear season', model: AcademicTerm })
+    .lean();
+
+  return presentExtraHoursRequest(populated);
 }
