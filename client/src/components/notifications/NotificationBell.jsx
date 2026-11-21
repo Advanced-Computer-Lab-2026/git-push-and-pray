@@ -19,6 +19,11 @@ const CATEGORY_ICONS = {
 };
 
 const EVENT_TYPE_LABELS = {
+  coordinator_graduation_plan_submitted: 'Graduation plan submitted',
+  coordinator_exit_exam_submitted: 'Exit-exam request',
+  coordinator_mandatory_removal_submitted: 'Mandatory-course removal request',
+  coordinator_extra_hours_submitted: 'Extra-hours request',
+  coordinator_financial_reversal_submitted: 'Financial reversal request',
   advisor_student_assigned: 'Student assignment',
   advisor_slot_change_submitted: 'Slot change submitted',
   advisor_slot_change_withdrawn: 'Slot change withdrawn',
