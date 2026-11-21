@@ -20,6 +20,7 @@ import { AppError } from '../utils/AppError.js';
 import { computeScheduleSelectedHours } from '../utils/creditHours.js';
 import { loadCompletedResults } from '../utils/transcript.js';
 import { getMandatoryCourseCandidates } from './view_advisor_failed_unattended_courses_service.js';
+import { COORDINATOR_REQUEST_EVENTS, notifyCoordinatorsOfRequest } from './coordinatorNotificationService.js';
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 
@@ -143,7 +144,22 @@ export async function createRemovalRequest(advisorId, studentId, body) {
       makeupType: input.makeupType,
       reason: input.reason,
     });
-    return present(created.toObject());
+    let notificationWarning = null;
+    try {
+      await notifyCoordinatorsOfRequest({
+        eventType: COORDINATOR_REQUEST_EVENTS.MANDATORY_REMOVAL_SUBMITTED,
+        title: 'Mandatory-course removal request',
+        requestType: 'Mandatory-course removal request',
+        requestId: created._id,
+        studentProfileId: profile._id,
+        advisorId,
+        link: '/removal-requests',
+      });
+    } catch (error) {
+      console.error('[Req 120] Failed to notify Coordinators about mandatory-course removal:', error);
+      notificationWarning = 'The request was saved, but Coordinator notifications could not be sent.';
+    }
+    return { ...present(created.toObject()), notificationWarning };
   } catch (error) {
     if (error?.code === 11000) {
       throw new AppError('A pending removal request already exists for this student and course.', 409);
