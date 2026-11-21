@@ -16,6 +16,7 @@ export default function Dashboard() {
 
   const role = user?.role?.toLowerCase();
   const quickLinks = getDashboardLinks(role).slice(0, 4);
+  if (role === 'coordinator') quickLinks.push({ to: '/notifications', label: 'Notifications' });
   if (role === 'advisor') quickLinks.push({ to: '/notifications', label: 'Notifications' });
   const roleLabel = user?.role?.replaceAll('-', ' ') || 'User';
   const isAdvisorOrCoordinator = [ROLES.ADVISOR, ROLES.COORDINATOR].includes(user?.role?.toLowerCase());

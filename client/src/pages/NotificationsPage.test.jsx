@@ -41,11 +41,13 @@ describe('Notifications tab (Req 5)', () => {
     expect(await screen.findByText('2 unread notifications')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notifications, 2 unread' })).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Mark Extra-hours request as read' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mark Advising student assigned as read' }));
 
     expect(await screen.findByText('1 unread notification')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notifications, 1 unread' })).toBeInTheDocument();
     expect(notificationService.setReadStatus).toHaveBeenCalledWith('n1', true);
+    expect(screen.getByRole('button', { name: 'Mark Extra-hours request as unread' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mark Advising student assigned as unread' })).toBeInTheDocument();
     expect(screen.getByText('Schedule ready for review')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open related page' })).toHaveAttribute(
@@ -54,6 +56,11 @@ describe('Notifications tab (Req 5)', () => {
     );
   });
 
+  it('labels coordinator request types and provides explicit dashboard navigation', async () => {
+    notificationService.getNotifications.mockResolvedValue({ notifications: NOTIFICATIONS, unreadCount: 2 });
+    renderInbox();
+
+    expect(await screen.findByText('Extra-hours request', { selector: '.notifications-event-type' })).toBeInTheDocument();
   it('shows advisor event labels in the inbox and an explicit dashboard navigation link', async () => {
     notificationService.getNotifications.mockResolvedValue({ notifications: NOTIFICATIONS, unreadCount: 2 });
     renderInbox();
@@ -80,6 +87,7 @@ describe('Notifications tab (Req 5)', () => {
     notificationService.setReadStatus.mockRejectedValue({ response: { data: { message: 'Database is not connected.' } } });
     renderInbox();
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark Extra-hours request as read' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Mark Advising student assigned as read' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Database is not connected.');

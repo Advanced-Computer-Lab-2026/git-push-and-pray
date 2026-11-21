@@ -110,7 +110,8 @@
 .notifications-mark-all:focus-visible,
 .notifications-toggle:focus-visible,
 .notifications-error button:focus-visible,
-.notifications-link:focus-visible {
+.notifications-link:focus-visible,
+.notifications-back:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
