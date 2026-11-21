@@ -58,7 +58,7 @@ describe('Notifications tab (Req 5)', () => {
     notificationService.getNotifications.mockResolvedValue({ notifications: NOTIFICATIONS, unreadCount: 2 });
     renderInbox();
 
-    expect(await screen.findByText('Extra-hours request')).toBeInTheDocument();
+    expect(await screen.findByText('Extra-hours request', { selector: '.notifications-event-type' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '← Back to dashboard' })).toHaveAttribute('href', '/dashboard');
   });
 
