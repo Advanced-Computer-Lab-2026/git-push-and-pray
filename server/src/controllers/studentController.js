@@ -13,6 +13,7 @@ import { success } from '../utils/apiResponse.js';
 import { escapeRegex, GUC_EMAIL } from '../utils/validation.js';
 import { canHaveAdvisor } from '../utils/studentAdvisor.js';
 import { refreshWorkflowStatus } from '../services/workflowStatusService.js';
+import { notifyAdvisorStudentAssigned } from '../services/notificationEventService.js';
 
 const STUDENT_ROLES = [ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT];
 const STUDENT_TYPE_LABELS = {
@@ -194,6 +195,22 @@ export async function assignAdvisorToStudent(req, res, next) {
       }
     }
 
+    let notificationWarning = null;
+    if (!isAlreadyAssigned) {
+      try {
+        await notifyAdvisorStudentAssigned({
+          advisorId: advisorUser._id,
+          studentProfileId: profile._id,
+          studentId: profile.studentId,
+          studentName: studentUser.fullName,
+          userId: studentUser._id,
+        });
+      } catch (notificationError) {
+        console.error('[Req 119] Failed to notify assigned advisor:', notificationError);
+        notificationWarning = 'Assignment succeeded, but the advisor notification could not be sent.';
+      }
+    }
+
     const populatedProfile = await StudentProfile.findById(profile._id)
       .populate('user', 'fullName email role accountStatus')
       .populate('advisor', 'fullName email role advisingStatus')
@@ -205,7 +222,15 @@ export async function assignAdvisorToStudent(req, res, next) {
       ? 'Advisor reassigned successfully.'
       : 'Advisor assigned successfully.';
 
-    return success(res, populatedProfile, message, 200);
+    return success(
+      res,
+      {
+        ...(typeof populatedProfile.toObject === 'function' ? populatedProfile.toObject() : populatedProfile),
+        notificationWarning,
+      },
+      notificationWarning ? `${message} ${notificationWarning}` : message,
+      200,
+    );
   } catch (error) {
     next(error);
   }

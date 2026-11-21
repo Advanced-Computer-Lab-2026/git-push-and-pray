@@ -13,7 +13,7 @@ vi.mock('../services/notificationService', () => ({
 }));
 
 const NOTIFICATIONS = [
-  { _id: 'n1', title: 'Extra-hours request', message: 'Hana Student submitted a request.', category: 'advising', eventType: 'coordinator_extra_hours_submitted', isRead: false, createdAt: '2026-10-11T10:00:00Z' },
+  { _id: 'n1', title: 'Advising student assigned', message: 'Hana Student was assigned to you.', category: 'advising', eventType: 'advisor_student_assigned', isRead: false, createdAt: '2026-10-11T10:00:00Z' },
   { _id: 'n2', title: 'Draft schedule ready for review', message: 'Review it.', category: 'advising', eventType: 'schedule_ready_for_review', link: '/my-schedule?scheduleId=schedule-1', isRead: false, createdAt: '2026-10-11T08:00:00Z' },
   { _id: 'n3', title: 'Wallet refund credited', message: 'Refund added.', category: 'system', isRead: true, createdAt: '2026-10-07T08:00:00Z' },
 ];
@@ -42,11 +42,13 @@ describe('Notifications tab (Req 5)', () => {
     expect(screen.getByRole('button', { name: 'Notifications, 2 unread' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Mark Extra-hours request as read' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark Advising student assigned as read' }));
 
     expect(await screen.findByText('1 unread notification')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notifications, 1 unread' })).toBeInTheDocument();
     expect(notificationService.setReadStatus).toHaveBeenCalledWith('n1', true);
     expect(screen.getByRole('button', { name: 'Mark Extra-hours request as unread' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mark Advising student assigned as unread' })).toBeInTheDocument();
     expect(screen.getByText('Schedule ready for review')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open related page' })).toHaveAttribute(
       'href',
@@ -59,6 +61,11 @@ describe('Notifications tab (Req 5)', () => {
     renderInbox();
 
     expect(await screen.findByText('Extra-hours request', { selector: '.notifications-event-type' })).toBeInTheDocument();
+  it('shows advisor event labels in the inbox and an explicit dashboard navigation link', async () => {
+    notificationService.getNotifications.mockResolvedValue({ notifications: NOTIFICATIONS, unreadCount: 2 });
+    renderInbox();
+
+    expect(await screen.findByText('Student assignment')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '← Back to dashboard' })).toHaveAttribute('href', '/dashboard');
   });
 
@@ -81,6 +88,7 @@ describe('Notifications tab (Req 5)', () => {
     renderInbox();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Mark Extra-hours request as read' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark Advising student assigned as read' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Database is not connected.');
     await waitFor(() => expect(screen.getByText('2 unread notifications')).toBeInTheDocument());

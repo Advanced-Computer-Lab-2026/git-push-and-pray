@@ -17,6 +17,8 @@ The supplied workbook contains 128 functional requirements. This map preserves t
 | Notifications, email, calendar OAuth and audit exports | `server/src/routes/calendarIntegrationRoutes.js`, `calendarintegrations`, `calendaroauthstates` | Requirement 116 Google Calendar and Microsoft Outlook OAuth plus processed-schedule recurring event sync are implemented. Notification delivery and audit exports remain future work |
 | Notifications, email, calendar OAuth and audit exports | Coordinator notification service and existing mandatory-removal/extra-hours request flows | Requirement 120 notifies active Coordinators when supported mandatory-course removal and extra-hours requests are submitted; unavailable submission flows remain unhooked. |
 | Notifications, email, calendar OAuth and audit exports | Settings/Dashboard routes, `notifications`, `calendar-integrations`, `activity-history` APIs | Requirement 120 sends Coordinator notifications for existing mandatory-course removal and extra-hours submissions; graduation-plan, exit-exam and financial-reversal submission flows remain unavailable for hooks. |
+| Notifications, email, calendar OAuth and audit exports | Advisor assignment and notification services, `notifications` | Requirement 119 notifies an Advisor when a student is assigned or reassigned; the slot-change notification helper awaits the missing Req 40/42 mutation routes. |
+| Notifications, email, calendar OAuth and audit exports | Settings/Dashboard routes, `notifications`, `calendar-integrations`, `activity-history` APIs | Requirement 119 notifies an Advisor when a student is assigned or reassigned; the slot-change notification helper awaits the missing Req 40/42 mutation routes. |
 
 ## Assumptions retained for later design
 
