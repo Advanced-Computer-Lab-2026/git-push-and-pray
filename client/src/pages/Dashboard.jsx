@@ -14,7 +14,9 @@ export default function Dashboard() {
     document.title = 'Dashboard · KRONO | GUC';
   }, []);
 
-  const quickLinks = getDashboardLinks(user?.role?.toLowerCase()).slice(0, 4);
+  const role = user?.role?.toLowerCase();
+  const quickLinks = getDashboardLinks(role).slice(0, 4);
+  if (role === 'advisor') quickLinks.push({ to: '/notifications', label: 'Notifications' });
   const roleLabel = user?.role?.replaceAll('-', ' ') || 'User';
   const isAdvisorOrCoordinator = [ROLES.ADVISOR, ROLES.COORDINATOR].includes(user?.role?.toLowerCase());
 

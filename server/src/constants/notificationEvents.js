@@ -21,6 +21,9 @@ export const NOTIFICATION_EVENT_TYPES = Object.freeze({
   EXIT_EXAM_APPROVED: 'exit_exam_approved',
   EXIT_EXAM_REJECTED: 'exit_exam_rejected',
   ADVISING_DEADLINE_REMINDER: 'advising_deadline_reminder',
+  ADVISOR_STUDENT_ASSIGNED: 'advisor_student_assigned',
+  ADVISOR_SLOT_CHANGE_SUBMITTED: 'advisor_slot_change_submitted',
+  ADVISOR_SLOT_CHANGE_WITHDRAWN: 'advisor_slot_change_withdrawn',
 });
 
 export const NOTIFICATION_EVENT_DEFINITIONS = Object.freeze({
