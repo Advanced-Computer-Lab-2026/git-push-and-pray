@@ -46,7 +46,7 @@ describe('Notifications tab (Req 5)', () => {
     expect(await screen.findByText('1 unread notification')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notifications, 1 unread' })).toBeInTheDocument();
     expect(notificationService.setReadStatus).toHaveBeenCalledWith('n1', true);
-    expect(screen.getByRole('button', { name: 'Mark Draft schedule ready for review as unread' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mark Advising student assigned as unread' })).toBeInTheDocument();
     expect(screen.getByText('Schedule ready for review')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open related page' })).toHaveAttribute(
       'href',
