@@ -44,6 +44,7 @@ import AdvisorRequestExtraHours from '../pages/AdvisorRequestExtraHours';
 import CoordinatorExtraHoursRequests from '../pages/CoordinatorExtraHoursRequests';
 import CoordinatorRemovalRequests from '../pages/CoordinatorRemovalRequests';
 import CoordinatorGraduationPlans from '../pages/CoordinatorGraduationPlans';
+import ScheduleActivityHistoryPage from '../pages/ScheduleActivityHistoryPage';
 import CoordinatorPendingWork from '../pages/CoordinatorPendingWork';
 import MyGraduationPlan from '../pages/MyGraduationPlan';
 import MyExitExamRequests from '../pages/MyExitExamRequests';
@@ -154,6 +155,9 @@ export default function AppRoutes() {
             {/* Requirement 109: Coordinator approves or rejects exit-exam requests */}
             <Route path="/exit-exams" element={<CoordinatorExitExams />} />
             <Route path="/coordinator/pending-work" element={<CoordinatorPendingWork />} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/schedule-history" element={<ScheduleActivityHistoryPage />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
