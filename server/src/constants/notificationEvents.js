@@ -25,6 +25,9 @@ export const NOTIFICATION_EVENT_TYPES = Object.freeze({
   COORDINATOR_MANDATORY_REMOVAL_SUBMITTED: 'coordinator_mandatory_removal_submitted',
   COORDINATOR_EXTRA_HOURS_SUBMITTED: 'coordinator_extra_hours_submitted',
   COORDINATOR_FINANCIAL_REVERSAL_SUBMITTED: 'coordinator_financial_reversal_submitted',
+  ADVISOR_STUDENT_ASSIGNED: 'advisor_student_assigned',
+  ADVISOR_SLOT_CHANGE_SUBMITTED: 'advisor_slot_change_submitted',
+  ADVISOR_SLOT_CHANGE_WITHDRAWN: 'advisor_slot_change_withdrawn',
 });
 
 export const NOTIFICATION_EVENT_DEFINITIONS = Object.freeze({
