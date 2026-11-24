@@ -40,7 +40,7 @@ import extraHoursStatusHistoryRoutes from './extraHoursStatusHistoryRoutes.js';
 import extraHoursWithdrawRoutes from './extraHoursWithdrawRoutes.js';
 import scheduleActivityHistoryRoutes from './scheduleActivityHistoryRoutes.js';
 import calendarIntegrationRoutes from './calendarIntegrationRoutes.js';
-import scheduleActivityHistoryRoutes from './scheduleActivityHistoryRoutes.js';
+import scheduleHistoryRoutes from './scheduleHistoryRoutes.js';
 import extraHoursRecordsRoutes from './extraHoursRecordsRoutes.js';
 import extraHoursReversalRoutes from './extraHoursReversalRoutes.js';
 import coordinatorPendingWorkRoutes from './coordinatorPendingWorkRoutes.js';
@@ -51,7 +51,8 @@ const router = Router();
 router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
-router.use('/schedule-history', scheduleActivityHistoryRoutes);
+// Requirement 123: recorded schedule history (per student and global)
+router.use('/schedule-history', scheduleHistoryRoutes);
 router.use('/calendar-integrations', calendarIntegrationRoutes);
 router.use('/coordinator', coordinatorPendingWorkRoutes);
 router.use('/reminders', advisingDeadlineReminderRoutes);

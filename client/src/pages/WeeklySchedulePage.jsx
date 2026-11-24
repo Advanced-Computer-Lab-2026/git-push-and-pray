@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import WeeklySchedule from '../components/schedules/WeeklySchedule';
+import ScheduleActions from '../components/schedules/ScheduleActions';
 import { ROLES } from '../constants/roles';
 import { useAuth } from '../context/AuthContext';
 import { getMyWeeklySchedule, getStudentWeeklySchedule, searchStudentsForSchedule } from '../services/weeklyScheduleService';
@@ -64,9 +65,28 @@ export default function WeeklySchedulePage() {
     setSearchParams({ student: studentId });
   };
 
+  const hasSchedule = !loading && Boolean(data?.schedule);
+  // The PDF endpoint serves the student's own processed schedule only.
+  const isProcessed = String(data?.schedule?.status || '').toLowerCase() === 'processed';
+
   return (
-    <section className="page template-page">
-      <h1>{isStudent ? 'My weekly schedule' : 'Student weekly schedule'}</h1>
+    <section className="page template-page weekly-page">
+      <header className="weekly-page-header">
+        <div className="weekly-page-titles">
+          <h1>{isStudent ? 'My weekly schedule' : 'Student weekly schedule'}</h1>
+          <p className="weekly-page-subtitle">
+            {isStudent
+              ? 'Your sessions for the week, by day. Print it or save a PDF copy.'
+              : 'Search for a student to open their weekly timetable.'}
+          </p>
+        </div>
+        {hasSchedule && (
+          <ScheduleActions
+            showDownload={isStudent}
+            downloadDisabledReason={isProcessed ? '' : 'available once your schedule is processed'}
+          />
+        )}
+      </header>
 
       {!isStudent && (
         <div className="weekly-search">
@@ -118,10 +138,6 @@ export default function WeeklySchedulePage() {
                 <p className="hint">{emptyHint(role, isStudent)}</p>
               </div>
             )}
-
-          {isStudent && data.schedule && (
-            <Link to="/my-schedule" className="btn-secondary">Print or download as PDF</Link>
-          )}
         </>
       )}
     </section>
