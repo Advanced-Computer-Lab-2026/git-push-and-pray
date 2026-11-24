@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useLocation, useSearchParams } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import AdvisingOverview from '../components/advising/AdvisingOverview';
+import PageHero from '../components/common/PageHero';
 
 export default function AdvisorStudentDetails() {
   const { studentId } = useParams();
@@ -58,21 +59,14 @@ export default function AdvisorStudentDetails() {
   };
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <Link
-          to={backToList}
-          style={{ color: '#0066cc', textDecoration: 'none', fontSize: '0.9rem' }}
-        >
-          ← Back to students
-        </Link>
-      </div>
+    <div className="page page-stack">
+      <Link to={backToList} className="page-back-link">
+        ← Back to students
+      </Link>
 
-      <header style={{ marginBottom: '2rem', borderBottom: '2px solid #eee', paddingBottom: '1rem' }}>
-        <h1 style={{ margin: 0, fontSize: '1.8rem' }}>{student.fullName}</h1>
-        <p style={{ margin: '0.5rem 0 0 0', color: '#666' }}>Student ID: {student.studentId}</p>
+      <PageHero title={student.fullName} subtitle={`Student ID: ${student.studentId}`}>
         {/* Reqs 54-56, 58: records available to Advisors for any advising student */}
-        <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1rem' }} aria-label="Student records">
+        <nav className="page-hero-links" aria-label="Student records">
           {student.userId && (
             <>
               <Link to={`/academic-history/${student.userId}`} state={recordsState} className="btn-secondary">Academic history</Link>
@@ -93,7 +87,7 @@ export default function AdvisorStudentDetails() {
             Scheduling preferences
           </Link>
         </nav>
-      </header>
+      </PageHero>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
         {/* Student Information Section */}

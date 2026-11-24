@@ -1,5 +1,6 @@
 import { useMail } from '../context/MailContext';
 import './MailsPage.css';
+import PageHero from '../components/common/PageHero';
 
 function formatMailDate(dateString) {
   if (!dateString) return '';
@@ -34,44 +35,41 @@ export default function MailsPage() {
   return (
     <div className="mails-page-container">
       {/* Top Header */}
-      <header className="mails-page-header">
-        <div className="mails-header-title-group">
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <h1 className="mails-title">Institutional Mails</h1>
-              {unreadCount > 0 && (
-                <span className="mails-unread-pill">
-                  <span className="unread-dot" /> {unreadCount} unread
-                </span>
-              )}
-            </div>
-            <p className="mails-subtitle">
-              Official system dispatches, including academic warnings and advising updates
-            </p>
-          </div>
-        </div>
-
-        <div className="mails-header-actions">
-          <button
-            type="button"
-            className="mails-btn mails-btn-outline"
-            onClick={fetchMails}
-            disabled={loading}
-            title="Refresh inbox"
-          >
-            <span>Refresh</span>
-          </button>
-          <button
-            type="button"
-            className="mails-btn mails-btn-primary"
-            onClick={markAllMailsRead}
-            disabled={unreadCount === 0 || loading}
-            title="Mark all mails as read"
-          >
-            <span>Mark all as read</span>
-          </button>
-        </div>
-      </header>
+      <PageHero
+        eyebrow="Inbox"
+        iconPath="/mails"
+        title="Institutional Mails"
+        titleClassName="mails-title"
+        subtitle="Official system dispatches, including academic warnings and advising updates"
+        actions={(
+          <>
+            <button
+              type="button"
+              className="mails-btn mails-btn-outline"
+              onClick={fetchMails}
+              disabled={loading}
+              title="Refresh inbox"
+            >
+              <span>Refresh</span>
+            </button>
+            <button
+              type="button"
+              className="mails-btn mails-btn-primary"
+              onClick={markAllMailsRead}
+              disabled={unreadCount === 0 || loading}
+              title="Mark all mails as read"
+            >
+              <span>Mark all as read</span>
+            </button>
+          </>
+        )}
+      >
+        {unreadCount > 0 && (
+          <span className="mails-unread-pill">
+            <span className="unread-dot" /> {unreadCount} unread
+          </span>
+        )}
+      </PageHero>
 
       {error && (
         <div className="mails-error-banner" role="alert">

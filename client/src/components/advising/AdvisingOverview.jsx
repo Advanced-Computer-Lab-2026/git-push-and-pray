@@ -16,22 +16,27 @@ export default function AdvisingOverview({ studentId }) {
     return () => controller.abort();
   }, [studentId]);
 
-  if (result?.studentId !== studentId) return <p role="status">Loading advising overview…</p>;
-  if (result.error) return <p role="alert">{result.error}</p>;
-  const { overview } = result;
+  if (result?.studentId !== studentId) return <p className="advising-overview-state" role="status">Loading advising overview…</p>;
+  if (result.error) return <p className="advising-overview-state is-error" role="alert">{result.error}</p>;
+  // Tolerate partial responses: a missing field shows a fallback instead of crashing the dialog.
+  const overview = result.overview || {};
+  const eligibility = overview.bachelorEligibility || {};
   return (
-    <dl className="student-details-list">
-      <div><dt>Advising reason</dt><dd>{overview.advisingReason || 'No reason recorded'}</dd></div>
-      <div>
-        <dt>Credit-hour allowance</dt>
-        <dd>{overview.standardAllowance} hours{overview.isProbation && ' (probation)'}</dd>
-      </div>
-      <div><dt>Schedule status</dt><dd>{overview.scheduleStatus}</dd></div>
-      {overview.blockingStep && <div><dt>Blocking step</dt><dd>{overview.blockingStep}</dd></div>}
-      <div>
-        <dt>Bachelor-project eligibility</dt>
-        <dd>{overview.bachelorEligibility.eligible ? 'Eligible' : overview.bachelorEligibility.reason}</dd>
-      </div>
-    </dl>
+    <section className="advising-overview" aria-label="Advising overview">
+      <h3 className="advising-overview-title">Advising overview</h3>
+      <dl className="student-details-list">
+        <div className="student-details-item"><dt>Advising reason</dt><dd>{overview.advisingReason || 'No reason recorded'}</dd></div>
+        <div className="student-details-item">
+          <dt>Credit-hour allowance</dt>
+          <dd>{overview.standardAllowance ?? '—'} hours{overview.isProbation && ' (probation)'}</dd>
+        </div>
+        <div className="student-details-item"><dt>Schedule status</dt><dd>{overview.scheduleStatus || '—'}</dd></div>
+        {overview.blockingStep && <div className="student-details-item"><dt>Blocking step</dt><dd>{overview.blockingStep}</dd></div>}
+        <div className="student-details-item">
+          <dt>Bachelor-project eligibility</dt>
+          <dd>{eligibility.eligible ? 'Eligible' : eligibility.reason || 'Not available'}</dd>
+        </div>
+      </dl>
+    </section>
   );
 }

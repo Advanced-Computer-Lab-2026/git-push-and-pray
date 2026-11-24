@@ -10,6 +10,7 @@ import {
   removeSlot,
 } from '../services/slotAssignmentService';
 import './SlotManagement.css';
+import PageHero from '../components/common/PageHero';
 
 // Reqs 75-78: view, assign, change and remove lecture/tutorial/lab slots in a student's draft schedule.
 const SLOT_TYPES = ['lecture', 'tutorial', 'lab'];
@@ -117,24 +118,22 @@ export default function SlotManagement() {
         ← Back
       </button>
 
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <h1>Manage Slots</h1>
-          <p className="page-subtitle">
-            {draft ? `Draft schedule of ${draft.student.fullName}` : 'Assign, change or remove lecture, tutorial and lab slots.'}
-          </p>
-        </div>
-        {draft && (
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      <PageHero
+        eyebrow="Scheduling"
+        iconPath="/slot-management/schedule"
+        title="Manage Slots"
+        subtitle={draft ? `Draft schedule of ${draft.student.fullName}` : 'Assign, change or remove lecture, tutorial and lab slots.'}
+        actions={draft ? (
+          <>
             <Link to={`/draft-courses/${studentId}${termSearch}`} className="btn-secondary">
               Draft courses
             </Link>
             <Link to={`/schedule-validation/${studentId}${termSearch}`} className="btn-secondary">
               Validate &amp; status
             </Link>
-          </div>
-        )}
-      </header>
+          </>
+        ) : null}
+      />
 
       {!editable && (
         <p role="status" className="slot-feedback">

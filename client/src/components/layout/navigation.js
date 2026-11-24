@@ -109,3 +109,19 @@ export const getNavigationSections = (role) => {
 };
 
 export const getDashboardLinks = (role) => ROLE_LINKS[role] || [];
+
+const within = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
+
+export const isNavLinkActive = (pathname, link) =>
+  (link.match || [link.to]).some((path) => within(pathname, path)) &&
+  !(link.exclude || []).some((path) => within(pathname, path));
+
+// The sidebar section and link a path belongs to, for this role (falls back to any role).
+export const findNavContext = (role, pathname) => {
+  const roles = role && ROLE_LINKS[role] ? [role, ...Object.keys(ROLE_LINKS)] : Object.keys(ROLE_LINKS);
+  for (const candidate of roles) {
+    const link = (ROLE_LINKS[candidate] || []).find((item) => isNavLinkActive(pathname, item));
+    if (link) return { group: link.group || null, link };
+  }
+  return { group: null, link: null };
+};

@@ -6,6 +6,7 @@ import {
   getExtraHoursRequestDetails,
 } from '../services/extraHoursRequestService';
 import './CoordinatorExtraHoursRequests.css';
+import PageHero from '../components/common/PageHero';
 
 const money = (value, currency = 'EGP') =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value ?? 0);
@@ -207,29 +208,27 @@ export default function CoordinatorExtraHoursRequests() {
   return (
     <div className="cehr-container" data-testid="coordinator-extra-hours-page">
       {/* Page Header */}
-      <header className="page-header-container cehr-header">
-        <div className="page-title-group">
-          <div className="cehr-breadcrumbs">
-            <Link to="/dashboard" className="cehr-back-link">
-              ← Back to Dashboard
+      <div className="cehr-breadcrumbs">
+        <Link to="/dashboard" className="cehr-back-link">
+          ← Back to Dashboard
+        </Link>
+        <span className="cehr-breadcrumb-separator">/</span>
+        <span className="cehr-breadcrumb-current">Extra-Hours Management</span>
+      </div>
+      <PageHero
+        title="Coordinator Extra-Hours Requests"
+        subtitle="Review, search, and decide extra credit hours requests submitted by academic advisors (Requirements 84–87)."
+        actions={(
+          <>
+            <Link to="/extra-hours-history" className="cehr-secondary-btn">
+              View Decision History →
             </Link>
-            <span className="cehr-breadcrumb-separator">/</span>
-            <span className="cehr-breadcrumb-current">Extra-Hours Management</span>
-          </div>
-          <h1>Coordinator Extra-Hours Requests</h1>
-          <p className="page-subtitle">
-            Review, search, and decide extra credit hours requests submitted by academic advisors (Requirements 84–87).
-          </p>
-        </div>
-        <div className="cehr-header-actions">
-          <Link to="/extra-hours-history" className="cehr-secondary-btn">
-            View Decision History →
-          </Link>
-          <button type="button" className="cehr-primary-btn" onClick={fetchRequests} disabled={loading}>
-            {loading ? 'Refreshing…' : '↻ Refresh Requests'}
-          </button>
-        </div>
-      </header>
+            <button type="button" className="cehr-primary-btn" onClick={fetchRequests} disabled={loading}>
+              {loading ? 'Refreshing…' : '↻ Refresh Requests'}
+            </button>
+          </>
+        )}
+      />
 
       {/* Global Alerts */}
       {error && (

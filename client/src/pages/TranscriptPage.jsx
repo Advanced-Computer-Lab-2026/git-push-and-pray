@@ -4,6 +4,7 @@ import { getTranscriptYears, getTranscript, downloadTranscriptPdf } from '../ser
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import RecordsBackLink from '../components/students/RecordsBackLink';
+import PageHero from '../components/common/PageHero';
 
 const SEASONS_ORDER = ['Winter', 'Spring', 'Summer', 'First Makeup', 'Second Makeup'];
 
@@ -112,9 +113,13 @@ export default function TranscriptPage() {
   if (user?.role === ROLES.ADVISING_STUDENT && routeStudentId) return <Navigate to="/transcript" replace />;
 
   return (
-    <div style={{ padding: '1.5rem', maxWidth: '900px' }}>
+    <div className="page page-narrow">
       <RecordsBackLink />
-      <h2>Academic Transcript</h2>
+      <PageHero
+        iconPath="/transcript"
+        title="Academic Transcript"
+        subtitle="Grades and credit hours for the chosen academic year."
+      />
 
       {!targetStudentId && (
         <p>

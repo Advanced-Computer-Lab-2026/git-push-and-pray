@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { getMandatoryCourseCandidates } from '../services/view_advisor_failed_unattended_courses_service';
 import { getRemovalRequests } from '../services/mandatoryRemovalService';
 import '../styles/view_advisor_failed_unattended_courses_styles.css';
+import PageHero from '../components/common/PageHero';
 
 const apiMessage = (error) =>
   error.response?.data?.message || 'Could not load mandatory-course candidates. Please try again.';
@@ -108,12 +109,11 @@ export default function MandatoryCourseCandidates() {
 
   return (
     <section className="page mandatory-candidates-page">
-      <p className="eyebrow">Advising workspace · Mandatory Candidates</p>
-      <h1>Mandatory-course candidates</h1>
-      <p className="mandatory-candidates-intro">
-        Review failed and unattended courses for an advising student. Courses with
-        an approved mandatory-course removal are excluded.
-      </p>
+      <PageHero
+        eyebrow="Advising workspace · Mandatory Candidates"
+        title="Mandatory-course candidates"
+        subtitle="Review failed and unattended courses for an advising student. Courses with an approved mandatory-course removal are excluded."
+      />
 
       <form className="candidate-search" onSubmit={onSubmit}>
         <label htmlFor="candidate-student-id">Student ID</label>

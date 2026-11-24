@@ -6,6 +6,7 @@ import { ROLES } from '../constants/roles';
 import { useAuth } from '../context/AuthContext';
 import { getMyWeeklySchedule, getStudentWeeklySchedule, searchStudentsForSchedule } from '../services/weeklyScheduleService';
 import './catalogue/ScheduleTemplates.css';
+import PageHero from '../components/common/PageHero';
 
 const errorText = (error, fallback) => error.response?.data?.message || fallback;
 
@@ -71,22 +72,19 @@ export default function WeeklySchedulePage() {
 
   return (
     <section className="page template-page weekly-page">
-      <header className="weekly-page-header">
-        <div className="weekly-page-titles">
-          <h1>{isStudent ? 'My weekly schedule' : 'Student weekly schedule'}</h1>
-          <p className="weekly-page-subtitle">
-            {isStudent
-              ? 'Your sessions for the week, by day. Print it or save a PDF copy.'
-              : 'Search for a student to open their weekly timetable.'}
-          </p>
-        </div>
-        {hasSchedule && (
+      <PageHero
+        iconPath="/schedules"
+        title={isStudent ? 'My weekly schedule' : 'Student weekly schedule'}
+        subtitle={isStudent
+          ? 'Your sessions for the week, by day. Print it or save a PDF copy.'
+          : 'Search for a student to open their weekly timetable.'}
+        actions={hasSchedule ? (
           <ScheduleActions
             showDownload={isStudent}
             downloadDisabledReason={isProcessed ? '' : 'available once your schedule is processed'}
           />
-        )}
-      </header>
+        ) : null}
+      />
 
       {!isStudent && (
         <div className="weekly-search">

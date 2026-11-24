@@ -7,6 +7,7 @@ import ExtraHoursWithdrawPanel from '../components/advising/ExtraHoursWithdrawPa
 import ExtraHoursRecords from './ExtraHoursRecords';
 import CoordinatorExtraHoursFinancialRecordsPage from './CoordinatorExtraHoursFinancialRecordsPage';
 import './ExtraHoursHubPage.css';
+import PageHero from '../components/common/PageHero';
 
 /**
  * Unified Extra Credit Hours Hub
@@ -45,15 +46,11 @@ export default function ExtraHoursHubPage() {
 
   return (
     <div className="extra-hours-hub-page">
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Advising &amp; Academic Finance</p>
-          <h1>Extra Credit Hours Hub</h1>
-          <p className="page-subtitle">
-            Categorized management for extra credit hours: track request decisions, review itemized settlement records, and export audit logs.
-          </p>
-        </div>
-      </header>
+      <PageHero
+        eyebrow="Advising & Academic Finance"
+        title="Extra Credit Hours Hub"
+        subtitle="Categorized management for extra credit hours: track request decisions, review itemized settlement records, and export audit logs."
+      />
 
       {/* 3-Category Navigation Bar */}
       <nav className="hub-category-bar" aria-label="Extra Hours Categories">

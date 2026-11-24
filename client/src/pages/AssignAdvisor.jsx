@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { listStudents, assignAdvisor } from '../services/studentService';
 import { listAdvisors } from '../services/advisorService';
+import PageHero from '../components/common/PageHero';
 
 const apiMessage = (error, fallback) => error?.response?.data?.message || error?.message || fallback;
 
@@ -224,17 +225,11 @@ export default function AssignAdvisor() {
       </div>
 
       {/* Page Header */}
-      <div style={{ marginBottom: '1.75rem' }}>
-        <p className="eyebrow" style={{ color: 'var(--primary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem', fontSize: '0.82rem' }}>
-          Coordinator • Advisor Assignment
-        </p>
-        <h1 style={{ fontSize: '1.7rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
-          Assign or Reassign Advisor
-        </h1>
-        <p style={{ color: 'var(--text-muted, #546e7a)', lineHeight: 1.5, fontSize: '0.98rem' }}>
-          Select an advising student and allocate or reassign an active GUC advisor. All reassignments are tracked in the student&apos;s advising history.
-        </p>
-      </div>
+      <PageHero
+        eyebrow="Coordinator • Advisor Assignment"
+        title="Assign or Reassign Advisor"
+        subtitle="Select an advising student and allocate or reassign an active GUC advisor. All reassignments are tracked in the student's advising history."
+      />
 
       {/* Global Data Error */}
       {dataError && (

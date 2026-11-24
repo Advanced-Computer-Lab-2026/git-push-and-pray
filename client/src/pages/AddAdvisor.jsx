@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { addAdvisor, isGucEmail, lookupAdvisorByEmail, listAdvisors } from '../services/advisorService';
+import PageHero from '../components/common/PageHero';
 
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
 
@@ -180,16 +181,11 @@ export default function AddAdvisor() {
         </nav>
       </div>
 
-      <p className="eyebrow" style={{ color: 'var(--primary-dark)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>
-        Coordinator
-      </p>
-      <h1 style={{ fontSize: '1.7rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-        Add advisor
-      </h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
-        Enter an advisor's GUC email. The matching full name is loaded before you confirm. New advisors are
-        added; advisors removed earlier are re-activated.
-      </p>
+      <PageHero
+        eyebrow="Coordinator"
+        title="Add advisor"
+        subtitle="Enter an advisor's GUC email. The matching full name is loaded before you confirm. New advisors are added; advisors removed earlier are re-activated."
+      />
 
       <form
         onSubmit={onSubmit}

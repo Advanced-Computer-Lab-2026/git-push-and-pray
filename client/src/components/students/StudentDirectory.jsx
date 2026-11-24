@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { getStudents, setStudentAccountStatus } from '../../services/studentService';
 import StudentDetailsModal from './StudentDetailsModal';
 import './studentDirectory.css';
+import PageHero from '../common/PageHero';
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -121,13 +122,12 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
 
   return (
     <section className="page students-page">
-      <header className="page-header-container">
-        {openOnly && <Link to="/dashboard">← Back to dashboard</Link>}
-        <div className="page-title-group">
-          <h1>Student Directory</h1>
-          <p className="page-subtitle">GUC students and their current scheduling workflow status.</p>
-        </div>
-      </header>
+      {openOnly && <Link to="/dashboard" className="page-back-link">← Back to dashboard</Link>}
+      <PageHero
+        iconPath="/students"
+        title="Student Directory"
+        subtitle="GUC students and their current scheduling workflow status."
+      />
 
       <div className="filters-bar">
         <label className="student-search-label" htmlFor="student-directory-search">

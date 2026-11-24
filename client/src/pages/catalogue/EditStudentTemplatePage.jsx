@@ -4,6 +4,7 @@ import { getTemplate, getTemplateOptions, updateTemplate } from '../../services/
 import TemplateCourseSelector from './TemplateCourseSelector';
 import { allNumbers, buildTemplateCourses, commonNumbers, groupNumberOf, hasType, readTemplateSelection } from './templateSlotGroups';
 import './ScheduleTemplates.css';
+import PageHero from '../../components/common/PageHero';
 
 export default function EditStudentTemplatePage() {
   const { id } = useParams();
@@ -99,7 +100,10 @@ export default function EditStudentTemplatePage() {
   return (
     <section className="page template-page">
       <Link to="/catalogue/templates" className="back-link">← Back to templates</Link>
-      <h1>Edit schedule template</h1>
+      <PageHero
+        title="Edit schedule template"
+        subtitle="Update this group's courses and slots, then save or publish."
+      />
 
       {message && <p className={`alert ${message.type}`}>{message.text}</p>}
 
