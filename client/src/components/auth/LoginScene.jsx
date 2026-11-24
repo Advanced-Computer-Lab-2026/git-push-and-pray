@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './LoginScene.css';
 
 /*
@@ -9,7 +9,14 @@ import './LoginScene.css';
     node i pulses at i * 2 s so the light and the hand stay in sync).
   - A glass "this week" card assembles its timetable and draws a
     "No clashes" check, then loops.
-  Decorative only: the whole scene is aria-hidden.
+  Interactions (pointer + touch, simple and immediate):
+  - Hovering the dial pauses it; hover a planet to highlight its orbit.
+  - Hover/tap a weekday: it lights, the readout counts its classes, and the
+    matching column lights in the "this week" card.
+  - Click the KRONO hub: the hand spins and a ripple rings out.
+    Click elsewhere on the dial: a ripple from that spot.
+  - Hover a timetable block to lift it; click the card to rebuild the week.
+  Decorative only: the whole scene is aria-hidden (the page says the same in text).
 */
 
 const CENTER = 300;
@@ -27,9 +34,9 @@ const polar = (radius, degreesFromTop) => {
 // Planets travel clockwise (cw) or counter-clockwise; the trail sits behind them.
 // `rest` is where each planet sits when motion is reduced (a composed still frame).
 const ORBITS = [
-  { radius: 152, type: 'lecture', duration: 30, delay: -4, direction: 'cw', rest: 215 },
-  { radius: 114, type: 'tutorial', duration: 22, delay: -13, direction: 'ccw', rest: 115 },
-  { radius: 78, type: 'lab', duration: 16, delay: -7, direction: 'cw', rest: 320 },
+  { radius: 152, type: 'lecture', label: 'Lecture orbit', duration: 30, delay: -4, direction: 'cw', rest: 215 },
+  { radius: 114, type: 'tutorial', label: 'Tutorial orbit', duration: 22, delay: -13, direction: 'ccw', rest: 115 },
+  { radius: 78, type: 'lab', label: 'Lab orbit', duration: 16, delay: -7, direction: 'cw', rest: 320 },
 ];
 
 const TRAIL_DEGREES = 46;
@@ -44,12 +51,25 @@ const WEEK_BLOCKS = [
   { col: 4, row: 4, type: 'lab', code: 'CSEN 605' },
 ];
 
+// Day i on the dial is column i + 1 in the card.
+const classesOnDay = (dayIndex) => WEEK_BLOCKS.filter((block) => block.col === dayIndex + 1).length;
+
 const sweepEdge = polar(236, -42);
+
+const isMouse = (event) => event.pointerType === 'mouse';
 
 export default function LoginScene() {
   const stageRef = useRef(null);
   const dialRef = useRef(null);
   const cardRef = useRef(null);
+  const svgRef = useRef(null);
+  const nextId = useRef(0);
+
+  const [activeDay, setActiveDay] = useState(null);
+  const [activeOrbit, setActiveOrbit] = useState(null);
+  const [ripples, setRipples] = useState([]);
+  const [spinCount, setSpinCount] = useState(0);
+  const [weekCycle, setWeekCycle] = useState(0);
 
   // Gentle pointer parallax: fine pointers only, never under reduced motion.
   useEffect(() => {
@@ -85,13 +105,55 @@ export default function LoginScene() {
     };
   }, []);
 
+  const addRipple = useCallback((x, y, size = 1) => {
+    nextId.current += 1;
+    const id = nextId.current;
+    setRipples((list) => [...list.slice(-5), { id, x, y, size }]);
+  }, []);
+
+  const removeRipple = (id) => setRipples((list) => list.filter((ripple) => ripple.id !== id));
+
+  // Click on the dial: a ripple where you clicked (SVG coordinates, parallax-aware).
+  const handleDialClick = (event) => {
+    const svg = svgRef.current;
+    const ctm = svg?.getScreenCTM?.();
+    if (!ctm) return;
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const local = point.matrixTransform(ctm.inverse());
+    if (Math.hypot(local.x - CENTER, local.y - CENTER) <= 280) addRipple(local.x, local.y);
+    setActiveDay(null);
+  };
+
+  const handleHubClick = (event) => {
+    event.stopPropagation();
+    setSpinCount((count) => count + 1);
+    addRipple(CENTER, CENTER, 3);
+  };
+
+  let readout = null;
+  if (activeDay != null) {
+    const count = classesOnDay(activeDay);
+    readout = `${DAYS[activeDay]} · ${count ? `${count} class${count === 1 ? '' : 'es'}` : 'free day'}`;
+  } else if (activeOrbit != null) {
+    readout = ORBITS[activeOrbit].label;
+  }
+
   return (
     <div className="ls-stage" ref={stageRef} aria-hidden="true">
       <div className="ls-aurora ls-aurora-a" />
       <div className="ls-aurora ls-aurora-b" />
 
       <div className="ls-dial-wrap" ref={dialRef}>
-        <svg className="ls-dial" viewBox="0 0 600 600" role="presentation" focusable="false">
+        <svg
+          ref={svgRef}
+          className={`ls-dial ${activeDay != null ? 'has-day' : ''} ${activeOrbit != null ? 'has-orbit' : ''}`}
+          viewBox="0 0 600 600"
+          role="presentation"
+          focusable="false"
+          onClick={handleDialClick}
+        >
           <defs>
             <radialGradient id="lsCore" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#2563eb" stopOpacity="0.34" />
@@ -148,26 +210,12 @@ export default function LoginScene() {
             <line x1={CENTER} y1={CENTER} x2={CENTER} y2="66" className="ls-hand" />
           </g>
 
-          {/* Weekday nodes, lit by the sweep */}
-          {DAYS.map((day, index) => {
-            const node = polar(204, index * 60);
-            const label = polar(176, index * 60);
-            return (
-              <g key={day} style={{ '--day': index }}>
-                <circle cx={node.x} cy={node.y} r="16" className="ls-node-ripple" />
-                <circle cx={node.x} cy={node.y} r="6" className="ls-node" />
-                <circle cx={node.x} cy={node.y} r="6" className="ls-node-lit" />
-                <text x={label.x} y={label.y} className="ls-day" dominantBaseline="middle" textAnchor="middle">{day}</text>
-              </g>
-            );
-          })}
-
           {/* Orbits with planets */}
-          {ORBITS.map(({ radius, type, duration, delay, direction, rest }) => {
+          {ORBITS.map(({ radius, type, duration, delay, direction, rest }, orbitIndex) => {
             const circumference = 2 * Math.PI * radius;
             const trail = (circumference * TRAIL_DEGREES) / 360;
             return (
-              <g key={type}>
+              <g key={type} className={`ls-orbit-group ${activeOrbit === orbitIndex ? 'is-active' : ''}`}>
                 <circle cx={CENTER} cy={CENTER} r={radius} className="ls-orbit" />
                 <g
                   className={`ls-spin ls-planet-track is-${direction}`}
@@ -181,22 +229,85 @@ export default function LoginScene() {
                     strokeDasharray={`${trail} ${circumference}`}
                     transform={direction === 'cw' ? `rotate(${-TRAIL_DEGREES} ${CENTER} ${CENTER})` : undefined}
                   />
-                  <circle cx={CENTER + radius} cy={CENTER} r="7.5" className={`ls-planet is-${type}`} filter="url(#lsGlow)" />
+                  <g
+                    className="ls-planet-hit-group"
+                    onPointerEnter={() => setActiveOrbit(orbitIndex)}
+                    onPointerLeave={(event) => { if (isMouse(event)) setActiveOrbit(null); }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setActiveDay(null);
+                      setActiveOrbit(orbitIndex);
+                      addRipple(CENTER + radius, CENTER, 0.8);
+                    }}
+                  >
+                    <circle cx={CENTER + radius} cy={CENTER} r="20" className="ls-hit" />
+                    <circle cx={CENTER + radius} cy={CENTER} r="7.5" className={`ls-planet is-${type}`} filter="url(#lsGlow)" />
+                  </g>
                 </g>
               </g>
             );
           })}
 
-          {/* Hub with the KRONO mark */}
-          <circle cx={CENTER} cy={CENTER} r="50" className="ls-hub" />
-          <g className="ls-spin ls-spin-hub">
-            <circle cx={CENTER} cy={CENTER} r="38" className="ls-hub-ring" />
+          {/* Weekday nodes, lit by the sweep; hover/tap to inspect a day */}
+          {DAYS.map((day, index) => {
+            const node = polar(204, index * 60);
+            const label = polar(176, index * 60);
+            return (
+              <g
+                key={day}
+                style={{ '--day': index }}
+                className={`ls-day-group ${activeDay === index ? 'is-active' : ''}`}
+                onPointerEnter={() => { setActiveOrbit(null); setActiveDay(index); }}
+                onPointerLeave={(event) => { if (isMouse(event)) setActiveDay(null); }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setActiveOrbit(null);
+                  setActiveDay(index);
+                  addRipple(node.x, node.y, 0.8);
+                }}
+              >
+                <circle cx={node.x} cy={node.y} r="26" className="ls-hit" />
+                <circle cx={node.x} cy={node.y} r="16" className="ls-node-ripple" />
+                <circle cx={node.x} cy={node.y} r="6" className="ls-node" />
+                <circle cx={node.x} cy={node.y} r="6" className="ls-node-lit" />
+                <circle cx={node.x} cy={node.y} r="11" className="ls-node-select" />
+                <text x={label.x} y={label.y} className="ls-day" dominantBaseline="middle" textAnchor="middle">{day}</text>
+              </g>
+            );
+          })}
+
+          {/* Hub with the KRONO mark: click to spin the hand */}
+          <g className="ls-hub-group" onClick={handleHubClick}>
+            <circle cx={CENTER} cy={CENTER} r="50" className="ls-hub" />
+            <g className="ls-spin ls-spin-hub">
+              <circle cx={CENTER} cy={CENTER} r="38" className="ls-hub-ring" />
+            </g>
+            <g key={spinCount} className={spinCount ? 'ls-mark-spin' : undefined}>
+              <g className="ls-spin ls-spin-mark">
+                <path d={`M${CENTER} ${CENTER} L${CENTER} 276`} className="ls-mark-hand" />
+              </g>
+            </g>
+            <path d={`M${CENTER} ${CENTER} L318 312`} className="ls-mark-hand is-short" />
+            <circle cx={CENTER} cy={CENTER} r="5.5" className="ls-mark-dot" />
           </g>
-          <g className="ls-spin ls-spin-mark">
-            <path d={`M${CENTER} ${CENTER} L${CENTER} 276`} className="ls-mark-hand" />
-          </g>
-          <path d={`M${CENTER} ${CENTER} L318 312`} className="ls-mark-hand is-short" />
-          <circle cx={CENTER} cy={CENTER} r="5.5" className="ls-mark-dot" />
+
+          {readout && (
+            <g className="ls-readout" key={readout}>
+              <rect x={CENTER - 82} y="364" width="164" height="30" rx="15" className="ls-readout-pill" />
+              <text x={CENTER} y="380" className="ls-readout-text" textAnchor="middle" dominantBaseline="middle">{readout}</text>
+            </g>
+          )}
+
+          {ripples.map((ripple) => (
+            <circle
+              key={ripple.id}
+              cx={ripple.x}
+              cy={ripple.y}
+              r={30 * ripple.size}
+              className="ls-ripple"
+              onAnimationEnd={() => removeRipple(ripple.id)}
+            />
+          ))}
         </svg>
 
         <div className="ls-chip ls-chip-a">
@@ -212,27 +323,38 @@ export default function LoginScene() {
       </div>
 
       <div className="ls-card" ref={cardRef}>
-        <div className="ls-card-inner">
+        <div
+          className="ls-card-inner"
+          onClick={() => setWeekCycle((cycle) => cycle + 1)}
+          title="Rebuild the week"
+        >
           <div className="ls-card-head">
             <span className="ls-card-title">This week</span>
             <span className="ls-card-term">Spring 2026</span>
           </div>
-          <div className="ls-week">
+          <div className={`ls-week ${activeDay != null ? 'has-day' : ''} ${weekCycle ? 'is-rebuilt' : ''}`} key={weekCycle}>
             {['S', 'S', 'M', 'T', 'W', 'T'].map((letter, index) => (
-              <span key={`${letter}-${index}`} className="ls-week-day" style={{ gridColumn: index + 1 }}>{letter}</span>
+              <span
+                key={`${letter}-${index}`}
+                className={`ls-week-day ${activeDay === index ? 'is-active' : ''}`}
+                style={{ gridColumn: index + 1 }}
+              >
+                {letter}
+              </span>
             ))}
             {Array.from({ length: 24 }, (_, index) => (
               <span
                 key={`cell-${index}`}
-                className="ls-week-cell"
+                className={`ls-week-cell ${activeDay === index % 6 ? 'is-active' : ''}`}
                 style={{ gridColumn: (index % 6) + 1, gridRow: Math.floor(index / 6) + 2 }}
               />
             ))}
             {WEEK_BLOCKS.map((block, index) => (
               <span
                 key={`${block.code}-${block.col}-${block.row}`}
-                className={`ls-week-block is-${block.type}`}
+                className={`ls-week-block is-${block.type} ${activeDay != null && activeDay !== block.col - 1 ? 'is-dim' : ''}`}
                 style={{ gridColumn: block.col, gridRow: block.row + 1, '--i': index }}
+                title={block.code}
               >
                 {block.code.split(' ')[1]}
               </span>
@@ -240,7 +362,7 @@ export default function LoginScene() {
           </div>
           <div className="ls-card-foot">
             <span className="ls-check">
-              <svg viewBox="0 0 24 24" width="16" height="16">
+              <svg viewBox="0 0 24 24" width="16" height="16" key={weekCycle}>
                 <circle cx="12" cy="12" r="10" className="ls-check-ring" />
                 <path d="M7.5 12.5 10.5 15.5 16.5 9" className="ls-check-path" />
               </svg>
