@@ -1,0 +1,181 @@
+/* Print Schedule page — processed timetable as a printable table. */
+
+.processed-schedule-page {
+  margin: 0 auto;
+  max-width: 1200px;
+  animation: pageRise 0.32s var(--ease-out) both;
+}
+
+.processed-schedule-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.processed-schedule-header h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.8rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.processed-schedule-term {
+  margin: 0.3rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.processed-schedule-state {
+  padding: 1rem 1.15rem;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-tint);
+  color: var(--text-muted);
+}
+
+.processed-schedule-state.is-error {
+  border-style: solid;
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.processed-schedule-credits {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.processed-schedule-credits strong {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.processed-schedule-grid {
+  overflow-x: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.processed-schedule-grid table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+}
+
+.processed-schedule-grid thead th {
+  padding: 0.7rem 0.75rem;
+  background: var(--bg-tint);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.processed-schedule-grid tbody th {
+  padding: 0.65rem 0.75rem;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.processed-schedule-grid td {
+  padding: 0.5rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle);
+  border-left: 1px solid var(--border-subtle);
+}
+
+.processed-schedule-grid tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.processed-schedule-session {
+  position: relative;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.75rem;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius-sm);
+  background: var(--lecture-bg);
+  font-size: 0.8rem;
+  overflow: hidden;
+}
+
+.processed-schedule-session:last-child {
+  margin-bottom: 0;
+}
+
+.processed-schedule-session::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--lecture-border);
+}
+
+.processed-schedule-session strong {
+  color: var(--lecture-text);
+  font-family: var(--font-mono);
+}
+
+.processed-schedule-session.tutorial { background: var(--tutorial-bg); border-color: #fde68a; }
+.processed-schedule-session.tutorial::before { background: var(--tutorial-border); }
+.processed-schedule-session.tutorial strong { color: var(--tutorial-text); }
+.processed-schedule-session.lab { background: var(--lab-bg); border-color: #a7f3d0; }
+.processed-schedule-session.lab::before { background: var(--lab-border); }
+.processed-schedule-session.lab strong { color: var(--lab-text); }
+
+.processed-session-type {
+  color: var(--text-body);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.processed-session-time,
+.processed-session-room {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+@media print {
+  @page { size: landscape; margin: 12mm; }
+
+  .processed-schedule-page {
+    margin: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    animation: none !important;
+  }
+
+  .processed-schedule-actions { display: none !important; }
+  .processed-schedule-grid { overflow: visible !important; box-shadow: none; }
+  .processed-schedule-grid table { min-width: 0 !important; width: 100%; font-size: 9pt; }
+
+  .processed-schedule-session {
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

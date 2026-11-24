@@ -1,9 +1,12 @@
+import { success } from '../utils/apiResponse.js';
 import {
+  exportScheduleActivityHistoryCsv,
   getStudentScheduleHistory,
+  listRecordedScheduleHistory,
   listScheduleActivityHistory,
 } from '../services/scheduleActivityHistoryService.js';
-import { success } from '../utils/apiResponse.js';
 
+// Requirement 123: recorded history of one student (/api/schedule-history/student/:studentId).
 export async function getStudentHistory(req, res, next) {
   try {
     return success(
@@ -11,12 +14,25 @@ export async function getStudentHistory(req, res, next) {
       await getStudentScheduleHistory(req.params.studentId),
       'Student schedule activity history retrieved successfully.',
     );
-import { success } from '../utils/apiResponse.js';
-import {
-  exportScheduleActivityHistoryCsv,
-  listScheduleActivityHistory,
-} from '../services/scheduleActivityHistoryService.js';
+  } catch (error) {
+    return next(error);
+  }
+}
 
+// Requirement 123: recorded history of all students (/api/schedule-history).
+export async function getGlobalHistory(req, res, next) {
+  try {
+    return success(
+      res,
+      await listRecordedScheduleHistory(req.query),
+      'Schedule activity history retrieved successfully.',
+    );
+  } catch (error) {
+    return next(error);
+  }
+}
+
+// Requirements 124-125: filter and search schedule activity (/api/schedule-activity-history).
 export async function list(req, res, next) {
   try {
     const data = await listScheduleActivityHistory(req.query);
@@ -26,13 +42,7 @@ export async function list(req, res, next) {
   }
 }
 
-export async function getGlobalHistory(req, res, next) {
-  try {
-    return success(
-      res,
-      await listScheduleActivityHistory(req.query),
-      'Schedule activity history retrieved successfully.',
-    );
+// Requirement 126: export schedule activity as CSV (/api/schedule-activity-history/export).
 export async function exportCsv(req, res, next) {
   try {
     const { csv, filename } = await exportScheduleActivityHistoryCsv(req.query);

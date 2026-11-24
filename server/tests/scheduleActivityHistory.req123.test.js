@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import ScheduleActivityHistory from '../src/models/ScheduleActivityHistory.js';
 import User from '../src/models/User.js';
 import {
-  listScheduleActivityHistory,
+  listRecordedScheduleHistory as listScheduleActivityHistory,
   recordScheduleActivity,
 } from '../src/services/scheduleActivityHistoryService.js';
 
