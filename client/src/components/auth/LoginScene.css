@@ -1,0 +1,421 @@
+/* ============================================================
+   LoginScene — the living chronometer
+   Motion budget (animate skill):
+   - Constant motion (rings, orbits, hand): linear, long periods,
+     transform only, so it reads as "alive" without demanding focus.
+   - Loops (timetable card): one 10 s cycle, staggered 250 ms.
+   - Entrance: once, ease-out, under 900 ms.
+   - Parallax: wrappers only, fine pointers only (set in JS).
+   - prefers-reduced-motion: everything rests in a complete still frame.
+   ============================================================ */
+
+.ls-stage {
+  position: relative;
+  width: min(100%, 540px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  isolation: isolate;
+}
+
+/* --- Aurora behind the dial --------------------------------- */
+.ls-aurora {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.55;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ls-aurora-a {
+  inset: 8% 18% 30% 4%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.75), transparent 70%);
+  animation: lsAuroraA 18s ease-in-out infinite alternate;
+}
+
+.ls-aurora-b {
+  inset: 40% 0 0 38%;
+  background: radial-gradient(circle, rgba(217, 119, 6, 0.55), transparent 70%);
+  animation: lsAuroraB 22s ease-in-out infinite alternate;
+}
+
+@keyframes lsAuroraA {
+  from { transform: translate3d(-4%, -2%, 0) scale(1); }
+  to { transform: translate3d(8%, 6%, 0) scale(1.12); }
+}
+
+@keyframes lsAuroraB {
+  from { transform: translate3d(6%, 4%, 0) scale(1.05); }
+  to { transform: translate3d(-8%, -6%, 0) scale(0.92); }
+}
+
+/* --- Dial ---------------------------------------------------- */
+.ls-dial-wrap,
+.ls-card {
+  transition: transform 700ms var(--ease-out);
+}
+
+.ls-dial-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.ls-dial {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: lsDialIn 900ms var(--ease-out) 120ms both;
+}
+
+@keyframes lsDialIn {
+  from { opacity: 0; transform: scale(0.94) rotate(-8deg); }
+  to { opacity: 1; transform: none; }
+}
+
+.ls-spin {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: lsSpin 140s linear infinite;
+}
+
+.ls-spin-gold { animation-duration: 90s; animation-direction: reverse; }
+.ls-spin-hand { animation-duration: 12s; }
+.ls-spin-hub { animation-duration: 40s; animation-direction: reverse; }
+.ls-spin-mark { animation-duration: 12s; }
+.ls-planet-track.is-ccw { animation-direction: reverse; }
+
+@keyframes lsSpin {
+  to { transform: rotate(360deg); }
+}
+
+.ls-tick {
+  stroke: rgba(148, 163, 184, 0.28);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.ls-tick.is-major {
+  stroke: rgba(226, 232, 240, 0.7);
+  stroke-width: 2.5;
+}
+
+.ls-ring-gold {
+  fill: none;
+  stroke: rgba(245, 158, 11, 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
+}
+
+.ls-ring,
+.ls-orbit {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 1;
+}
+
+.ls-orbit {
+  stroke-dasharray: 1 6;
+  stroke: rgba(148, 163, 184, 0.28);
+}
+
+.ls-hand {
+  stroke: rgba(251, 191, 36, 0.85);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Day nodes: the sweep reaches node i at i * 2 s, so the lights follow the hand. */
+.ls-node {
+  fill: #0f1a33;
+  stroke: rgba(148, 163, 184, 0.55);
+  stroke-width: 1.5;
+}
+
+.ls-node-lit,
+.ls-node-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: lsNodeLit 12s linear infinite;
+  animation-delay: calc(var(--day) * 2s);
+}
+
+.ls-node-lit { fill: #fbbf24; }
+
+.ls-node-ripple {
+  fill: none;
+  stroke: rgba(251, 191, 36, 0.8);
+  stroke-width: 1.5;
+  animation-name: lsNodeRipple;
+}
+
+@keyframes lsNodeLit {
+  0% { opacity: 1; transform: scale(1.25); }
+  14% { opacity: 0; transform: scale(1); }
+  100% { opacity: 0; }
+}
+
+@keyframes lsNodeRipple {
+  0% { opacity: 0.9; transform: scale(0.35); }
+  10% { opacity: 0; transform: scale(1.15); }
+  100% { opacity: 0; }
+}
+
+.ls-day {
+  fill: rgba(203, 213, 225, 0.72);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+/* Planets */
+.ls-trail {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.ls-trail.is-lecture { stroke: #3b82f6; }
+.ls-trail.is-tutorial { stroke: #f59e0b; }
+.ls-trail.is-lab { stroke: #10b981; }
+
+.ls-planet { stroke: rgba(255, 255, 255, 0.85); stroke-width: 2; }
+.ls-planet.is-lecture { fill: #3b82f6; }
+.ls-planet.is-tutorial { fill: #f59e0b; }
+.ls-planet.is-lab { fill: #10b981; }
+
+/* Hub */
+.ls-hub {
+  fill: #0b1329;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.5;
+}
+
+.ls-hub-ring {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 6;
+  stroke-linecap: round;
+}
+
+.ls-mark-hand {
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.ls-mark-hand.is-short {
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 3.5;
+}
+
+.ls-mark-dot { fill: #f59e0b; }
+
+/* --- Floating chips ------------------------------------------ */
+.ls-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-full);
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  animation:
+    lsChipIn 700ms var(--ease-out) both,
+    lsFloat 7s ease-in-out 900ms infinite alternate;
+}
+
+.ls-chip-a { top: 9%; left: -4%; animation-delay: 500ms, 1.2s; }
+.ls-chip-b { top: 30%; right: -8%; animation-delay: 650ms, 2.4s; }
+
+.ls-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.ls-chip-dot.is-lecture { background: #3b82f6; color: #3b82f6; }
+.ls-chip-dot.is-tutorial { background: #f59e0b; color: #f59e0b; }
+
+.ls-chip-room {
+  padding: 0 0.35rem;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+}
+
+@keyframes lsChipIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lsFloat {
+  from { transform: translateY(0); }
+  to { transform: translateY(-9px); }
+}
+
+/* --- Glass timetable card ------------------------------------ */
+.ls-card {
+  position: absolute;
+  right: -12%;
+  bottom: -3%;
+  width: 50%;
+  min-width: 220px;
+}
+
+.ls-card-inner {
+  padding: 0.85rem 0.9rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.72));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 24px 60px -20px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation:
+    lsCardIn 800ms var(--ease-out) 350ms both,
+    lsFloat 9s ease-in-out 1.4s infinite alternate-reverse;
+}
+
+@keyframes lsCardIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.ls-card-head,
+.ls-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ls-card-title {
+  color: #f8fafc;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.ls-card-term,
+.ls-card-hours {
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.ls-week {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: auto repeat(4, 20px);
+  gap: 4px;
+  margin: 0.65rem 0;
+}
+
+.ls-week-day {
+  grid-row: 1;
+  color: #64748b;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ls-week-cell {
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.07);
+}
+
+.ls-week-block {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  animation: lsBlock 10s var(--ease-out) infinite both;
+  animation-delay: calc(900ms + var(--i) * 250ms);
+}
+
+.ls-week-block.is-lecture { background: linear-gradient(180deg, #3b82f6, #2563eb); box-shadow: 0 4px 12px -4px rgba(59, 130, 246, 0.8); }
+.ls-week-block.is-tutorial { background: linear-gradient(180deg, #f59e0b, #d97706); box-shadow: 0 4px 12px -4px rgba(245, 158, 11, 0.8); }
+.ls-week-block.is-lab { background: linear-gradient(180deg, #10b981, #059669); box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.8); }
+
+@keyframes lsBlock {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.9); }
+  5% { opacity: 1; transform: none; }
+  86% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; transform: scale(0.96); }
+}
+
+.ls-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #6ee7b7;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.ls-check-ring {
+  fill: rgba(16, 185, 129, 0.16);
+  stroke: rgba(16, 185, 129, 0.6);
+  stroke-width: 1.5;
+}
+
+.ls-check-path {
+  fill: none;
+  stroke: #6ee7b7;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 14;
+  animation: lsCheck 10s var(--ease-out) 900ms infinite both;
+}
+
+/* Draws once every block has landed (~3 s into the cycle). */
+@keyframes lsCheck {
+  0%, 30% { stroke-dashoffset: 14; }
+  36%, 88% { stroke-dashoffset: 0; }
+  94%, 100% { stroke-dashoffset: 14; }
+}
+
+/* --- Reduced motion: a complete, still frame ----------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ls-aurora,
+  .ls-dial,
+  .ls-spin,
+  .ls-node-lit,
+  .ls-node-ripple,
+  .ls-chip,
+  .ls-card-inner,
+  .ls-week-block,
+  .ls-check-path {
+    animation: none;
+  }
+
+  .ls-check-path { stroke-dashoffset: 0; }
+  .ls-planet-track { transform: rotate(var(--rest, 0deg)); }
+  .ls-dial-wrap,
+  .ls-card { transition: none; }
+}
