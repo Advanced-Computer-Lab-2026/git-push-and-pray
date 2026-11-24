@@ -1,0 +1,567 @@
+/* ============================================================
+   Dashboard hero scenes
+   Constant motion is linear and slow; loops are 8-34 s; entrances
+   run once. Every resting state is a complete picture, so reduced
+   motion shows a finished still frame.
+   ============================================================ */
+
+.ds-stage {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin-left: auto;
+}
+
+.ds-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ds-spin {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: dsSpin 60s linear infinite;
+}
+
+.ds-spin-slow { animation-duration: 90s; transform-origin: 220px 222px; }
+.ds-spin-ticks { animation-duration: 120s; animation-direction: reverse; }
+.ds-spin-hub { animation-duration: 14s; animation-direction: reverse; }
+.ds-spin-hand { animation-duration: 6s; }
+
+@keyframes dsSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Stars twinkle out of phase */
+.ds-stars circle {
+  fill: #cbd5e1;
+  opacity: 0.35;
+  animation: dsTwinkle 4.2s ease-in-out infinite;
+}
+
+@keyframes dsTwinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.08; }
+}
+
+/* ---------------------------------------------------------- day */
+.ds-ring-dashed {
+  fill: none;
+  stroke: rgba(245, 158, 11, 0.28);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+
+.ds-horizon {
+  stroke: rgba(148, 163, 184, 0.18);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+
+.ds-hour-tick {
+  stroke: rgba(148, 163, 184, 0.45);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.ds-hour-label {
+  fill: rgba(203, 213, 225, 0.6);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ds-track,
+.ds-elapsed,
+.ds-session {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+
+.ds-track {
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 16;
+}
+
+.ds-elapsed {
+  stroke-width: 4;
+}
+
+.ds-draw {
+  animation: dsDraw 1.3s var(--ease-out) 200ms both;
+}
+
+.ds-session {
+  stroke-width: 16;
+  animation: dsDraw 900ms var(--ease-out) both;
+}
+
+.ds-session.is-lecture { stroke: #3b82f6; }
+.ds-session.is-tutorial { stroke: #f59e0b; }
+.ds-session.is-lab { stroke: #10b981; }
+.ds-session.is-past { opacity: 0.45; }
+
+@keyframes dsDraw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.ds-sun-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dsBreathe 3.6s ease-in-out infinite;
+}
+
+.ds-sun-core {
+  fill: #fffbeb;
+  stroke: #f59e0b;
+  stroke-width: 3;
+}
+
+.ds-sun.is-off-hours { opacity: 0.45; }
+
+@keyframes dsBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.25); opacity: 0.45; }
+}
+
+/* ------------------------------------------------- constellation */
+.ds-orbit {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.25);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+
+.ds-node .ds-node-halo { opacity: 0.22; }
+.ds-node.is-blue .ds-node-halo, .ds-node.is-blue .ds-node-core { fill: #3b82f6; }
+.ds-node.is-green .ds-node-halo, .ds-node.is-green .ds-node-core { fill: #10b981; }
+.ds-node.is-amber .ds-node-halo, .ds-node.is-amber .ds-node-core { fill: #f59e0b; }
+.ds-node.is-cyan .ds-node-halo, .ds-node.is-cyan .ds-node-core { fill: #22d3ee; }
+.ds-node-core { stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.5; }
+
+.ds-core {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 2;
+}
+
+.ds-core-icon circle,
+.ds-core-icon path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ds-ripple {
+  fill: none;
+  stroke: rgba(96, 165, 250, 0.55);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dsRipple 4s var(--ease-out) infinite;
+}
+
+.ds-ripple.is-late { animation-delay: 2s; }
+
+@keyframes dsRipple {
+  0% { opacity: 0.9; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+
+/* --------------------------------------------------------- radar */
+.ds-radar-ring {
+  fill: none;
+  stroke: rgba(52, 211, 153, 0.2);
+  stroke-width: 1;
+}
+
+.ds-radar-axis {
+  stroke: rgba(52, 211, 153, 0.12);
+  stroke-width: 1;
+}
+
+.ds-radar-tick {
+  stroke: rgba(148, 163, 184, 0.4);
+  stroke-width: 1.2;
+}
+
+.ds-radar-beam {
+  stroke: rgba(110, 231, 183, 0.9);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ds-radar-hub {
+  fill: #34d399;
+  stroke: #064e3b;
+  stroke-width: 3;
+}
+
+.ds-blip-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dsBlip 8s linear infinite;
+}
+
+.ds-blip-ring {
+  fill: none;
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dsBlipRing 8s linear infinite;
+}
+
+.ds-blip.is-amber .ds-blip-core { fill: #fbbf24; }
+.ds-blip.is-amber .ds-blip-ring { stroke: #fbbf24; }
+.ds-blip.is-blue .ds-blip-core { fill: #60a5fa; }
+.ds-blip.is-blue .ds-blip-ring { stroke: #60a5fa; }
+.ds-blip.is-green .ds-blip-core { fill: #34d399; }
+.ds-blip.is-green .ds-blip-ring { stroke: #34d399; }
+.ds-blip.is-rose .ds-blip-core { fill: #fb7185; }
+.ds-blip.is-rose .ds-blip-ring { stroke: #fb7185; }
+
+/* Lit when the beam passes, then fades to a dim afterglow. */
+@keyframes dsBlip {
+  0% { opacity: 1; transform: scale(1.5); }
+  8% { opacity: 1; transform: scale(1); }
+  60%, 100% { opacity: 0.35; transform: scale(1); }
+}
+
+@keyframes dsBlipRing {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  14% { opacity: 0; transform: scale(1.4); }
+  100% { opacity: 0; }
+}
+
+/* --------------------------------------------------------- pulse */
+.ds-wire {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.22);
+  stroke-width: 2;
+}
+
+.ds-wire-pulse {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 10 90;
+  animation: dsFlow 2.4s linear infinite;
+}
+
+.ds-wire-pulse.is-blue { stroke: #60a5fa; }
+.ds-wire-pulse.is-amber { stroke: #fbbf24; }
+.ds-wire-pulse.is-green { stroke: #34d399; }
+
+@keyframes dsFlow {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+.ds-input-node {
+  fill: #0f1a33;
+  stroke: rgba(251, 191, 36, 0.8);
+  stroke-width: 2;
+}
+
+.ds-hub {
+  fill: #0b1329;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.5;
+}
+
+.ds-hub-ring {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 2.5;
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+}
+
+.ds-hub-hand {
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ds-hub-dot { fill: #f59e0b; }
+
+.ds-lane-node { stroke-width: 2; fill: #0f1a33; }
+.ds-lane-node.is-blue { stroke: #60a5fa; }
+.ds-lane-node.is-amber { stroke: #fbbf24; }
+.ds-lane-node.is-green { stroke: #34d399; }
+
+.ds-lane-ping {
+  fill: none;
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dsRipple 2.4s var(--ease-out) infinite;
+}
+
+.ds-lane-ping.is-blue { stroke: #60a5fa; }
+.ds-lane-ping.is-amber { stroke: #fbbf24; }
+.ds-lane-ping.is-green { stroke: #34d399; }
+
+.ds-lane-label {
+  fill: #cbd5e1;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   Interactions (pointer + touch). Feedback uses opacity/transform
+   transitions (150-250 ms, ease-out); one-shot effects run once
+   and are removed on animationend.
+   ============================================================ */
+.ds-stage { -webkit-tap-highlight-color: transparent; }
+.ds-svg text { user-select: none; -webkit-user-select: none; }
+
+/* --- Day arc ------------------------------------------------- */
+/* One wide invisible band along the arc drives scrubbing (and selection). */
+.ds-scrub-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 48;
+  stroke-linecap: round;
+  pointer-events: stroke;
+  cursor: ew-resize;
+  touch-action: none; /* dragging along the arc must not scroll the page */
+}
+
+.ds-ghost { pointer-events: none; }
+
+.ds-ghost-ring {
+  fill: rgba(255, 255, 255, 0.08);
+  stroke: #ffffff;
+  stroke-width: 2;
+  animation: dsGhostIn 180ms var(--ease-out) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ds-ghost-dot { fill: #ffffff; }
+
+@keyframes dsGhostIn {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+/* While scrubbing, the real "now" sun steps back. */
+.ds-svg.is-scrubbing .ds-sun { opacity: 0.4; transition: opacity 200ms ease; }
+
+.ds-session-group .ds-session {
+  transition: opacity 200ms ease, filter 200ms ease;
+}
+
+.ds-svg.has-active .ds-session-group:not(.is-active) .ds-session { opacity: 0.28; }
+
+.ds-session-group.is-active .ds-session {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
+}
+
+.ds-readout {
+  pointer-events: none;
+  animation: dsReadoutIn 220ms var(--ease-out) both;
+}
+
+.ds-readout-title {
+  fill: #ffffff;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ds-readout-sub {
+  fill: rgba(203, 213, 225, 0.75);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+@keyframes dsReadoutIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* --- Constellation ------------------------------------------- */
+.ds-node,
+.ds-core-group { cursor: pointer; }
+
+.ds-node-hit { fill: transparent; }
+
+.ds-node-core,
+.ds-node-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 220ms var(--ease-out), opacity 200ms ease;
+}
+
+.ds-node:hover .ds-node-core { transform: scale(1.6); }
+.ds-node:hover .ds-node-halo { transform: scale(1.5); opacity: 0.4; }
+
+.ds-orbit-group .ds-orbit { transition: stroke 200ms ease, opacity 200ms ease; }
+.ds-orbit-group.is-active .ds-orbit { stroke: rgba(226, 232, 240, 0.65); stroke-dasharray: none; }
+.ds-orbit-group.is-dim { opacity: 0.4; }
+.ds-orbit-group { transition: opacity 200ms ease; }
+
+.ds-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 160ms var(--ease-out);
+}
+
+.ds-core-group:hover .ds-core { transform: scale(1.08); }
+.ds-core-group:active .ds-core { transform: scale(0.94); }
+
+.ds-burst {
+  fill: none;
+  stroke-width: 2;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dsBurst 900ms var(--ease-out) both;
+}
+
+.ds-burst.is-blue { stroke: #60a5fa; }
+.ds-burst.is-green { stroke: #34d399; }
+.ds-burst.is-amber { stroke: #fbbf24; }
+.ds-burst.is-cyan { stroke: #22d3ee; }
+
+@keyframes dsBurst {
+  from { opacity: 1; transform: scale(0.2); }
+  to { opacity: 0; transform: scale(1); }
+}
+
+/* --- Radar --------------------------------------------------- */
+.ds-svg.is-radar { cursor: crosshair; }
+
+.ds-radar-scope {
+  fill: rgba(52, 211, 153, 0.03);
+  stroke: none;
+}
+
+.ds-blip-hover {
+  fill: rgba(255, 255, 255, 0.0);
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.6);
+  transition: opacity 180ms ease, transform 220ms var(--ease-out);
+}
+
+.ds-blip:hover .ds-blip-hover {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ds-ping { pointer-events: none; }
+
+.ds-ping-wave {
+  fill: none;
+  stroke: #6ee7b7;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dsBurst 1100ms var(--ease-out) both;
+}
+
+.ds-ping-wave.is-late { animation-delay: 220ms; }
+
+.ds-ping-dot {
+  fill: #a7f3d0;
+  animation: dsPingDot 1300ms ease-out both;
+}
+
+@keyframes dsPingDot {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* --- System pulse -------------------------------------------- */
+.ds-lane,
+.ds-hub-group { cursor: pointer; }
+
+.ds-lane { transition: opacity 200ms ease; }
+.ds-svg.has-active-lane .ds-lane:not(.is-active) { opacity: 0.35; }
+
+.ds-wire-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 22;
+  pointer-events: stroke;
+}
+
+.ds-lane-hit { fill: transparent; }
+
+.ds-lane.is-active .ds-wire { stroke: rgba(226, 232, 240, 0.45); }
+
+.ds-lane-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 220ms var(--ease-out);
+}
+
+.ds-lane.is-active .ds-lane-node { transform: scale(1.18); }
+.ds-lane.is-active .ds-lane-label { fill: #ffffff; }
+
+.ds-hub {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 160ms var(--ease-out), stroke 200ms ease;
+}
+
+.ds-hub-group:hover .ds-hub { stroke: rgba(251, 191, 36, 0.6); }
+.ds-hub-group:active .ds-hub { transform: scale(0.95); }
+
+.ds-surge {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 18 200;
+  stroke-dashoffset: 18;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px currentColor);
+  animation: dsSurge 650ms var(--ease-in-out) both;
+}
+
+.ds-surge.is-blue { stroke: #93c5fd; color: #3b82f6; }
+.ds-surge.is-amber { stroke: #fde68a; color: #f59e0b; }
+.ds-surge.is-green { stroke: #6ee7b7; color: #10b981; }
+
+@keyframes dsSurge {
+  from { stroke-dashoffset: 18; }
+  to { stroke-dashoffset: -100; }
+}
+
+/* ------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ds-spin,
+  .ds-stars circle,
+  .ds-draw,
+  .ds-session,
+  .ds-sun-glow,
+  .ds-ripple,
+  .ds-blip-core,
+  .ds-blip-ring,
+  .ds-wire-pulse,
+  .ds-lane-ping {
+    animation: none;
+  }
+
+  .ds-wire-pulse { stroke-dashoffset: 40; }
+}
