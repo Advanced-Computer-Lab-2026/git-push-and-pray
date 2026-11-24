@@ -81,6 +81,8 @@ function Stars() {
 
 /* ---------------------------------------------------------------- day */
 
+const typeLabel = (type) => (type ? `${type.charAt(0).toUpperCase()}${type.slice(1)}` : '');
+
 const clockText = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
 function DayScene({ sessions = [], now, activeKey, onActiveChange }) {
@@ -233,7 +235,7 @@ function DayScene({ sessions = [], now, activeKey, onActiveChange }) {
             <text x={cx} y={cy - 58} className="ds-readout-title" textAnchor="middle">{clockText(scrub)}</text>
             <text x={cx} y={cy - 36} className="ds-readout-sub" textAnchor="middle">
               {scrubHit
-                ? [scrubHit.courseCode, scrubHit.type, scrubHit.room].filter(Boolean).join(' · ')
+                ? [scrubHit.courseCode, typeLabel(scrubHit.type), scrubHit.room].filter(Boolean).join(' · ')
                 : 'Free'}
             </text>
           </>
@@ -241,7 +243,7 @@ function DayScene({ sessions = [], now, activeKey, onActiveChange }) {
           <>
             <text x={cx} y={cy - 58} className="ds-readout-title" textAnchor="middle">{active.courseCode}</text>
             <text x={cx} y={cy - 36} className="ds-readout-sub" textAnchor="middle">
-              {[active.type, `${active.startTime}–${active.endTime}`, active.room].filter(Boolean).join(' · ')}
+              {[typeLabel(active.type), `${active.startTime}–${active.endTime}`, active.room].filter(Boolean).join(' · ')}
             </text>
           </>
         ) : (
