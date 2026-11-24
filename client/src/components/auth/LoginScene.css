@@ -12,9 +12,12 @@
 .ls-stage {
   position: relative;
   width: min(100%, 540px);
-  aspect-ratio: 1 / 1;
+  /* Slightly taller than wide: the dial fills the top, the card owns the bottom-right. */
+  aspect-ratio: 1 / 1.12;
   margin: 0 auto;
   isolation: isolate;
+  /* The card adapts to the stage's size (not the window's). */
+  container-type: inline-size;
 }
 
 /* --- Aurora behind the dial --------------------------------- */
@@ -56,9 +59,11 @@
   transition: transform 700ms var(--ease-out);
 }
 
+/* The dial leaves the bottom-right corner to the glass card, so every
+   weekday node stays visible and reachable. */
 .ls-dial-wrap {
   position: absolute;
-  inset: 0;
+  inset: 0 15% 25% 0;
 }
 
 .ls-dial {
@@ -241,8 +246,9 @@
     lsFloat 7s ease-in-out 900ms infinite alternate;
 }
 
-.ls-chip-a { top: 9%; left: -4%; animation-delay: 500ms, 1.2s; }
-.ls-chip-b { top: 30%; right: -8%; animation-delay: 650ms, 2.4s; }
+/* Chips sit between weekday nodes so every day stays reachable. */
+.ls-chip-a { top: 38.5%; left: -8%; animation-delay: 500ms, 1.2s; }
+.ls-chip-b { top: -2%; right: -16%; animation-delay: 650ms, 2.4s; }
 
 .ls-chip-dot {
   width: 8px;
@@ -274,9 +280,9 @@
 /* --- Glass timetable card ------------------------------------ */
 .ls-card {
   position: absolute;
-  right: -12%;
-  bottom: -3%;
-  width: 50%;
+  right: -8%;
+  bottom: 0;
+  width: 48%;
   min-width: 220px;
 }
 
@@ -398,6 +404,166 @@
   0%, 30% { stroke-dashoffset: 14; }
   36%, 88% { stroke-dashoffset: 0; }
   94%, 100% { stroke-dashoffset: 14; }
+}
+
+/* ============================================================
+   Interactions (pointer + touch)
+   Feedback: opacity/transform transitions 150-250 ms ease-out;
+   one-shot effects (ripple, hub spin, week rebuild) run once.
+   ============================================================ */
+.ls-stage { -webkit-tap-highlight-color: transparent; }
+.ls-dial text { user-select: none; -webkit-user-select: none; }
+
+.ls-hit { fill: transparent; }
+
+/* Hovering the dial pauses its motion so planets and days are easy to catch.
+   One-shot feedback keeps running. */
+@media (hover: hover) and (pointer: fine) {
+  .ls-dial-wrap:hover .ls-dial .ls-spin,
+  .ls-dial-wrap:hover .ls-dial .ls-node-lit,
+  .ls-dial-wrap:hover .ls-dial .ls-node-ripple {
+    animation-play-state: paused;
+  }
+}
+
+/* Planets */
+.ls-planet-hit-group { cursor: pointer; }
+
+.ls-planet {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 220ms var(--ease-out);
+}
+
+.ls-orbit-group.is-active .ls-planet { transform: scale(1.5); }
+.ls-orbit-group .ls-orbit { transition: stroke 200ms ease; }
+.ls-orbit-group.is-active .ls-orbit { stroke: rgba(226, 232, 240, 0.7); stroke-dasharray: none; }
+.ls-orbit-group.is-active .ls-trail { opacity: 0.85; }
+.ls-dial.has-orbit .ls-orbit-group:not(.is-active) { opacity: 0.45; }
+.ls-orbit-group { transition: opacity 200ms ease; }
+
+/* Days */
+.ls-day-group { cursor: pointer; }
+
+.ls-node-select {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.5);
+  transition: opacity 180ms ease, transform 240ms var(--ease-out);
+}
+
+.ls-day-group.is-active .ls-node-select { opacity: 1; transform: scale(1); }
+.ls-day-group.is-active .ls-node { fill: #fbbf24; stroke: #fde68a; }
+.ls-day-group .ls-day { transition: fill 150ms ease; }
+.ls-day-group.is-active .ls-day { fill: #ffffff; }
+
+/* Hub */
+.ls-hub-group { cursor: pointer; }
+
+.ls-hub {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 160ms var(--ease-out), stroke 200ms ease;
+}
+
+.ls-hub-group:hover .ls-hub { stroke: rgba(251, 191, 36, 0.55); }
+.ls-hub-group:active .ls-hub { transform: scale(0.95); }
+
+.ls-mark-spin {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: lsHandSpin 1100ms var(--ease-out) both;
+}
+
+@keyframes lsHandSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(720deg); }
+}
+
+/* Readout pill under the hub */
+.ls-readout { pointer-events: none; animation: lsReadoutIn 220ms var(--ease-out) both; }
+
+.ls-readout-pill {
+  fill: rgba(15, 23, 42, 0.82);
+  stroke: rgba(251, 191, 36, 0.45);
+  stroke-width: 1;
+}
+
+.ls-readout-text {
+  fill: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+@keyframes lsReadoutIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Ripples */
+.ls-ripple {
+  fill: none;
+  stroke: rgba(251, 191, 36, 0.85);
+  stroke-width: 2;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lsRipple 900ms var(--ease-out) both;
+}
+
+@keyframes lsRipple {
+  from { opacity: 1; transform: scale(0.15); }
+  to { opacity: 0; transform: scale(1); }
+}
+
+/* Card: linked day column, lifting blocks, click to rebuild */
+.ls-card-inner { cursor: pointer; }
+
+.ls-week-cell,
+.ls-week-day { transition: background-color 180ms ease, color 180ms ease; }
+
+.ls-week-cell.is-active { background: rgba(251, 191, 36, 0.14); }
+.ls-week-day.is-active { color: #fbbf24; }
+
+.ls-week-block {
+  transition: scale 200ms var(--ease-out), filter 200ms ease, opacity 200ms ease;
+}
+
+/* `scale` (not `transform`) so it composes with the looping block animation. */
+.ls-week-block:hover {
+  scale: 1.18;
+  filter: brightness(1.15);
+  z-index: 2;
+}
+
+.ls-week.has-day .ls-week-block.is-dim { filter: saturate(0.3) brightness(0.6); }
+
+.ls-week.is-rebuilt .ls-week-block {
+  animation-delay: calc(var(--i) * 110ms);
+}
+
+.ls-card-inner:active .ls-week { scale: 0.98; }
+.ls-week { transition: scale 140ms var(--ease-out); }
+
+/* Compact card on smaller stages: shorter rows keep it below the Monday node. */
+@container (max-width: 440px) {
+  .ls-card { min-width: 180px; right: -6%; }
+  .ls-card-inner { padding: 0.6rem 0.7rem 0.55rem; border-radius: 14px; }
+  .ls-card-title { font-size: 0.78rem; }
+  .ls-card-term,
+  .ls-card-hours { font-size: 0.62rem; }
+  .ls-week { grid-template-rows: auto repeat(4, 14px); gap: 3px; margin: 0.45rem 0; }
+  .ls-week-day { font-size: 0.55rem; }
+  .ls-week-block { font-size: 0.5rem; border-radius: 4px; }
+  .ls-week-cell { border-radius: 4px; }
+  .ls-check { font-size: 0.68rem; }
+  .ls-chip { font-size: 0.66rem; padding: 0.3rem 0.55rem; }
 }
 
 /* --- Reduced motion: a complete, still frame ----------------- */
