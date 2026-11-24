@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { advisingService } from '../services/view_advisor_schedule_service';
 import { termService } from '../services/termService';
+import PageHero from '../components/common/PageHero';
 
 function formatTimeRanges(ranges = []) {
   return ranges
@@ -99,15 +100,11 @@ export default function AdvisingPreferencesPage() {
 
   return (
     <section className="advising-preferences-page">
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Advising workspace · Student Schedule</p>
-          <h1>Student scheduling preferences</h1>
-          <p className="page-subtitle">
-            Review an advising student’s latest submitted preferences while preparing a draft schedule.
-          </p>
-        </div>
-      </header>
+      <PageHero
+        eyebrow="Advising workspace · Student Schedule"
+        title="Student scheduling preferences"
+        subtitle="Review an advising student’s latest submitted preferences while preparing a draft schedule."
+      />
 
       <section className="card advising-preferences-search">
         <div>
@@ -170,30 +167,32 @@ export function SchedulePreferencesPage() {
   if (!result) {
     return (
       <section className="advising-preferences-page">
-        <p className="eyebrow">Advising workspace · Student Schedule</p>
-        <h1>No student selected</h1>
-        <p className="page-subtitle">Look up a student before viewing submitted preferences.</p>
-        <button className="btn-secondary" type="button" onClick={() => navigate('/advising')}>
-          Back to preference lookup
-        </button>
+        <PageHero
+          eyebrow="Advising workspace · Student Schedule"
+          title="No student selected"
+          subtitle="Look up a student before viewing submitted preferences."
+          actions={(
+            <button className="btn-secondary" type="button" onClick={() => navigate('/advising')}>
+              Back to preference lookup
+            </button>
+          )}
+        />
       </section>
     );
   }
 
   return (
     <section className="advising-preferences-page">
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Advising workspace · Student Schedule</p>
-          <h1>Student schedule preferences</h1>
-          <p className="page-subtitle">
-            Review these preferences while creating or updating the draft schedule.
-          </p>
-        </div>
-        <button className="btn-secondary" type="button" onClick={() => navigate('/advising')}>
-          Back to preference lookup
-        </button>
-      </header>
+      <PageHero
+        eyebrow="Advising workspace · Student Schedule"
+        title="Student schedule preferences"
+        subtitle="Review these preferences while creating or updating the draft schedule."
+        actions={(
+          <button className="btn-secondary" type="button" onClick={() => navigate('/advising')}>
+            Back to preference lookup
+          </button>
+        )}
+      />
 
       <section className="card advising-preferences-result" aria-live="polite">
         <div className="advising-result-header">

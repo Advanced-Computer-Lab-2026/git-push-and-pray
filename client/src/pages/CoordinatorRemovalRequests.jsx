@@ -9,6 +9,7 @@ import {
   rejectRemovalRequest,
 } from '../services/mandatoryRemovalService';
 import './CoordinatorRemovalRequests.css';
+import PageHero from '../components/common/PageHero';
 
 // Reqs 65-69: Coordinator views, searches, filters, inspects, and approves/rejects
 // mandatory-course removal requests.
@@ -212,15 +213,11 @@ export default function CoordinatorRemovalRequests() {
         </button>
       </div>
 
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Coordinator · Removal Requests</p>
-          <h1>Mandatory-Course Removal Requests</h1>
-          <p className="page-subtitle">
-            Review advisor requests to remove mandatory courses, inspect full eligibility details, and approve or reject with a response note.
-          </p>
-        </div>
-      </header>
+      <PageHero
+        eyebrow="Coordinator · Removal Requests"
+        title="Mandatory-Course Removal Requests"
+        subtitle="Review advisor requests to remove mandatory courses, inspect full eligibility details, and approve or reject with a response note."
+      />
 
       {/* Reqs 66 & 67: Search and Filter Bar */}
       <div className="crr-filters" role="search" aria-label="Search and filter removal requests">

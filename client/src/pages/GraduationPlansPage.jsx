@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import { getGraduationPlan, deleteGraduationPlan, listGraduationPlans } from '../services/graduationService';
 import './GraduationPlansPage.css';
+import PageHero from '../components/common/PageHero';
 
 // Requirements 110/111: Advisors see their own plans (private drafts included);
 // Coordinators see all submitted plans and can filter by status, Advisor and
@@ -114,22 +115,18 @@ export default function GraduationPlansPage() {
 
   return (
     <section className="page gp-page">
-      <div className="gp-topbar">
-        <div>
-          <p className="eyebrow">Graduation</p>
-          <h1>{isCoordinator ? 'Submitted Graduation Plans' : 'My Graduation Plans'}</h1>
-          <p className="page-subtitle">
-            {isCoordinator
-              ? 'All submitted plans awaiting or holding a decision. Private Advisor drafts are never listed here.'
-              : 'Drafts stay private to you until submitted; submitted plans are read-only and awaiting the Coordinator.'}
-          </p>
-        </div>
-        {!isCoordinator && (
+      <PageHero
+        eyebrow="Graduation"
+        title={isCoordinator ? 'Submitted Graduation Plans' : 'My Graduation Plans'}
+        subtitle={isCoordinator
+          ? 'All submitted plans awaiting or holding a decision. Private Advisor drafts are never listed here.'
+          : 'Drafts stay private to you until submitted; submitted plans are read-only and awaiting the Coordinator.'}
+        actions={!isCoordinator ? (
           <Link className="btn-primary" to="/graduation/new">
             + New graduation plan
           </Link>
-        )}
-      </div>
+        ) : null}
+      />
 
       {isCoordinator && (
         <div className="gp-filters">

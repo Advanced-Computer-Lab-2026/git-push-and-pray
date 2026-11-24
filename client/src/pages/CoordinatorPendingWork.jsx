@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import './CoordinatorPendingWork.css';
+import PageHero from '../components/common/PageHero';
 
 const GROUPS = [
   { id: 'studentType', label: 'Student type' },
@@ -104,14 +105,12 @@ export default function CoordinatorPendingWork() {
   return (
     <main className="pending-work-page">
       <Link className="pending-work-back" to="/dashboard">← Back to dashboard</Link>
-      <header className="pending-work-header">
-        <div>
-          <p className="pending-work-eyebrow">Coordinator workspace</p>
-          <h1>Pending Work</h1>
-          <p>System-derived student status, blocking steps, and requests awaiting action.</p>
-        </div>
-        <button type="button" onClick={loadDashboard} disabled={loading}>Refresh</button>
-      </header>
+      <PageHero
+        eyebrow="Coordinator workspace"
+        title="Pending Work"
+        subtitle="System-derived student status, blocking steps, and requests awaiting action."
+        actions={<button type="button" onClick={loadDashboard} disabled={loading}>Refresh</button>}
+      />
 
       {dashboard && (
         <section className="pending-work-metrics" aria-label="Pending work summary">

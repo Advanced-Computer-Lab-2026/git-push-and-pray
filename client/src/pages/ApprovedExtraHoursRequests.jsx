@@ -8,6 +8,7 @@ import ExtraHoursFinancialHistorySection from '../components/advising/ExtraHours
 import ExtraHoursStatusHistorySection from '../components/advising/ExtraHoursStatusHistorySection';
 import { getApprovedExtraHoursRequest, getApprovedExtraHoursRequests } from '../services/extraHoursRequestService';
 import './ApprovedExtraHoursRequests.css';
+import PageHero from '../components/common/PageHero';
 
 // Req 88: view a Coordinator-approved extra-hours request with its courses, credit hours,
 // price per hour, subtotals and total cost.
@@ -173,15 +174,11 @@ export default function ApprovedExtraHoursRequests() {
 
   return (
     <section className="ehr-page">
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Advising</p>
-          <h1>Approved extra hours</h1>
-          <p className="page-subtitle">
-            Extra-hours requests approved by the Coordinator, with the courses, hours and itemized cost.
-          </p>
-        </div>
-      </header>
+      <PageHero
+        eyebrow="Advising"
+        title="Approved extra hours"
+        subtitle="Extra-hours requests approved by the Coordinator, with the courses, hours and itemized cost."
+      />
 
       {error && (
         <p className="ehr-alert" role="alert">

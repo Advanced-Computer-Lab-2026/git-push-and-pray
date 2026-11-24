@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
+import PageHero from '../components/common/PageHero';
 
 const Badge = ({ status }) => {
   const colors = {
@@ -132,14 +133,17 @@ export default function AdvisorStudents() {
   }
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <header style={{ marginBottom: '2rem' }}>
+    <div className="page page-stack">
+      <div className="page-filters-block">
         {searchParams.get('openOnly') === 'true' && (
-          <Link to="/dashboard" style={{ display: 'inline-block', marginBottom: '1rem' }}>
+          <Link to="/dashboard" className="page-back-link">
             ← Back to dashboard
           </Link>
         )}
-        <h1 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Advising Students</h1>
+        <PageHero
+          title="Advising Students"
+          subtitle="Your advising students, their workflow status and what they need next."
+        />
 
         <div style={{
           display: 'flex',
@@ -271,7 +275,7 @@ export default function AdvisorStudents() {
             </button>
           </div>
         </div>
-      </header>
+      </div>
 
       {filterOptionsError && <p role="alert">{filterOptionsError}</p>}
 

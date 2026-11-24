@@ -5,6 +5,7 @@ import {
   listPreferenceTerms,
   saveMySchedulingPreferences,
 } from '../services/studentSchedulingPreferenceService';
+import PageHero from '../components/common/PageHero';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'];
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
@@ -206,11 +207,11 @@ export default function StudentSchedulingPreferencesPage() {
   );
 
   return (
-    <section style={{ maxWidth: 900, margin: '2rem auto', padding: '2rem', background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0' }}>
-      <header style={{ marginBottom: '1.5rem' }}>
-        <h1 style={{ margin: 0, fontSize: '2rem' }}>Student scheduling preferences</h1>
-        <p style={{ color: '#475569' }}>Fill in any preferences in the form. Each time you press Done, the completed box is added as one priority card.</p>
-      </header>
+    <section className="page page-narrow page-surface">
+      <PageHero
+        title="Student scheduling preferences"
+        subtitle="Fill in any preferences in the form. Each time you press Done, the completed box is added as one priority card."
+      />
 
       <div style={{ ...panelStyle, marginBottom: '1.2rem' }}>
         <label style={labelStyle}>

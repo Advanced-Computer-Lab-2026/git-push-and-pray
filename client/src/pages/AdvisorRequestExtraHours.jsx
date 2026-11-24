@@ -5,6 +5,7 @@ import {
   submitExtraHoursRequest,
 } from '../services/extraHoursRequestService';
 import './AdvisorRequestExtraHours.css';
+import PageHero from '../components/common/PageHero';
 
 const REPEATED_COURSE_RATE = 1000;
 const NEW_COURSE_RATE = 800;
@@ -254,12 +255,10 @@ export default function AdvisorRequestExtraHours() {
         </Link>
       </nav>
 
-      <header className="areh-header">
-        <h1>Request Extra Credit Hours</h1>
-        <p>
-          Request extra credit hours for an advising student with itemized course pricing and allowance validation.
-        </p>
-      </header>
+      <PageHero
+        title="Request Extra Credit Hours"
+        subtitle="Request extra credit hours for an advising student with itemized course pricing and allowance validation."
+      />
 
       {/* Student Lookup if no student selected or to switch student */}
       {!paramStudentId && (

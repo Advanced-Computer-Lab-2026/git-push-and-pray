@@ -6,6 +6,7 @@ import {
   removeAdvisor,
   listAdvisors,
 } from '../services/advisorService';
+import PageHero from '../components/common/PageHero';
 
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
 
@@ -199,15 +200,12 @@ export default function RemoveAdvisor() {
         </nav>
       </div>
 
-      <p className="eyebrow" style={{ color: '#b91c1c', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>
-        Coordinator
-      </p>
-      <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>
-        Remove advisor
-      </h1>
-      <p style={{ color: '#475569', marginBottom: '1.5rem', lineHeight: 1.5 }}>
-        Enter an advisor&apos;s GUC staff email. Verify their full name in the confirmation step before completing removal. Previous actions and schedule activity history remain intact.
-      </p>
+      <PageHero
+        tone="danger"
+        eyebrow="Coordinator"
+        title="Remove advisor"
+        subtitle="Enter an advisor's GUC staff email. Verify their full name in the confirmation step before completing removal. Previous actions and schedule activity history remain intact."
+      />
 
       {/* Removal Form */}
       <form

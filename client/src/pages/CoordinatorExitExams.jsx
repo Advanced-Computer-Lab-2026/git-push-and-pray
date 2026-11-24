@@ -3,6 +3,7 @@ import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import { approveExitExam, listAllExitExams, rejectExitExam } from '../services/graduationService';
 import './CoordinatorExitExams.css';
+import PageHero from '../components/common/PageHero';
 
 // Requirement 109: the Coordinator approves or rejects exit-exam requests and
 // always provides a response note. Approval lets an Advisor represent the
@@ -95,14 +96,11 @@ export default function CoordinatorExitExams() {
 
   return (
     <section className="page cee-page">
-      <div className="cee-topbar">
-        <div>
-          <p className="eyebrow">Coordinator</p>
-          <h1>Exit-Exam Requests</h1>
-          <p className="page-subtitle">
-            Approve or reject exit-exam requests for advising students with a single unplaceable failed course.
-          </p>
-        </div>
+      <PageHero
+        eyebrow="Coordinator"
+        title="Exit-Exam Requests"
+        subtitle="Approve or reject exit-exam requests for advising students with a single unplaceable failed course."
+        actions={(
         <div className="cee-status-filter">
           <label htmlFor="cee-status">Status</label>
           <select id="cee-status" className="form-control" value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -112,7 +110,8 @@ export default function CoordinatorExitExams() {
             <option value="Rejected">Rejected</option>
           </select>
         </div>
-      </div>
+        )}
+      />
 
       {notice && <div className="cee-feedback cee-feedback-ok">{notice}</div>}
       {error && <div className="cee-feedback cee-feedback-error">{error}</div>}

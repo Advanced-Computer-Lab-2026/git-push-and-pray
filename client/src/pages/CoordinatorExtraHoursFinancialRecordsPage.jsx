@@ -5,6 +5,7 @@ import {
   getExtraHoursFinancialRecords,
 } from '../services/extraHoursFinancialRecordsService';
 import './CoordinatorExtraHoursFinancialRecordsPage.css';
+import PageHero from '../components/common/PageHero';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -91,26 +92,23 @@ export default function CoordinatorExtraHoursFinancialRecordsPage() {
         <Link to="/dashboard" className="records-back-link">
           ← Back to Dashboard
         </Link>
-        <button
-          type="button"
-          className="btn-primary btn-sm"
-          onClick={exportRecords}
-          disabled={exporting}
-        >
-          {exporting ? 'Exporting…' : 'Export CSV'}
-        </button>
       </div>
 
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Coordinator / Administrator · Financial Records</p>
-          <h1>Extra-Hours Financial Records</h1>
-          <p className="page-subtitle">
-            Review and export payment and deferred-charge records. Extra-hours requests are included as context when
-            linked to a financial record.
-          </p>
-        </div>
-      </header>
+      <PageHero
+        eyebrow="Coordinator / Administrator · Financial Records"
+        title="Extra-Hours Financial Records"
+        subtitle="Review and export payment and deferred-charge records. Extra-hours requests are included as context when linked to a financial record."
+        actions={(
+          <button
+            type="button"
+            className="btn-primary btn-sm"
+            onClick={exportRecords}
+            disabled={exporting}
+          >
+            {exporting ? 'Exporting…' : 'Export CSV'}
+          </button>
+        )}
+      />
 
       {loadError && (
         <div className="ehr-export-feedback ehr-export-feedback--error" role="alert">

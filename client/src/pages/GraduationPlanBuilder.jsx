@@ -14,6 +14,7 @@ import {
   updateGraduationPlan,
 } from '../services/graduationService';
 import './GraduationPlanBuilder.css';
+import PageHero from '../components/common/PageHero';
 
 // Requirements 103-108: the Advisor creates a graduation plan assigning every
 // remaining course to the next Winter/Spring/Summer terms, keeps unfinished
@@ -257,20 +258,19 @@ export default function GraduationPlanBuilder() {
 
   return (
     <section className="page gb-page">
-      <div className="gb-topbar">
-        <Link to="/graduation" className="records-back-link">
-          ← Back to graduation plans
-        </Link>
-        <div>
-          <p className="eyebrow">Graduation plan</p>
-          <h1>{plan ? (plan.status === 'Draft' ? 'Edit draft' : 'Submitted plan (read-only)') : 'New plan'}</h1>
-        </div>
-        {plan?.status === 'Draft' && (
+      <Link to="/graduation" className="records-back-link">
+        ← Back to graduation plans
+      </Link>
+      <PageHero
+        eyebrow="Graduation plan"
+        title={plan ? (plan.status === 'Draft' ? 'Edit draft' : 'Submitted plan (read-only)') : 'New plan'}
+        subtitle="Place every remaining course into a future term, then save the draft or submit it."
+        actions={plan?.status === 'Draft' ? (
           <button type="button" className="btn-danger" onClick={removeDraft} disabled={saving}>
             Delete draft
           </button>
-        )}
-      </div>
+        ) : null}
+      />
 
       {!planId && (
         <div className="gb-student">

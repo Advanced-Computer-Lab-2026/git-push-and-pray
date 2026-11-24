@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { offeringService } from '../../services/offeringService';
 import './catalogue.css';
+import PageHero from '../../components/common/PageHero';
 
 const GUC_STANDARD_SLOTS = [
   { label: 'Slot 1 (08:30 – 10:00)', startTime: '08:30', endTime: '10:00' },
@@ -218,18 +219,13 @@ export default function CreateCourseOffering() {
   return (
     <div className="catalogue-container">
       {/* Header */}
-      <div className="catalogue-header">
-        <div>
-          <Link to="/catalogue" className="btn-secondary" style={{ marginBottom: '0.75rem' }}>
-            ← Back to Catalogue
-          </Link>
-          <h1>Create Course Offering</h1>
-          <p>
-            Configure a catalogue course offering for an academic term with assigned instructors,
-            eligible groups, and lecture, tutorial, and lab slots.
-          </p>
-        </div>
-      </div>
+      <Link to="/catalogue" className="page-back-link">
+        ← Back to Catalogue
+      </Link>
+      <PageHero
+        title="Create Course Offering"
+        subtitle="Configure a catalogue course offering for an academic term with assigned instructors, eligible groups, and lecture, tutorial, and lab slots."
+      />
 
       {/* Curriculum Rule Banner from Screenshots */}
       <div className="curriculum-banner">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getProcessedSchedule } from '../services/scheduleService';
 import ScheduleActions from '../components/schedules/ScheduleActions';
 import './ProcessedSchedule.css';
+import PageHero from '../components/common/PageHero';
 
 const TEACHING_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
 
@@ -48,18 +49,17 @@ export default function ProcessedSchedule() {
 
   return (
     <main className="processed-schedule-page">
-      <header className="processed-schedule-header">
-        <div>
-          <h1>My Processed Schedule</h1>
-          {schedule?.term && (
-            <p className="processed-schedule-term">
-              {[schedule.term.season, schedule.term.academicYear].filter(Boolean).join(' ')}
-              {schedule.groupNumber != null && ` - Group ${schedule.groupNumber}`}
-            </p>
-          )}
-        </div>
-        {hasSchedule && <ScheduleActions className="processed-schedule-actions" />}
-      </header>
+      <PageHero
+        iconPath="/my-schedule"
+        title="My Processed Schedule"
+        subtitle={schedule?.term ? (
+          <p className="processed-schedule-term">
+            {[schedule.term.season, schedule.term.academicYear].filter(Boolean).join(' ')}
+            {schedule.groupNumber != null && ` - Group ${schedule.groupNumber}`}
+          </p>
+        ) : 'Your processed timetable, ready to print or save as a PDF.'}
+        actions={hasSchedule ? <ScheduleActions className="processed-schedule-actions" /> : null}
+      />
 
       {loading && <p className="processed-schedule-state" role="status">Loading processed schedule...</p>}
       {error && <p className="processed-schedule-state is-error" role="alert">{error}</p>}

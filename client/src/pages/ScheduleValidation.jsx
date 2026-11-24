@@ -10,6 +10,7 @@ import {
 } from '../services/scheduleWorkflowService';
 import './SlotManagement.css';
 import './ScheduleValidation.css';
+import PageHero from '../components/common/PageHero';
 
 // Reqs 79-82: validate a draft schedule and move it through Draft -> Ready for Student Review -> Processed (-> reopen).
 const STATUS_LABELS = {
@@ -114,24 +115,22 @@ export default function ScheduleValidation() {
         ← Back
       </button>
 
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <h1>Schedule Validation</h1>
-          <p className="page-subtitle">
-            {view ? `Draft schedule of ${view.student.fullName}` : 'Check a draft schedule and move it through its statuses.'}
-          </p>
-        </div>
-        {view && (
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      <PageHero
+        eyebrow="Scheduling"
+        iconPath="/schedule-validation"
+        title="Schedule Validation"
+        subtitle={view ? `Draft schedule of ${view.student.fullName}` : 'Check a draft schedule and move it through its statuses.'}
+        actions={view ? (
+          <>
             <Link to={`/draft-courses/${studentId}${termSearch}`} className="btn-secondary">
               Draft courses
             </Link>
             <Link to={`/slot-management/${studentId}${termSearch}`} className="btn-secondary">
               Manage slots
             </Link>
-          </div>
-        )}
-      </header>
+          </>
+        ) : null}
+      />
 
       {loading && <p role="status">Loading validation…</p>}
       {error && <p role="alert" className="slot-feedback is-error">{error}</p>}

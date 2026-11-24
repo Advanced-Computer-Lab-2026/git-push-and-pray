@@ -438,3 +438,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   Calendar synchronization card (Req 116), under the profile card
+   ============================================================ */
+.profile-section-card {
+  margin-top: 1.25rem;
+  padding: 1.4rem 1.5rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
+  scroll-margin-top: 80px; /* the #calendar-sync anchor clears the sticky top bar */
+  animation: pageRise 0.35s var(--ease-out) 0.08s both;
+}
+
+@media (max-width: 640px) {
+  .profile-section-card {
+    padding: 1.1rem;
+  }
+}

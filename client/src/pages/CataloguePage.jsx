@@ -9,6 +9,7 @@ import CourseDetailModal from '../components/courses/CourseDetailModal';
 import TermList from '../components/terms/TermList';
 import TermModal from '../components/terms/TermModal';
 import OfferingManagement from '../components/offerings/OfferingManagement';
+import PageHero from '../components/common/PageHero';
 
 export default function CataloguePage() {
   const { user } = useAuth();
@@ -165,14 +166,10 @@ export default function CataloguePage() {
   return (
     <div>
       {/* Page Header */}
-      <div className="page-header-container">
-        <div className="page-title-group">
-          <h1>Curriculum & Terms Management</h1>
-          <p className="page-subtitle">
-            Administer course catalogue and academic term dates & advising deadlines.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        title="Curriculum & Terms Management"
+        subtitle="Administer course catalogue and academic term dates & advising deadlines."
+      />
 
       {/* Tabs */}
       <div className="tab-bar">

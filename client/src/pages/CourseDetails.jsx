@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getCourseDetails, getMySchedule } from '../services/scheduleService';
+import PageHero from '../components/common/PageHero';
 
 const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || 'Unable to load course schedule.';
@@ -103,8 +104,11 @@ export default function CourseDetails() {
   const courses = Array.isArray(schedule?.courses) ? schedule.courses : [];
 
   return (
-    <main style={{ margin: '0 auto', maxWidth: '960px', padding: '1.5rem' }}>
-      <h1>Registered Course Details</h1>
+    <main className="page page-narrow">
+      <PageHero
+        title="Registered Course Details"
+        subtitle="Every course you are registered in, with its rooms, instructors and slots."
+      />
 
       {scheduleLoading && <p role="status">Loading registered courses...</p>}
       {scheduleError && <p role="alert">{scheduleError}</p>}

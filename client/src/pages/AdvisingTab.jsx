@@ -2,6 +2,7 @@ import MyAdvisorCard from '../components/advising/MyAdvisorCard';
 import AdvisingPreferencesPage from './view_advisor_schedule_page';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
+import PageHero from '../components/common/PageHero';
 
 /**
  * The "Advising" tab.
@@ -15,13 +16,11 @@ export default function AdvisingTab() {
 
   return (
     <section className="advising-student-page">
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Advising</p>
-          <h1>My advising</h1>
-          <p className="page-subtitle">Your assigned academic advisor and how to reach them.</p>
-        </div>
-      </header>
+      <PageHero
+        eyebrow="Advising"
+        title="My advising"
+        subtitle="Your assigned academic advisor and how to reach them."
+      />
       <MyAdvisorCard />
     </section>
   );

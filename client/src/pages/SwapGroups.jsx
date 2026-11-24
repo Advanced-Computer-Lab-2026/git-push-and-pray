@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSwapGroups } from '../services/scheduleService';
 import './SwapGroups.css';
+import PageHero from '../components/common/PageHero';
 
 const SESSION_TYPES = [
   { key: 'lecture', label: 'Lecture' },
@@ -180,20 +181,16 @@ export default function SwapGroups() {
 
   return (
     <main className="swap-page">
-      <header className="swap-page-header">
-        <span className="swap-page-icon"><SwapIcon /></span>
-        <div>
-          <h1>Eligible Swap Groups</h1>
-          <p className="swap-page-subtitle">
-            Groups that take exactly the courses in your processed schedule. Compare when and where each one meets.
-          </p>
-        </div>
-        {!loading && !error && groups.length > 0 && (
+      <PageHero
+        iconPath="/swap-groups"
+        title="Eligible Swap Groups"
+        subtitle="Groups that take exactly the courses in your processed schedule. Compare when and where each one meets."
+        actions={!loading && !error && groups.length > 0 ? (
           <span className="swap-page-count">
             <strong>{groups.length}</strong> {groups.length === 1 ? 'group' : 'groups'} available
           </span>
-        )}
-      </header>
+        ) : null}
+      />
 
       {loading && (
         <div className="swap-loading">

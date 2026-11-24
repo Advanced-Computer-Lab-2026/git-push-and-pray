@@ -4,6 +4,7 @@ import { createTemplate, getTemplateOptions } from '../../services/scheduleTempl
 import TemplateCourseSelector from './TemplateCourseSelector';
 import { allNumbers, buildTemplateCourses, commonNumbers, groupNumberOf, hasType } from './templateSlotGroups';
 import './ScheduleTemplates.css';
+import PageHero from '../../components/common/PageHero';
 
 export default function CreateStudentTemplatePage() {
   const [terms, setTerms] = useState([]);
@@ -72,7 +73,10 @@ export default function CreateStudentTemplatePage() {
   return (
     <section className="page template-page">
       <Link to="/catalogue/templates" className="back-link">← Back to templates</Link>
-      <h1>Create standard schedule template</h1>
+      <PageHero
+        title="Create standard schedule template"
+        subtitle="Pick the cohort and group, then choose each course's lecture, tutorial and lab slots."
+      />
 
       {message && <p className={`alert ${message.type}`}>{message.text}</p>}
 
