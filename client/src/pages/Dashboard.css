@@ -144,7 +144,7 @@
 }
 
 .dash-hero-date {
-  margin: 1.1rem 0 0.2rem;
+  margin: .55rem 0 0;
   color: #a9b0b8;
   font-size: 0.86rem;
   font-weight: 500;
@@ -152,7 +152,7 @@
 }
 
 .dash-hero h1 {
-  margin: 0;
+  margin: .7rem 0 0;
   color: #ffffff;
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 3.2vw, 2.6rem);
@@ -311,7 +311,7 @@
    ============================================================ */
 .dash-main {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   align-items: start;
 }
@@ -791,10 +791,11 @@
    ============================================================ */
 @media (max-width: 1100px) {
   .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dash-main { grid-template-columns: 1fr; }
+  
 }
 
 @media (max-width: 860px) {
+  .dash-main { grid-template-columns: 1fr; }
   .dash-hero {
     grid-template-columns: 1fr;
     min-height: 0;
