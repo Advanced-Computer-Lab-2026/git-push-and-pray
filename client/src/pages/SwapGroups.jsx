@@ -184,7 +184,7 @@ export default function SwapGroups() {
       <PageHero
         iconPath="/swap-groups"
         title="Eligible Swap Groups"
-        subtitle="Groups that take exactly the courses in your processed schedule. Compare when and where each one meets."
+        subtitle="Available groups have the same courses as your processed schedule."
         actions={!loading && !error && groups.length > 0 ? (
           <span className="swap-page-count">
             <strong>{groups.length}</strong> {groups.length === 1 ? 'group' : 'groups'} available

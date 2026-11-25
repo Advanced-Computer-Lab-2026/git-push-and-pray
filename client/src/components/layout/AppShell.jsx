@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
+import { distinctRoleLabel } from '../../constants/roles';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
 import { MailProvider, useMail } from '../../context/MailContext';
@@ -54,6 +55,7 @@ export default function AppShell() {
   const { pathname } = useLocation();
   const onDashboard = pathname.replace(/\/+$/, '') === '/dashboard';
   const role = user?.role?.toLowerCase();
+  const roleLabel = distinctRoleLabel(user?.fullName, role);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [collapsedSections, setCollapsedSections] = useState({});
@@ -136,7 +138,7 @@ export default function AppShell() {
                     </span>
                     <div className="topbar-user-text">
                       <span className="topbar-user-name">{user.fullName || user.email}</span>
-                      <span className="topbar-user-role">{user.role?.replace('-', ' ')}</span>
+                      {roleLabel && <span className="topbar-user-role">{roleLabel}</span>}
                     </div>
                     <svg
                       viewBox="0 0 24 24"
@@ -165,7 +167,7 @@ export default function AppShell() {
                           <div className="dropdown-user-details">
                             <strong className="dropdown-user-name">{user.fullName || 'User'}</strong>
                             <span className="dropdown-user-email">{user.email}</span>
-                            <span className="dropdown-role-tag">{user.role?.replace('-', ' ')}</span>
+                            {roleLabel && <span className="dropdown-role-tag">{roleLabel}</span>}
                           </div>
                         </div>
                         <Link

@@ -38,7 +38,7 @@ export default function PageHero({
   const role = useOptionalRole();
   const pathname = currentPath();
   const context = findNavContext(role, pathname);
-  const label = eyebrow ?? context.group;
+  const label = eyebrow && eyebrow !== title ? eyebrow : null;
   const icon = getNavLinkIcon(iconPath || context.link?.to || pathname);
 
   const [pulses, setPulses] = useState([]);

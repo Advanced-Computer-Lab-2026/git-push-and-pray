@@ -73,13 +73,6 @@ export default function ViewAdvisorWalletBalanceTransactions() {
           iconPath="/wallet"
           title="My wallet"
           titleId="wallet-heading"
-          subtitle="View your available balance and keep track of wallet activity."
-          actions={(
-            <span className="wallet-page__secure-label">
-              <span className="wallet-page__secure-dot" aria-hidden="true" />
-              Personal wallet
-            </span>
-          )}
         />
 
         <section className="wallet-balance" aria-label="Wallet balance">
@@ -94,7 +87,6 @@ export default function ViewAdvisorWalletBalanceTransactions() {
                 {currencyFormatter.format(wallet?.balance ?? 0)}
               </span>
             )}
-            <span className="wallet-balance__note">Your current wallet funds</span>
           </div>
           <div className="wallet-balance__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">

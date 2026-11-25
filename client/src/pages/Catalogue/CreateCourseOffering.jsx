@@ -224,7 +224,7 @@ export default function CreateCourseOffering() {
       </Link>
       <PageHero
         title="Create Course Offering"
-        subtitle="Configure a catalogue course offering for an academic term with assigned instructors, eligible groups, and lecture, tutorial, and lab slots."
+        subtitle="Choose a course and term, then assign groups, instructors and sessions."
       />
 
       {/* Curriculum Rule Banner from Screenshots */}

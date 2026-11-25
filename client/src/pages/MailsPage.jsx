@@ -36,11 +36,9 @@ export default function MailsPage() {
     <div className="mails-page-container">
       {/* Top Header */}
       <PageHero
-        eyebrow="Inbox"
         iconPath="/mails"
         title="Institutional Mails"
         titleClassName="mails-title"
-        subtitle="Official system dispatches, including academic warnings and advising updates"
         actions={(
           <>
             <button

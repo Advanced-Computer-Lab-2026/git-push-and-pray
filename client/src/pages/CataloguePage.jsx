@@ -168,7 +168,6 @@ export default function CataloguePage() {
       {/* Page Header */}
       <PageHero
         title="Curriculum & Terms Management"
-        subtitle="Administer course catalogue and academic term dates & advising deadlines."
       />
 
       {/* Tabs */}

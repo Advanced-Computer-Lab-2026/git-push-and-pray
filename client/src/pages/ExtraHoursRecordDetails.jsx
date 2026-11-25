@@ -143,7 +143,6 @@ export default function ExtraHoursRecordDetails() {
       <PageHero
         eyebrow="Finance"
         title="Extra-Hours Record Details"
-        subtitle="The request, its payments and deferred charges, in one place."
       />
 
       {error ? (

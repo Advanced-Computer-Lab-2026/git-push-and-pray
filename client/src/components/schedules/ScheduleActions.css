@@ -210,3 +210,7 @@
     display: none !important;
   }
 }
+.schedule-actions.icons-only .schedule-action-btn {
+  width: 44px; min-height: 44px; padding: 0; justify-content: center;
+}
+.schedule-actions.icons-only .schedule-action-icon { background: transparent; }

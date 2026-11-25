@@ -177,7 +177,6 @@ export default function ApprovedExtraHoursRequests() {
       <PageHero
         eyebrow="Advising"
         title="Approved extra hours"
-        subtitle="Extra-hours requests approved by the Coordinator, with the courses, hours and itemized cost."
       />
 
       {error && (

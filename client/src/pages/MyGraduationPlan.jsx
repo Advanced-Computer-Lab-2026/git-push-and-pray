@@ -54,9 +54,8 @@ export default function MyGraduationPlan() {
   return (
     <section className="mgp-page">
       <PageHero
-        eyebrow="Advising Student · Degree Plan"
         title="My Graduation Plan"
-        subtitle="View the graduation plan accepted by your Coordinator and its planned course placements."
+        subtitle="Your plan appears here after coordinator approval."
         actions={!loading && plan ? (
           <button type="button" className="btn-secondary btn-sm" onClick={loadPlan}>
             Refresh

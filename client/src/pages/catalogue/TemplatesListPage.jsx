@@ -22,7 +22,6 @@ export default function TemplatesListPage() {
     <section className="page template-page">
       <PageHero
         title="Standard schedule templates"
-        subtitle="Ready-made group schedules that normal students are assigned to."
         actions={<Link to="/catalogue/templates/new" className="btn-primary">+ Create template</Link>}
       />
 

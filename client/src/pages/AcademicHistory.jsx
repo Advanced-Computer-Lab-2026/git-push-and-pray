@@ -49,7 +49,6 @@ export default function AcademicHistoryPage() {
       <RecordsBackLink />
       <PageHero
         title={isAdvisingStudent ? 'My academic history' : 'Academic history'}
-        subtitle="Courses, grades and attempts, term by term."
       />
 
       {!studentId && (

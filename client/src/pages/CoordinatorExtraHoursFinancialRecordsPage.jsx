@@ -95,9 +95,8 @@ export default function CoordinatorExtraHoursFinancialRecordsPage() {
       </div>
 
       <PageHero
-        eyebrow="Coordinator / Administrator · Financial Records"
         title="Extra-Hours Financial Records"
-        subtitle="Review and export payment and deferred-charge records. Extra-hours requests are included as context when linked to a financial record."
+        subtitle="Payment and deferred-charge records include the linked request when available."
         actions={(
           <button
             type="button"
