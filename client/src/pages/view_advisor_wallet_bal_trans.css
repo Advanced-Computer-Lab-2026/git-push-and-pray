@@ -47,7 +47,7 @@
   place-items: center;
   border-radius: var(--radius-md);
   color: #ffffff;
-  background: linear-gradient(160deg, var(--primary), var(--header-bg-deep));
+  background: var(--ink);
   border: 1px solid var(--gold-border);
   box-shadow: var(--shadow-xs), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   font-family: var(--font-display);

@@ -167,9 +167,9 @@ export default function AssignAdvisor() {
             gap: '0.4rem',
             padding: '0.45rem 0.85rem',
             borderRadius: 6,
-            border: '1px solid #d5dee8',
+            border: '1px solid #d9dde2',
             background: 'var(--bg-surface, #ffffff)',
-            color: 'var(--text-body, #334155)',
+            color: 'var(--text-body, #3a4048)',
             fontSize: '0.9rem',
             fontWeight: 500,
             cursor: 'pointer',
@@ -187,8 +187,8 @@ export default function AssignAdvisor() {
               fontSize: '0.9rem',
               fontWeight: 500,
               textDecoration: 'none',
-              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated, #f1f5f9)',
-              color: isActive ? '#ffffff' : 'var(--text-body, #475569)',
+              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated, #f3f4f6)',
+              color: isActive ? '#ffffff' : 'var(--text-body, #3a4048)',
             })}
           >
             Add Advisor
@@ -233,12 +233,12 @@ export default function AssignAdvisor() {
 
       {/* Global Data Error */}
       {dataError && (
-        <div style={{ padding: '1rem', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, color: '#991b1b', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '1rem', background: '#fbecef', border: '1px solid #f1c3cc', borderRadius: 8, color: '#a8273f', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>{dataError}</span>
           <button
             type="button"
             onClick={fetchData}
-            style={{ padding: '0.35rem 0.75rem', background: '#b91c1c', color: '#fff', borderRadius: 6, fontWeight: 600, fontSize: '0.85rem' }}
+            style={{ padding: '0.35rem 0.75rem', background: '#c22f4a', color: '#fff', borderRadius: 6, fontWeight: 600, fontSize: '0.85rem' }}
           >
             Retry
           </button>
@@ -247,7 +247,7 @@ export default function AssignAdvisor() {
 
       {/* Success Notification */}
       {successMessage && (
-        <div style={{ padding: '1rem', background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 8, color: '#065f46', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}>
+        <div style={{ padding: '1rem', background: '#e7f4ee', border: '1px solid #b7dfcc', borderRadius: 8, color: '#0f8a5f', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}>
           <span>{successMessage}</span>
         </div>
       )}
@@ -279,7 +279,7 @@ export default function AssignAdvisor() {
               {/* Step 1: Select Student */}
               <div>
                 <label htmlFor="student-select" style={{ display: 'block', fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.45rem', color: 'var(--text-primary)' }}>
-                  Step 1: Select Student <span style={{ color: '#dc2626' }}>*</span>
+                  Step 1: Select Student <span style={{ color: '#c22f4a' }}>*</span>
                 </label>
                 <select
                   id="student-select"
@@ -294,7 +294,7 @@ export default function AssignAdvisor() {
                     width: '100%',
                     padding: '0.65rem',
                     borderRadius: 8,
-                    border: '1px solid var(--border-color, #cbd5e1)',
+                    border: '1px solid var(--border-color, #d9dde2)',
                     background: 'var(--bg-surface-elevated, #ffffff)',
                     color: 'var(--text-body)',
                   }}
@@ -316,9 +316,9 @@ export default function AssignAdvisor() {
                     style={{
                       marginTop: '0.85rem',
                       padding: '1rem',
-                      background: 'var(--bg-primary, #f8fafc)',
+                      background: 'var(--bg-primary, #f7f8f9)',
                       borderRadius: 8,
-                      border: '1px solid var(--border-subtle, #e2e8f0)',
+                      border: '1px solid var(--border-subtle, #d9dde2)',
                       fontSize: '0.88rem',
                     }}
                   >
@@ -329,9 +329,9 @@ export default function AssignAdvisor() {
                       <span
                         className="badge"
                         style={{
-                          background: '#eff6ff',
+                          background: '#f3f4f6',
                           color: 'var(--primary-dark)',
-                          border: '1px solid #bfdbfe',
+                          border: '1px solid #d9dde2',
                           padding: '0.2rem 0.5rem',
                           borderRadius: 4,
                           fontSize: '0.75rem',
@@ -353,14 +353,14 @@ export default function AssignAdvisor() {
                       </div>
                     )}
 
-                    <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed var(--border-subtle, #cbd5e1)' }}>
+                    <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed var(--border-subtle, #d9dde2)' }}>
                       <strong>Current Advisor: </strong>
                       {selectedStudent.assignedAdvisor ? (
-                        <span style={{ color: '#047857', fontWeight: 600 }}>
+                        <span style={{ color: '#0f8a5f', fontWeight: 600 }}>
                           {selectedStudent.assignedAdvisor.fullName} ({selectedStudent.assignedAdvisor.email})
                         </span>
                       ) : (
-                        <span style={{ color: '#b45309', fontWeight: 600 }}>
+                        <span style={{ color: '#8a5a12', fontWeight: 600 }}>
                           Unassigned (No advisor)
                         </span>
                       )}
@@ -376,7 +376,7 @@ export default function AssignAdvisor() {
               {/* Step 2: Select Advisor */}
               <div>
                 <label htmlFor="advisor-select" style={{ display: 'block', fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.45rem', color: 'var(--text-primary)' }}>
-                  Step 2: Select Advisor <span style={{ color: '#dc2626' }}>*</span>
+                  Step 2: Select Advisor <span style={{ color: '#c22f4a' }}>*</span>
                 </label>
                 <select
                   id="advisor-select"
@@ -392,7 +392,7 @@ export default function AssignAdvisor() {
                     width: '100%',
                     padding: '0.65rem',
                     borderRadius: 8,
-                    border: '1px solid var(--border-color, #cbd5e1)',
+                    border: '1px solid var(--border-color, #d9dde2)',
                     background: 'var(--bg-surface-elevated, #ffffff)',
                     color: 'var(--text-body)',
                     opacity: !selectedStudent ? 0.6 : 1,
@@ -412,9 +412,9 @@ export default function AssignAdvisor() {
                     style={{
                       marginTop: '0.85rem',
                       padding: '1rem',
-                      background: 'var(--bg-primary, #f8fafc)',
+                      background: 'var(--bg-primary, #f7f8f9)',
                       borderRadius: 8,
-                      border: '1px solid var(--border-subtle, #e2e8f0)',
+                      border: '1px solid var(--border-subtle, #d9dde2)',
                       fontSize: '0.88rem',
                     }}
                   >
@@ -425,9 +425,9 @@ export default function AssignAdvisor() {
                       <span
                         className="badge"
                         style={{
-                          background: '#ecfdf5',
-                          color: '#065f46',
-                          border: '1px solid #a7f3d0',
+                          background: '#e7f4ee',
+                          color: '#0f8a5f',
+                          border: '1px solid #b7dfcc',
                           padding: '0.2rem 0.5rem',
                           borderRadius: 4,
                           fontSize: '0.75rem',
@@ -444,11 +444,11 @@ export default function AssignAdvisor() {
 
                     {/* Reassignment vs Initial Assignment status notice */}
                     {isAlreadyAssigned ? (
-                      <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 6, color: '#92400e', fontSize: '0.82rem' }}>
+                      <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#fdf2df', border: '1px solid #f3cf92', borderRadius: 6, color: '#8a5a12', fontSize: '0.82rem' }}>
                         This advisor is <strong>already assigned</strong> to the selected student.
                       </div>
                     ) : isReassigning ? (
-                      <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 6, color: '#92400e', fontSize: '0.82rem' }}>
+                      <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#fdf2df', border: '1px solid #f3cf92', borderRadius: 6, color: '#8a5a12', fontSize: '0.82rem' }}>
                         <strong>Reassignment:</strong> This will replace <em>{selectedStudent.assignedAdvisor?.fullName || 'the current advisor'}</em> with <em>{selectedAdvisor.fullName}</em> and log the transition in student history.
                       </div>
                     ) : (
@@ -467,13 +467,13 @@ export default function AssignAdvisor() {
 
             {/* Error Message */}
             {submitError && (
-              <div style={{ padding: '0.85rem', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 6, color: '#991b1b', fontSize: '0.9rem' }}>
+              <div style={{ padding: '0.85rem', background: '#fbecef', border: '1px solid #f1c3cc', borderRadius: 6, color: '#a8273f', fontSize: '0.9rem' }}>
                 {submitError}
               </div>
             )}
 
             {/* Step 3: Confirmation and Submit */}
-            <div style={{ paddingTop: '1rem', borderTop: '1px solid var(--border-subtle, #e2e8f0)', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ paddingTop: '1rem', borderTop: '1px solid var(--border-subtle, #d9dde2)', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.9rem', cursor: 'pointer', color: 'var(--text-body)' }}>
                 <input
                   type="checkbox"
@@ -520,7 +520,7 @@ export default function AssignAdvisor() {
                     style={{
                       padding: '0.7rem 1.1rem',
                       background: 'none',
-                      border: '1px solid var(--border-color, #cbd5e1)',
+                      border: '1px solid var(--border-color, #d9dde2)',
                       borderRadius: 8,
                       color: 'var(--text-muted)',
                       fontSize: '0.9rem',
@@ -554,7 +554,7 @@ export default function AssignAdvisor() {
             style={{
               padding: '0.45rem 0.85rem',
               borderRadius: 6,
-              border: '1px solid var(--border-color, #cbd5e1)',
+              border: '1px solid var(--border-color, #d9dde2)',
               background: 'var(--bg-surface, #ffffff)',
               color: 'var(--text-body)',
               fontSize: '0.85rem',
@@ -577,7 +577,7 @@ export default function AssignAdvisor() {
             background: 'var(--bg-surface, #ffffff)',
             padding: '0.75rem',
             borderRadius: 8,
-            border: '1px solid var(--border-subtle, #e2e8f0)',
+            border: '1px solid var(--border-subtle, #d9dde2)',
           }}
         >
           <input
@@ -590,7 +590,7 @@ export default function AssignAdvisor() {
               minWidth: 200,
               padding: '0.5rem 0.8rem',
               borderRadius: 6,
-              border: '1px solid var(--border-color, #cbd5e1)',
+              border: '1px solid var(--border-color, #d9dde2)',
               background: 'var(--bg-surface-elevated, #ffffff)',
               color: 'var(--text-body)',
             }}
@@ -613,7 +613,7 @@ export default function AssignAdvisor() {
                   fontWeight: filterRole === tab.id ? 700 : 500,
                   background: filterRole === tab.id ? 'var(--primary)' : 'transparent',
                   color: filterRole === tab.id ? '#ffffff' : 'var(--text-body)',
-                  border: filterRole === tab.id ? 'none' : '1px solid var(--border-subtle, #e2e8f0)',
+                  border: filterRole === tab.id ? 'none' : '1px solid var(--border-subtle, #d9dde2)',
                   cursor: 'pointer',
                 }}
               >
@@ -624,10 +624,10 @@ export default function AssignAdvisor() {
         </div>
 
         {/* Table */}
-        <div style={{ overflowX: 'auto', background: 'var(--bg-surface, #ffffff)', borderRadius: 10, border: '1px solid var(--border-subtle, #e2e8f0)', boxShadow: 'var(--shadow-sm)' }}>
+        <div style={{ overflowX: 'auto', background: 'var(--bg-surface, #ffffff)', borderRadius: 10, border: '1px solid var(--border-subtle, #d9dde2)', boxShadow: 'var(--shadow-sm)' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
             <thead>
-              <tr style={{ background: 'var(--bg-primary, #f8fafc)', borderBottom: '2px solid var(--border-subtle, #e2e8f0)' }}>
+              <tr style={{ background: 'var(--bg-primary, #f7f8f9)', borderBottom: '2px solid var(--border-subtle, #d9dde2)' }}>
                 <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Student ID</th>
                 <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Full Name</th>
                 <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Major</th>
@@ -651,7 +651,7 @@ export default function AssignAdvisor() {
                     <tr
                       key={s.id}
                       style={{
-                        borderBottom: '1px solid var(--border-subtle, #e2e8f0)',
+                        borderBottom: '1px solid var(--border-subtle, #d9dde2)',
                         background: isSelected ? 'var(--primary-light)' : 'transparent',
                         transition: 'background 0.15s ease',
                       }}
@@ -668,11 +668,11 @@ export default function AssignAdvisor() {
                       </td>
                       <td style={{ padding: '0.75rem 1rem' }}>
                         {hasAdvisor ? (
-                          <span style={{ color: '#047857', fontWeight: 600 }}>
+                          <span style={{ color: '#0f8a5f', fontWeight: 600 }}>
                             {s.assignedAdvisor?.fullName || s.advisor || 'Assigned'}
                           </span>
                         ) : (
-                          <span style={{ color: '#b45309', fontWeight: 500 }}>
+                          <span style={{ color: '#8a5a12', fontWeight: 500 }}>
                             Unassigned
                           </span>
                         )}
@@ -689,9 +689,9 @@ export default function AssignAdvisor() {
                             borderRadius: 6,
                             fontSize: '0.8rem',
                             fontWeight: 600,
-                            border: hasAdvisor ? '1px solid var(--border-subtle)' : '1px solid #d5ebdc',
-                            background: hasAdvisor ? 'var(--primary-light)' : '#eff8f2',
-                            color: hasAdvisor ? 'var(--primary-dark)' : '#356a49',
+                            border: hasAdvisor ? '1px solid var(--border-subtle)' : '1px solid #e7f4ee',
+                            background: hasAdvisor ? 'var(--primary-light)' : '#e7f4ee',
+                            color: hasAdvisor ? 'var(--primary-dark)' : '#0f8a5f',
                             cursor: 'pointer',
                           }}
                         >

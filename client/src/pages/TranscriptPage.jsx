@@ -156,7 +156,7 @@ export default function TranscriptPage() {
             </>
           )}
         </select>
-        {loadingYears && <span style={{ marginLeft: '1rem', color: '#666' }}>Loading years...</span>}
+        {loadingYears && <span style={{ marginLeft: '1rem', color: '#5a616b' }}>Loading years...</span>}
       </div>
 
       {selectedYear && transcriptData && orderedSections.length > 0 && (
@@ -170,16 +170,16 @@ export default function TranscriptPage() {
         </button>
       )}
 {downloadError && (
-  <p style={{ color: '#b91c1c', marginTop: '0.5rem' }}>{downloadError}</p>
+  <p style={{ color: '#c22f4a', marginTop: '0.5rem' }}>{downloadError}</p>
 )}
 
       {error && (
         <div
           role="alert"
           style={{
-            color: '#b91c1c',
-            backgroundColor: '#fef2f2',
-            border: '1px solid #fecaca',
+            color: '#c22f4a',
+            backgroundColor: '#fbecef',
+            border: '1px solid #f1c3cc',
             padding: '0.75rem 1rem',
             borderRadius: '4px',
             marginBottom: '1rem',
@@ -189,17 +189,17 @@ export default function TranscriptPage() {
         </div>
       )}
 
-      {loadingTranscript && <p style={{ color: '#666' }}>Loading transcript...</p>}
+      {loadingTranscript && <p style={{ color: '#5a616b' }}>Loading transcript...</p>}
 
       {!loadingTranscript && selectedYear && transcriptData && orderedSections.length === 0 && (
-        <p style={{ fontStyle: 'italic', color: '#666' }}>No results for this year</p>
+        <p style={{ fontStyle: 'italic', color: '#5a616b' }}>No results for this year</p>
       )}
 
       {!loadingTranscript &&
         selectedYear &&
         orderedSections.map((section) => (
           <section key={section.season} style={{ marginBottom: '2rem' }}>
-            <h3 style={{ borderBottom: '2px solid #e2e8f0', paddingBottom: '0.3rem', marginBottom: '0.75rem' }}>
+            <h3 style={{ borderBottom: '2px solid #d9dde2', paddingBottom: '0.3rem', marginBottom: '0.75rem' }}>
               {section.season}
             </h3>
             <table
@@ -208,12 +208,12 @@ export default function TranscriptPage() {
               style={{
                 width: '100%',
                 borderCollapse: 'collapse',
-                borderColor: '#cbd5e1',
+                borderColor: '#d9dde2',
                 textAlign: 'left',
               }}
             >
               <thead>
-                <tr style={{ backgroundColor: '#f8fafc' }}>
+                <tr style={{ backgroundColor: '#f7f8f9' }}>
                   <th style={{ width: '20%' }}>Code</th>
                   <th style={{ width: '45%' }}>Course name</th>
                   <th style={{ width: '15%' }}>Credit hours</th>

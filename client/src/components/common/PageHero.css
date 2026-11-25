@@ -19,10 +19,10 @@
   isolation: isolate;
   border-radius: 20px;
   background:
-    radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px) 0 0 / 20px 20px,
-    linear-gradient(135deg, #0b1533 0%, #070d1e 62%, #0a1228 100%);
-  color: #e2e8f0;
-  box-shadow: 0 20px 48px -30px rgba(7, 13, 30, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 20px 20px,
+    #111418;
+  color: #f3f4f6;
+  box-shadow: 0 20px 48px -30px rgba(17, 20, 24, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   animation: pageHeroIn 520ms var(--ease-out) both;
 }
 
@@ -36,8 +36,8 @@
   z-index: -1;
   inset: -60% -10% -60% 45%;
   background:
-    radial-gradient(circle at 60% 50%, rgba(37, 99, 235, 0.42), transparent 58%),
-    radial-gradient(circle at 90% 85%, rgba(217, 119, 6, 0.26), transparent 52%);
+    radial-gradient(circle at 60% 50%, rgba(255, 255, 255, 0.07), transparent 58%),
+    radial-gradient(circle at 90% 85%, rgba(90, 97, 107, 0.35), transparent 52%);
   filter: blur(18px);
   pointer-events: none;
   animation: pageHeroGlow 18s ease-in-out infinite alternate;
@@ -45,8 +45,8 @@
 
 .page-hero.tone-danger .page-hero-glow {
   background:
-    radial-gradient(circle at 60% 50%, rgba(225, 29, 72, 0.32), transparent 58%),
-    radial-gradient(circle at 90% 85%, rgba(217, 119, 6, 0.24), transparent 52%);
+    radial-gradient(circle at 60% 50%, rgba(194, 47, 74, 0.28), transparent 58%),
+    radial-gradient(circle at 90% 85%, rgba(90, 97, 107, 0.3), transparent 52%);
 }
 
 @keyframes pageHeroGlow {
@@ -69,12 +69,12 @@
 
 .page-hero-motif-ring {
   fill: none;
-  stroke: rgba(148, 163, 184, 0.16);
+  stroke: rgba(217, 221, 226, 0.12);
   stroke-width: 1;
 }
 
 .page-hero-motif-ring.is-dashed {
-  stroke: rgba(245, 158, 11, 0.32);
+  stroke: rgba(217, 221, 226, 0.22);
   stroke-dasharray: 2 9;
   stroke-linecap: round;
 }
@@ -89,8 +89,8 @@
 .page-hero-motif-orbit { animation-duration: 16s; }
 .page-hero-motif-orbit.is-slow { animation-duration: 28s; animation-direction: reverse; }
 
-.page-hero-motif-dot { fill: #fbbf24; }
-.page-hero-motif-dot.is-blue { fill: #60a5fa; }
+.page-hero-motif-dot { fill: #d9dde2; }
+.page-hero-motif-dot.is-blue { fill: #5a616b; }
 
 @keyframes pageHeroSpin {
   to { transform: rotate(360deg); }
@@ -106,10 +106,10 @@
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
-  background: linear-gradient(150deg, rgba(37, 99, 235, 0.38), rgba(15, 23, 42, 0.6));
+  background: #3a4048;
   color: #ffffff;
   cursor: pointer;
-  box-shadow: 0 10px 24px -12px rgba(37, 99, 235, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: transform 160ms var(--ease-out), border-color 200ms ease;
 }
 
@@ -128,7 +128,7 @@
 .page-hero-emblem-orbit {
   position: absolute;
   inset: -7px;
-  border: 1px dashed rgba(245, 158, 11, 0.35);
+  border: 1px dashed rgba(217, 221, 226, 0.3);
   border-radius: 20px;
   animation: pageHeroSpin 12s linear infinite;
   pointer-events: none;
@@ -142,14 +142,13 @@
   height: 6px;
   margin-left: -3px;
   border-radius: 50%;
-  background: #fbbf24;
-  box-shadow: 0 0 8px #f59e0b;
+  background: #ffffff;
 }
 
 .page-hero-emblem-pulse {
   position: absolute;
   inset: 0;
-  border: 2px solid rgba(251, 191, 36, 0.8);
+  border: 2px solid rgba(255, 255, 255, 0.7);
   border-radius: 16px;
   pointer-events: none;
   animation: pageHeroPulse 700ms var(--ease-out) both;
@@ -170,7 +169,7 @@
    h1/p (e.g. `.xxx-page p`), and the hero's light-on-dark text must always win. */
 .page-hero .page-hero-text .page-hero-eyebrow {
   margin: 0 0 0.2rem;
-  color: #fbbf24;
+  color: #a9b0b8;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -192,7 +191,7 @@
 .page-hero .page-hero-text .page-hero-subtitle p {
   max-width: 720px;
   margin: 0.35rem 0 0;
-  color: #94a3b8;
+  color: #a9b0b8;
   font-size: 0.92rem;
   line-height: 1.55;
 }
@@ -204,7 +203,7 @@
 }
 
 .page-hero-extra a:not([class]) {
-  color: #93c5fd;
+  color: #f3f4f6;
   font-weight: 600;
 }
 
@@ -226,7 +225,7 @@
 .page-hero-extra :is(.btn-secondary) {
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
+  color: #f3f4f6;
   box-shadow: none;
 }
 
@@ -248,19 +247,19 @@
 
 .page-hero-actions > :is(button, a):disabled { opacity: 0.55; cursor: not-allowed; }
 
-.page-hero-actions label { color: #cbd5e1; font-size: 0.8rem; font-weight: 600; }
+.page-hero-actions label { color: #d9dde2; font-size: 0.8rem; font-weight: 600; }
 
 .page-hero-actions select {
   min-height: 40px;
   padding: 0 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.7);
-  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f4f6;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .page-hero-emblem:hover { border-color: rgba(251, 191, 36, 0.55); }
+  .page-hero-emblem:hover { border-color: rgba(255, 255, 255, 0.35); }
   .page-hero-emblem:hover .page-hero-emblem-icon { transform: scale(1.1) rotate(-6deg); }
 
   .page-hero-actions > :is(button, a):not([class*='btn-primary']):not([class*='primary-btn']):not(:disabled):hover,

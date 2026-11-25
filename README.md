@@ -1,8 +1,10 @@
-# KRONO — University Schedule Management System
+<p align="center"><img src="client/public/favicon.svg" width="72" alt="Nazamly monogram" /></p>
+
+# Nazamly (نظّملي) — Your schedule, sorted.
 
 > **Team:** `git-push-and-pray` · **Course:** Advanced Computer Lab (CSEN 704 / DMET 706), Winter 2026 · German University in Cairo
 
-KRONO is a web platform that moves the GUC advising and scheduling process off paper. Students see their weekly timetable, swap groups and records; advisors build and validate advising students' draft schedules; coordinators review requests and run the term; administrators manage the catalogue and student accounts. It is built on the MERN stack.
+Nazamly is Egyptian Arabic for "organize it for me". It is a web platform that moves the GUC advising and scheduling process off paper. Students see their weekly timetable, swap groups and records; advisors build and validate advising students' draft schedules; coordinators review requests and run the term; administrators manage the catalogue and student accounts. It is built on the MERN stack.
 
 ## Table of Contents
 
@@ -27,7 +29,7 @@ KRONO is a web platform that moves the GUC advising and scheduling process off p
 
 Advising at the GUC is mostly paper and email. Advising students wait for an advisor to hand-build a schedule. Advisors check clashes, credit-hour limits and prerequisites by hand. Coordinators approve removal, extra-hours and graduation-plan requests across many students without one place to see what is pending.
 
-KRONO puts that whole loop in one system:
+Nazamly puts that whole loop in one system:
 
 - one source of truth for terms, course offerings and time slots;
 - schedules that are validated before they move from **Draft → Ready for Student Review → Processed**;

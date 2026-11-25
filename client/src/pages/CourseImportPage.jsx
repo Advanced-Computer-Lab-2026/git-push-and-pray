@@ -30,7 +30,7 @@ export default function CourseImportPage() {
   const summaryRef = useRef(null);
 
   useEffect(() => {
-    document.title = 'Import Courses · GUC Schedule';
+    document.title = 'Import Courses · Nazamly';
   }, []);
 
   useEffect(() => {

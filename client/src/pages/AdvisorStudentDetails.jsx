@@ -33,7 +33,7 @@ export default function AdvisorStudentDetails() {
   if (loading) {
     return (
       <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <div style={{ height: '400px', background: '#eee', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ height: '400px', background: '#e4e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           Loading student details...
         </div>
       </div>
@@ -46,7 +46,7 @@ export default function AdvisorStudentDetails() {
         <h2>Error</h2>
         <p>{error}</p>
         {/* Every error (not only "Student not found") offers a way back */}
-        <Link to={backToList} style={{ color: '#0066cc' }}>Return to students list</Link>
+        <Link to={backToList} style={{ color: '#111418' }}>Return to students list</Link>
       </div>
     );
   }
@@ -91,76 +91,76 @@ export default function AdvisorStudentDetails() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
         {/* Student Information Section */}
-        <section style={{ backgroundColor: '#f9f9f9', padding: '1.5rem', borderRadius: '8px', border: '1px solid #ddd' }}>
-          <h2 style={{ marginTop: 0, fontSize: '1.2rem', borderBottom: '1px solid #ddd', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
+        <section style={{ backgroundColor: '#f7f8f9', padding: '1.5rem', borderRadius: '8px', border: '1px solid #d9dde2' }}>
+          <h2 style={{ marginTop: 0, fontSize: '1.2rem', borderBottom: '1px solid #d9dde2', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
             Student Information
           </h2>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Email</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Email</label>
               <div style={{ fontWeight: '500' }}>{student.email}</div>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Major</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Major</label>
               <div style={{ fontWeight: '500' }}>{student.major}</div>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Faculty</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Faculty</label>
               <div style={{ fontWeight: '500' }}>{student.faculty}</div>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Current Semester</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Current Semester</label>
               <div style={{ fontWeight: '500' }}>{student.currentSemester}</div>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>GPA</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>GPA</label>
               <div style={{ fontWeight: '500' }}>{student.gpa}</div>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Academic Standing</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Academic Standing</label>
               <div style={{ fontWeight: '500' }}>{student.academicStanding}</div>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Enrollment Status</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Enrollment Status</label>
               <div style={{ fontWeight: '500' }}>{student.enrollmentStatus}</div>
             </div>
           </div>
         </section>
 
         {/* Advising Information Section */}
-        <section style={{ backgroundColor: '#f9f9f9', padding: '1.5rem', borderRadius: '8px', border: '1px solid #ddd' }}>
-          <h2 style={{ marginTop: 0, fontSize: '1.2rem', borderBottom: '1px solid #ddd', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
+        <section style={{ backgroundColor: '#f7f8f9', padding: '1.5rem', borderRadius: '8px', border: '1px solid #d9dde2' }}>
+          <h2 style={{ marginTop: 0, fontSize: '1.2rem', borderBottom: '1px solid #d9dde2', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
             Advising Information
           </h2>
           {student.userId && <AdvisingOverview studentId={student.userId} />}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Advisor</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Advisor</label>
               <div style={{ fontWeight: '500' }}>{student.advisor?.fullName || 'Unassigned'}</div>
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Last Updated</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Last Updated</label>
               <div style={{ fontWeight: '500' }}>
                 {student.lastUpdatedAt ? new Date(student.lastUpdatedAt).toLocaleDateString('en-GB') : 'Not updated'}
               </div>
             </div>
             <div style={{ gridColumn: 'span 2' }}>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>Pending Request Types</label>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Pending Request Types</label>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '4px' }}>
                 {student.pendingRequestTypes?.length > 0 ? (
                   student.pendingRequestTypes.map((type, idx) => (
                     <span key={idx} style={{
-                      backgroundColor: '#eee',
+                      backgroundColor: '#e4e7eb',
                       padding: '2px 8px',
                       borderRadius: '4px',
                       fontSize: '0.8rem',
-                      border: '1px solid #ccc'
+                      border: '1px solid #d9dde2'
                     }}>
                       {type}
                     </span>
                   ))
                 ) : (
-                  <span style={{ fontSize: '0.85rem', color: '#999' }}>None</span>
+                  <span style={{ fontSize: '0.85rem', color: '#7c838d' }}>None</span>
                 )}
               </div>
             </div>

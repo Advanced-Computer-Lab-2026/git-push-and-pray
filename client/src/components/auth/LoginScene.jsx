@@ -13,7 +13,7 @@ import './LoginScene.css';
   - Hovering the dial pauses it; hover a planet to highlight its orbit.
   - Hover/tap a weekday: it lights, the readout counts its classes, and the
     matching column lights in the "this week" card.
-  - Click the KRONO hub: the hand spins and a ripple rings out.
+  - Click the Nazamly hub: the hand spins and a ripple rings out.
     Click elsewhere on the dial: a ripple from that spot.
   - Hover a timetable block to lift it; click the card to rebuild the week.
   Decorative only: the whole scene is aria-hidden (the page says the same in text).
@@ -156,13 +156,13 @@ export default function LoginScene() {
         >
           <defs>
             <radialGradient id="lsCore" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#2563eb" stopOpacity="0.34" />
-              <stop offset="55%" stopColor="#1e3a8a" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#070d1e" stopOpacity="0" />
+              <stop offset="0%" stopColor="#5a616b" stopOpacity="0.34" />
+              <stop offset="55%" stopColor="#3a4048" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#111418" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="lsSweep" gradientUnits="userSpaceOnUse" x1="300" y1="70" x2={sweepEdge.x} y2={sweepEdge.y + 40}>
-              <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
+              <stop offset="0%" stopColor="#f2a93b" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#f2a93b" stopOpacity="0" />
             </linearGradient>
             <filter id="lsGlow" x="-200%" y="-200%" width="500%" height="500%">
               <feGaussianBlur stdDeviation="6" result="blur" />
@@ -276,7 +276,7 @@ export default function LoginScene() {
             );
           })}
 
-          {/* Hub with the KRONO mark: click to spin the hand */}
+          {/* Hub with the Nazamly clock mark: click to spin the hand */}
           <g className="ls-hub-group" onClick={handleHubClick}>
             <circle cx={CENTER} cy={CENTER} r="50" className="ls-hub" />
             <g className="ls-spin ls-spin-hub">

@@ -238,7 +238,7 @@ export default function Dashboard() {
   const now = useMinuteClock();
 
   useEffect(() => {
-    document.title = 'Dashboard · KRONO | GUC';
+    document.title = 'Dashboard · Nazamly';
   }, []);
 
   const role = user?.role?.toLowerCase();
@@ -248,7 +248,7 @@ export default function Dashboard() {
   if (role === 'advisor') quickLinks.push({ to: '/notifications', label: 'Notifications' });
   const roleLabel = user?.role?.replaceAll('-', ' ') || 'User';
   const isAdvisorOrCoordinator = [ROLES.ADVISOR, ROLES.COORDINATOR].includes(role);
-  const theme = ROLE_THEMES[role] || { scene: 'pulse', purpose: 'Your KRONO workspace.' };
+  const theme = ROLE_THEMES[role] || { scene: 'pulse', purpose: 'Your Nazamly workspace.' };
   const primaryLink = quickLinks[0];
 
   // Students: today's sessions from their weekly schedule (read-only).

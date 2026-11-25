@@ -13,7 +13,7 @@
 .notifications-back {
   display: inline-block;
   margin-bottom: 1rem;
-  color: #90caf9;
+  color: #d9dde2;
   font-weight: 600;
   text-decoration: none;
 }
@@ -241,7 +241,7 @@
 
 .notifications-event-type {
   padding: 0.15rem 0.45rem;
-  color: #c4b5fd;
+  color: #d9dde2;
   background: rgba(139, 92, 246, 0.16);
   border: 1px solid rgba(167, 139, 250, 0.3);
   border-radius: 999px;

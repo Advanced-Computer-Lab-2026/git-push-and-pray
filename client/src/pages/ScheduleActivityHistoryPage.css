@@ -1,12 +1,12 @@
 .schedule-history-page {
   display: grid;
   gap: 1.1rem;
-  color: #e3f2fd;
+  color: #f3f4f6;
 }
 
 .schedule-history-back {
   width: fit-content;
-  color: #90caf9;
+  color: #d9dde2;
   font-weight: 600;
   text-decoration: none;
 }
@@ -21,8 +21,8 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1.5rem;
-  background: #1a1953;
-  border: 1px solid #162e93;
+  background: #111418;
+  border: 1px solid #111418;
   border-radius: 14px;
 }
 
@@ -33,22 +33,22 @@
 
 .schedule-history-header p {
   margin: 0;
-  color: #90caf9;
+  color: #d9dde2;
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
 }
 
 .schedule-history-header span {
-  color: #90caf9;
+  color: #d9dde2;
 }
 
 .schedule-history-header button,
 .schedule-history-filters button {
-  border: 1px solid #2196f3;
+  border: 1px solid #3a4048;
   border-radius: 8px;
   padding: 0.55rem 0.8rem;
-  color: #e3f2fd;
+  color: #f3f4f6;
   background: rgba(33, 150, 243, 0.16);
   font: inherit;
   font-weight: 600;
@@ -61,15 +61,15 @@
   align-items: flex-end;
   gap: 0.8rem;
   padding: 1rem;
-  background: #1a1953;
-  border: 1px solid #162e93;
+  background: #111418;
+  border: 1px solid #111418;
   border-radius: 12px;
 }
 
 .schedule-history-filters label {
   display: grid;
   gap: 0.3rem;
-  color: #90caf9;
+  color: #d9dde2;
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -78,17 +78,17 @@
 .schedule-history-filters select {
   min-height: 2.4rem;
   padding: 0.4rem 0.55rem;
-  color: #e3f2fd;
-  background: #11133d;
-  border: 1px solid #31408c;
+  color: #f3f4f6;
+  background: #111418;
+  border: 1px solid #3a4048;
   border-radius: 6px;
   font: inherit;
 }
 
 .schedule-history-table-wrap {
   overflow-x: auto;
-  background: #1a1953;
-  border: 1px solid #162e93;
+  background: #111418;
+  border: 1px solid #111418;
   border-radius: 12px;
 }
 
@@ -107,12 +107,12 @@
 }
 
 .schedule-history-table th {
-  color: #90caf9;
+  color: #d9dde2;
   font-size: 0.78rem;
 }
 
 .schedule-history-table td {
-  color: #e3f2fd;
+  color: #f3f4f6;
   font-size: 0.84rem;
 }
 
@@ -124,17 +124,17 @@
 }
 
 .schedule-history-action.processed {
-  color: #bbf7d0;
+  color: #b7dfcc;
   background: rgba(34, 197, 94, 0.15);
 }
 
 .schedule-history-action.reopened {
-  color: #fde68a;
-  background: rgba(245, 158, 11, 0.15);
+  color: #f3cf92;
+  background: rgba(242, 169, 59, 0.15);
 }
 
 .schedule-history-error {
-  color: #fecaca;
+  color: #f1c3cc;
 }
 
 /* Schedule history inside the Student Details dialog (light, timeline style). */

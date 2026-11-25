@@ -235,13 +235,13 @@
 
 .swap-rail-item.is-active {
   background: var(--primary-light);
-  border-color: #bfdbfe;
+  border-color: var(--border-color);
 }
 
 .swap-rail-item.is-active .swap-rail-number {
   background: var(--primary);
   color: #ffffff;
-  box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.6);
+  box-shadow: 0 4px 12px -4px rgba(17, 20, 24, 0.6);
 }
 
 [data-theme='dark'] .swap-rail-item.is-active { border-color: var(--border-strong); }

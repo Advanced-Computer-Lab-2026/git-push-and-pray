@@ -256,17 +256,20 @@ h1, h2, h3 {
   box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--border-subtle);
 }
 
-/* Buttons — same language as the login and dashboard: 10px radius,
-   a lit gradient on the primary, press feedback, hover only on fine pointers. */
+/* Buttons (Nazamly blueprint, "In the product"):
+   primary = flat amber with ink text (the one action that matters on the screen),
+   secondary = white with an ink outline, danger = flat functional red.
+   No gradients; press feedback; hover only on fine pointers. */
 .btn-primary {
-  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
-  color: #ffffff;
-  font-weight: 650;
+  background: var(--amber);
+  color: var(--on-amber);
+  border: 1.5px solid var(--amber);
+  font-weight: 600;
   min-height: 40px;
   padding: 0.6rem 1.2rem;
   border-radius: 10px;
-  box-shadow: 0 8px 18px -10px rgba(37, 99, 235, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  transition: transform 140ms var(--ease-out), box-shadow 200ms ease, filter 200ms ease;
+  box-shadow: none;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -276,31 +279,31 @@ h1, h2, h3 {
 
 .btn-primary:hover {
   /* calm hover */
-  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  filter: brightness(1.05);
+  background: var(--amber-hover);
+  border-color: var(--amber-hover);
 }
 
 .btn-primary:active {
   transform: translateY(0) scale(0.98);
-  box-shadow: 0 1px 3px rgba(10, 40, 80, 0.2);
+  background: var(--amber-press);
+  border-color: var(--amber-press);
 }
 
 .btn-primary:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
   transform: none;
-  box-shadow: none;
 }
 
 .btn-secondary {
   background: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
   font-weight: 600;
   min-height: 40px;
   padding: 0.6rem 1.15rem;
   border-radius: 10px;
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
   transition: transform 140ms var(--ease-out), border-color 150ms ease, color 150ms ease, background-color 150ms ease;
   display: inline-flex;
   align-items: center;
@@ -310,9 +313,8 @@ h1, h2, h3 {
 }
 
 .btn-secondary:hover {
-  border-color: var(--border-color);
-  color: var(--primary);
-  background: var(--bg-primary);
+  color: var(--ink);
+  background: var(--mist);
   /* calm hover */
 }
 
@@ -327,7 +329,7 @@ h1, h2, h3 {
 }
 
 .btn-danger {
-  background: linear-gradient(180deg, #f43f5e, #e11d48 55%, #be123c);
+  background: var(--danger);
   color: #ffffff;
   font-weight: 650;
   min-height: 40px;
@@ -337,12 +339,12 @@ h1, h2, h3 {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 1px 2px rgba(120, 20, 20, 0.2), 0 6px 16px -6px rgba(198, 40, 40, 0.4);
+  box-shadow: none;
   transition: var(--transition-normal);
 }
 
 .btn-danger:hover {
-  background: linear-gradient(180deg, #c62828, #a51515);
+  background: #a8273f;
   /* calm hover */
 }
 
@@ -468,7 +470,7 @@ a.card:hover {
 .search-input:focus {
   border-color: var(--primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(17, 20, 24, 0.1);
 }
 
 .filter-select {
@@ -490,7 +492,7 @@ a.card:hover {
 .filter-select:focus {
   border-color: var(--primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(17, 20, 24, 0.1);
 }
 
 /* Modals */
@@ -498,7 +500,7 @@ a.card:hover {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(5, 11, 26, 0.6);
+  background: rgba(17, 20, 24, 0.55);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -519,7 +521,7 @@ a.card:hover {
   max-height: min(88dvh, 900px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  box-shadow: 0 30px 80px -24px rgba(5, 11, 26, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow: 0 30px 80px -24px rgba(17, 20, 24, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
   animation: slideUp 0.24s var(--ease-out);
   display: flex;
   flex-direction: column;
@@ -579,7 +581,7 @@ a.card:hover {
   border: 1px solid var(--danger-border);
   border-radius: 12px;
   background: var(--danger-bg);
-  color: #be123c;
+  color: #c22f4a;
   font-size: 0.88rem;
   font-weight: 500;
 }
@@ -652,7 +654,7 @@ textarea.form-control {
 .form-control:focus {
   border-color: var(--primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(17, 20, 24, 0.1);
 }
 
 .form-control:disabled {
@@ -730,7 +732,7 @@ textarea.form-control {
 [data-theme='dark'] .advising-alert-error {
   background: rgba(211, 47, 47, 0.16);
   border-color: rgba(239, 83, 80, 0.55);
-  color: #ffcdd2;
+  color: #fbecef;
 }
 
 .advising-result-header {
@@ -910,7 +912,7 @@ textarea.form-control {
 :is(.app-main-content, .modal-content) :where(select:not([class]), textarea:not([class]), input:not([class])):focus {
   border-color: var(--primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 4px rgba(17, 20, 24, 0.1);
 }
 
 /* Layout helpers used by pages that had only inline layout styles. */

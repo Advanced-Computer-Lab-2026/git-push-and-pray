@@ -25,7 +25,7 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: linear-gradient(150deg, #13204a, #070d1e);
+  background: #111418;
   color: #ffffff;
   box-shadow: 0 10px 22px -12px rgba(7, 13, 30, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
@@ -121,7 +121,7 @@
 
 .calendar-provider-card.is-connected {
   border-color: var(--success-border);
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.06), var(--bg-surface) 45%);
+  background: linear-gradient(90deg, rgba(15, 138, 95, 0.06), var(--bg-surface) 45%);
 }
 
 .calendar-provider-icon {
@@ -135,8 +135,8 @@
 }
 
 .calendar-provider-card.is-microsoft .calendar-provider-icon {
-  background: #ecfeff;
-  color: #0e7490;
+  background: #f3f4f6;
+  color: #111418;
 }
 
 .calendar-provider-details {
@@ -229,9 +229,9 @@
 
 .calendar-action-connect {
   border-color: transparent;
-  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+  background: #111418;
   color: #ffffff;
-  box-shadow: 0 8px 18px -10px rgba(37, 99, 235, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 18px -10px rgba(17, 20, 24, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .calendar-provider-card.is-connected .calendar-action-connect {
@@ -272,13 +272,13 @@
 }
 
 .calendar-feedback-error {
-  color: #be123c;
+  color: #c22f4a;
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
 }
 
 .calendar-feedback-success {
-  color: #047857;
+  color: #0f8a5f;
   background: var(--success-bg);
   border: 1px solid var(--success-border);
 }

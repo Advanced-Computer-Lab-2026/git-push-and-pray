@@ -116,7 +116,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
     >
       <form onSubmit={handleSubmit}>
         {error && (
-          <div style={{ padding: '0.75rem', background: '#ffebee', color: '#c62828', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
+          <div style={{ padding: '0.75rem', background: '#fbecef', color: '#c22f4a', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
             {error}
           </div>
         )}

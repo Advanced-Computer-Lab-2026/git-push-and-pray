@@ -70,7 +70,7 @@
 
 .weekly-chip.term {
   background: var(--lecture-bg);
-  border-color: #bfdbfe;
+  border-color: var(--border-color);
   color: var(--lecture-text);
 }
 
@@ -223,7 +223,7 @@
   flex-direction: column;
   gap: 0.2rem;
   background: var(--lecture-bg);
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--border-color);
   overflow: hidden;
   transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
 }
@@ -240,14 +240,14 @@
 
 .weekly-session.tutorial {
   background: var(--tutorial-bg);
-  border-color: #fde68a;
+  border-color: var(--border-color);
 }
 .weekly-session.tutorial::before { background: var(--tutorial-border); }
 .weekly-session.tutorial .weekly-code { color: var(--tutorial-text); }
 
 .weekly-session.lab {
   background: var(--lab-bg);
-  border-color: #a7f3d0;
+  border-color: var(--border-strong);
 }
 .weekly-session.lab::before { background: var(--lab-border); }
 .weekly-session.lab .weekly-code { color: var(--lab-text); }
@@ -297,7 +297,7 @@
   background: rgba(255, 255, 255, 0.6);
 }
 
-[data-theme='dark'] .weekly-room { background: rgba(15, 23, 42, 0.4); }
+[data-theme='dark'] .weekly-room { background: rgba(17, 20, 24, 0.4); }
 
 @media (hover: hover) and (pointer: fine) {
   .weekly-session:hover {
@@ -474,7 +474,7 @@
   .weekly-grid {
     grid-template-columns: repeat(7, 1fr);
     box-shadow: none;
-    border-color: #cbd5e1;
+    border-color: #d9dde2;
   }
 
   .weekly-session {

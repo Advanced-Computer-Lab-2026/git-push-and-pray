@@ -51,15 +51,15 @@
 }
 
 .cgp-feedback--error {
-  background: #fff2f2;
-  border: 1px solid #e5a7a7;
-  color: #8b1e1e;
+  background: #fbecef;
+  border: 1px solid #f1c3cc;
+  color: #a8273f;
 }
 
 .cgp-feedback--success {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #065f46;
+  background: #e7f4ee;
+  border: 1px solid #b7dfcc;
+  color: #0f8a5f;
 }
 
 .cgp-summary {
@@ -210,7 +210,7 @@
 }
 
 .cgp-field-error {
-  color: #9f2525;
+  color: #a8273f;
   font-size: 0.85rem;
 }
 

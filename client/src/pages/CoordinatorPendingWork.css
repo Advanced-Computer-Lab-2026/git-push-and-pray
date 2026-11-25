@@ -1,12 +1,12 @@
 .pending-work-page {
   display: grid;
   gap: 1.25rem;
-  color: #e3f2fd;
+  color: #f3f4f6;
 }
 
 .pending-work-back {
   width: fit-content;
-  color: #90caf9;
+  color: #d9dde2;
   font-weight: 600;
   text-decoration: none;
 }
@@ -21,8 +21,8 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1.5rem;
-  background: #1a1953;
-  border: 1px solid #162e93;
+  background: #111418;
+  border: 1px solid #111418;
   border-radius: 14px;
 }
 
@@ -34,15 +34,15 @@
 
 .pending-work-header p {
   margin: 0.5rem 0 0;
-  color: #90caf9;
+  color: #d9dde2;
 }
 
 .pending-work-header button,
 .pending-work-tabs button {
-  border: 1px solid #2196f3;
+  border: 1px solid #3a4048;
   border-radius: 8px;
   padding: 0.6rem 0.85rem;
-  color: #e3f2fd;
+  color: #f3f4f6;
   background: rgba(33, 150, 243, 0.16);
   font: inherit;
   font-weight: 600;
@@ -71,13 +71,13 @@
   display: grid;
   gap: 0.4rem;
   padding: 1rem;
-  background: #1a1953;
-  border: 1px solid #162e93;
+  background: #111418;
+  border: 1px solid #111418;
   border-radius: 10px;
 }
 
 .pending-work-metrics span {
-  color: #90caf9;
+  color: #d9dde2;
   font-size: 0.85rem;
 }
 
@@ -94,7 +94,7 @@
 
 .pending-work-tabs button.is-active {
   color: #fff;
-  background: #164e9b;
+  background: #111418;
 }
 
 .pending-work-groups {
@@ -104,8 +104,8 @@
 
 .pending-work-group {
   padding: 1rem;
-  background: #1a1953;
-  border: 1px solid #162e93;
+  background: #111418;
+  border: 1px solid #111418;
   border-radius: 12px;
 }
 
@@ -119,7 +119,7 @@
 
 .pending-work-group h2 span {
   padding: 0.1rem 0.5rem;
-  color: #90caf9;
+  color: #d9dde2;
   background: rgba(33, 150, 243, 0.15);
   border-radius: 999px;
   font-size: 0.75rem;
@@ -143,12 +143,12 @@
 }
 
 .pending-work-table th {
-  color: #90caf9;
+  color: #d9dde2;
   font-size: 0.78rem;
 }
 
 .pending-work-table td {
-  color: #e3f2fd;
+  color: #f3f4f6;
   font-size: 0.85rem;
 }
 
@@ -157,7 +157,7 @@
   display: inline-block;
   margin: 0 0.25rem 0.25rem 0;
   padding: 0.2rem 0.5rem;
-  color: #e3f2fd;
+  color: #f3f4f6;
   background: rgba(33, 150, 243, 0.15);
   border: 1px solid rgba(33, 150, 243, 0.35);
   border-radius: 999px;
@@ -172,21 +172,21 @@
 }
 
 .pending-work-action {
-  color: #90caf9;
+  color: #d9dde2;
   white-space: nowrap;
 }
 
 .pending-work-empty,
 .pending-work-error {
   padding: 1rem;
-  color: #90caf9;
-  background: #1a1953;
-  border: 1px solid #162e93;
+  color: #d9dde2;
+  background: #111418;
+  border: 1px solid #111418;
   border-radius: 10px;
 }
 
 .pending-work-error {
-  color: #fecaca;
+  color: #f1c3cc;
 }
 
 @media (max-width: 700px) {

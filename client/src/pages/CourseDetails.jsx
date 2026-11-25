@@ -18,7 +18,7 @@ function SlotTable({ title, type, slots, groupNumber }) {
           <thead>
             <tr>
               {['Day', 'Start time', 'End time', 'Room', 'Instructor', 'Group number'].map((heading) => (
-                <th key={heading} scope="col" style={{ borderBottom: '1px solid #bbb', padding: '0.65rem', textAlign: 'left' }}>
+                <th key={heading} scope="col" style={{ borderBottom: '1px solid #a9b0b8', padding: '0.65rem', textAlign: 'left' }}>
                   {heading}
                 </th>
               ))}
