@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
@@ -122,34 +122,6 @@ export default function LoginPage() {
 
   return (
     <div className="login-split-layout">
-      {/* Left: the living chronometer + one clear message */}
-      <section className="login-showcase-panel" aria-label={`About ${BRAND_NAME}`}>
-        <div className="showcase-grain" aria-hidden="true" />
-        <header className="showcase-head">
-          <div className="showcase-brand">
-            <BrandLogo tone="dark" size="md" />
-            <span className="showcase-arabic" lang="ar" dir="rtl">{BRAND_NAME_AR}</span>
-          </div>
-          <h2 className="showcase-title">
-            Your schedule,
-            <span className="showcase-title-accent"> sorted.</span>
-          </h2>
-          <p className="showcase-desc">
-            {BRAND_NAME} is Egyptian Arabic for &ldquo;organize it for me&rdquo;. Credit-hour rules, capacity and clashes are handled for you, so a complete schedule is one clear step away.
-          </p>
-        </header>
-
-        <div className="showcase-scene">
-          <LoginScene />
-        </div>
-
-        <dl className="showcase-stats">
-          <div><dt>Credit-hour cap</dt><dd>34h</dd></div>
-          <div><dt>Slot collisions</dt><dd>0</dd></div>
-          <div><dt>GUC rules enforced</dt><dd>100%</dd></div>
-        </dl>
-      </section>
-
       {/* Right: focused authentication */}
       <main className="login-auth-panel">
         <div className="login-card">
@@ -157,9 +129,7 @@ export default function LoginPage() {
             <div className="login-crest" aria-hidden="true">
               <BrandMonogram size={54} />
             </div>
-            <p className="login-eyebrow">Welcome back</p>
             <h1 className="login-title">Sign in to {BRAND_NAME}</h1>
-            <p className="login-subtitle">Use your GUC email to open your schedule, advising and records.</p>
           </div>
 
           {successBanner && (
@@ -248,10 +218,7 @@ export default function LoginPage() {
 
             <button type="submit" className="submit-btn" disabled={loading} aria-busy={loading}>
               {loading ? (
-                <>
-                  <span className="submit-spinner" aria-hidden="true" />
-                  <span>Signing in…</span>
-                </>
+                <span>Signing in&hellip;</span>
               ) : (
                 <>
                   <span>Sign in</span>
@@ -279,11 +246,27 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="login-footnote">
-            {BRAND_NAME} · <span lang="ar" dir="rtl">{BRAND_NAME_AR}</span> · German University in Cairo
-          </p>
         </div>
       </main>
+
+      <section className="login-showcase-panel" aria-label={`About ${BRAND_NAME}`}>
+        <div className="showcase-grain" aria-hidden="true" />
+        <header className="showcase-head">
+          <div className="showcase-brand">
+            <BrandLogo tone="dark" size="md" />
+            <span className="showcase-arabic" lang="ar" dir="rtl">{BRAND_NAME_AR}</span>
+          </div>
+          <h2 className="showcase-title">
+            Your schedule,
+            <span className="showcase-title-accent"> sorted.</span>
+          </h2>
+        </header>
+
+        <div className="showcase-scene">
+          <LoginScene />
+        </div>
+
+      </section>
 
       {/* Requirement 2: Forgot Password Modal */}
       <ForgotPasswordModal
@@ -295,3 +278,4 @@ export default function LoginPage() {
     </div>
   );
 }
+

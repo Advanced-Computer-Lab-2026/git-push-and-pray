@@ -52,6 +52,7 @@ export default function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const onDashboard = pathname.replace(/\/+$/, '') === '/dashboard';
   const role = user?.role?.toLowerCase();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -114,9 +115,9 @@ export default function AppShell() {
 
             {/* Top-Right Icons: Notifications & Profile Dropdown (LinkedIn Pattern) */}
             <div className="topbar-right">
-              <div className="topbar-action-item">
+              {!onDashboard && <div className="topbar-action-item">
                 <NotificationBell />
-              </div>
+              </div>}
 
               {user && (
                 <div className="topbar-profile-container" ref={profileMenuRef}>
@@ -131,7 +132,7 @@ export default function AppShell() {
                   >
                     <span className="topbar-avatar" aria-hidden="true">
                       {initialsOf(user.fullName, user.email)}
-                      <MailsDot />
+                      {!onDashboard && <MailsDot />}
                     </span>
                     <div className="topbar-user-text">
                       <span className="topbar-user-name">{user.fullName || user.email}</span>
@@ -189,7 +190,7 @@ export default function AppShell() {
                           </svg>
                           <span>Workspace Dashboard</span>
                         </Link>
-                        <Link
+                        {!onDashboard && <Link
                           to="/mails"
                           className="profile-dropdown-item"
                           onClick={() => setIsProfileMenuOpen(false)}
@@ -199,7 +200,7 @@ export default function AppShell() {
                           </svg>
                           <span>Mails Inbox</span>
                           <MailsBadge />
-                        </Link>
+                        </Link>}
                       </div>
 
                       <div className="profile-dropdown-divider" />
