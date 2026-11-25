@@ -21,7 +21,7 @@
 .app-topbar {
   height: 60px;
   background: var(--header-bg);
-  border-bottom: 2px solid var(--gold);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding: 0 1.5rem;
   display: flex;
   align-items: center;
@@ -56,46 +56,24 @@
   transform: scale(0.96);
 }
 
+/* Nazamly lockup (reversed: white letters on ink) + tagline */
 .topbar-brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
+  min-height: 44px;
   text-decoration: none;
   color: #ffffff;
-}
-
-.brand-mark-tile {
-  width: 36px;
-  height: 36px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: var(--radius-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: border-color var(--transition-normal), background-color var(--transition-normal);
-}
-
-.brand-titles {
-  display: flex;
-  flex-direction: column;
-}
-
-.brand-main {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: #ffffff;
-  line-height: 1.2;
+  border-radius: 8px;
 }
 
 .brand-sub {
-  font-size: 0.72rem;
+  padding-left: 1rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  color: #a9b0b8;
+  font-size: 0.78rem;
   font-weight: 500;
-  color: var(--gold-border);
-  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 /* ============================================================
@@ -143,7 +121,7 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-xs);
-  background: var(--primary);
+  background: var(--graphite);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -186,12 +164,12 @@
 
 .topbar-user-role {
   font-size: 0.68rem;
-  color: var(--gold-border);
+  color: #a9b0b8;
   text-transform: capitalize;
 }
 
 .profile-caret-icon {
-  color: #94a3b8;
+  color: #a9b0b8;
   transition: transform 180ms var(--ease-out);
 }
 
@@ -406,9 +384,9 @@
   white-space: nowrap;
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--gold);
-  background: rgba(217, 119, 6, 0.15);
-  border: 1px solid rgba(217, 119, 6, 0.3);
+  color: #d9dde2;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   padding: 3px 9px;
   border-radius: var(--radius-full);
   text-transform: capitalize;
@@ -595,8 +573,9 @@
   box-shadow: 0 0 0 2px var(--sidebar-active-border);
 }
 
+/* Active page: a light lift on ink plus the amber bar (the one amber element in the rail). */
 .sidebar-nav-link.active {
-  background: linear-gradient(90deg, rgba(37, 99, 235, 0.26), rgba(37, 99, 235, 0.08));
+  background: rgba(255, 255, 255, 0.08);
   color: var(--sidebar-text-active);
   font-weight: 600;
 }
@@ -609,7 +588,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: #94a3b8;
+  color: #a9b0b8;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.07);
   transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-normal);
@@ -620,10 +599,9 @@
 }
 
 .sidebar-nav-link.active .sidebar-link-icon {
-  color: #ffffff;
-  background: var(--primary);
-  border-color: #60a5fa;
-  box-shadow: 0 0 14px rgba(37, 99, 235, 0.45);
+  color: #111418;
+  background: #ffffff;
+  border-color: #ffffff;
 }
 
 .sidebar-link-label {
@@ -650,11 +628,6 @@
     background: rgba(255, 255, 255, 0.1);
   }
 
-  .topbar-brand:hover .brand-mark-tile {
-    border-color: rgba(217, 119, 6, 0.55);
-    background: rgba(255, 255, 255, 0.12);
-  }
-
   .topbar-profile-btn:hover {
     background: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.25);
@@ -675,7 +648,7 @@
   }
 
   .sidebar-section-toggle:hover {
-    color: #e2e8f0;
+    color: #d9dde2;
     background: rgba(255, 255, 255, 0.03);
   }
 
@@ -685,7 +658,7 @@
   }
 
   .sidebar-nav-link.active:hover {
-    background: linear-gradient(90deg, rgba(37, 99, 235, 0.32), rgba(37, 99, 235, 0.1));
+    background: rgba(255, 255, 255, 0.11);
   }
 
   .sidebar-nav-link:hover .sidebar-link-icon {
@@ -695,8 +668,9 @@
   }
 
   .sidebar-nav-link.active:hover .sidebar-link-icon {
-    background: var(--primary);
-    border-color: #60a5fa;
+    color: #111418;
+    background: #ffffff;
+    border-color: #ffffff;
   }
 
   .sidebar-nav-link:hover .sidebar-link-icon svg {

@@ -3,6 +3,7 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
 import LoginScene from '../components/auth/LoginScene';
+import BrandLogo, { BrandMonogram, BRAND_NAME, BRAND_NAME_AR } from '../components/brand/BrandLogo';
 import './LoginPage.css';
 
 const DEMO_ACCOUNTS = [
@@ -122,19 +123,19 @@ export default function LoginPage() {
   return (
     <div className="login-split-layout">
       {/* Left: the living chronometer + one clear message */}
-      <section className="login-showcase-panel" aria-label="About KRONO">
+      <section className="login-showcase-panel" aria-label={`About ${BRAND_NAME}`}>
         <div className="showcase-grain" aria-hidden="true" />
         <header className="showcase-head">
-          <div className="showcase-tag">
-            <span className="showcase-tag-dot" aria-hidden="true" />
-            <span>KRONO · Academic Operating System</span>
+          <div className="showcase-brand">
+            <BrandLogo tone="dark" size="md" />
+            <span className="showcase-arabic" lang="ar" dir="rtl">{BRAND_NAME_AR}</span>
           </div>
           <h2 className="showcase-title">
-            Your whole week,
-            <span className="showcase-title-accent"> in perfect order.</span>
+            Your schedule,
+            <span className="showcase-title-accent"> sorted.</span>
           </h2>
           <p className="showcase-desc">
-            Timetables, advising and registration for the German University in Cairo, kept clash-free in one place.
+            {BRAND_NAME} is Egyptian Arabic for &ldquo;organize it for me&rdquo;. Credit-hour rules, capacity and clashes are handled for you, so a complete schedule is one clear step away.
           </p>
         </header>
 
@@ -154,15 +155,10 @@ export default function LoginPage() {
         <div className="login-card">
           <div className="login-header">
             <div className="login-crest" aria-hidden="true">
-              <svg viewBox="0 0 48 48" width="34" height="34" fill="none">
-                <circle cx="24" cy="24" r="18" className="crest-ring" />
-                <path d="M24 24V12.5" className="crest-hand crest-hand-long" />
-                <path d="M24 24l6.5 4" className="crest-hand crest-hand-short" />
-                <circle cx="24" cy="24" r="3.2" className="crest-dot" />
-              </svg>
+              <BrandMonogram size={54} />
             </div>
             <p className="login-eyebrow">Welcome back</p>
-            <h1 className="login-title">Sign in to KRONO</h1>
+            <h1 className="login-title">Sign in to {BRAND_NAME}</h1>
             <p className="login-subtitle">Use your GUC email to open your schedule, advising and records.</p>
           </div>
 
@@ -283,7 +279,9 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="login-footnote">German University in Cairo · KRONO</p>
+          <p className="login-footnote">
+            {BRAND_NAME} · <span lang="ar" dir="rtl">{BRAND_NAME_AR}</span> · German University in Cairo
+          </p>
         </div>
       </main>
 

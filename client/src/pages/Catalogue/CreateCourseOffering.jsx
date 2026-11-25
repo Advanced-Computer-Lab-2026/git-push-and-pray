@@ -418,7 +418,7 @@ export default function CreateCourseOffering() {
               flexWrap: 'wrap',
               gap: '1rem',
               marginBottom: '1.25rem',
-              borderBottom: '2px solid #f1f5f9',
+              borderBottom: '2px solid #f3f4f6',
               paddingBottom: '0.75rem',
             }}
           >
@@ -471,7 +471,7 @@ export default function CreateCourseOffering() {
                       <span className={`slot-badge badge-${slot.componentType}`}>
                         {slot.componentType}
                       </span>
-                      <strong style={{ fontSize: '0.95rem', color: '#1e293b' }}>
+                      <strong style={{ fontSize: '0.95rem', color: '#111418' }}>
                         Slot #{index + 1}: {slot.componentType.toUpperCase()} (Group {slot.groupNumber})
                       </strong>
                     </div>

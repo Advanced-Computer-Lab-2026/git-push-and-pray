@@ -36,7 +36,7 @@
 
 /* Stars twinkle out of phase */
 .ds-stars circle {
-  fill: #cbd5e1;
+  fill: #d9dde2;
   opacity: 0.35;
   animation: dsTwinkle 4.2s ease-in-out infinite;
 }
@@ -49,26 +49,26 @@
 /* ---------------------------------------------------------- day */
 .ds-ring-dashed {
   fill: none;
-  stroke: rgba(245, 158, 11, 0.28);
+  stroke: rgba(217, 221, 226, 0.22);
   stroke-width: 1.2;
   stroke-dasharray: 2 9;
   stroke-linecap: round;
 }
 
 .ds-horizon {
-  stroke: rgba(148, 163, 184, 0.18);
+  stroke: rgba(169, 176, 184, 0.18);
   stroke-width: 1;
   stroke-dasharray: 3 6;
 }
 
 .ds-hour-tick {
-  stroke: rgba(148, 163, 184, 0.45);
+  stroke: rgba(169, 176, 184, 0.45);
   stroke-width: 1.5;
   stroke-linecap: round;
 }
 
 .ds-hour-label {
-  fill: rgba(203, 213, 225, 0.6);
+  fill: rgba(217, 221, 226, 0.6);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
@@ -100,9 +100,9 @@
   animation: dsDraw 900ms var(--ease-out) both;
 }
 
-.ds-session.is-lecture { stroke: #3b82f6; }
-.ds-session.is-tutorial { stroke: #f59e0b; }
-.ds-session.is-lab { stroke: #10b981; }
+.ds-session.is-lecture { stroke: #f3f4f6; }
+.ds-session.is-tutorial { stroke: #a9b0b8; }
+.ds-session.is-lab { stroke: #7c838d; }
 .ds-session.is-past { opacity: 0.45; }
 
 @keyframes dsDraw {
@@ -117,8 +117,8 @@
 }
 
 .ds-sun-core {
-  fill: #fffbeb;
-  stroke: #f59e0b;
+  fill: #fdf2df;
+  stroke: #f2a93b;
   stroke-width: 3;
 }
 
@@ -132,16 +132,16 @@
 /* ------------------------------------------------- constellation */
 .ds-orbit {
   fill: none;
-  stroke: rgba(148, 163, 184, 0.25);
+  stroke: rgba(169, 176, 184, 0.25);
   stroke-width: 1;
   stroke-dasharray: 2 6;
 }
 
 .ds-node .ds-node-halo { opacity: 0.22; }
-.ds-node.is-blue .ds-node-halo, .ds-node.is-blue .ds-node-core { fill: #3b82f6; }
-.ds-node.is-green .ds-node-halo, .ds-node.is-green .ds-node-core { fill: #10b981; }
-.ds-node.is-amber .ds-node-halo, .ds-node.is-amber .ds-node-core { fill: #f59e0b; }
-.ds-node.is-cyan .ds-node-halo, .ds-node.is-cyan .ds-node-core { fill: #22d3ee; }
+.ds-node.is-blue .ds-node-halo, .ds-node.is-blue .ds-node-core { fill: #f3f4f6; }
+.ds-node.is-green .ds-node-halo, .ds-node.is-green .ds-node-core { fill: #a9b0b8; }
+.ds-node.is-amber .ds-node-halo, .ds-node.is-amber .ds-node-core { fill: #ffffff; }
+.ds-node.is-cyan .ds-node-halo, .ds-node.is-cyan .ds-node-core { fill: #d9dde2; }
 .ds-node-core { stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.5; }
 
 .ds-core {
@@ -159,7 +159,7 @@
 
 .ds-ripple {
   fill: none;
-  stroke: rgba(96, 165, 250, 0.55);
+  stroke: rgba(243, 244, 246, 0.55);
   stroke-width: 1.5;
   opacity: 0;
   transform-box: fill-box;
@@ -177,29 +177,29 @@
 /* --------------------------------------------------------- radar */
 .ds-radar-ring {
   fill: none;
-  stroke: rgba(52, 211, 153, 0.2);
+  stroke: rgba(217, 221, 226, 0.2);
   stroke-width: 1;
 }
 
 .ds-radar-axis {
-  stroke: rgba(52, 211, 153, 0.12);
+  stroke: rgba(217, 221, 226, 0.12);
   stroke-width: 1;
 }
 
 .ds-radar-tick {
-  stroke: rgba(148, 163, 184, 0.4);
+  stroke: rgba(169, 176, 184, 0.4);
   stroke-width: 1.2;
 }
 
 .ds-radar-beam {
-  stroke: rgba(110, 231, 183, 0.9);
+  stroke: rgba(243, 244, 246, 0.9);
   stroke-width: 2;
   stroke-linecap: round;
 }
 
 .ds-radar-hub {
-  fill: #34d399;
-  stroke: #064e3b;
+  fill: #a9b0b8;
+  stroke: #111418;
   stroke-width: 3;
 }
 
@@ -218,14 +218,14 @@
   animation: dsBlipRing 8s linear infinite;
 }
 
-.ds-blip.is-amber .ds-blip-core { fill: #fbbf24; }
-.ds-blip.is-amber .ds-blip-ring { stroke: #fbbf24; }
-.ds-blip.is-blue .ds-blip-core { fill: #60a5fa; }
-.ds-blip.is-blue .ds-blip-ring { stroke: #60a5fa; }
-.ds-blip.is-green .ds-blip-core { fill: #34d399; }
-.ds-blip.is-green .ds-blip-ring { stroke: #34d399; }
-.ds-blip.is-rose .ds-blip-core { fill: #fb7185; }
-.ds-blip.is-rose .ds-blip-ring { stroke: #fb7185; }
+.ds-blip.is-amber .ds-blip-core { fill: #ffffff; }
+.ds-blip.is-amber .ds-blip-ring { stroke: #ffffff; }
+.ds-blip.is-blue .ds-blip-core { fill: #f3f4f6; }
+.ds-blip.is-blue .ds-blip-ring { stroke: #f3f4f6; }
+.ds-blip.is-green .ds-blip-core { fill: #a9b0b8; }
+.ds-blip.is-green .ds-blip-ring { stroke: #a9b0b8; }
+.ds-blip.is-rose .ds-blip-core { fill: #7c838d; }
+.ds-blip.is-rose .ds-blip-ring { stroke: #7c838d; }
 
 /* Lit when the beam passes, then fades to a dim afterglow. */
 @keyframes dsBlip {
@@ -243,22 +243,22 @@
 /* --------------------------------------------------------- pulse */
 .ds-wire {
   fill: none;
-  stroke: rgba(148, 163, 184, 0.22);
+  stroke: rgba(169, 176, 184, 0.22);
   stroke-width: 2;
 }
 
 .ds-wire-pulse {
   fill: none;
-  stroke: #fbbf24;
+  stroke: #ffffff;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-dasharray: 10 90;
   animation: dsFlow 2.4s linear infinite;
 }
 
-.ds-wire-pulse.is-blue { stroke: #60a5fa; }
-.ds-wire-pulse.is-amber { stroke: #fbbf24; }
-.ds-wire-pulse.is-green { stroke: #34d399; }
+.ds-wire-pulse.is-blue { stroke: #f3f4f6; }
+.ds-wire-pulse.is-amber { stroke: #ffffff; }
+.ds-wire-pulse.is-green { stroke: #a9b0b8; }
 
 @keyframes dsFlow {
   from { stroke-dashoffset: 100; }
@@ -266,20 +266,20 @@
 }
 
 .ds-input-node {
-  fill: #0f1a33;
-  stroke: rgba(251, 191, 36, 0.8);
+  fill: #1b1f24;
+  stroke: rgba(217, 221, 226, 0.7);
   stroke-width: 2;
 }
 
 .ds-hub {
-  fill: #0b1329;
+  fill: #111418;
   stroke: rgba(255, 255, 255, 0.16);
   stroke-width: 1.5;
 }
 
 .ds-hub-ring {
   fill: none;
-  stroke: #f59e0b;
+  stroke: rgba(217, 221, 226, 0.45);
   stroke-width: 2.5;
   stroke-dasharray: 4 5;
   stroke-linecap: round;
@@ -291,12 +291,12 @@
   stroke-linecap: round;
 }
 
-.ds-hub-dot { fill: #f59e0b; }
+.ds-hub-dot { fill: #f2a93b; }
 
-.ds-lane-node { stroke-width: 2; fill: #0f1a33; }
-.ds-lane-node.is-blue { stroke: #60a5fa; }
-.ds-lane-node.is-amber { stroke: #fbbf24; }
-.ds-lane-node.is-green { stroke: #34d399; }
+.ds-lane-node { stroke-width: 2; fill: #1b1f24; }
+.ds-lane-node.is-blue { stroke: #f3f4f6; }
+.ds-lane-node.is-amber { stroke: #ffffff; }
+.ds-lane-node.is-green { stroke: #a9b0b8; }
 
 .ds-lane-ping {
   fill: none;
@@ -307,12 +307,12 @@
   animation: dsRipple 2.4s var(--ease-out) infinite;
 }
 
-.ds-lane-ping.is-blue { stroke: #60a5fa; }
-.ds-lane-ping.is-amber { stroke: #fbbf24; }
-.ds-lane-ping.is-green { stroke: #34d399; }
+.ds-lane-ping.is-blue { stroke: #f3f4f6; }
+.ds-lane-ping.is-amber { stroke: #ffffff; }
+.ds-lane-ping.is-green { stroke: #a9b0b8; }
 
 .ds-lane-label {
-  fill: #cbd5e1;
+  fill: #d9dde2;
   font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 600;
@@ -384,7 +384,7 @@
 }
 
 .ds-readout-sub {
-  fill: rgba(203, 213, 225, 0.75);
+  fill: rgba(217, 221, 226, 0.75);
   font-family: var(--font-ui);
   font-size: 11.5px;
   font-weight: 500;
@@ -412,7 +412,7 @@
 .ds-node:hover .ds-node-halo { transform: scale(1.5); opacity: 0.4; }
 
 .ds-orbit-group .ds-orbit { transition: stroke 200ms ease, opacity 200ms ease; }
-.ds-orbit-group.is-active .ds-orbit { stroke: rgba(226, 232, 240, 0.65); stroke-dasharray: none; }
+.ds-orbit-group.is-active .ds-orbit { stroke: rgba(243, 244, 246, 0.65); stroke-dasharray: none; }
 .ds-orbit-group.is-dim { opacity: 0.4; }
 .ds-orbit-group { transition: opacity 200ms ease; }
 
@@ -434,10 +434,10 @@
   animation: dsBurst 900ms var(--ease-out) both;
 }
 
-.ds-burst.is-blue { stroke: #60a5fa; }
-.ds-burst.is-green { stroke: #34d399; }
-.ds-burst.is-amber { stroke: #fbbf24; }
-.ds-burst.is-cyan { stroke: #22d3ee; }
+.ds-burst.is-blue { stroke: #f3f4f6; }
+.ds-burst.is-green { stroke: #a9b0b8; }
+.ds-burst.is-amber { stroke: #ffffff; }
+.ds-burst.is-cyan { stroke: #d9dde2; }
 
 @keyframes dsBurst {
   from { opacity: 1; transform: scale(0.2); }
@@ -448,7 +448,7 @@
 .ds-svg.is-radar { cursor: crosshair; }
 
 .ds-radar-scope {
-  fill: rgba(52, 211, 153, 0.03);
+  fill: rgba(217, 221, 226, 0.03);
   stroke: none;
 }
 
@@ -472,7 +472,7 @@
 
 .ds-ping-wave {
   fill: none;
-  stroke: #6ee7b7;
+  stroke: #d9dde2;
   stroke-width: 2;
   transform-box: fill-box;
   transform-origin: center;
@@ -482,7 +482,7 @@
 .ds-ping-wave.is-late { animation-delay: 220ms; }
 
 .ds-ping-dot {
-  fill: #a7f3d0;
+  fill: #d9dde2;
   animation: dsPingDot 1300ms ease-out both;
 }
 
@@ -507,7 +507,7 @@
 
 .ds-lane-hit { fill: transparent; }
 
-.ds-lane.is-active .ds-wire { stroke: rgba(226, 232, 240, 0.45); }
+.ds-lane.is-active .ds-wire { stroke: rgba(243, 244, 246, 0.45); }
 
 .ds-lane-node {
   transform-box: fill-box;
@@ -524,7 +524,7 @@
   transition: transform 160ms var(--ease-out), stroke 200ms ease;
 }
 
-.ds-hub-group:hover .ds-hub { stroke: rgba(251, 191, 36, 0.6); }
+.ds-hub-group:hover .ds-hub { stroke: rgba(242, 169, 59, 0.6); }
 .ds-hub-group:active .ds-hub { transform: scale(0.95); }
 
 .ds-surge {
@@ -538,9 +538,9 @@
   animation: dsSurge 650ms var(--ease-in-out) both;
 }
 
-.ds-surge.is-blue { stroke: #93c5fd; color: #3b82f6; }
-.ds-surge.is-amber { stroke: #fde68a; color: #f59e0b; }
-.ds-surge.is-green { stroke: #6ee7b7; color: #10b981; }
+.ds-surge.is-blue { stroke: #ffffff; color: #f3f4f6; }
+.ds-surge.is-amber { stroke: #ffffff; color: #ffffff; }
+.ds-surge.is-green { stroke: #d9dde2; color: #a9b0b8; }
 
 @keyframes dsSurge {
   from { stroke-dashoffset: 18; }

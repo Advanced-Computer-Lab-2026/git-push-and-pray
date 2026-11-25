@@ -154,12 +154,12 @@ function DayScene({ sessions = [], now, activeKey, onActiveChange }) {
     >
       <defs>
         <linearGradient id="dsElapsed" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.15" />
-          <stop offset="100%" stopColor="#fbbf24" stopOpacity="0.95" />
+          <stop offset="0%" stopColor="#f2a93b" stopOpacity="0.15" />
+          <stop offset="100%" stopColor="#f2a93b" stopOpacity="0.95" />
         </linearGradient>
         <radialGradient id="dsSun">
-          <stop offset="0%" stopColor="#fde68a" />
-          <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+          <stop offset="0%" stopColor="#f7c97a" />
+          <stop offset="100%" stopColor="#f2a93b" stopOpacity="0" />
         </radialGradient>
       </defs>
       <Stars />
@@ -298,8 +298,8 @@ function ConstellationScene({ reduce }) {
     >
       <defs>
         <radialGradient id="dsCore">
-          <stop offset="0%" stopColor="#60a5fa" />
-          <stop offset="100%" stopColor="#1d4ed8" />
+          <stop offset="0%" stopColor="#5a616b" />
+          <stop offset="100%" stopColor="#3a4048" />
         </radialGradient>
       </defs>
       <Stars />
@@ -396,8 +396,8 @@ function RadarScene() {
     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="ds-svg is-radar" onClick={handleClick}>
       <defs>
         <linearGradient id="dsRadarSweep" gradientUnits="userSpaceOnUse" x1={cx} y1={cy - 116} x2={edge.x} y2={edge.y + 30}>
-          <stop offset="0%" stopColor="#34d399" stopOpacity="0.38" />
-          <stop offset="100%" stopColor="#34d399" stopOpacity="0" />
+          <stop offset="0%" stopColor="#d9dde2" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="#d9dde2" stopOpacity="0" />
         </linearGradient>
       </defs>
       <Stars />

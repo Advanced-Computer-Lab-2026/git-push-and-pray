@@ -6,6 +6,7 @@ import { MailProvider, useMail } from '../../context/MailContext';
 import NotificationBell from '../notifications/NotificationBell';
 import { getNavigationSections } from './navigation';
 import { getNavLinkIcon } from './navIcons';
+import BrandLogo, { BRAND_NAME, BRAND_TAGLINE } from '../brand/BrandLogo';
 import './AppShell.css';
 
 const within = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
@@ -105,18 +106,9 @@ export default function AppShell() {
                 </svg>
               </button>
 
-              <Link to="/dashboard" className="topbar-brand">
-                <span className="brand-mark-tile" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
-                    <circle cx="12" cy="12" r="9" stroke="var(--gold)" strokeWidth="2" strokeDasharray="3 2" />
-                    <path d="M12 6.5v5.5l3.5 2" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    <circle cx="12" cy="12" r="1.75" fill="var(--gold)" />
-                  </svg>
-                </span>
-                <div className="brand-titles">
-                  <span className="brand-main">KRONO</span>
-                  <span className="brand-sub">Academic Operating System · GUC</span>
-                </div>
+              <Link to="/dashboard" className="topbar-brand" aria-label={`${BRAND_NAME} home`}>
+                <BrandLogo tone="dark" size="sm" />
+                <span className="brand-sub">{BRAND_TAGLINE}</span>
               </Link>
             </div>
 

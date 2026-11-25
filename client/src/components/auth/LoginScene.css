@@ -33,13 +33,13 @@
 
 .ls-aurora-a {
   inset: 8% 18% 30% 4%;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.75), transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 70%);
   animation: lsAuroraA 18s ease-in-out infinite alternate;
 }
 
 .ls-aurora-b {
   inset: 40% 0 0 38%;
-  background: radial-gradient(circle, rgba(217, 119, 6, 0.55), transparent 70%);
+  background: radial-gradient(circle, rgba(90, 97, 107, 0.6), transparent 70%);
   animation: lsAuroraB 22s ease-in-out infinite alternate;
 }
 
@@ -96,19 +96,19 @@
 }
 
 .ls-tick {
-  stroke: rgba(148, 163, 184, 0.28);
+  stroke: rgba(169, 176, 184, 0.28);
   stroke-width: 1.5;
   stroke-linecap: round;
 }
 
 .ls-tick.is-major {
-  stroke: rgba(226, 232, 240, 0.7);
+  stroke: rgba(243, 244, 246, 0.7);
   stroke-width: 2.5;
 }
 
 .ls-ring-gold {
   fill: none;
-  stroke: rgba(245, 158, 11, 0.55);
+  stroke: rgba(217, 221, 226, 0.4);
   stroke-width: 1.5;
   stroke-dasharray: 2 12;
   stroke-linecap: round;
@@ -117,25 +117,25 @@
 .ls-ring,
 .ls-orbit {
   fill: none;
-  stroke: rgba(148, 163, 184, 0.16);
+  stroke: rgba(169, 176, 184, 0.16);
   stroke-width: 1;
 }
 
 .ls-orbit {
   stroke-dasharray: 1 6;
-  stroke: rgba(148, 163, 184, 0.28);
+  stroke: rgba(169, 176, 184, 0.28);
 }
 
 .ls-hand {
-  stroke: rgba(251, 191, 36, 0.85);
+  stroke: rgba(242, 169, 59, 0.85);
   stroke-width: 2;
   stroke-linecap: round;
 }
 
 /* Day nodes: the sweep reaches node i at i * 2 s, so the lights follow the hand. */
 .ls-node {
-  fill: #0f1a33;
-  stroke: rgba(148, 163, 184, 0.55);
+  fill: #1b1f24;
+  stroke: rgba(169, 176, 184, 0.55);
   stroke-width: 1.5;
 }
 
@@ -148,11 +148,11 @@
   animation-delay: calc(var(--day) * 2s);
 }
 
-.ls-node-lit { fill: #fbbf24; }
+.ls-node-lit { fill: #f2a93b; }
 
 .ls-node-ripple {
   fill: none;
-  stroke: rgba(251, 191, 36, 0.8);
+  stroke: rgba(242, 169, 59, 0.8);
   stroke-width: 1.5;
   animation-name: lsNodeRipple;
 }
@@ -170,7 +170,7 @@
 }
 
 .ls-day {
-  fill: rgba(203, 213, 225, 0.72);
+  fill: rgba(217, 221, 226, 0.72);
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 600;
@@ -185,25 +185,25 @@
   opacity: 0.45;
 }
 
-.ls-trail.is-lecture { stroke: #3b82f6; }
-.ls-trail.is-tutorial { stroke: #f59e0b; }
-.ls-trail.is-lab { stroke: #10b981; }
+.ls-trail.is-lecture { stroke: #f3f4f6; }
+.ls-trail.is-tutorial { stroke: #a9b0b8; }
+.ls-trail.is-lab { stroke: #7c838d; }
 
-.ls-planet { stroke: rgba(255, 255, 255, 0.85); stroke-width: 2; }
-.ls-planet.is-lecture { fill: #3b82f6; }
-.ls-planet.is-tutorial { fill: #f59e0b; }
-.ls-planet.is-lab { fill: #10b981; }
+.ls-planet { stroke: #111418; stroke-width: 2; }
+.ls-planet.is-lecture { fill: #f3f4f6; }
+.ls-planet.is-tutorial { fill: #a9b0b8; }
+.ls-planet.is-lab { fill: #5a616b; }
 
 /* Hub */
 .ls-hub {
-  fill: #0b1329;
+  fill: #111418;
   stroke: rgba(255, 255, 255, 0.14);
   stroke-width: 1.5;
 }
 
 .ls-hub-ring {
   fill: none;
-  stroke: #f59e0b;
+  stroke: rgba(217, 221, 226, 0.45);
   stroke-width: 2.5;
   stroke-dasharray: 5 6;
   stroke-linecap: round;
@@ -221,7 +221,7 @@
   stroke-width: 3.5;
 }
 
-.ls-mark-dot { fill: #f59e0b; }
+.ls-mark-dot { fill: #f2a93b; }
 
 /* --- Floating chips ------------------------------------------ */
 .ls-chip {
@@ -232,11 +232,11 @@
   padding: 0.4rem 0.7rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius-full);
-  background: rgba(15, 23, 42, 0.62);
+  background: rgba(27, 31, 36, 0.72);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
-  color: #e2e8f0;
+  color: #f3f4f6;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
@@ -254,17 +254,16 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  box-shadow: 0 0 10px currentColor;
 }
 
-.ls-chip-dot.is-lecture { background: #3b82f6; color: #3b82f6; }
-.ls-chip-dot.is-tutorial { background: #f59e0b; color: #f59e0b; }
+.ls-chip-dot.is-lecture { background: #f3f4f6; }
+.ls-chip-dot.is-tutorial { background: #a9b0b8; }
 
 .ls-chip-room {
   padding: 0 0.35rem;
   border-radius: var(--radius-xs);
   background: rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  color: #a9b0b8;
 }
 
 @keyframes lsChipIn {
@@ -290,7 +289,7 @@
   padding: 0.85rem 0.9rem 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 16px;
-  background: linear-gradient(160deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.72));
+  background: rgba(27, 31, 36, 0.82);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow:
@@ -315,7 +314,7 @@
 }
 
 .ls-card-title {
-  color: #f8fafc;
+  color: #ffffff;
   font-family: var(--font-display);
   font-size: 0.86rem;
   font-weight: 600;
@@ -323,7 +322,7 @@
 
 .ls-card-term,
 .ls-card-hours {
-  color: #94a3b8;
+  color: #a9b0b8;
   font-family: var(--font-mono);
   font-size: 0.68rem;
 }
@@ -338,7 +337,7 @@
 
 .ls-week-day {
   grid-row: 1;
-  color: #64748b;
+  color: #7c838d;
   font-family: var(--font-mono);
   font-size: 0.6rem;
   font-weight: 700;
@@ -347,7 +346,7 @@
 
 .ls-week-cell {
   border-radius: 5px;
-  background: rgba(148, 163, 184, 0.07);
+  background: rgba(169, 176, 184, 0.07);
 }
 
 .ls-week-block {
@@ -363,9 +362,10 @@
   animation-delay: calc(900ms + var(--i) * 250ms);
 }
 
-.ls-week-block.is-lecture { background: linear-gradient(180deg, #3b82f6, #2563eb); box-shadow: 0 4px 12px -4px rgba(59, 130, 246, 0.8); }
-.ls-week-block.is-tutorial { background: linear-gradient(180deg, #f59e0b, #d97706); box-shadow: 0 4px 12px -4px rgba(245, 158, 11, 0.8); }
-.ls-week-block.is-lab { background: linear-gradient(180deg, #10b981, #059669); box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.8); }
+/* Monochrome session types: filled light, filled grey, outlined. */
+.ls-week-block.is-lecture { background: #f3f4f6; color: #111418; }
+.ls-week-block.is-tutorial { background: #7c838d; color: #ffffff; }
+.ls-week-block.is-lab { background: transparent; box-shadow: inset 0 0 0 1.5px #a9b0b8; color: #d9dde2; }
 
 @keyframes lsBlock {
   0% { opacity: 0; transform: translateY(-6px) scale(0.9); }
@@ -378,20 +378,20 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: #6ee7b7;
+  color: #d9dde2;
   font-size: 0.74rem;
   font-weight: 600;
 }
 
 .ls-check-ring {
-  fill: rgba(16, 185, 129, 0.16);
-  stroke: rgba(16, 185, 129, 0.6);
+  fill: rgba(255, 255, 255, 0.08);
+  stroke: rgba(217, 221, 226, 0.6);
   stroke-width: 1.5;
 }
 
 .ls-check-path {
   fill: none;
-  stroke: #6ee7b7;
+  stroke: #ffffff;
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -437,7 +437,7 @@
 
 .ls-orbit-group.is-active .ls-planet { transform: scale(1.5); }
 .ls-orbit-group .ls-orbit { transition: stroke 200ms ease; }
-.ls-orbit-group.is-active .ls-orbit { stroke: rgba(226, 232, 240, 0.7); stroke-dasharray: none; }
+.ls-orbit-group.is-active .ls-orbit { stroke: rgba(243, 244, 246, 0.7); stroke-dasharray: none; }
 .ls-orbit-group.is-active .ls-trail { opacity: 0.85; }
 .ls-dial.has-orbit .ls-orbit-group:not(.is-active) { opacity: 0.45; }
 .ls-orbit-group { transition: opacity 200ms ease; }
@@ -447,7 +447,7 @@
 
 .ls-node-select {
   fill: none;
-  stroke: #fbbf24;
+  stroke: #f2a93b;
   stroke-width: 2;
   opacity: 0;
   transform-box: fill-box;
@@ -457,7 +457,7 @@
 }
 
 .ls-day-group.is-active .ls-node-select { opacity: 1; transform: scale(1); }
-.ls-day-group.is-active .ls-node { fill: #fbbf24; stroke: #fde68a; }
+.ls-day-group.is-active .ls-node { fill: #f2a93b; stroke: #f7c97a; }
 .ls-day-group .ls-day { transition: fill 150ms ease; }
 .ls-day-group.is-active .ls-day { fill: #ffffff; }
 
@@ -470,7 +470,7 @@
   transition: transform 160ms var(--ease-out), stroke 200ms ease;
 }
 
-.ls-hub-group:hover .ls-hub { stroke: rgba(251, 191, 36, 0.55); }
+.ls-hub-group:hover .ls-hub { stroke: rgba(242, 169, 59, 0.55); }
 .ls-hub-group:active .ls-hub { transform: scale(0.95); }
 
 .ls-mark-spin {
@@ -488,13 +488,13 @@
 .ls-readout { pointer-events: none; animation: lsReadoutIn 220ms var(--ease-out) both; }
 
 .ls-readout-pill {
-  fill: rgba(15, 23, 42, 0.82);
-  stroke: rgba(251, 191, 36, 0.45);
+  fill: rgba(27, 31, 36, 0.9);
+  stroke: rgba(242, 169, 59, 0.45);
   stroke-width: 1;
 }
 
 .ls-readout-text {
-  fill: #f8fafc;
+  fill: #ffffff;
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 600;
@@ -509,7 +509,7 @@
 /* Ripples */
 .ls-ripple {
   fill: none;
-  stroke: rgba(251, 191, 36, 0.85);
+  stroke: rgba(242, 169, 59, 0.85);
   stroke-width: 2;
   pointer-events: none;
   transform-box: fill-box;
@@ -528,8 +528,8 @@
 .ls-week-cell,
 .ls-week-day { transition: background-color 180ms ease, color 180ms ease; }
 
-.ls-week-cell.is-active { background: rgba(251, 191, 36, 0.14); }
-.ls-week-day.is-active { color: #fbbf24; }
+.ls-week-cell.is-active { background: rgba(242, 169, 59, 0.14); }
+.ls-week-day.is-active { color: #f2a93b; }
 
 .ls-week-block {
   transition: scale 200ms var(--ease-out), filter 200ms ease, opacity 200ms ease;
@@ -542,7 +542,7 @@
   z-index: 2;
 }
 
-.ls-week.has-day .ls-week-block.is-dim { filter: saturate(0.3) brightness(0.6); }
+.ls-week.has-day .ls-week-block.is-dim { opacity: 0.35; }
 
 .ls-week.is-rebuilt .ls-week-block {
   animation-delay: calc(var(--i) * 110ms);

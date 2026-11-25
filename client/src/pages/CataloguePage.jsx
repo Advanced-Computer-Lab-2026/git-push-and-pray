@@ -211,8 +211,8 @@ export default function CataloguePage() {
             <div
               style={{
                 padding: '1rem',
-                background: '#ffebee',
-                color: '#c62828',
+                background: '#fbecef',
+                color: '#c22f4a',
                 borderRadius: '10px',
                 marginBottom: '1.5rem',
               }}
@@ -245,8 +245,8 @@ export default function CataloguePage() {
             <div
               style={{
                 padding: '1rem',
-                background: '#ffebee',
-                color: '#c62828',
+                background: '#fbecef',
+                color: '#c22f4a',
                 borderRadius: '10px',
                 marginBottom: '1.5rem',
               }}

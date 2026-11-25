@@ -107,7 +107,7 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
                   <div style={{ borderTop: '1px dashed var(--border-subtle)', paddingTop: '0.75rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                       <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Advising Deadline:</span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: advisingClosed ? '#d32f2f' : '#2e7d32' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: advisingClosed ? '#c22f4a' : '#0f8a5f' }}>
                         {advisingClosed ? '● Blocked (Closed)' : '● Open'}
                       </span>
                     </div>
@@ -119,7 +119,7 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                       <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Swap Deadline:</span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: swapClosed ? '#d32f2f' : '#2e7d32' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: swapClosed ? '#c22f4a' : '#0f8a5f' }}>
                         {swapClosed ? '● Blocked (Closed)' : '● Open'}
                       </span>
                     </div>

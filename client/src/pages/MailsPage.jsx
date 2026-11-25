@@ -80,7 +80,7 @@ export default function MailsPage() {
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#991b1b',
+              color: '#a8273f',
               cursor: 'pointer',
               fontWeight: 600,
               textDecoration: 'underline',
@@ -98,7 +98,7 @@ export default function MailsPage() {
           <div className="mails-list-header">
             <h2 className="mails-list-title">Inbox ({mails.length})</h2>
             {unreadCount > 0 && (
-              <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.8rem', color: '#5a616b', fontWeight: 600 }}>
                 {unreadCount} unread
               </span>
             )}
@@ -112,8 +112,8 @@ export default function MailsPage() {
               </div>
             ) : mails.length === 0 ? (
               <div className="mails-state-message">
-                <p style={{ margin: 0, fontWeight: 600, color: '#334155' }}>Your mailbox is empty</p>
-                <p style={{ margin: 0, fontSize: '0.82rem', color: '#94a3b8' }}>
+                <p style={{ margin: 0, fontWeight: 600, color: '#3a4048' }}>Your mailbox is empty</p>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: '#a9b0b8' }}>
                   No advising dispatches have been sent to your account yet.
                 </p>
               </div>
@@ -204,7 +204,7 @@ export default function MailsPage() {
                   <span className="meta-label">Status:</span>
                   <span className="meta-value">
                     {selectedMail.read ? (
-                      <span style={{ color: '#16a34a', fontWeight: 600 }}>
+                      <span style={{ color: '#0f8a5f', fontWeight: 600 }}>
                         Read {selectedMail.readAt ? `(${new Date(selectedMail.readAt).toLocaleTimeString()})` : ''}
                       </span>
                     ) : (

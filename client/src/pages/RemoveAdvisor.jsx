@@ -143,9 +143,9 @@ export default function RemoveAdvisor() {
             gap: '0.4rem',
             padding: '0.45rem 0.85rem',
             borderRadius: 6,
-            border: '1px solid #d5dee8',
+            border: '1px solid #d9dde2',
             background: '#ffffff',
-            color: '#334155',
+            color: '#3a4048',
             fontSize: '0.9rem',
             fontWeight: 500,
             cursor: 'pointer',
@@ -164,7 +164,7 @@ export default function RemoveAdvisor() {
               fontWeight: 500,
               textDecoration: 'none',
               background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
-              color: isActive ? '#ffffff' : '#475569',
+              color: isActive ? '#ffffff' : '#3a4048',
             })}
           >
             Add Advisor
@@ -217,11 +217,11 @@ export default function RemoveAdvisor() {
           background: '#ffffff',
           padding: '1.5rem',
           borderRadius: 12,
-          border: '1px solid #e2e8f0',
+          border: '1px solid #d9dde2',
           boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
         }}
       >
-        <label style={{ display: 'grid', gap: '0.4rem', fontWeight: 500, color: '#1e293b' }}>
+        <label style={{ display: 'grid', gap: '0.4rem', fontWeight: 500, color: '#111418' }}>
           Advisor GUC email
           <input
             type="email"
@@ -231,7 +231,7 @@ export default function RemoveAdvisor() {
             placeholder="firstname.lastname@guc.edu.eg"
             style={{
               padding: '0.65rem 0.8rem',
-              border: lookupError ? '1px solid #ef4444' : '1px solid #cbd5e1',
+              border: lookupError ? '1px solid #c22f4a' : '1px solid #d9dde2',
               borderRadius: 8,
               fontSize: '0.95rem',
               outline: 'none',
@@ -240,13 +240,13 @@ export default function RemoveAdvisor() {
         </label>
 
         {lookupState === 'loading' && (
-          <p className="muted" style={{ margin: 0, color: '#64748b', fontSize: '0.9rem' }}>
+          <p className="muted" style={{ margin: 0, color: '#5a616b', fontSize: '0.9rem' }}>
             Looking up account…
           </p>
         )}
 
         {lookupError && (
-          <p role="alert" style={{ margin: 0, color: '#9b1c1c', fontSize: '0.9rem', fontWeight: 500 }}>
+          <p role="alert" style={{ margin: 0, color: '#a8273f', fontSize: '0.9rem', fontWeight: 500 }}>
             {lookupError}
           </p>
         )}
@@ -258,28 +258,28 @@ export default function RemoveAdvisor() {
               display: 'grid',
               gap: '0.75rem',
               padding: '1rem',
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
+              background: '#fbecef',
+              border: '1px solid #f1c3cc',
               borderRadius: 8,
             }}
           >
             <div>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: '#991b1b', fontWeight: 700, letterSpacing: '0.05em' }}>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: '#a8273f', fontWeight: 700, letterSpacing: '0.05em' }}>
                 Confirmation step: Selected Advisor
               </span>
-              <p style={{ margin: '0.25rem 0 0', fontSize: '1.1rem', fontWeight: 700, color: '#111827' }}>
+              <p style={{ margin: '0.25rem 0 0', fontSize: '1.1rem', fontWeight: 700, color: '#111418' }}>
                 {advisor.fullName}
               </p>
-              <span style={{ display: 'block', color: '#4b5563', fontSize: '0.9rem' }}>
+              <span style={{ display: 'block', color: '#5a616b', fontSize: '0.9rem' }}>
                 {advisor.email}
               </span>
             </div>
 
-            <p style={{ margin: 0, fontSize: '0.85rem', color: '#7f1d1d', lineHeight: 1.4 }}>
+            <p style={{ margin: 0, fontSize: '0.85rem', color: '#a8273f', lineHeight: 1.4 }}>
               Removing this advisor will unassign their current students and revoke their advisor privileges. Their past schedule activity records will remain intact.
             </p>
 
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600, color: '#991b1b' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600, color: '#a8273f' }}>
               <input
                 type="checkbox"
                 checked={confirmed}
@@ -299,7 +299,7 @@ export default function RemoveAdvisor() {
             padding: '0.7rem 1.25rem',
             border: 0,
             borderRadius: 8,
-            background: advisor && confirmed ? '#b91c1c' : '#9aa7b5',
+            background: advisor && confirmed ? '#c22f4a' : '#a9b0b8',
             color: 'white',
             fontWeight: 600,
             cursor: advisor && confirmed && !submitting ? 'pointer' : 'not-allowed',
@@ -310,13 +310,13 @@ export default function RemoveAdvisor() {
         </button>
 
         {submitError && (
-          <p role="alert" style={{ margin: 0, color: '#9b1c1c', fontSize: '0.9rem', fontWeight: 500 }}>
+          <p role="alert" style={{ margin: 0, color: '#a8273f', fontSize: '0.9rem', fontWeight: 500 }}>
             {submitError}
           </p>
         )}
 
         {successMessage && (
-          <p style={{ margin: 0, color: '#0f6a3c', fontSize: '0.95rem', fontWeight: 600, background: '#ecfdf5', padding: '0.65rem 0.85rem', borderRadius: 6 }}>
+          <p style={{ margin: 0, color: '#0f8a5f', fontSize: '0.95rem', fontWeight: 600, background: '#e7f4ee', padding: '0.65rem 0.85rem', borderRadius: 6 }}>
             {successMessage}
           </p>
         )}
@@ -325,7 +325,7 @@ export default function RemoveAdvisor() {
       {/* Active Advisor List (Updates automatically without manual refresh) */}
       <section style={{ marginTop: '2.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1e293b' }}>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#111418' }}>
             Active advisors ({advisors.length})
           </h2>
           <button
@@ -335,10 +335,10 @@ export default function RemoveAdvisor() {
             style={{
               padding: '0.35rem 0.65rem',
               borderRadius: 6,
-              border: '1px solid #cbd5e1',
-              background: '#f8fafc',
+              border: '1px solid #d9dde2',
+              background: '#f7f8f9',
               fontSize: '0.85rem',
-              color: '#475569',
+              color: '#3a4048',
               cursor: 'pointer',
             }}
           >
@@ -347,9 +347,9 @@ export default function RemoveAdvisor() {
         </div>
 
         {loadingAdvisors && advisors.length === 0 ? (
-          <p style={{ color: '#64748b', fontSize: '0.9rem' }}>Loading active advisors…</p>
+          <p style={{ color: '#5a616b', fontSize: '0.9rem' }}>Loading active advisors…</p>
         ) : advisors.length === 0 ? (
-          <p style={{ color: '#64748b', fontSize: '0.9rem' }}>No active advisors currently found.</p>
+          <p style={{ color: '#5a616b', fontSize: '0.9rem' }}>No active advisors currently found.</p>
         ) : (
           <div style={{ display: 'grid', gap: '0.75rem' }}>
             {advisors.map((adv) => (
@@ -361,14 +361,14 @@ export default function RemoveAdvisor() {
                   justifyContent: 'space-between',
                   padding: '0.85rem 1rem',
                   background: '#ffffff',
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid #d9dde2',
                   borderRadius: 8,
                   boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
                 }}
               >
                 <div>
-                  <strong style={{ color: '#0f172a', fontSize: '0.95rem' }}>{adv.fullName}</strong>
-                  <span style={{ display: 'block', color: '#64748b', fontSize: '0.85rem' }}>{adv.email}</span>
+                  <strong style={{ color: '#111418', fontSize: '0.95rem' }}>{adv.fullName}</strong>
+                  <span style={{ display: 'block', color: '#5a616b', fontSize: '0.85rem' }}>{adv.email}</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                   <span
@@ -377,8 +377,8 @@ export default function RemoveAdvisor() {
                       borderRadius: 9999,
                       fontSize: '0.75rem',
                       fontWeight: 600,
-                      background: '#dcfce7',
-                      color: '#15803d',
+                      background: '#e7f4ee',
+                      color: '#0f8a5f',
                     }}
                   >
                     Active
@@ -389,9 +389,9 @@ export default function RemoveAdvisor() {
                     style={{
                       padding: '0.4rem 0.75rem',
                       borderRadius: 6,
-                      border: '1px solid #fca5a5',
-                      background: '#fff1f2',
-                      color: '#b91c1c',
+                      border: '1px solid #f1c3cc',
+                      background: '#fbecef',
+                      color: '#c22f4a',
                       fontSize: '0.8rem',
                       fontWeight: 600,
                       cursor: 'pointer',

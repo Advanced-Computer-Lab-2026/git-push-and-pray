@@ -115,7 +115,7 @@
   position: relative;
   margin-bottom: 0.5rem;
   padding: 0.5rem 0.6rem 0.5rem 0.75rem;
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   background: var(--lecture-bg);
   font-size: 0.8rem;
@@ -139,10 +139,10 @@
   font-family: var(--font-mono);
 }
 
-.processed-schedule-session.tutorial { background: var(--tutorial-bg); border-color: #fde68a; }
+.processed-schedule-session.tutorial { background: var(--tutorial-bg); border-color: var(--border-color); }
 .processed-schedule-session.tutorial::before { background: var(--tutorial-border); }
 .processed-schedule-session.tutorial strong { color: var(--tutorial-text); }
-.processed-schedule-session.lab { background: var(--lab-bg); border-color: #a7f3d0; }
+.processed-schedule-session.lab { background: var(--lab-bg); border-color: var(--border-strong); }
 .processed-schedule-session.lab::before { background: var(--lab-border); }
 .processed-schedule-session.lab strong { color: var(--lab-text); }
 
