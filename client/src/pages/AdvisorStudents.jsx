@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
+import PageHero from '../components/common/PageHero';
 
 const Badge = ({ status }) => {
   const colors = {
-    'Processed': '#dcfce7',
-    'Draft': '#fef9c3',
-    'Pending Approval': '#dbeafe',
+    'Processed': '#e7f4ee',
+    'Draft': '#fdf2df',
+    'Pending Approval': '#eceef1',
     'Not Started': '#f3f4f6',
-    'Ready for Student Review': '#fef3c7',
-    'Reopened': '#fee2e2',
+    'Ready for Student Review': '#fdf2df',
+    'Reopened': '#fbecef',
   };
   return (
     <span style={{
@@ -17,7 +18,7 @@ const Badge = ({ status }) => {
       borderRadius: '12px',
       fontSize: '0.85rem',
       backgroundColor: colors[status] || '#f3f4f6',
-      border: '1px solid #ccc'
+      border: '1px solid #d9dde2'
     }}>
       {status}
     </span>
@@ -132,23 +133,26 @@ export default function AdvisorStudents() {
   }
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <header style={{ marginBottom: '2rem' }}>
+    <div className="page page-stack">
+      <div className="page-filters-block">
         {searchParams.get('openOnly') === 'true' && (
-          <Link to="/dashboard" style={{ display: 'inline-block', marginBottom: '1rem' }}>
+          <Link to="/dashboard" className="page-back-link">
             ← Back to dashboard
           </Link>
         )}
-        <h1 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Advising Students</h1>
+        <PageHero
+          title="Advising Students"
+          subtitle="Your advising students, their workflow status and what they need next."
+        />
 
         <div style={{
           display: 'flex',
           flexWrap: 'wrap',
           gap: '1rem',
-          backgroundColor: '#f9f9f9',
+          backgroundColor: '#f7f8f9',
           padding: '1rem',
           borderRadius: '8px',
-          border: '1px solid #ddd'
+          border: '1px solid #d9dde2'
         }}>
           {/* Search Input */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -160,7 +164,7 @@ export default function AdvisorStudents() {
                 placeholder="Student ID, name or email, e.g. 64-12345"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                style={{ padding: '8px', width: '250px', border: '1px solid #ccc', borderRadius: '4px' }}
+                style={{ padding: '8px', width: '250px', border: '1px solid #d9dde2', borderRadius: '4px' }}
               />
               {searchQuery && (
                 <button
@@ -172,7 +176,7 @@ export default function AdvisorStudents() {
                     border: 'none',
                     cursor: 'pointer',
                     fontSize: '1.2rem',
-                    color: '#999'
+                    color: '#7c838d'
                   }}
                 >
                   ×
@@ -188,7 +192,7 @@ export default function AdvisorStudents() {
               id="filter-advisor"
               value={searchParams.get('advisorId') || 'All'}
               onChange={(e) => handleFilterChange('advisorId', e.target.value)}
-              style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
+              style={{ padding: '8px', border: '1px solid #d9dde2', borderRadius: '4px' }}
             >
               <option value="All">All</option>
               {filterOptions.advisors.map(adv => (
@@ -206,7 +210,7 @@ export default function AdvisorStudents() {
               id="filter-major"
               value={searchParams.get('major') || 'All'}
               onChange={(e) => handleFilterChange('major', e.target.value)}
-              style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
+              style={{ padding: '8px', border: '1px solid #d9dde2', borderRadius: '4px' }}
             >
               <option value="All">All</option>
               {filterOptions.majors.map(m => <option key={m} value={m}>{m}</option>)}
@@ -220,7 +224,7 @@ export default function AdvisorStudents() {
               id="filter-reason"
               value={searchParams.get('advisingReason') || 'All'}
               onChange={(e) => handleFilterChange('advisingReason', e.target.value)}
-              style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
+              style={{ padding: '8px', border: '1px solid #d9dde2', borderRadius: '4px' }}
             >
               <option value="All">All</option>
               {filterOptions.advisingReasons.map(r => <option key={r} value={r}>{r}</option>)}
@@ -234,7 +238,7 @@ export default function AdvisorStudents() {
               id="filter-status"
               value={searchParams.get('scheduleStatus') || 'All'}
               onChange={(e) => handleFilterChange('scheduleStatus', e.target.value)}
-              style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
+              style={{ padding: '8px', border: '1px solid #d9dde2', borderRadius: '4px' }}
             >
               <option value="All">All</option>
               {filterOptions.scheduleStatuses.map(s => <option key={s} value={s}>{s}</option>)}
@@ -248,7 +252,7 @@ export default function AdvisorStudents() {
               id="filter-request"
               value={searchParams.get('pendingRequestType') || 'All'}
               onChange={(e) => handleFilterChange('pendingRequestType', e.target.value)}
-              style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
+              style={{ padding: '8px', border: '1px solid #d9dde2', borderRadius: '4px' }}
             >
               <option value="All">All</option>
               {filterOptions.pendingRequestTypes.map(rt => <option key={rt} value={rt}>{rt}</option>)}
@@ -263,7 +267,7 @@ export default function AdvisorStudents() {
                 padding: '8px 16px',
                 cursor: 'pointer',
                 backgroundColor: '#fff',
-                border: '1px solid #ccc',
+                border: '1px solid #d9dde2',
                 borderRadius: '4px'
               }}
             >
@@ -271,7 +275,7 @@ export default function AdvisorStudents() {
             </button>
           </div>
         </div>
-      </header>
+      </div>
 
       {filterOptionsError && <p role="alert">{filterOptionsError}</p>}
 
@@ -280,7 +284,7 @@ export default function AdvisorStudents() {
       </div>
 
       {loading ? (
-        <div style={{ height: '400px', background: '#eee', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ height: '400px', background: '#e4e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           Loading...
         </div>
       ) : data.students.length === 0 ? (
@@ -294,8 +298,8 @@ export default function AdvisorStudents() {
         <>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-              <thead style={{ backgroundColor: '#f4f4f4' }}>
-                <tr style={{ borderBottom: '2px solid #ddd' }}>
+              <thead style={{ backgroundColor: '#f3f4f6' }}>
+                <tr style={{ borderBottom: '2px solid #d9dde2' }}>
                   <th style={{ padding: '10px' }}>Student ID</th>
                   <th style={{ padding: '10px' }}>Name</th>
                   <th style={{ padding: '10px' }}>Assigned Advisor</th>
@@ -306,11 +310,11 @@ export default function AdvisorStudents() {
               </thead>
               <tbody>
                 {data.students.map(student => (
-                  <tr key={student.studentId} style={{ borderBottom: '1px solid #eee' }}>
+                  <tr key={student.studentId} style={{ borderBottom: '1px solid #e4e7eb' }}>
                     <td style={{ padding: '10px' }}>{student.studentId}</td>
                     <td style={{ padding: '10px' }}>
                       {/* Req 53: the list's search/filters ride along so "Back to students" restores them */}
-                      <Link to={`/advisor/students/${encodeURIComponent(student.studentId)}${searchParams.toString() ? `?${searchParams}` : ''}`} style={{ color: '#0066cc', textDecoration: 'none', fontWeight: 'bold' }}>
+                      <Link to={`/advisor/students/${encodeURIComponent(student.studentId)}${searchParams.toString() ? `?${searchParams}` : ''}`} style={{ color: '#111418', textDecoration: 'none', fontWeight: 'bold' }}>
                         {student.fullName}
                       </Link>
                     </td>

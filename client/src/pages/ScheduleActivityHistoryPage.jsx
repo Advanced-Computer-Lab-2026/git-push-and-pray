@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getScheduleActivityHistory } from '../services/scheduleHistoryService';
 import './ScheduleActivityHistoryPage.css';
+import PageHero from '../components/common/PageHero';
 
 const EMPTY_FILTERS = { action: '', startDate: '', endDate: '', search: '' };
 const formatTimestamp = (value) => {
@@ -38,14 +39,13 @@ export default function ScheduleActivityHistoryPage() {
   return (
     <main className="schedule-history-page">
       <Link to="/dashboard" className="schedule-history-back">← Back to dashboard</Link>
-      <header className="schedule-history-header">
-        <div>
-          <p>Coordinator / Administrator</p>
-          <h1>Schedule Activity History</h1>
-          <span>Automatically recorded schedule processing and reopening actions.</span>
-        </div>
-        <button type="button" onClick={loadHistory} disabled={loading}>Refresh</button>
-      </header>
+      <PageHero
+        eyebrow="Coordinator / Administrator"
+        iconPath="/schedule-activity-history"
+        title="Schedule Activity History"
+        subtitle="Automatically recorded schedule processing and reopening actions."
+        actions={<button type="button" onClick={loadHistory} disabled={loading}>Refresh</button>}
+      />
 
       <form className="schedule-history-filters" onSubmit={(event) => event.preventDefault()}>
         <label>

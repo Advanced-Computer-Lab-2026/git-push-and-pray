@@ -3,7 +3,7 @@
   margin-bottom: 2rem;
   padding: 1.5rem;
   background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #d0e1fd);
+  border: 1px solid var(--border-color, #eceef1);
   border-radius: var(--radius-lg, 14px);
   box-shadow: 0 6px 20px rgba(0, 56, 147, 0.06);
 }
@@ -22,21 +22,21 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #0284c7;
+  color: #111418;
   margin: 0 0 0.25rem;
 }
 
 .ehrp-header h2 {
   font-size: 1.2rem;
   font-weight: 800;
-  color: var(--text-primary, #0f172a);
+  color: var(--text-primary, #111418);
   margin: 0 0 0.35rem;
 }
 
 .ehrp-subtitle {
   margin: 0;
   font-size: 0.9rem;
-  color: var(--text-muted, #475569);
+  color: var(--text-muted, #3a4048);
   max-width: 75ch;
 }
 
@@ -55,29 +55,29 @@
 }
 
 .ehrp-alert--error {
-  background: #fdecea;
-  color: #b3261e;
-  border: 1px solid #f5c2bd;
+  background: #fbecef;
+  color: #a8273f;
+  border: 1px solid #f1c3cc;
 }
 
 .ehrp-alert--success {
-  background: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
+  background: #e7f4ee;
+  color: #0f8a5f;
+  border: 1px solid #b7dfcc;
 }
 
 .ehrp-empty {
   padding: 1.25rem;
   text-align: center;
-  color: var(--text-muted, #64748b);
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
+  color: var(--text-muted, #5a616b);
+  background: #f7f8f9;
+  border: 1px dashed #d9dde2;
   border-radius: 10px;
 }
 
 .ehrp-table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--border-color, #e2e8f0);
+  border: 1px solid var(--border-color, #d9dde2);
   border-radius: 10px;
 }
 
@@ -91,17 +91,17 @@
 .ehrp-table td {
   padding: 0.85rem 1rem;
   text-align: left;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  border-bottom: 1px solid var(--border-color, #d9dde2);
   vertical-align: top;
 }
 
 .ehrp-table th {
-  background: #f8fbff;
+  background: #f7f8f9;
   font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #475569;
+  color: #3a4048;
 }
 
 .ehrp-student,
@@ -115,13 +115,13 @@
 .ehrp-student span,
 .ehrp-ref span {
   font-size: 0.79rem;
-  color: #64748b;
+  color: #5a616b;
 }
 
 .ehrp-hours {
   font-size: 0.79rem;
   font-weight: 600;
-  color: #0369a1;
+  color: #111418;
 }
 
 .ehrp-code {
@@ -129,16 +129,16 @@
   width: fit-content;
   padding: 0.15rem 0.45rem;
   border-radius: 6px;
-  background: #f1f5f9;
+  background: #f3f4f6;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.79rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #111418;
 }
 
 .ehrp-amount {
   font-weight: 800;
-  color: #0f172a;
+  color: #111418;
   white-space: nowrap;
 }
 
@@ -152,33 +152,33 @@
 }
 
 .ehrp-badge--success {
-  background: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
+  background: #e7f4ee;
+  color: #0f8a5f;
+  border: 1px solid #b7dfcc;
 }
 
 .ehrp-badge--info {
-  background: #e0f2fe;
-  color: #075985;
-  border: 1px solid #7dd3fc;
+  background: #f3f4f6;
+  color: #111418;
+  border: 1px solid #d9dde2;
 }
 
 .ehrp-badge--warning {
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
+  background: #fdf2df;
+  color: #8a5a12;
+  border: 1px solid #f3cf92;
 }
 
 .ehrp-badge--danger {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fca5a5;
+  background: #fbecef;
+  color: #a8273f;
+  border: 1px solid #f1c3cc;
 }
 
 .ehrp-badge--muted {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #cbd5e1;
+  background: #f3f4f6;
+  color: #3a4048;
+  border: 1px solid #d9dde2;
 }
 
 .ehrp-action-btn {
@@ -207,7 +207,7 @@
 .ehrp-reason {
   margin: 0;
   font-size: 0.77rem;
-  color: #64748b;
+  color: #5a616b;
   line-height: 1.35;
   max-width: 34ch;
 }
@@ -216,6 +216,6 @@
   margin: 0.55rem 0 0;
   padding-left: 1.1rem;
   font-size: 0.77rem;
-  color: #334155;
+  color: #3a4048;
   line-height: 1.4;
 }

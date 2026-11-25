@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getAdvisorWalletBalanceAndTransactions } from '../services/view_advisor_wallet_bal_trans';
 import './view_advisor_wallet_bal_trans.css';
+import PageHero from '../components/common/PageHero';
 
 const currencyFormatter = new Intl.NumberFormat('en-GB', {
   style: 'currency',
@@ -67,24 +68,19 @@ export default function ViewAdvisorWalletBalanceTransactions() {
   return (
     <main className="wallet-page">
       <div className="wallet-page__container">
-        <header className="wallet-page__header">
-          <div className="wallet-page__identity">
-            <div className="wallet-page__mark" aria-hidden="true">G</div>
-            <span>GUC Student Portal</span>
-          </div>
-          <span className="wallet-page__secure-label">
-            <span className="wallet-page__secure-dot" aria-hidden="true" />
-            Personal wallet
-          </span>
-        </header>
-
-        <section className="wallet-page__intro" aria-labelledby="wallet-heading">
-          <p className="wallet-page__eyebrow">STUDENT FINANCE</p>
-          <h1 id="wallet-heading">My wallet</h1>
-          <p className="wallet-page__description">
-            View your available balance and keep track of wallet activity.
-          </p>
-        </section>
+        <PageHero
+          eyebrow="Student finance"
+          iconPath="/wallet"
+          title="My wallet"
+          titleId="wallet-heading"
+          subtitle="View your available balance and keep track of wallet activity."
+          actions={(
+            <span className="wallet-page__secure-label">
+              <span className="wallet-page__secure-dot" aria-hidden="true" />
+              Personal wallet
+            </span>
+          )}
+        />
 
         <section className="wallet-balance" aria-label="Wallet balance">
           <div className="wallet-balance__content">

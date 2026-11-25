@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listMyExitExamRequests } from '../services/exitExamService';
 import './MyExitExamRequests.css';
+import PageHero from '../components/common/PageHero';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -110,18 +111,16 @@ export default function MyExitExamRequests() {
 
   return (
     <section className="meer-page">
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Advising Student · Exit-Exam Records</p>
-          <h1>My Exit-Exam Requests</h1>
-          <p className="page-subtitle">
-            View the status of exit-exam requests submitted for you and any Coordinator response.
-          </p>
-        </div>
-        <button type="button" className="btn-secondary btn-sm" onClick={loadRequests} disabled={loading}>
-          Refresh
-        </button>
-      </header>
+      <PageHero
+        eyebrow="Advising Student · Exit-Exam Records"
+        title="My Exit-Exam Requests"
+        subtitle="View the status of exit-exam requests submitted for you and any Coordinator response."
+        actions={(
+          <button type="button" className="btn-secondary btn-sm" onClick={loadRequests} disabled={loading}>
+            Refresh
+          </button>
+        )}
+      />
 
       {loading ? (
         <p className="meer-state" role="status">Loading your exit-exam requests…</p>

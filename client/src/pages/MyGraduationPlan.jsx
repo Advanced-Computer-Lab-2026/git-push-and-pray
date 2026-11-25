@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getMyAcceptedGraduationPlan } from '../services/graduationPlanService';
 import './MyGraduationPlan.css';
+import PageHero from '../components/common/PageHero';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -52,20 +53,16 @@ export default function MyGraduationPlan() {
 
   return (
     <section className="mgp-page">
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Advising Student · Degree Plan</p>
-          <h1>My Graduation Plan</h1>
-          <p className="page-subtitle">
-            View the graduation plan accepted by your Coordinator and its planned course placements.
-          </p>
-        </div>
-        {!loading && plan && (
+      <PageHero
+        eyebrow="Advising Student · Degree Plan"
+        title="My Graduation Plan"
+        subtitle="View the graduation plan accepted by your Coordinator and its planned course placements."
+        actions={!loading && plan ? (
           <button type="button" className="btn-secondary btn-sm" onClick={loadPlan}>
             Refresh
           </button>
-        )}
-      </header>
+        ) : null}
+      />
 
       {loading ? (
         <p className="mgp-state" role="status">Loading your accepted graduation plan…</p>

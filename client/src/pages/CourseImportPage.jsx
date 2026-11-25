@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { courseService } from '../services/courseService';
 import './CourseImportPage.css';
+import PageHero from '../components/common/PageHero';
 
 const CONTRACT_ROWS = [
   { column: 'courseCode', example: 'CSEN 301', rule: 'Required. Prefix, space, 3–4 digits (e.g. CHEMp 102). Case preserved.' },
@@ -29,7 +30,7 @@ export default function CourseImportPage() {
   const summaryRef = useRef(null);
 
   useEffect(() => {
-    document.title = 'Import Courses · GUC Schedule';
+    document.title = 'Import Courses · Nazamly';
   }, []);
 
   useEffect(() => {
@@ -120,10 +121,10 @@ export default function CourseImportPage() {
         <span aria-current="page">Import courses</span>
       </nav>
 
-      <header className="page-header">
-        <h1>Import courses</h1>
-        <p>Upload a UTF-8 CSV to create new catalogue rows and update existing codes in one all-or-nothing import.</p>
-      </header>
+      <PageHero
+        title="Import courses"
+        subtitle="Upload a UTF-8 CSV to create new catalogue rows and update existing codes in one all-or-nothing import."
+      />
 
       <section className="instructions-panel" aria-labelledby="csv-contract-heading">
         <h2 id="csv-contract-heading">CSV contract</h2>

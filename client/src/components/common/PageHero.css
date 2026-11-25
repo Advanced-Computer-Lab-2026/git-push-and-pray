@@ -1,0 +1,320 @@
+/* ============================================================
+   PageHero — the shared page header (dashboard language, compact)
+   Motion: enters once; the motif rings drift and one dot orbits
+   (slow, linear); the emblem's dot orbits; click the emblem for a
+   ripple. Hover feedback only on fine pointers. Reduced motion:
+   a complete still frame.
+   ============================================================ */
+
+.page-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem 1.25rem;
+  min-height: 128px;
+  margin-bottom: 1.5rem;
+  padding: 1.35rem 1.6rem;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 20px 20px,
+    #111418;
+  color: #f3f4f6;
+  box-shadow: 0 20px 48px -30px rgba(17, 20, 24, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: pageHeroIn 520ms var(--ease-out) both;
+}
+
+@keyframes pageHeroIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.page-hero-glow {
+  position: absolute;
+  z-index: -1;
+  inset: -60% -10% -60% 45%;
+  background:
+    radial-gradient(circle at 60% 50%, rgba(255, 255, 255, 0.07), transparent 58%),
+    radial-gradient(circle at 90% 85%, rgba(90, 97, 107, 0.35), transparent 52%);
+  filter: blur(18px);
+  pointer-events: none;
+  animation: pageHeroGlow 18s ease-in-out infinite alternate;
+}
+
+.page-hero.tone-danger .page-hero-glow {
+  background:
+    radial-gradient(circle at 60% 50%, rgba(194, 47, 74, 0.28), transparent 58%),
+    radial-gradient(circle at 90% 85%, rgba(90, 97, 107, 0.3), transparent 52%);
+}
+
+@keyframes pageHeroGlow {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-6%, 5%, 0) scale(1.08); }
+}
+
+/* Decorative rings on the right edge */
+.page-hero-motif {
+  position: absolute;
+  z-index: -1;
+  right: -40px;
+  top: 50%;
+  width: 360px;
+  height: 180px;
+  transform: translateY(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.page-hero-motif-ring {
+  fill: none;
+  stroke: rgba(217, 221, 226, 0.12);
+  stroke-width: 1;
+}
+
+.page-hero-motif-ring.is-dashed {
+  stroke: rgba(217, 221, 226, 0.22);
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+
+.page-hero-motif-spin,
+.page-hero-motif-orbit {
+  transform-box: view-box;
+  transform-origin: 250px 80px;
+  animation: pageHeroSpin 70s linear infinite;
+}
+
+.page-hero-motif-orbit { animation-duration: 16s; }
+.page-hero-motif-orbit.is-slow { animation-duration: 28s; animation-direction: reverse; }
+
+.page-hero-motif-dot { fill: #d9dde2; }
+.page-hero-motif-dot.is-blue { fill: #5a616b; }
+
+@keyframes pageHeroSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Emblem: the page's sidebar icon with an orbiting dot */
+.page-hero-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: #3a4048;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 160ms var(--ease-out), border-color 200ms ease;
+}
+
+.page-hero-emblem:active { transform: scale(0.94); }
+
+.page-hero-emblem-icon {
+  display: inline-flex;
+  transition: transform 220ms var(--ease-out);
+}
+
+.page-hero-emblem-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.page-hero-emblem-orbit {
+  position: absolute;
+  inset: -7px;
+  border: 1px dashed rgba(217, 221, 226, 0.3);
+  border-radius: 20px;
+  animation: pageHeroSpin 12s linear infinite;
+  pointer-events: none;
+}
+
+.page-hero-emblem-orbit span {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.page-hero-emblem-pulse {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 16px;
+  pointer-events: none;
+  animation: pageHeroPulse 700ms var(--ease-out) both;
+}
+
+@keyframes pageHeroPulse {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+
+/* Text */
+.page-hero-text {
+  position: relative;
+  min-width: 0;
+}
+
+/* Text selectors are deliberately specific: page stylesheets style their own
+   h1/p (e.g. `.xxx-page p`), and the hero's light-on-dark text must always win. */
+.page-hero .page-hero-text .page-hero-eyebrow {
+  margin: 0 0 0.2rem;
+  color: #a9b0b8;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.page-hero .page-hero-text > h1.page-hero-title {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.4vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.page-hero .page-hero-text .page-hero-subtitle,
+.page-hero .page-hero-text .page-hero-subtitle p {
+  max-width: 720px;
+  margin: 0.35rem 0 0;
+  color: #a9b0b8;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.page-hero .page-hero-text .page-hero-subtitle p { margin: 0; }
+
+.page-hero-extra {
+  margin-top: 0.8rem;
+}
+
+.page-hero-extra a:not([class]) {
+  color: #f3f4f6;
+  font-weight: 600;
+}
+
+/* Actions: existing buttons keep their classes; give them a calm dark-ground look. */
+.page-hero-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.page-hero-actions :is(button, a, label, select, span) {
+  font-family: var(--font-ui);
+}
+
+.page-hero-actions > :is(button, a):not([class*='btn-primary']):not([class*='primary-btn']),
+.page-hero-extra :is(.btn-secondary) {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f4f6;
+  box-shadow: none;
+}
+
+.page-hero-actions > :is(button, a):not([class*='btn-primary']):not([class*='primary-btn']) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out);
+}
+
+.page-hero-actions > :is(button, a):active { transform: scale(0.97); }
+
+.page-hero-actions > :is(button, a):disabled { opacity: 0.55; cursor: not-allowed; }
+
+.page-hero-actions label { color: #d9dde2; font-size: 0.8rem; font-weight: 600; }
+
+.page-hero-actions select {
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f4f6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .page-hero-emblem:hover { border-color: rgba(255, 255, 255, 0.35); }
+  .page-hero-emblem:hover .page-hero-emblem-icon { transform: scale(1.1) rotate(-6deg); }
+
+  .page-hero-actions > :is(button, a):not([class*='btn-primary']):not([class*='primary-btn']):not(:disabled):hover,
+  .page-hero-extra .btn-secondary:hover {
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+}
+
+@media (max-width: 720px) {
+  .page-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 1.15rem 1.15rem 1.25rem;
+    border-radius: 18px;
+  }
+
+  .page-hero-emblem { width: 46px; height: 46px; border-radius: 14px; align-self: start; }
+  .page-hero-emblem-icon svg { width: 20px; height: 20px; }
+  .page-hero-emblem-orbit { border-radius: 18px; }
+
+  .page-hero-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .page-hero-motif { right: -120px; opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-hero,
+  .page-hero-glow,
+  .page-hero-motif-spin,
+  .page-hero-motif-orbit,
+  .page-hero-emblem-orbit {
+    animation: none;
+  }
+}
+
+@media print {
+  .page-hero {
+    min-height: 0;
+    padding: 0 0 0.75rem;
+    background: none;
+    box-shadow: none;
+    color: #000;
+    border-radius: 0;
+  }
+
+  .page-hero-glow,
+  .page-hero-motif,
+  .page-hero-emblem,
+  .page-hero-actions { display: none !important; }
+
+  .page-hero .page-hero-title { color: #000; }
+  .page-hero-eyebrow,
+  .page-hero-subtitle { color: #333; }
+}

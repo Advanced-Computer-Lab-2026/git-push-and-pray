@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useNotifications } from '../context/NotificationContext';
 import './NotificationsPage.css';
+import PageHero from '../components/common/PageHero';
 
 const CATEGORY_LABELS = {
   advising: 'Advising',
@@ -59,23 +60,27 @@ export default function NotificationsPage() {
   return (
     <section className="notifications-page" aria-labelledby="notifications-heading">
       <Link className="notifications-back" to="/dashboard">← Back to dashboard</Link>
-      <header className="notifications-page-header">
-        <div>
-          <p className="notifications-eyebrow">Your updates</p>
-          <h1 id="notifications-heading">Notifications</h1>
+      <PageHero
+        eyebrow="Your updates"
+        iconPath="/notifications"
+        title="Notifications"
+        titleId="notifications-heading"
+        subtitle={(
           <p className="notifications-summary" aria-live="polite">
             {unreadCount === 0 ? 'You are all caught up.' : `${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`}
           </p>
-        </div>
-        <button
-          type="button"
-          className="notifications-mark-all"
-          onClick={markAllAsRead}
-          disabled={unreadCount === 0 || loading}
-        >
-          Mark all as read
-        </button>
-      </header>
+        )}
+        actions={(
+          <button
+            type="button"
+            className="notifications-mark-all"
+            onClick={markAllAsRead}
+            disabled={unreadCount === 0 || loading}
+          >
+            Mark all as read
+          </button>
+        )}
+      />
 
       {error && (
         <div className="notifications-error" role="alert">

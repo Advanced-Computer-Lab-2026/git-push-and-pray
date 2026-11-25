@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listTemplates } from '../../services/scheduleTemplateService';
 import './ScheduleTemplates.css';
+import PageHero from '../../components/common/PageHero';
 
 const termLabel = (term) => (term ? `${term.season} ${term.academicYear}` : '—');
 
@@ -19,10 +20,11 @@ export default function TemplatesListPage() {
 
   return (
     <section className="page template-page">
-      <div className="page-header">
-        <h1>Standard schedule templates</h1>
-        <Link to="/catalogue/templates/new" className="btn-primary">+ Create template</Link>
-      </div>
+      <PageHero
+        title="Standard schedule templates"
+        subtitle="Ready-made group schedules that normal students are assigned to."
+        actions={<Link to="/catalogue/templates/new" className="btn-primary">+ Create template</Link>}
+      />
 
       {error && <p className="alert error">{error}</p>}
 

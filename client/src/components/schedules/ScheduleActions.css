@@ -1,0 +1,212 @@
+/* ============================================================
+   Schedule export toolbar — Print / Download PDF
+   One joined control: hairline track, two icon buttons.
+   Motion: press scale (feedback), icon nudge on hover (fine
+   pointers only), arrow -> check crossfade after a download.
+   ============================================================ */
+
+.schedule-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.schedule-actions-group {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.schedule-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.95rem 0 0.7rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 120ms var(--ease-out);
+}
+
+.schedule-action-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.schedule-action-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.schedule-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.schedule-action-btn.is-primary {
+  background: var(--amber);
+  color: var(--on-amber);
+  box-shadow: none;
+}
+
+.schedule-action-btn.is-primary.is-done {
+  background: var(--success);
+  color: #ffffff;
+}
+
+.schedule-action-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-tint);
+  color: var(--primary);
+  flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.schedule-action-btn.is-primary .schedule-action-icon {
+  background: rgba(17, 20, 24, 0.1);
+  color: inherit;
+}
+
+.schedule-action-icon svg {
+  display: block;
+  transition: transform 200ms var(--ease-out);
+}
+
+/* Download arrow and success check share one slot and crossfade. */
+.schedule-action-glyph {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  transition: opacity 180ms var(--ease-out), transform 220ms var(--ease-out);
+}
+
+.schedule-action-glyph.glyph-done {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.schedule-action-btn.is-done .glyph-download {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.schedule-action-btn.is-done .glyph-done {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* While the PDF is prepared the arrow bobs (constant motion -> linear-ish loop). */
+.schedule-action-btn.is-loading .glyph-download svg {
+  animation: scheduleArrowBob 900ms ease-in-out infinite;
+}
+
+@keyframes scheduleArrowBob {
+  0%, 100% { transform: translateY(-1.5px); }
+  50% { transform: translateY(2px); }
+}
+
+.schedule-actions-error {
+  margin: 0;
+  max-width: 360px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.schedule-actions-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .schedule-action-btn:not(.is-primary):not(:disabled):hover {
+    background: var(--bg-tint);
+  }
+
+  .schedule-action-btn:not(.is-primary):not(:disabled):hover .schedule-action-icon {
+    background: var(--primary-light);
+  }
+
+  .schedule-action-btn.is-primary:not(:disabled):hover {
+    background: var(--amber-hover);
+  }
+
+  .schedule-action-btn.is-primary.is-done:hover {
+    background: var(--success);
+  }
+
+  .schedule-action-btn:not(:disabled):hover .glyph-download svg {
+    transform: translateY(1.5px);
+  }
+
+  .schedule-action-btn:not(.is-primary):not(:disabled):hover .schedule-action-icon svg {
+    transform: translateY(-1px);
+  }
+}
+
+/* Phones: icon-only buttons (labels stay as aria-label / title). */
+@media (max-width: 520px) {
+  .schedule-actions {
+    align-items: stretch;
+  }
+
+  .schedule-action-btn {
+    min-height: 44px;
+    padding: 0 0.5rem;
+  }
+
+  .schedule-action-label {
+    display: none;
+  }
+
+  .schedule-action-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .schedule-actions-error {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-action-btn.is-loading .glyph-download svg {
+    animation: none;
+  }
+}
+
+@media print {
+  .schedule-actions {
+    display: none !important;
+  }
+}

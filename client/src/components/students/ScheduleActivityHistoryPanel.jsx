@@ -16,7 +16,8 @@ export default function ScheduleActivityHistoryPanel({ studentId }) {
     setLoading(true);
     getStudentScheduleHistory(studentId)
       .then((result) => {
-        if (active) setActivities(result.activities);
+        // Tolerate an unexpected response shape instead of crashing the dialog.
+        if (active) setActivities(Array.isArray(result?.activities) ? result.activities : []);
       })
       .catch((requestError) => {
         if (active) setError(requestError.response?.data?.message || 'Could not load schedule activity history.');

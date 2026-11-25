@@ -1,53 +1,58 @@
 import { ROLES } from '../../constants/roles';
 
+// `group` decides which sidebar section a link sits in. Sections appear in the
+// order their first link appears, so the dashboard card order (getDashboardLinks)
+// stays exactly as before.
 export const ROLE_LINKS = {
   [ROLES.NORMAL_STUDENT]: [
-    { to: '/schedules', label: 'My Schedule' },
-    { to: '/my-courses', label: 'Course Details' },
-    { to: '/swap-groups', label: 'Swap Groups' },
-    { to: '/my-schedule', label: 'Print Schedule' },
+    { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
+    { to: '/my-courses', label: 'Course Details', group: 'Schedule' },
+    { to: '/swap-groups', label: 'Swap Groups', group: 'Schedule' },
+    { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
   ],
   [ROLES.ADVISING_STUDENT]: [
-    { to: '/schedules', label: 'My Schedule' },
-    { to: '/my-courses', label: 'Course Details' },
-    { to: '/my-schedule', label: 'Print Schedule' },
-    { to: '/advising', label: 'Advising' },
-    { to: '/preferences', label: 'Preferences' },
-    { to: '/my-graduation-plan', label: 'Graduation Plan' },
-    { to: '/my-exit-exam-requests', label: 'Exit-Exam Requests' },
-    { to: '/academic-history', label: 'Academic History' },
-    { to: '/transcript', label: 'Transcript' },
-    { to: '/wallet', label: 'My Wallet' },
-    { to: '/extra-hours', label: 'Extra Hours' },
+    { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
+    { to: '/my-courses', label: 'Course Details', group: 'Schedule' },
+    { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
+    { to: '/advising', label: 'Advising', group: 'Advising' },
+    { to: '/preferences', label: 'Preferences', group: 'Schedule' },
+    { to: '/my-graduation-plan', label: 'Graduation Plan', group: 'Advising' },
+    { to: '/my-exit-exam-requests', label: 'Exit-Exam Requests', group: 'Advising' },
+    { to: '/academic-history', label: 'Academic History', group: 'Records' },
+    { to: '/transcript', label: 'Transcript', group: 'Records' },
+    { to: '/wallet', label: 'My Wallet', group: 'Finance' },
+    { to: '/extra-hours', label: 'Extra Hours', group: 'Finance' },
   ],
   [ROLES.ADVISOR]: [
-    { to: '/advisor/students', label: 'Advisees', match: ['/advisor/students', '/academic-history', '/transcript'] },
-    { to: '/schedules', label: 'Schedules' },
-    { to: '/advising', label: 'Advising' },
-    { to: '/advisors/courses', label: 'Mandatory Courses', match: ['/advisors/courses', '/draft-courses'] },
-    { to: '/graduation', label: 'Graduation Plans', match: ['/graduation'] },
-    { to: '/extra-hours-history', label: 'Extra Hours' },
+    { to: '/advisor/students', label: 'Advisees', group: 'Students', match: ['/advisor/students', '/academic-history', '/transcript'] },
+    { to: '/schedules', label: 'Schedules', group: 'Scheduling' },
+    { to: '/advising', label: 'Advising', group: 'Students' },
+    { to: '/advisors/courses', label: 'Mandatory Courses', group: 'Scheduling', match: ['/advisors/courses', '/draft-courses'] },
+    { to: '/graduation', label: 'Graduation Plans', group: 'Plans & Requests', match: ['/graduation'] },
+    { to: '/extra-hours-history', label: 'Extra Hours', group: 'Plans & Requests' },
   ],
   [ROLES.COORDINATOR]: [
-    { to: '/students', label: 'Students', match: ['/students', '/academic-history', '/transcript'] },
-    { to: '/schedules', label: 'Schedules' },
-    { to: '/catalogue', label: 'Catalogue', exclude: ['/catalogue/templates'] },
-    { to: '/catalogue/templates', label: 'Schedule Templates' },
+    { to: '/students', label: 'Students', group: 'People', match: ['/students', '/academic-history', '/transcript'] },
+    { to: '/schedules', label: 'Schedules', group: 'Scheduling' },
+    { to: '/catalogue', label: 'Catalogue', group: 'Courses', exclude: ['/catalogue/templates'] },
+    { to: '/catalogue/templates', label: 'Schedule Templates', group: 'Scheduling' },
     {
       to: '/advisors',
       label: 'Advisor Management',
+      group: 'People',
       match: ['/advisors', '/add-advisor', '/remove-advisor', '/assign-advisor'],
       exclude: ['/advisors/courses'],
     },
-    { to: '/advising', label: 'Advising' },
-    { to: '/advisors/courses', label: 'Mandatory Courses', match: ['/advisors/courses', '/draft-courses'] },
-    { to: '/removal-requests', label: 'Removal Requests' },
-    { to: '/graduation-plans', label: 'Graduation Plans' },
-    { to: '/exit-exams', label: 'Exit Exams' },
-    { to: '/schedule-activity-history', label: 'Activity History' },
+    { to: '/advising', label: 'Advising', group: 'People' },
+    { to: '/advisors/courses', label: 'Mandatory Courses', group: 'Courses', match: ['/advisors/courses', '/draft-courses'] },
+    { to: '/removal-requests', label: 'Removal Requests', group: 'Requests' },
+    { to: '/graduation-plans', label: 'Graduation Plans', group: 'Requests' },
+    { to: '/exit-exams', label: 'Exit Exams', group: 'Requests' },
+    { to: '/schedule-activity-history', label: 'Activity History', group: 'Scheduling' },
     {
       to: '/extra-hours-hub',
       label: 'Extra Hours',
+      group: 'Requests',
       match: [
         '/extra-hours-hub',
         '/coordinator/extra-hours',
@@ -60,12 +65,13 @@ export const ROLE_LINKS = {
     },
   ],
   [ROLES.ADMINISTRATOR]: [
-    { to: '/students', label: 'Students' },
-    { to: '/schedules', label: 'Schedules' },
-    { to: '/schedule-activity-history', label: 'Activity History' },
+    { to: '/students', label: 'Students', group: 'Scheduling' },
+    { to: '/schedules', label: 'Schedules', group: 'Scheduling' },
+    { to: '/schedule-activity-history', label: 'Activity History', group: 'Scheduling' },
     {
       to: '/extra-hours-hub',
       label: 'Extra Hours',
+      group: 'Finance',
       match: [
         '/extra-hours-hub',
         '/coordinator/extra-hours',
@@ -76,20 +82,46 @@ export const ROLE_LINKS = {
         '/extra-hours-financial-records',
       ],
     },
-    { to: '/catalogue', label: 'Catalogue & Terms' },
-    { to: '/admin/courses/import', label: 'Import Courses' },
+    { to: '/catalogue', label: 'Catalogue & Terms', group: 'Catalogue' },
+    { to: '/admin/courses/import', label: 'Import Courses', group: 'Catalogue' },
   ],
 };
 
-// Profile & Notifications are placed as top-right header controls; Mails stays in sidebar.
-const COMMON_LINKS = [
-  { to: '/mails', label: 'Mails', isMail: true },
-];
+const DASHBOARD_LINK = { to: '/dashboard', label: 'Dashboard' };
 
-export const getNavigationLinks = (role) => [
-  { to: '/dashboard', label: 'Dashboard' },
-  ...(ROLE_LINKS[role] || []),
-  ...COMMON_LINKS,
-];
+// Profile, Notifications and Mails live in the top bar (Mails inside the profile menu).
+export const getNavigationLinks = (role) => [DASHBOARD_LINK, ...(ROLE_LINKS[role] || [])];
+
+// Sidebar sections: the dashboard on its own, then one titled section per group.
+export const getNavigationSections = (role) => {
+  const sections = [{ id: 'overview', label: null, links: [DASHBOARD_LINK] }];
+  const byGroup = new Map();
+  (ROLE_LINKS[role] || []).forEach((link) => {
+    const label = link.group || 'More';
+    if (!byGroup.has(label)) {
+      const section = { id: label.toLowerCase().replace(/[^a-z]+/g, '-'), label, links: [] };
+      byGroup.set(label, section);
+      sections.push(section);
+    }
+    byGroup.get(label).links.push(link);
+  });
+  return sections;
+};
 
 export const getDashboardLinks = (role) => ROLE_LINKS[role] || [];
+
+const within = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
+
+export const isNavLinkActive = (pathname, link) =>
+  (link.match || [link.to]).some((path) => within(pathname, path)) &&
+  !(link.exclude || []).some((path) => within(pathname, path));
+
+// The sidebar section and link a path belongs to, for this role (falls back to any role).
+export const findNavContext = (role, pathname) => {
+  const roles = role && ROLE_LINKS[role] ? [role, ...Object.keys(ROLE_LINKS)] : Object.keys(ROLE_LINKS);
+  for (const candidate of roles) {
+    const link = (ROLE_LINKS[candidate] || []).find((item) => isNavLinkActive(pathname, item));
+    if (link) return { group: link.group || null, link };
+  }
+  return { group: null, link: null };
+};

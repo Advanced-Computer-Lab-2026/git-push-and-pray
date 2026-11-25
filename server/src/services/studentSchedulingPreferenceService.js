@@ -9,15 +9,6 @@ import { AppError } from '../utils/AppError.js';
 const VALID_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'];
 const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const MAX_NOTE_LENGTH = 1000;
-const HARD_CONSTRAINTS = [
-  'Mandatory courses',
-  'Prerequisites',
-  'Published offerings',
-  'Capacity',
-  'Timetable-clash rules',
-  'Credit-hour limits',
-  'Approved extra-hour rules',
-];
 const FORBIDDEN_CONSTRAINT_TEXT = [
   'mandatory courses',
   'prerequisites',

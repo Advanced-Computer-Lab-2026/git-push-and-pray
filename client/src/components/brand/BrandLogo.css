@@ -1,0 +1,82 @@
+/* Nazamly brand marks. The mark is never stretched, rotated, recoloured, shadowed or
+   given a gradient: only its tone (ink/white) changes with the background. */
+
+.nz-mark {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.nz-mark-dot.is-amber { fill: #f2a93b; }
+.nz-mark-dot.is-ink { fill: #111418; }
+
+.nz-symbol {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* --- Lockup -------------------------------------------------- */
+.nz-logo {
+  --nz-size: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--nz-size) * 0.42);
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.nz-logo.size-sm { --nz-size: 20px; }
+.nz-logo.size-md { --nz-size: 26px; }
+.nz-logo.size-lg { --nz-size: 40px; }
+.nz-logo.size-xl { --nz-size: 64px; }
+
+.nz-logo.tone-dark { color: #ffffff; }
+.nz-logo.tone-light { color: #111418; }
+.nz-logo.tone-amber { color: #111418; }
+
+.nz-logo-symbol {
+  width: calc(var(--nz-size) * 1.05);
+  height: calc(var(--nz-size) * 1.05);
+}
+
+.nz-logo-divider {
+  width: 1px;
+  height: calc(var(--nz-size) * 1.1);
+  background: currentColor;
+  opacity: 0.22;
+}
+
+.nz-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-brand);
+  font-size: calc(var(--nz-size) * 1.08);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+/* The swash is the first letter: sized and seated like a lowercase n. */
+/* The swash is the capital N: drawn at cap height, its foot on the baseline
+   (the path ends 4/40 above the viewBox bottom, hence the small drop). */
+.nz-wordmark-n {
+  flex-shrink: 0;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.01em;
+  transform: translateY(0.08em);
+}
+
+/* --- Monogram ------------------------------------------------ */
+.nz-monogram {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 28%;
+  background: #111418;
+  color: #ffffff;
+}
+
+.nz-monogram-mark {
+  width: 62%;
+  height: 62%;
+}

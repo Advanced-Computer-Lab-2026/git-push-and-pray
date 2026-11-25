@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getMyRegisteredCourses } from '../services/weeklyScheduleService';
 import './catalogue/ScheduleTemplates.css';
+import PageHero from '../components/common/PageHero';
 
 const termLabel = (term) => [term?.season, term?.academicYear].filter(Boolean).join(' ');
 
@@ -21,7 +22,10 @@ export default function RegisteredCoursesPage() {
 
   return (
     <section className="page template-page">
-      <h1>My registered courses</h1>
+      <PageHero
+        title="My registered courses"
+        subtitle="Your registration for this term, course by course, with credit hours."
+      />
 
       {loading && <p className="hint">Loading your courses…</p>}
       {error && <p className="alert error">{error}</p>}
