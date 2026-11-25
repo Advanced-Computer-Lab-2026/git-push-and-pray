@@ -257,7 +257,6 @@ export default function AdvisorRequestExtraHours() {
 
       <PageHero
         title="Request Extra Credit Hours"
-        subtitle="Request extra credit hours for an advising student with itemized course pricing and allowance validation."
       />
 
       {/* Student Lookup if no student selected or to switch student */}

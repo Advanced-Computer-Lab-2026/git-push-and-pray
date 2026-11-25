@@ -226,9 +226,8 @@ export default function AssignAdvisor() {
 
       {/* Page Header */}
       <PageHero
-        eyebrow="Coordinator • Advisor Assignment"
         title="Assign or Reassign Advisor"
-        subtitle="Select an advising student and allocate or reassign an active GUC advisor. All reassignments are tracked in the student's advising history."
+        subtitle="Choose a student and an active advisor. Reassignments appear in the student’s advising history."
       />
 
       {/* Global Data Error */}

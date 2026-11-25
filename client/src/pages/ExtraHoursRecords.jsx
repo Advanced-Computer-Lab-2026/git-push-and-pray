@@ -121,7 +121,6 @@ export default function ExtraHoursRecords() {
       <PageHero
         eyebrow="Finance"
         title="Extra-Hours Financial Records"
-        subtitle="Extra-hours requests, payments and deferred charges."
       />
 
       <div className="filters-bar extra-hours-records-filter-card">

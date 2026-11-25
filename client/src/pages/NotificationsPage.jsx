@@ -61,13 +61,12 @@ export default function NotificationsPage() {
     <section className="notifications-page" aria-labelledby="notifications-heading">
       <Link className="notifications-back" to="/dashboard">← Back to dashboard</Link>
       <PageHero
-        eyebrow="Your updates"
         iconPath="/notifications"
         title="Notifications"
         titleId="notifications-heading"
         subtitle={(
           <p className="notifications-summary" aria-live="polite">
-            {unreadCount === 0 ? 'You are all caught up.' : `${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`}
+            {loading || error ? null : unreadCount === 0 ? 'You are all caught up.' : `${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`}
           </p>
         )}
         actions={(

@@ -214,9 +214,8 @@ export default function CoordinatorRemovalRequests() {
       </div>
 
       <PageHero
-        eyebrow="Coordinator · Removal Requests"
         title="Mandatory-Course Removal Requests"
-        subtitle="Review advisor requests to remove mandatory courses, inspect full eligibility details, and approve or reject with a response note."
+        subtitle="Review eligibility before approving or rejecting a removal request."
       />
 
       {/* Reqs 66 & 67: Search and Filter Bar */}

@@ -186,9 +186,7 @@ export default function ScheduleActivityHistory() {
       </div>
 
       <PageHero
-        eyebrow="Coordinator / Administrator · Activity Audit"
         title="Schedule Activity History"
-        subtitle="Review and export advising schedule processing and reopening activity. Filter by action and date, or search for a student or staff member."
       />
 
       <form

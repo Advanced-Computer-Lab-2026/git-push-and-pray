@@ -217,7 +217,6 @@ export default function CoordinatorExtraHoursRequests() {
       </div>
       <PageHero
         title="Coordinator Extra-Hours Requests"
-        subtitle="Review, search, and decide extra credit hours requests submitted by academic advisors (Requirements 84–87)."
         actions={(
           <>
             <Link to="/extra-hours-history" className="cehr-secondary-btn">
@@ -254,7 +253,7 @@ export default function CoordinatorExtraHoursRequests() {
         <form onSubmit={handleSearchSubmit} className="cehr-search-form">
           <div className="cehr-search-group">
             <label htmlFor="student-id-search" className="cehr-label">
-              Search by Student ID (Req 85)
+              Search by student ID
             </label>
             <div className="cehr-search-input-wrap">
               <input
@@ -291,7 +290,7 @@ export default function CoordinatorExtraHoursRequests() {
           </div>
         </form>
 
-        <div className="cehr-filters-grid" aria-label="Filters (Req 86)">
+        <div className="cehr-filters-grid" aria-label="Filters">
           {/* Filter 1: Requesting Advisor */}
           <div className="cehr-filter-item">
             <label htmlFor="filter-advisor" className="cehr-label">
@@ -735,7 +734,7 @@ export default function CoordinatorExtraHoursRequests() {
 
                 {/* Req 87: Coordinator Approve / Reject Action Form */}
                 <section className="cehr-decision-action-box" aria-label="Coordinator Decision Action Form">
-                  <h3 className="cehr-action-box-title">Submit Coordinator Decision (Req 87)</h3>
+                  <h3 className="cehr-action-box-title">Submit decision</h3>
 
                   <div className="cehr-form-group">
                     <label htmlFor="coordinator-response-note" className="cehr-label">

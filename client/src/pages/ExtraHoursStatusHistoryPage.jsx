@@ -25,7 +25,6 @@ export default function ExtraHoursStatusHistoryPage() {
       <PageHero
         eyebrow="Advising"
         title="Extra-Hours Status & Decision History"
-        subtitle="Track the Coordinator decision and settlement status across extra-hours requests (Awaiting Payment Choice, Paid, Deferred to Next Installment, Failed, Cancelled, or Refunded)."
       />
 
       {isAdvisor && (
@@ -42,7 +41,7 @@ export default function ExtraHoursStatusHistoryPage() {
       {isCoordinator && (
         <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
           <Link to="/coordinator/extra-hours" className="btn-primary" style={{ textDecoration: 'none' }}>
-            ← Review Extra-Hours Requests (Reqs 84–87)
+            Review extra-hours requests
           </Link>
         </div>
       )}

@@ -110,9 +110,8 @@ export default function MandatoryCourseCandidates() {
   return (
     <section className="page mandatory-candidates-page">
       <PageHero
-        eyebrow="Advising workspace · Mandatory Candidates"
         title="Mandatory-course candidates"
-        subtitle="Review failed and unattended courses for an advising student. Courses with an approved mandatory-course removal are excluded."
+        subtitle="Courses with approved removals are excluded."
       />
 
       <form className="candidate-search" onSubmit={onSubmit}>
