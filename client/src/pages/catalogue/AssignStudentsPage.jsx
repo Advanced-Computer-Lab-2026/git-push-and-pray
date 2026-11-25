@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { assignStudent, getTemplate, listEligibleStudents } from '../../services/scheduleTemplateService';
 import './ScheduleTemplates.css';
+import PageHero from '../../components/common/PageHero';
 
 export default function AssignStudentsPage() {
   const { id } = useParams();
@@ -51,7 +52,11 @@ export default function AssignStudentsPage() {
   return (
     <section className="page template-page">
       <Link to="/catalogue/templates" className="back-link">← Back to templates</Link>
-      <h1>{template ? `Assign students: ${template.major} semester ${template.semester}, group ${template.groupNumber}` : 'Assign students'}</h1>
+      <PageHero
+        eyebrow="Schedule templates"
+        title={template ? `Assign students: ${template.major} semester ${template.semester}, group ${template.groupNumber}` : 'Assign students'}
+        subtitle="Move normal students onto this standard group schedule."
+      />
 
       {message && <p className={`alert ${message.type}`}>{message.text}</p>}
       {template && !template.published && <p className="alert error">This template is a draft. Publish it before assigning students.</p>}

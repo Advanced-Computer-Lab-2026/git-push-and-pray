@@ -418,18 +418,18 @@
 }
 
 .mail-type-badge.probation-warning {
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fcd34d;
+  background: #fdf2df;
+  color: #8a5a12;
+  border: 1px solid #f3cf92;
 }
 
 .probation-warning-callout {
   margin-bottom: 1rem;
   padding: 0.9rem 1rem;
-  color: #78350f;
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
-  border-left: 4px solid #d97706;
+  color: #8a5a12;
+  background: #fdf2df;
+  border: 1px solid #f3cf92;
+  border-left: 4px solid #8a5a12;
   border-radius: 8px;
   font-weight: 700;
   line-height: 1.5;

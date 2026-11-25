@@ -8,6 +8,7 @@ import {
   rejectGraduationPlan,
 } from '../services/graduationPlanService';
 import './CoordinatorGraduationPlans.css';
+import PageHero from '../components/common/PageHero';
 
 const RESPONSE_NOTE_MAX = 1000;
 
@@ -147,15 +148,11 @@ export default function CoordinatorGraduationPlans() {
         </button>
       </div>
 
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Coordinator · Graduation Plans</p>
-          <h1>Graduation Plans</h1>
-          <p className="page-subtitle">
-            Search submitted plans by student ID or Advisor name/email, then accept or reject with a response note.
-          </p>
-        </div>
-      </header>
+      <PageHero
+        eyebrow="Coordinator · Graduation Plans"
+        title="Graduation Plans"
+        subtitle="Search submitted plans by student ID or Advisor name/email, then accept or reject with a response note."
+      />
 
       <form className="cgp-search-panel" role="search" aria-label="Search submitted graduation plans" onSubmit={submitSearch}>
         <div className="cgp-search-field">

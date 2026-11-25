@@ -5,6 +5,7 @@ import {
   listPreferenceTerms,
   saveMySchedulingPreferences,
 } from '../services/studentSchedulingPreferenceService';
+import PageHero from '../components/common/PageHero';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'];
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
@@ -206,11 +207,11 @@ export default function StudentSchedulingPreferencesPage() {
   );
 
   return (
-    <section style={{ maxWidth: 900, margin: '2rem auto', padding: '2rem', background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0' }}>
-      <header style={{ marginBottom: '1.5rem' }}>
-        <h1 style={{ margin: 0, fontSize: '2rem' }}>Student scheduling preferences</h1>
-        <p style={{ color: '#475569' }}>Fill in any preferences in the form. Each time you press Done, the completed box is added as one priority card.</p>
-      </header>
+    <section className="page page-narrow page-surface">
+      <PageHero
+        title="Student scheduling preferences"
+        subtitle="Fill in any preferences in the form. Each time you press Done, the completed box is added as one priority card."
+      />
 
       <div style={{ ...panelStyle, marginBottom: '1.2rem' }}>
         <label style={labelStyle}>
@@ -225,7 +226,7 @@ export default function StudentSchedulingPreferencesPage() {
           </select>
         </label>
         {term && (
-          <p style={{ margin: 0, color: isOpen ? '#166534' : '#b91c1c', fontWeight: 600 }}>
+          <p style={{ margin: 0, color: isOpen ? '#0f8a5f' : '#c22f4a', fontWeight: 600 }}>
             {term.advisingDeadline
               ? `${isOpen ? 'Open until' : 'Advising deadline passed on'} ${new Date(term.advisingDeadline).toLocaleString()}`
               : 'No advising deadline has been set for this term.'}
@@ -289,8 +290,8 @@ export default function StudentSchedulingPreferencesPage() {
 
         <section style={panelStyle}>
           <h2 style={sectionTitleStyle}>Preference priority</h2>
-          <p style={{ marginTop: 0, color: '#475569' }}>The first box has the highest priority. Drag boxes to reorder them, or use the arrow buttons.</p>
-          {cards.length === 0 && <p style={{ color: '#64748b' }}>Completed preference boxes will appear here.</p>}
+          <p style={{ marginTop: 0, color: '#3a4048' }}>The first box has the highest priority. Drag boxes to reorder them, or use the arrow buttons.</p>
+          {cards.length === 0 && <p style={{ color: '#5a616b' }}>Completed preference boxes will appear here.</p>}
           <ol style={{ display: 'grid', gap: '0.65rem', padding: 0, margin: 0, listStyle: 'none' }}>
             {cards.map((card, index) => (
               <li
@@ -320,13 +321,13 @@ export default function StudentSchedulingPreferencesPage() {
           </ol>
         </section>
 
-        <div style={{ padding: '0.9rem 1rem', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+        <div style={{ padding: '0.9rem 1rem', borderRadius: 10, background: '#f7f8f9', border: '1px solid #d9dde2' }}>
           <strong>Important rule:</strong> Preferences are not guaranteed and cannot override mandatory courses, prerequisites, published offerings, capacity, timetable-clash rules, credit-hour limits, or approved extra-hour rules.
         </div>
 
-        {loading && <p style={{ margin: 0, color: '#475569' }}>Loading saved preferences…</p>}
-        {error && <p role="alert" style={{ margin: 0, color: '#b91c1c', fontWeight: 600 }}>{error}</p>}
-        {message && <p role="status" style={{ margin: 0, color: '#166534', fontWeight: 600 }}>{message}</p>}
+        {loading && <p style={{ margin: 0, color: '#3a4048' }}>Loading saved preferences…</p>}
+        {error && <p role="alert" style={{ margin: 0, color: '#c22f4a', fontWeight: 600 }}>{error}</p>}
+        {message && <p role="status" style={{ margin: 0, color: '#0f8a5f', fontWeight: 600 }}>{message}</p>}
 
         {isOpen && (
           <button type="submit" disabled={saving || loading} style={primaryButtonStyle}>
@@ -338,19 +339,19 @@ export default function StudentSchedulingPreferencesPage() {
   );
 }
 
-const panelStyle = { display: 'grid', gap: '1rem', padding: '1rem', borderRadius: 12, border: '1px solid #e2e8f0', background: '#f8fafc' };
+const panelStyle = { display: 'grid', gap: '1rem', padding: '1rem', borderRadius: 12, border: '1px solid #d9dde2', background: '#f7f8f9' };
 const sectionTitleStyle = { margin: 0, fontSize: '1.1rem' };
-const fieldsetStyle = { display: 'grid', gap: '0.75rem', margin: 0, padding: '0.9rem', border: '1px solid #cbd5e1', borderRadius: 10 };
+const fieldsetStyle = { display: 'grid', gap: '0.75rem', margin: 0, padding: '0.9rem', border: '1px solid #d9dde2', borderRadius: 10 };
 const legendStyle = { padding: '0 0.35rem', fontWeight: 700 };
 const labelStyle = { display: 'grid', gap: '0.4rem', fontWeight: 600 };
 const fieldGridStyle = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem' };
 const checklistStyle = { display: 'flex', flexWrap: 'wrap', gap: '0.5rem' };
-const dayChoiceStyle = { display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0.65rem', border: '1px solid #cbd5e1', borderRadius: 999, background: '#fff' };
-const hintStyle = { color: '#475569' };
-const cardStyle = { display: 'flex', alignItems: 'center', gap: '0.65rem', padding: '0.8rem', border: '1px solid #cbd5e1', borderRadius: 10, background: '#fff' };
-const dragHandleStyle = { color: '#64748b', fontSize: '1.25rem', userSelect: 'none' };
+const dayChoiceStyle = { display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.35rem 0.65rem', border: '1px solid #d9dde2', borderRadius: 999, background: '#fff' };
+const hintStyle = { color: '#3a4048' };
+const cardStyle = { display: 'flex', alignItems: 'center', gap: '0.65rem', padding: '0.8rem', border: '1px solid #d9dde2', borderRadius: 10, background: '#fff' };
+const dragHandleStyle = { color: '#5a616b', fontSize: '1.25rem', userSelect: 'none' };
 const rankStyle = { display: 'grid', placeItems: 'center', width: 28, height: 28, flexShrink: 0, borderRadius: 6, background: 'var(--primary-light)', color: 'var(--primary-dark)', fontWeight: 650 };
 const primaryButtonStyle = { justifySelf: 'start', padding: '0.65rem 1rem', border: 'none', borderRadius: 6, background: 'var(--primary)', color: '#fff', fontWeight: 600, cursor: 'pointer' };
-const smallButtonStyle = { padding: '0.4rem 0.65rem', border: '1px solid #cbd5e1', borderRadius: 6, background: '#fff', cursor: 'pointer' };
-const removeButtonStyle = { padding: '0.45rem 0.65rem', border: '1px solid #fca5a5', borderRadius: 6, background: '#fff1f2', color: '#991b1b', cursor: 'pointer' };
-const inputStyle = { width: '100%', padding: '0.75rem 0.8rem', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontSize: '0.96rem', boxSizing: 'border-box' };
+const smallButtonStyle = { padding: '0.4rem 0.65rem', border: '1px solid #d9dde2', borderRadius: 6, background: '#fff', cursor: 'pointer' };
+const removeButtonStyle = { padding: '0.45rem 0.65rem', border: '1px solid #f1c3cc', borderRadius: 6, background: '#fbecef', color: '#a8273f', cursor: 'pointer' };
+const inputStyle = { width: '100%', padding: '0.75rem 0.8rem', borderRadius: 8, border: '1px solid #d9dde2', background: '#fff', fontSize: '0.96rem', boxSizing: 'border-box' };

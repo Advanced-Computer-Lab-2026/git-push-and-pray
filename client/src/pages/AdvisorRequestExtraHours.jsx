@@ -5,6 +5,7 @@ import {
   submitExtraHoursRequest,
 } from '../services/extraHoursRequestService';
 import './AdvisorRequestExtraHours.css';
+import PageHero from '../components/common/PageHero';
 
 const REPEATED_COURSE_RATE = 1000;
 const NEW_COURSE_RATE = 800;
@@ -254,12 +255,10 @@ export default function AdvisorRequestExtraHours() {
         </Link>
       </nav>
 
-      <header className="areh-header">
-        <h1>Request Extra Credit Hours</h1>
-        <p>
-          Request extra credit hours for an advising student with itemized course pricing and allowance validation.
-        </p>
-      </header>
+      <PageHero
+        title="Request Extra Credit Hours"
+        subtitle="Request extra credit hours for an advising student with itemized course pricing and allowance validation."
+      />
 
       {/* Student Lookup if no student selected or to switch student */}
       {!paramStudentId && (
@@ -328,7 +327,7 @@ export default function AdvisorRequestExtraHours() {
                 <h2 style={{ margin: '0 0 0.25rem', fontSize: '1.3rem' }}>
                   {studentData.student?.fullName || 'Advising Student'}
                 </h2>
-                <div style={{ color: '#4b5563', fontSize: '0.9rem' }}>
+                <div style={{ color: '#5a616b', fontSize: '0.9rem' }}>
                   ID: <strong>{studentData.student?.studentId}</strong> | Major: <strong>{studentData.student?.major || 'N/A'}</strong> | Semester: <strong>{studentData.student?.currentSemester ?? 'N/A'}</strong>
                 </div>
               </div>
@@ -350,7 +349,7 @@ export default function AdvisorRequestExtraHours() {
               </div>
               <div>
                 <div className="areh-metric-label">Max Allowed Extra</div>
-                <div className="areh-metric-value" style={{ color: isProbation ? '#dc2626' : '#15803d' }}>
+                <div className="areh-metric-value" style={{ color: isProbation ? '#c22f4a' : '#0f8a5f' }}>
                   {isProbation ? '0 hrs (Blocked)' : `+${maxAllowedExtraHours} hrs`}
                 </div>
               </div>
@@ -504,12 +503,12 @@ export default function AdvisorRequestExtraHours() {
                             New
                           </label>
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
+                        <div style={{ fontSize: '0.75rem', color: '#5a616b', marginTop: '2px' }}>
                           @ EGP {item.rate.toLocaleString()}/hr
                         </div>
                       </td>
                       <td>
-                        <strong style={{ color: '#111827' }}>
+                        <strong style={{ color: '#111418' }}>
                           EGP {item.subtotal.toLocaleString()}
                         </strong>
                       </td>
@@ -590,7 +589,7 @@ export default function AdvisorRequestExtraHours() {
 
               <div className="areh-summary-row areh-summary-row--highlight">
                 <span>Total Itemized Cost:</span>
-                <span style={{ color: '#0066cc' }}>
+                <span style={{ color: '#111418' }}>
                   EGP {totalCost.toLocaleString()}
                 </span>
               </div>

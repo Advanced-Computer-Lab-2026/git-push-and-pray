@@ -30,9 +30,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  color: #8b1e1e;
-  background: #fff2f2;
-  border-color: #e5a7a7;
+  color: #a8273f;
+  background: #fbecef;
+  border-color: #f1c3cc;
 }
 
 .meer-list {
@@ -96,8 +96,8 @@
 }
 
 .meer-status--rejected {
-  color: #8b1e1e;
-  background: #fff2f2;
+  color: #a8273f;
+  background: #fbecef;
 }
 
 .meer-meta {
@@ -138,11 +138,11 @@
 }
 
 .meer-response--approved {
-  border-left-color: #2e7d32;
+  border-left-color: #0f8a5f;
 }
 
 .meer-response--rejected {
-  border-left-color: #b3261e;
+  border-left-color: #a8273f;
 }
 
 .meer-response--pending {

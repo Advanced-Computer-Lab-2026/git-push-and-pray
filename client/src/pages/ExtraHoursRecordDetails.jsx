@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getExtraHoursRecordDetails } from '../services/extraHoursRecordService';
 import '../components/students/studentDirectory.css';
 import './ExtraHoursRecordDetails.css';
+import PageHero from '../components/common/PageHero';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -138,12 +139,12 @@ export default function ExtraHoursRecordDetails() {
 
   return (
     <section className="page students-page">
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <h1>Extra-Hours Record Details</h1>
-          <Link to="/finance/extra-hours-records">Back to records</Link>
-        </div>
-      </header>
+      <Link to="/finance/extra-hours-records" className="page-back-link">← Back to records</Link>
+      <PageHero
+        eyebrow="Finance"
+        title="Extra-Hours Record Details"
+        subtitle="The request, its payments and deferred charges, in one place."
+      />
 
       {error ? (
         <p className="student-directory-message" role="alert">{error}</p>

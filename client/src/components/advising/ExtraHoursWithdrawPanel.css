@@ -292,5 +292,5 @@
 
 /* Dark mode: hover fill needs the lighter ink danger token */
 [data-theme='dark'] .ehwp-withdraw-btn:hover:not(:disabled) {
-  color: #1a0202;
+  color: #111418;
 }

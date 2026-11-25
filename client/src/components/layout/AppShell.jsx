@@ -4,8 +4,9 @@ import { useAuth } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
 import { MailProvider, useMail } from '../../context/MailContext';
 import NotificationBell from '../notifications/NotificationBell';
-import { getNavigationLinks } from './navigation';
+import { getNavigationSections } from './navigation';
 import { getNavLinkIcon } from './navIcons';
+import BrandLogo, { BRAND_NAME, BRAND_TAGLINE } from '../brand/BrandLogo';
 import './AppShell.css';
 
 const within = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
@@ -27,10 +28,25 @@ const initialsOf = (name, email) => {
     .join('');
 };
 
+// Unread mail count, shown in the profile menu now that Mails left the sidebar.
 function MailsBadge() {
   const { unreadCount } = useMail();
-  return unreadCount > 0 ? <span className="sidebar-mail-badge">{unreadCount}</span> : null;
+  return unreadCount > 0
+    ? <span className="profile-dropdown-badge" aria-label={`${unreadCount} unread`}>{unreadCount}</span>
+    : null;
 }
+
+// A small dot on the avatar so unread mail is still noticeable at a glance.
+function MailsDot() {
+  const { unreadCount } = useMail();
+  return unreadCount > 0 ? <span className="topbar-avatar-dot" aria-hidden="true" /> : null;
+}
+
+const ChevronIcon = () => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="6 9 12 15 18 9" />
+  </svg>
+);
 
 export default function AppShell() {
   const { user, logout } = useAuth();
@@ -39,8 +55,18 @@ export default function AppShell() {
   const role = user?.role?.toLowerCase();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [collapsedSections, setCollapsedSections] = useState({});
   const profileMenuRef = useRef(null);
-  const links = getNavigationLinks(role);
+  const sections = getNavigationSections(role);
+  const activeSectionId = sections.find((section) => section.links.some((link) => isActive(pathname, link)))?.id;
+
+  // The section holding the current page always opens, so the active link is never hidden.
+  useEffect(() => {
+    if (!activeSectionId) return;
+    setCollapsedSections((prev) => (prev[activeSectionId] ? { ...prev, [activeSectionId]: false } : prev));
+  }, [activeSectionId]);
+
+  const toggleSection = (id) => setCollapsedSections((prev) => ({ ...prev, [id]: !prev[id] }));
 
   // Close profile dropdown on outside click (LinkedIn pattern)
   useEffect(() => {
@@ -80,18 +106,9 @@ export default function AppShell() {
                 </svg>
               </button>
 
-              <Link to="/dashboard" className="topbar-brand">
-                <span className="brand-mark-tile" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
-                    <circle cx="12" cy="12" r="9" stroke="var(--gold)" strokeWidth="2" strokeDasharray="3 2" />
-                    <path d="M12 6.5v5.5l3.5 2" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    <circle cx="12" cy="12" r="1.75" fill="var(--gold)" />
-                  </svg>
-                </span>
-                <div className="brand-titles">
-                  <span className="brand-main">KRONO</span>
-                  <span className="brand-sub">Academic Operating System · GUC</span>
-                </div>
+              <Link to="/dashboard" className="topbar-brand" aria-label={`${BRAND_NAME} home`}>
+                <BrandLogo tone="dark" size="sm" />
+                <span className="brand-sub">{BRAND_TAGLINE}</span>
               </Link>
             </div>
 
@@ -114,6 +131,7 @@ export default function AppShell() {
                   >
                     <span className="topbar-avatar" aria-hidden="true">
                       {initialsOf(user.fullName, user.email)}
+                      <MailsDot />
                     </span>
                     <div className="topbar-user-text">
                       <span className="topbar-user-name">{user.fullName || user.email}</span>
@@ -180,6 +198,7 @@ export default function AppShell() {
                             <rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                           </svg>
                           <span>Mails Inbox</span>
+                          <MailsBadge />
                         </Link>
                       </div>
 
@@ -225,22 +244,48 @@ export default function AppShell() {
               </div>
 
               <nav className="sidebar-nav">
-                {links.map((link) => {
-                  const active = isActive(pathname, link);
+                {sections.map((section) => {
+                  const open = !collapsedSections[section.id];
+                  const bodyId = `sidebar-section-${section.id}`;
+                  const linkList = section.links.map((link) => {
+                    const active = isActive(pathname, link);
+                    return (
+                      <Link
+                        key={link.to}
+                        to={link.to}
+                        className={`sidebar-nav-link ${active ? 'active' : ''}`}
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => setIsSidebarOpen(false)}
+                      >
+                        <span className="sidebar-link-icon" aria-hidden="true">
+                          {getNavLinkIcon(link.to, link.label)}
+                        </span>
+                        <span className="sidebar-link-label">{link.label}</span>
+                      </Link>
+                    );
+                  });
+
+                  if (!section.label) {
+                    return <div key={section.id} className="sidebar-section sidebar-section-plain">{linkList}</div>;
+                  }
+
                   return (
-                    <Link
-                      key={link.to}
-                      to={link.to}
-                      className={`sidebar-nav-link ${link.isMail ? 'mails-nav-link' : ''} ${active ? 'active' : ''}`}
-                      aria-current={active ? 'page' : undefined}
-                      onClick={() => setIsSidebarOpen(false)}
-                    >
-                      <span className="sidebar-link-icon" aria-hidden="true">
-                        {getNavLinkIcon(link.to, link.label)}
-                      </span>
-                      <span className="sidebar-link-label">{link.label}</span>
-                      {link.isMail && <MailsBadge />}
-                    </Link>
+                    <div key={section.id} className={`sidebar-section ${open ? 'is-open' : ''}`}>
+                      <button
+                        type="button"
+                        className="sidebar-section-toggle"
+                        aria-expanded={open}
+                        aria-controls={bodyId}
+                        onClick={() => toggleSection(section.id)}
+                      >
+                        <span className="sidebar-section-label">{section.label}</span>
+                        <span className="sidebar-section-count" aria-hidden="true">{section.links.length}</span>
+                        <span className="sidebar-section-chevron"><ChevronIcon /></span>
+                      </button>
+                      <div id={bodyId} className="sidebar-section-body" role="group" aria-label={section.label}>
+                        <div className="sidebar-section-inner">{linkList}</div>
+                      </div>
+                    </div>
                   );
                 })}
               </nav>

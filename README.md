@@ -1,95 +1,566 @@
-# git-push-and-pray
+<p align="center"><img src="client/public/favicon.svg" width="72" alt="Nazamly monogram" /></p>
 
-## Requirement 58: View advising preferences
+# Nazamly (نظّملي) — Your schedule, sorted.
 
-The advising lookup at `/advising` retrieves a student's submitted scheduling
-preferences for a selected academic term. It uses stored student and preference
-records; no sample or dummy records are provided.
+> **Team:** `git-push-and-pray` · **Course:** Advanced Computer Lab (CSEN 704 / DMET 706), Winter 2026 · German University in Cairo
 
-The API endpoint is
-`GET /api/advising/students/:studentId/preferences?termId=:termId`. Access is
-limited to authenticated Advisors and Coordinators. Each preference is returned
-in priority order with its days, time ranges, groups, requested days off, and
-optional note, along with the last-updated timestamp.
+Nazamly is Egyptian Arabic for "organize it for me". It is a web platform that moves the GUC advising and scheduling process off paper. Students see their weekly timetable, swap groups and records; advisors build and validate advising students' draft schedules; coordinators review requests and run the term; administrators manage the catalogue and student accounts. It is built on the MERN stack.
 
-## Requirements 14 and 15: Postman checks
+## Table of Contents
 
-Base URL `http://localhost:5000/api`. Log in first with `POST /auth/login`
-(`{ "email": "...", "password": "Seed@2026" }` for the accounts created by
-`npm run seed:dev --workspace=@guc-schedule/server`) and send the returned token as
-`Authorization: Bearer <token>`.
+1. [Motivation](#motivation)
+2. [Build Status](#build-status)
+3. [Code Style](#code-style)
+4. [Screenshots](#screenshots)
+5. [Tech / Framework Used](#tech--framework-used)
+6. [Features](#features)
+7. [Code Examples](#code-examples)
+8. [Installation](#installation)
+9. [API References](#api-references)
+10. [Tests](#tests)
+11. [How to Use](#how-to-use)
+12. [Contribute](#contribute)
+13. [Credits](#credits)
+14. [License](#license)
 
-Seeded accounts used below:
+---
 
-| Account | Role | Notes |
+## Motivation
+
+Advising at the GUC is mostly paper and email. Advising students wait for an advisor to hand-build a schedule. Advisors check clashes, credit-hour limits and prerequisites by hand. Coordinators approve removal, extra-hours and graduation-plan requests across many students without one place to see what is pending.
+
+Nazamly puts that whole loop in one system:
+
+- one source of truth for terms, course offerings and time slots;
+- schedules that are validated before they move from **Draft → Ready for Student Review → Processed**;
+- requests that move through clear states, with notifications, history and CSV exports;
+- a role-specific workspace for each of the five user types.
+
+## Build Status
+
+The project builds and runs on the `main` branch, and the client test suite passes (38 files, 145 tests). It is not finished. These are the issues we know about:
+
+- **Running the server tests needs a MongoDB connection.** Each test file creates and drops its own isolated `guc_test_*` database. On Windows, with VS Code's debugger "auto attach" turned on, some server test files have hung instead of finishing; run `npm test` from a plain terminal.
+- **Swap groups are view-only.** Normal students can see eligible swap groups, but requesting or performing a swap is not implemented.
+- **Slot-change requests (Reqs 40 and 42) are not implemented.** The notification helper for them exists, but there are no routes that create or decide them.
+- **Mails are stored in the app only.** There is no SMTP provider, so nothing is sent to real inboxes.
+- **Calendar sync (Req 116) needs OAuth credentials.** Without Google and Microsoft client IDs and secrets in `server/.env`, "Connect" fails with an error.
+- **Extra-hours payments use a sandbox gateway.** No real money moves, and card details are never stored.
+- **Some placeholder endpoints return `501 Not Implemented`** instead of pretending a write succeeded.
+- **Three of the login page's "Quick test accounts" buttons** (Advisor, Student / Alice, Normal Student) fill in email addresses that the seed scripts do not create. Use the accounts listed under [Installation](#installation) instead.
+- **Some pages crash to a blank screen if the API returns data in an unexpected shape.** Only dialogs have an error boundary; pages do not yet.
+- **The Profile page shows a fixed location** ("Cairo, Egypt") rather than a stored value.
+- **The client is shipped as a single JavaScript bundle (over 500 kB).** Vite warns about it; routes are not code-split yet.
+
+## Code Style
+
+- **Formatting:** [Prettier](https://prettier.io/) with the repository's `.prettierrc.json`: single quotes, semicolons, trailing commas, 100-character lines.
+- **Linting:** ESLint 9 (`eslint:recommended`) in both workspaces. Unused variables are errors, except names starting with a capital letter (React components). Run `npm run lint` from the root.
+- **Modules:** ES modules everywhere (`"type": "module"` on the server, Vite on the client).
+- **Naming:**
+  - React components and pages: `PascalCase.jsx` (e.g. `WeeklySchedulePage.jsx`).
+  - Functions, hooks and services: `camelCase` (e.g. `getMyWeeklySchedule`, `useMinuteClock`).
+  - Server files by layer: `routes/*Routes.js`, `controllers/*Controller.js`, `services/*Service.js`, `models/PascalCase.js`.
+  - Tests are named after the requirement they cover, e.g. `scheduleWorkflow.req79-82.test.js`, with titles like `Req 80: ready is refused …`.
+  - A few older files use `snake_case` (e.g. `view_advisor_wallet_bal_trans.jsx`). They are kept so existing imports do not break.
+- **React:** function components and hooks only. Server calls go through `client/src/services/*` (never `axios` directly in components).
+- **CSS:** one stylesheet per component or page with a short class prefix (`dash-`, `ls-`, `page-hero-`, `cehr-`). Shared colours, spacing, radii and easing curves live in `client/src/styles/variables.css`. Animations use only `transform` and `opacity` and respect `prefers-reduced-motion`.
+- **API responses:** `{ success, message, data }`, produced by `server/src/utils/apiResponse.js`.
+- **Git:** one branch per feature (`feature/…`, `bugfix/…`), merged through pull requests. See `Ground_Rules!!!.md`.
+
+## Screenshots
+
+Captured from the running client with sample data.
+
+| | |
+| --- | --- |
+| ![Login page with the animated clock dial](docs/screenshots/01-login.png) | ![Student dashboard with the interactive day arc](docs/screenshots/02-student-dashboard.png) |
+| **Login** | **Student dashboard** |
+| ![Coordinator dashboard with the radar scene](docs/screenshots/03-coordinator-dashboard.png) | ![Weekly schedule with print and PDF download](docs/screenshots/04-weekly-schedule.png) |
+| **Coordinator dashboard** | **Weekly schedule** |
+| ![Eligible swap groups](docs/screenshots/05-swap-groups.png) | ![Student Directory details dialog](docs/screenshots/06-student-details.png) |
+| **Swap groups** | **Student details (Coordinator)** |
+| ![Coordinator extra-hours requests](docs/screenshots/07-extra-hours-requests.png) | ![Profile page with calendar synchronization](docs/screenshots/08-profile-calendar.png) |
+| **Extra-hours requests** | **Profile and calendar sync** |
+| ![Advisor dashboard with the advisee constellation](docs/screenshots/09-advisor-dashboard.png) | |
+| **Advisor dashboard** | |
+
+## Tech / Framework Used
+
+**MERN stack**
+
+| Layer | Technology |
+| --- | --- |
+| Database | **MongoDB** (local or MongoDB Atlas) with **Mongoose 8** |
+| Back end | **Node.js** + **Express 5** (REST API under `/api`) |
+| Front end | **React 18** + **React Router 7**, built with **Vite 6** |
+
+**Other libraries and tools**
+
+| Purpose | Library / tool |
+| --- | --- |
+| Authentication | `jsonwebtoken` (JWT in a Bearer header or an httpOnly cookie), `bcryptjs` (password hashing), OTP-based password reset |
+| HTTP client | `axios` |
+| File handling | `multer` (uploads), `csv-parse` (course CSV import), `pdfkit` (schedule and transcript PDFs) |
+| Calendar sync | Google Calendar API and Microsoft Graph (OAuth 2.0); tokens are encrypted before they are stored |
+| Testing | Node's built-in test runner + `supertest` (server); **Vitest** + **React Testing Library** + `jsdom` (client) |
+| Quality | ESLint 9, Prettier 3 |
+| Workspace | npm workspaces (`client`, `server`) |
+
+## Features
+
+### Everyone
+
+- Log in with a GUC email (`@guc.edu.eg` or `@student.guc.edu.eg`), with live domain checking.
+- Reset a forgotten password with a one-time code (OTP); log out.
+- A **role-specific dashboard** with an interactive animated scene, live unread counts and quick links.
+- **Notifications** (bell and inbox, mark one or all as read) and an in-app **Mails** inbox.
+- A **profile** page with role details.
+- A sidebar grouped by section, and a consistent page header on every page; works on phones.
+
+### Normal student
+
+- Weekly schedule as a timetable, with **Print** and **Download PDF**.
+- Registered courses and course details (rooms, instructors, slots).
+- **Eligible swap groups**, compared day by day.
+- Processed schedule as a print-ready page.
+- **Calendar sync** of the processed schedule to Google Calendar or Outlook.
+
+### Advising student
+
+- Review the draft schedule once it is *Ready for Student Review*, then see the processed schedule.
+- Submit **scheduling preferences** as priority cards for the next term.
+- See the assigned advisor, the accepted **graduation plan** and **exit-exam request** results.
+- **Academic history** and **transcript** (with PDF).
+- **Wallet** balance and transactions.
+- **Extra hours:** view approved requests, choose to pay now (wallet or sandbox gateway) or defer to the next installment, retry a failed payment, view receipts and the full status and payment history.
+
+### Advisor
+
+- **Advisees** list with search and combinable filters, and each student's details and records.
+- Look up an advising student's **scheduling preferences**.
+- **Mandatory courses:** failed and unattended course candidates, draft course selection within the credit-hour allowance, and **removal requests** to the coordinator.
+- **Slot management:** assign, change or remove lecture, tutorial and lab slots with capacity and clash checks.
+- **Schedule validation** and workflow: *Ready for review*, *Process*, *Reopen* (with a reason).
+- **Graduation plans:** build a private draft, then submit it, with validation of course coverage, offering seasons, prerequisites and credit limits. Raise **exit-exam requests**.
+- Raise and withdraw **extra-hours requests**.
+- Notifications when a student is assigned, plus advising-deadline reminders.
+
+### Coordinator
+
+- **Student Directory** with search, eight filters and a details dialog (advising overview, schedule history, record links).
+- **Advisor management:** add, remove, assign and reassign advisors, with history.
+- **Schedule templates:** create, edit and publish standard group schedules, and assign normal students to them.
+- **Catalogue, terms and course offerings** with slots.
+- Review **mandatory-course removal requests**, **graduation plans** and **exit-exam requests** (accept or reject with a note).
+- Review and decide **extra-hours requests**; view and export **financial records** (CSV).
+- **Schedule activity history** with filters and search, plus a CSV export.
+- A **Pending Work** dashboard and advising-deadline reminders.
+
+### Administrator
+
+- Student Directory with **account activation and deactivation**.
+- **Catalogue and terms**, **bulk course import from CSV** (all-or-nothing, with row-level errors) and **offering duplication** from a past term.
+- Extra-hours hub and records: **refund** payments and **cancel** deferred charges.
+- Schedule activity history.
+
+## Code Examples
+
+**1. Role guard used on every protected route** — `server/src/middleware/roleMiddleware.js`
+
+```js
+export const allowRoles =
+  (...roles) =>
+  (req, res, next) => {
+    if (!req.user) {
+      return next(new AppError('Authentication is required.', 401));
+    }
+
+    if (!roles.includes(req.user.role)) {
+      return next(new AppError('Forbidden: insufficient permissions.', 403));
+    }
+
+    // Req 11/12: an advisor who was removed from (or not yet added to) the advising
+    // system keeps their account but loses access to advisor-only features.
+    if (
+      req.user.role === ROLES.ADVISOR &&
+      req.user.advisingStatus &&
+      req.user.advisingStatus !== 'active'
+    ) {
+      return next(new AppError('You are not an active member of the advising system.', 403));
+    }
+
+    return next();
+  };
+```
+
+**2. Declaring routes with authentication and role guards** — `server/src/routes/students.js`
+
+```js
+const coordinatorOrAdmin = [requireAuth, allowRoles(ROLES.COORDINATOR, ROLES.ADMINISTRATOR)];
+const administratorOnly = [requireAuth, allowRoles(ROLES.ADMINISTRATOR)];
+const coordinatorOnly = [requireAuth, allowRoles(ROLES.COORDINATOR)];
+
+router.get('/me/advisor', requireAuth, allowRoles(ROLES.ADVISING_STUDENT), getMyAdvisor);
+router.get('/', ...coordinatorOrAdmin, listStudents);
+router.patch('/:id/account-status', ...administratorOnly, updateStudentAccountStatus);
+router.put('/:id/advisor', ...coordinatorOnly, assignAdvisorToStudent);
+```
+
+**3. Swap-group eligibility: a group qualifies only if it has exactly the same courses** — `server/src/controllers/swapGroupsController.js`
+
+```js
+const normalizeCourseCodes = (courses) =>
+  [...new Set(
+    (Array.isArray(courses) ? courses : [])
+      .map((course) => String(course.courseCode ?? '').trim().toUpperCase())
+      .filter(Boolean),
+  )].sort();
+
+const haveSameCourseCodes = (left, right) =>
+  left.length === right.length && left.every((code, index) => code === right[index]);
+```
+
+**4. Recording an immutable schedule-history entry (Req 123)** — `server/src/services/scheduleActivityHistoryService.js`
+
+```js
+export async function recordScheduleActivity({ target, schedule, action, actorId, reopeningReason = null }) {
+  if (!ACTIONS.includes(action)) throw new AppError('Schedule activity action is invalid.', 400);
+  if (action === 'Reopened' && !String(reopeningReason || '').trim()) {
+    throw new AppError('A reopening reason is required in schedule history.', 400);
+  }
+  if (!mongoose.isValidObjectId(actorId)) throw new AppError('Authenticated staff member is missing.', 401);
+
+  const staff = await User.findById(actorId).select('fullName email role').lean();
+  if (!staff || ![ROLES.ADVISOR, ROLES.COORDINATOR].includes(staff.role)) {
+    throw new AppError('The schedule action must be recorded with an Advisor or Coordinator account.', 400);
+  }
+
+  return ScheduleActivityHistory.create({
+    schedule: schedule._id,
+    term: schedule.term,
+    student: target.profile._id,
+    studentId: target.profile.studentId,
+    studentName: target.user.fullName,
+    action,
+    scheduleVersion: schedule.activityVersion,
+    staffMember: staff._id,
+    staffFullName: staff.fullName,
+    staffEmail: staff.email,
+    staffRole: staff.role === ROLES.ADVISOR ? 'Advisor' : 'Coordinator',
+    timestamp: new Date(),
+    reopeningReason: action === 'Reopened' ? String(reopeningReason).trim() : null,
+  });
+}
+```
+
+**5. One API client that attaches the session token to every request** — `client/src/services/apiClient.js`
+
+```js
+export const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
+});
+
+apiClient.interceptors.request.use((config) => {
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    delete config.headers['Content-Type'];
+  }
+
+  const token = typeof window !== 'undefined' ? window.localStorage.getItem('token') : null;
+  if (token) {
+    config.headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  return config;
+});
+```
+
+**6. Downloading the processed schedule as a PDF** — `client/src/services/scheduleService.js`
+
+```js
+export async function downloadProcessedSchedulePdf() {
+  let response;
+  try {
+    response = await apiClient.get('/schedules/me/processed?format=pdf', {
+      responseType: 'blob',
+    });
+  } catch (error) {
+    // (reads the server's JSON error message out of the blob, then rethrows)
+  }
+
+  const url = URL.createObjectURL(response.data);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'processed-schedule.pdf';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+```
+
+**7. Finding which sidebar section a page belongs to (used by every page header)** — `client/src/components/layout/navigation.js`
+
+```js
+export const findNavContext = (role, pathname) => {
+  const roles = role && ROLE_LINKS[role] ? [role, ...Object.keys(ROLE_LINKS)] : Object.keys(ROLE_LINKS);
+  for (const candidate of roles) {
+    const link = (ROLE_LINKS[candidate] || []).find((item) => isNavLinkActive(pathname, item));
+    if (link) return { group: link.group || null, link };
+  }
+  return { group: null, link: null };
+};
+```
+
+## Installation
+
+### Prerequisites
+
+- **Node.js 20 or later** (developed on Node 24) and **npm**.
+- **MongoDB**: a local server, or a MongoDB Atlas connection string.
+- **Git**.
+
+### Steps
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/Advanced-Computer-Lab-2026/git-push-and-pray.git
+cd git-push-and-pray
+
+# 2. Install all dependencies (root, client and server workspaces)
+npm install
+
+# 3. Create the server's environment file from the template
+cp .env.example server/.env        # Windows PowerShell: Copy-Item .env.example server/.env
+```
+
+Then edit `server/.env`:
+
+| Variable | Required | Meaning |
 | --- | --- | --- |
-| `seed.coordinator@guc.edu.eg` | Coordinator | assigns advisors |
-| `seed.advisor1@guc.edu.eg` | Advisor | Mona Adel, active |
-| `ahmed.hassan@student.guc.edu.eg` | Advising student `52-10001` | advisor: Mona Adel |
-| `nour.ibrahim@student.guc.edu.eg` | Advising student `58-10004` | no advisor |
-| `seif.ashraf@student.guc.edu.eg` | Normal student `58-20001` | must never get an advisor |
+| `MONGODB_URI` | yes | MongoDB connection string (local or Atlas) |
+| `JWT_SECRET` | yes | Any long random string used to sign session tokens |
+| `PORT` | no | API port (default `5000`) |
+| `CLIENT_URL` | no | Front-end origin allowed by CORS (default `http://localhost:5173`) |
+| `MONGODB_DNS_SERVERS` | no | DNS servers for Atlas SRV lookups, if your network blocks them |
+| `CALENDAR_TOKEN_ENCRYPTION_KEY`, `GOOGLE_CALENDAR_*`, `MICROSOFT_CALENDAR_*` | only for calendar sync | OAuth credentials for Req 116 (see comments in `.env.example`) |
 
-### Req 14 — `PUT /students/:id/advisor` (Coordinator only)
+The client needs no environment file. Set `VITE_API_URL` only if the API is not at `http://localhost:5000/api`.
 
-`:id` is the student-profile id, user id or student ID (e.g. `58-10004`).
-Body: `{ "advisorEmail": "seed.advisor1@guc.edu.eg" }` or `{ "advisorId": "<advisor user id>" }`.
+```bash
+# 4. Seed a development database with users, terms, courses and schedules
+npm run seed:dev --workspace=@guc-schedule/server
+
+# 5. Start the API and the web app together
+npm run dev
+```
+
+- Web app: <http://localhost:5173>
+- API: <http://localhost:5000/api> (health check: <http://localhost:5000/health>)
+
+To run them separately: `npm run server` and `npm run client`.
+
+### Seeded accounts
+
+Every account created by `seed:dev` uses the password **`password123`**.
+
+| Email | Role |
+| --- | --- |
+| `seed.admin@guc.edu.eg` | Administrator |
+| `seed.coordinator@guc.edu.eg` | Coordinator |
+| `seed.advisor1@guc.edu.eg` … `seed.advisor5@guc.edu.eg` | Advisors |
+| `ahmed.hassan@student.guc.edu.eg` (`52-10001`) | Advising student, schedule in *Draft* |
+| `salma.youssef@student.guc.edu.eg` (`52-10002`) | Advising student, *Ready for Student Review* |
+| `youssef.ali@student.guc.edu.eg` (`49-10005`) | Advising student, *Processed* |
+| `nour.ibrahim@student.guc.edu.eg` (`58-10004`) | Advising student with no advisor |
+| `seif.ashraf@student.guc.edu.eg` (`58-20001`) | Normal student |
+
+### More test-data scripts
+
+Run from the repository root. Each script is safe to re-run (no duplicates) and only deletes data where noted.
+
+| Script | Purpose |
+| --- | --- |
+| `npm run seed:records --workspace=@guc-schedule/server` | Reqs 54-56: academic history and transcripts (with First/Second Makeup results). |
+| `npm run seed:notifications --workspace=@guc-schedule/server` | Req 5: sample notifications per role. Add `-- --reset` to restore read states or `-- --remove` to delete them. |
+| `npm run seed:schedules --workspace=@guc-schedule/server` | Req 31: assigns seeded normal students to published group schedules and seeds one advising student per schedule state. Dry run unless `-- --apply`. |
+| `npm run seed:advising-drafts --workspace=@guc-schedule/server` | Draft schedules for advising students. |
+| `npm run seed:validation-scenarios --workspace=@guc-schedule/server` | Draft schedules that trigger each validation issue (Reqs 79-82). |
+| `npm run seed:removal-requests --workspace=@guc-schedule/server` | Sample mandatory-course removal requests. |
+| `npm run cleanup:normal-advisors --workspace=@guc-schedule/server` | Lists normal students wrongly linked to an advisor. Dry run unless `-- --apply`. |
+
+## API References
+
+- **Base URL:** `http://localhost:5000/api`
+- **Authentication:** call `POST /auth/login`, then send `Authorization: Bearer <token>` (the browser also receives an httpOnly `token` cookie).
+- **Response format:** `{ "success": true, "message": "…", "data": … }`; errors are `{ "success": false, "message": "…" }` with the matching HTTP status (`400`, `401`, `403`, `404`, `409`, `422`, `501`).
+
+**Example: log in**
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{ "email": "seed.coordinator@guc.edu.eg", "password": "password123" }
+```
+
+```json
+{
+  "success": true,
+  "message": "Login successful.",
+  "token": "<JWT>",
+  "user": { "id": "…", "fullName": "Seed Coordinator", "email": "seed.coordinator@guc.edu.eg", "role": "coordinator", "accountStatus": "active" }
+}
+```
+
+### Main endpoints
+
+| Method | Route | Who | Description |
+| --- | --- | --- | --- |
+| `POST` | `/auth/login` | Public | Log in with a GUC email and password |
+| `GET` | `/auth/me` | Logged in | Current user |
+| `POST` | `/auth/forgot-password` → `/auth/verify-otp` → `/auth/reset-password` | Public | OTP password reset |
+| `POST` | `/auth/logout` | Logged in | End the session |
+| `GET` | `/users/profile/me` | Logged in | Profile with role-specific details |
+| `GET` | `/notifications` · `PATCH /notifications/:id/read` · `PATCH /notifications/mark-all-read` | Logged in | Notification inbox |
+| `GET` | `/mails` · `GET /mails/unread-count` · `PATCH /mails/:id/read` | Logged in | In-app mail |
+| `GET` | `/weekly-schedules/me` | Students | Own weekly schedule (Req 31) |
+| `GET` | `/weekly-schedules/students/:id` | Staff | A student's weekly schedule |
+| `GET` | `/schedules/me/processed` (add `?format=pdf` for a PDF) | Students | Processed schedule (Req 49) |
+| `GET` | `/schedules/me/swap-groups` | Normal student | Eligible swap groups (Req 34) |
+| `GET` | `/students` · `GET /students/:id` | Coordinator, Administrator | Student directory and details |
+| `PATCH` | `/students/:id/account-status` | Administrator | Activate or deactivate an account |
+| `PUT` | `/students/:id/advisor` | Coordinator | Assign or reassign an advisor (Req 14) |
+| `GET` | `/students/me/advisor` | Advising student | Own advisor (Req 15) |
+| `GET` | `/advisor/students` · `/advisor/students/filter-options` | Advisor | Advisees with search and filters |
+| `GET` / `POST` / `PUT` / `DELETE` | `/slot-management/students/:studentId/offerings/:offeringId/slots[/:slotId]` | Advisor, Coordinator | Manage draft schedule slots (Reqs 75-78) |
+| `GET` | `/schedule-workflow/students/:studentId/validation` | Advisor, Coordinator | Validate a draft (Req 79) |
+| `POST` | `/schedule-workflow/students/:studentId/ready` · `/process` · `/reopen` | Advisor, Coordinator | Move a schedule through its statuses (Reqs 80-82) |
+| `GET` | `/schedule-templates` · `POST /schedule-templates` · `POST /schedule-templates/:id/assign` | Coordinator | Standard group schedules and student assignment (Req 30) |
+| `GET` / `POST` / `PUT` / `DELETE` | `/courses[/:id]` | Read: logged in · Write: Administrator | Course catalogue |
+| `POST` | `/offerings/duplicate` | Administrator | Copy a past term's offerings (Req 24) |
+| `GET` | `/schedule-activity-history` · `/schedule-activity-history/export` | Coordinator, Administrator | Filter, search and export activity as CSV (Reqs 124-126) |
+| `GET` | `/schedule-history/student/:studentId` · `/schedule-history` | Coordinator, Administrator | Recorded schedule history (Req 123) |
+| `GET` | `/extra-hours-requests/approved` · `PATCH …/approved/:id/payment-choice` · `POST …/approved/:id/pay-now` | Advising student | Approved extra hours and payment (Reqs 88-91) |
+| `GET` | `/calendar-integrations/me` · `/calendar-integrations/providers/:provider/connect` | Students | Calendar connections and the OAuth sign-in link (Req 116) |
+| `POST` | `/calendar-integrations/providers/:provider/sync` | Students | Sync the processed schedule to Google Calendar or Outlook (Req 116) |
+
+### Graduation plans and exit exams (prefix `/api/graduation`)
+
+| Req | Endpoint | Role | Behaviour |
+| --- | --- | --- | --- |
+| 103 | `GET /students/:studentId/remaining` | Advisor | Remaining courses with offering seasons and failed flags, upcoming terms and per-term credit-hour limits. |
+| 103/106 | `POST /plans` | Advisor | Creates a plan that always starts as a private `Draft`. |
+| 104 | `PUT /plans/:id` | Creator | Updates a draft (`403` for other advisors, `409` once submitted). |
+| 105 | `DELETE /plans/:id` | Creator | Deletes a draft only (`409` after submission). |
+| 107 | `POST /plans/:id/submit` | Creator | Validates course coverage, offering seasons, prerequisite order and credit limits; `422` returns `data.errors = [{ field, message }]`. |
+| 108 | `POST /students/:studentId/exit-exam-requests` | Advisor | Allowed only when exactly one failed course remains. |
+| 109 | `GET /exit-exam-requests`, `POST /exit-exam-requests/:id/approve` or `/reject` | Coordinator | Decisions require a `responseNote`. |
+| 110/111 | `GET /plans?status=&advisorId=&submittedFrom=&submittedTo=`, `GET /plans/:id` | Advisor / Coordinator | Advisors see their own plans; the coordinator sees every non-draft plan, with filters. |
+
+## Tests
+
+```bash
+npm test                                   # both workspaces
+npm test --workspace=@guc-schedule/client  # Vitest (no database needed)
+npm test --workspace=@guc-schedule/server  # node:test + supertest (needs MONGODB_URI)
+```
+
+- **Client:** 38 test files and 145 tests with **Vitest** and **React Testing Library**. They render pages and components with mocked services and check what the user sees and can do.
+- **Server:** 66 test files with Node's built-in runner and **supertest**, calling the real Express app. Each file runs in its own `guc_test_<file>` database and refuses to run against any other database, so development data is never touched.
+
+### Examples of automated tests
+
+| # | Test (file) | What it checks |
+| --- | --- | --- |
+| 1 | `Req 14: assigning an advisor to a NORMAL student is rejected with 400 and nothing is saved` (`server/tests/assignAdvisor.req14.test.js`) | Advisors can only be assigned to advising students. |
+| 2 | `Req 80: ready is refused with the issues while blocking issues exist; DB unchanged` (`server/tests/scheduleWorkflow.req79-82.test.js`) | A draft with blocking issues cannot move to *Ready*. |
+| 3 | `Req 31: an advising student never sees an incomplete draft, only Ready for Student Review or Processed` (`server/tests/weeklySchedule.req31.test.js`) | Students only see schedules they are allowed to see. |
+| 4 | `Req 116: token envelopes encrypt OAuth credentials and detect tampering or the wrong key` (`server/tests/calendarIntegration.req116.test.js`) | Calendar tokens are encrypted and tamper-proof. |
+| 5 | `Req 126: exports the matching displayed history as a spreadsheet-safe CSV` (`server/tests/activityExport.req126.test.js`) | The CSV export matches the filters and neutralises formula injection. |
+| 6 | `Password Reset - OTP Generation produces valid 6-digit numeric strings` (`server/tests/passwordReset.test.js`) | OTP format for password reset. |
+| 7 | `marks one notification as read and updates the page count and the bell badge together` (`client/src/pages/NotificationsPage.test.jsx`) | The inbox and the header bell stay in sync. |
+| 8 | `lists connected calendar status and syncs a processed schedule` (`client/src/components/calendar/CalendarIntegrationPanel.test.jsx`) | The calendar panel shows the connection state and syncs. |
+
+### Manual (Postman) checks for Requirements 14 and 15
+
+Log in first with `POST /auth/login` and send the returned token as `Authorization: Bearer <token>`.
+
+**Req 14 — `PUT /students/:id/advisor` (Coordinator only).** `:id` is a student-profile id, user id or student ID (e.g. `58-10004`). Body: `{ "advisorEmail": "seed.advisor1@guc.edu.eg" }` or `{ "advisorId": "<advisor user id>" }`.
 
 | # | As | Request | Expected |
 | --- | --- | --- | --- |
-| 1 | Coordinator | `PUT /students/58-10004/advisor` with an active advisor | `200`, "Advisor assigned successfully.", `data.advisor` set; persists in `studentprofiles` |
-| 2 | Coordinator | `PUT /students/52-10001/advisor` with a different active advisor | `200`, "Advisor reassigned successfully."; the previous advisor stays in `advisorHistory` with `removedAt` and `reason: "reassigned"` |
+| 1 | Coordinator | `PUT /students/58-10004/advisor` with an active advisor | `200`, "Advisor assigned successfully.", `data.advisor` set |
+| 2 | Coordinator | `PUT /students/52-10001/advisor` with a different active advisor | `200`, "Advisor reassigned successfully."; the previous advisor stays in `advisorHistory` |
 | 3 | Coordinator | `PUT /students/58-20001/advisor` (normal student) | `400`, "Advisors can only be assigned to advising students." |
-| 4 | Coordinator | `PUT /students/<coordinator user id>/advisor` (not a student) | `400`, same message |
-| 5 | Coordinator | `PUT /students/99-99999/advisor` (unknown) | `404`, "Advising student not found." |
-| 6 | Coordinator | body with a removed advisor's email | `400`, "This advisor has been removed from advising." |
-| 7 | Administrator / Advisor / student | any of the above | `403` |
-| 8 | no token | any of the above | `401` |
+| 4 | Coordinator | `PUT /students/99-99999/advisor` (unknown) | `404`, "Advising student not found." |
+| 5 | Coordinator | body with a removed advisor's email | `400`, "This advisor has been removed from advising." |
+| 6 | Administrator / Advisor / student | any of the above | `403` |
+| 7 | no token | any of the above | `401` |
 
-### Req 15 — `GET /students/me/advisor` (Advising students only)
-
-Returns only the logged-in student's own advisor: `{ "advisor": { "fullName", "email" } }`, or `{ "advisor": null }`.
+**Req 15 — `GET /students/me/advisor` (Advising students only).**
 
 | # | As | Expected |
 | --- | --- | --- |
 | 1 | `ahmed.hassan@student.guc.edu.eg` | `200`, `{ "advisor": { "fullName": "Mona Adel", "email": "seed.advisor1@guc.edu.eg" } }` |
-| 2 | `nour.ibrahim@student.guc.edu.eg` | `200`, `{ "advisor": null }`, message "No advisor has been assigned to you yet." |
-| 3 | an advising student whose advisor was removed (Req 12) | `200`, `{ "advisor": null }` |
-| 4 | `seif.ashraf@student.guc.edu.eg` (normal student) | `403` |
-| 5 | Advisor / Coordinator / Administrator | `403` |
-| 6 | no token | `401` |
+| 2 | `nour.ibrahim@student.guc.edu.eg` | `200`, `{ "advisor": null }`, "No advisor has been assigned to you yet." |
+| 3 | `seif.ashraf@student.guc.edu.eg` (normal student) | `403` |
+| 4 | Advisor / Coordinator / Administrator | `403` |
+| 5 | no token | `401` |
 
-In the app, advising students see this under the **Advising** tab ("My assigned advisor").
+## How to Use
 
-## Test data scripts (dev database)
+1. Start the app (see [Installation](#installation)) and open <http://localhost:5173>.
+2. Sign in with one of the [seeded accounts](#seeded-accounts). The sidebar and dashboard adapt to your role.
+3. Some typical journeys:
+   - **Advisor:** *Advisees* → open a student → *Draft courses* → *Manage slots* → *Validate schedule* → *Ready for review*.
+   - **Advising student:** *My Schedule* to review the draft; *Preferences* to submit priorities; *Extra Hours* to pay or defer an approved request.
+   - **Coordinator:** *Pending Work* or the dashboard's latest updates → review removal, graduation-plan, exit-exam or extra-hours requests → *Process* advising schedules; export history as CSV.
+   - **Normal student:** *My Schedule* → *Print* or *Download PDF*; *Swap Groups* to compare groups; *Profile* → *Calendar synchronization* to add the schedule to Google Calendar or Outlook.
+   - **Administrator:** *Import Courses* to upload a catalogue CSV; *Students* to activate or deactivate accounts.
 
-Run from the repository root. Every script is safe to re-run (no duplicates) and never deletes data unless stated.
+## Contribute
 
-| Script | Purpose |
+Contributions are welcome, and the [Build Status](#build-status) list is a good place to start. Good first contributions:
+
+- implement swap requests and slot-change requests (Reqs 40/42);
+- add an app-wide error boundary and code-split the routes;
+- connect an SMTP provider for mails;
+- add more end-to-end tests.
+
+To contribute:
+
+1. Read `Ground_Rules!!!.md` (one feature per branch, focused pull requests, no secrets in commits).
+2. Branch from an up-to-date `main`: `git checkout -b feature/<short-name>`.
+3. Keep `npm run lint` and `npm test` passing, and add a test named after the requirement you touch.
+4. Open a pull request that explains what changed, which requirement it covers, and anything reviewers should know. Another team member reviews before merging.
+
+## Credits
+
+- **Course staff:** Assoc. Prof. Mervat Abuelkheir and the Advanced Computer Lab teaching assistants, for the requirements and guidance.
+- **Documentation we relied on:** [React](https://react.dev/), [React Router](https://reactrouter.com/), [Vite](https://vite.dev/), [Express](https://expressjs.com/), [Mongoose](https://mongoosejs.com/docs/), [MongoDB](https://www.mongodb.com/docs/), [Node.js test runner](https://nodejs.org/api/test.html), [Vitest](https://vitest.dev/), [Testing Library](https://testing-library.com/docs/react-testing-library/intro/), [MDN Web Docs](https://developer.mozilla.org/), [PDFKit](https://pdfkit.org/), [Google Calendar API](https://developers.google.com/calendar/api), [Microsoft Graph calendar API](https://learn.microsoft.com/graph/api/resources/calendar).
+- **Icons:** interface icons follow the [Lucide](https://lucide.dev/) icon set (ISC licence).
+- **Fonts:** [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans), [Inter](https://fonts.google.com/specimen/Inter) and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) via Google Fonts (SIL Open Font License).
+- **AI assistance:** generative AI assistants were used for parts of the implementation and UI work. The chat logs are submitted with the project, as the course requires.
+<!-- Team: add any YouTube videos, tutorials or articles you used below, one per line, e.g.
+- [Video title](https://www.youtube.com/watch?v=...) — what it helped with
+-->
+
+## License
+
+This project is released under the **MIT License**. Copyright © 2026 the `git-push-and-pray` team.
+
+It uses third-party open-source software under these licences:
+
+| Package(s) | Licence |
 | --- | --- |
-| `npm run seed:records --workspace=@guc-schedule/server` | Reqs 54-56: academic history and transcripts (with First/Second Makeup results) for `ahmed.hassan` and `salma.youssef`. |
-| `npm run seed:notifications --workspace=@guc-schedule/server` | Req 5: 6-7 dummy notifications per role (tagged `dummySeed: "req5-dummy-notifications"`). Add `-- --reset` to restore their read/unread states, `-- --remove` to delete them. Mails are not touched. |
-| `npm run cleanup:normal-advisors --workspace=@guc-schedule/server` | Reqs 4, 6, 14, 15: lists normal students linked to an advisor (profile, advisor history, user fields). Dry run by default; `-- --apply` removes the links and prints the after-state. |
-| `npm run seed:schedules --workspace=@guc-schedule/server` | Req 31: assigns every seeded normal student to a published standard schedule group of Spring 2026/2027 through the Req 30 mechanism, and seeds one advising student per schedule state. Dry run by default; `-- --apply` writes. |
+| `mongodb` (MongoDB Node.js driver) | **Apache License 2.0** |
+| `react`, `react-dom`, `react-router-dom`, `axios`, `vite`, `@vitejs/plugin-react`, `express`, `mongoose`, `jsonwebtoken`, `cors`, `multer`, `csv-parse`, `pdfkit`, `vitest`, `@testing-library/react`, `jsdom`, `jest`, `supertest`, `eslint`, `prettier` | MIT |
+| `bcryptjs` | BSD-3-Clause |
+| `dotenv` | BSD-2-Clause |
+| Lucide icons | ISC |
+| Space Grotesk, Plus Jakarta Sans, Inter, JetBrains Mono | SIL Open Font License 1.1 |
 
-Accounts used for testing: `seif.ashraf@student.guc.edu.eg` (normal student), `ahmed.hassan@student.guc.edu.eg` (advising, Draft), `salma.youssef@student.guc.edu.eg` (advising, Ready for Student Review), `youssef.ali@student.guc.edu.eg` (advising, Processed), `nour.ibrahim@student.guc.edu.eg` (advising, no schedule), `seed.advisor1@guc.edu.eg`, `seed.coordinator@guc.edu.eg`, `seed.admin@guc.edu.eg`.
-
-## Requirements 103-111: Graduation plans and exit-exam requests
-
-Server tests: `node --test tests/graduationPlans.req103-111.test.js` (run from `server/`). API prefix `/api/graduation`, Advisor + Coordinator only.
-
-| Req | Endpoint | Role | Behavior |
-| --- | --- | --- | --- |
-| 103 | `GET /students/:studentId/remaining` | Advisor | Remaining courses (curriculum − passed − approved removals) with offering seasons and failed flags, the next Winter/Spring/Summer terms, and per-term credit-hour limits (Req 88 util). |
-| 103/106 | `POST /plans` | Advisor | Creates a plan that always starts as a private `Draft` (invisible to other Advisors, the Coordinator and the student). |
-| 104 | `PUT /plans/:id` | Creator | Updates a draft. `403` for other Advisors, `409` once submitted. |
-| 105 | `DELETE /plans/:id` | Creator | Deletes a draft only (`409` after submission). |
-| 107 | `POST /plans/:id/submit` | Creator | Validates: every remaining course assigned (exception: one failed course with an approved exit exam), offering seasons, prerequisite order across terms, per-term credit-hour limit. `422` returns `data.errors = [{field, message}]`; submitted plans are read-only. |
-| 108 | `POST /students/:studentId/exit-exam-requests` | Advisor | Allowed only when the student has exactly one remaining failed course; one `Pending` request per student+course. |
-| 109 | `GET /exit-exam-requests`, `POST /exit-exam-requests/:id/approve` / `.../reject` | Coordinator | Decisions require a `responseNote`. Approval lets the plan override the course (Req 103/107). |
-| 110 | `GET /plans`, `GET /plans/:id` | Advisor / Coordinator | Advisors see their own plans (drafts included); the Coordinator sees every non-draft plan. Foreign drafts return `404`. |
-| 111 | `GET /plans?status=&advisorId=&submittedFrom=&submittedTo=` | Coordinator | Filters by status, advisor and submission date; `status=Draft` is rejected and drafts never appear. |
-
-Request/plan markers are mirrored in `StudentProfile.pendingRequestTypes` using the existing directory vocabulary (`'Exit Exam'`, `'Graduation Plan'`), so Req 52 filtering keeps working. Coordinator decisions on the plan itself (Accepted/Rejected) are Req 113 and only the statuses are pre-declared here.
-
-In the app: the Advisor **Graduation Plans** tab lists plans and opens the builder (`/graduation/new`, `/graduation/:id`); the Coordinator gets **Graduation Plans** (all submitted, with filters) and **Exit Exams** (review queue). Tests run against isolated `guc_test_*` databases on Atlas and never touch dev data.
-
+No paid payment provider (such as Stripe) is used: extra-hours payments go through a sandbox gateway.

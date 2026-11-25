@@ -1,46 +1,61 @@
 /* ============================================================
-   KRONO Academic Operating System — Design Tokens (v3 Redesign)
-   Emil Kowalski Animation Philosophy + Apple Human Design Principles
-   + Unslop 9-Pass Craft + Impeccable Operative Mode + Mobile Native.
-   Institutional Palette: Deep Obsidian Slate (#091024), Electric Cobalt/Azure (#2563eb),
-   Academic Amber/Gold (#d97706), Tech Indigo (#4f46e5), Emerald (#059669), and Rose (#e11d48).
+   Nazamly — Design Tokens (Brand Blueprint v3)
+   Monochrome does 90% of the work. Amber appears only for the
+   thing that matters now: the chosen slot, the primary action,
+   the active step. Never amber for body text on white.
+   Existing token names are kept so every component follows.
    ============================================================ */
 
 :root {
-  /* Brand Identities */
-  --krono-brand: #091024;
-  --krono-azure: #2563eb;
-  --krono-indigo: #4f46e5;
-  --krono-gold: #d97706;
-  --krono-emerald: #059669;
-  --krono-rose: #e11d48;
-  --guc-navy: #091024;
-  --guc-navy-dark: #050b1a;
-  --guc-blue: #2563eb;
-  --guc-blue-deep: #1e40af;
-  --guc-azure: #2563eb;
-  --guc-gold: #d97706;
-  --guc-gold-hover: #b45309;
-  --guc-gold-soft: #fffbeb;
-  --guc-gold-border: #fde68a;
+  /* Brand palette */
+  --ink: #111418;
+  --graphite: #3a4048;
+  --slate: #5a616b;
+  --line: #d9dde2;
+  --mist: #f3f4f6;
+  --amber: #f2a93b;
+  --amber-hover: #e89b25;
+  --amber-press: #d98c17;
+  --amber-soft: #fdf2df;      /* amber tint for surfaces, never for text */
+  --amber-border: #f3cf92;
+  --on-amber: #111418;        /* text on amber is always ink */
 
-  /* Typography Families: Space Grotesk (geometric editorial headings) + Plus Jakarta Sans (crisp UI) */
-  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  /* Legacy brand aliases (kept for existing selectors) */
+  --krono-brand: var(--ink);
+  --krono-azure: var(--ink);
+  --krono-indigo: var(--graphite);
+  --krono-gold: var(--amber);
+  --krono-emerald: #0f8a5f;
+  --krono-rose: #d6334f;
+  --guc-navy: var(--ink);
+  --guc-navy-dark: #0b0d10;
+  --guc-blue: var(--ink);
+  --guc-blue-deep: var(--graphite);
+  --guc-azure: var(--ink);
+  --guc-gold: var(--amber);
+  --guc-gold-hover: var(--amber-hover);
+  --guc-gold-soft: var(--amber-soft);
+  --guc-gold-border: var(--amber-border);
+
+  /* Typography: Space Grotesk headings · Inter body, tables, forms ·
+     Plus Jakarta Sans for the wordmark only */
+  --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-brand: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Spacing Scale (strict 4px rhythm) */
-  --space-1: 0.25rem;  /* 4px */
-  --space-2: 0.5rem;   /* 8px */
-  --space-3: 0.75rem;  /* 12px */
-  --space-4: 1rem;     /* 16px */
-  --space-5: 1.5rem;   /* 24px */
-  --space-6: 2rem;     /* 32px */
-  --space-7: 3rem;     /* 48px */
-  --space-8: 4rem;     /* 64px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
 
-  /* Nested Radius Scale */
+  /* Radius Scale */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -48,104 +63,107 @@
   --radius-xl: 16px;
   --radius-full: 9999px;
 
-  /* Surfaces & Canvas */
-  --bg-primary: #f8fafc;
-  --bg-canvas: #f8fafc;
+  /* Surfaces & canvas */
+  --bg-primary: #f3f4f6;          /* Mist */
+  --bg-canvas: #f3f4f6;
   --bg-surface: #ffffff;
   --bg-surface-elevated: #ffffff;
   --bg-surface-translucent: rgba(255, 255, 255, 0.94);
-  --bg-tint: #f1f5f9;
-  --bg-tint-strong: #e2e8f0;
+  --bg-tint: #eceef1;
+  --bg-tint-strong: #e2e5e9;
 
   --surface: #ffffff;
-  --canvas: #f8fafc;
+  --canvas: #f3f4f6;
 
-  /* Interactive Primary Color (Electric Cobalt Azure) */
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-dark: #091024;
-  --primary-light: #eff6ff;
+  /* Interactive "primary" is Ink: links, icons, active text, focus.
+     The amber accent is separate (see --accent / .btn-primary). */
+  --primary: #111418;
+  --primary-hover: #3a4048;
+  --primary-dark: #111418;
+  --primary-light: #eceef1;
 
-  /* Accent Gold */
-  --accent: #d97706;
-  --accent-subtle: #fffbeb;
-  --gold: #d97706;
-  --gold-ink: #92400e;
-  --gold-soft: #fffbeb;
-  --gold-border: #fde68a;
+  /* Accent: amber, for the one thing that matters on a screen */
+  --accent: var(--amber);
+  --accent-subtle: var(--amber-soft);
+  --gold: var(--amber);
+  --gold-ink: #3a4048;            /* labels/eyebrows on light: graphite, never amber text */
+  --gold-soft: var(--amber-soft);
+  --gold-border: var(--amber-border);
 
-  /* Hairline Borders */
-  --border-color: #cbd5e1;
-  --border-strong: #94a3b8;
-  --border-subtle: #e2e8f0;
-  --hairline: rgba(15, 23, 42, 0.08);
+  /* Hairline borders */
+  --border-color: #d9dde2;        /* Line */
+  --border-strong: #a9b0b8;
+  --border-subtle: #e4e7eb;
+  --hairline: rgba(17, 20, 24, 0.08);
 
-  /* Text Roles */
-  --text-primary: #0b1329;
-  --text-body: #334155;
-  --text-muted: #64748b;
+  /* Text roles */
+  --text-primary: #111418;        /* Ink */
+  --text-body: #3a4048;           /* Graphite */
+  --text-muted: #5a616b;          /* Slate */
   --text-inverse: #ffffff;
-  --text: #0b1329;
-  --muted: #64748b;
+  --text: #111418;
+  --muted: #5a616b;
 
-  /* Semantic Status Palette */
-  --success: #059669;
-  --success-bg: #ecfdf5;
-  --success-border: #a7f3d0;
+  /* Semantic status (functional colours, used sparingly) */
+  --success: #0f8a5f;
+  --success-bg: #eaf6f0;
+  --success-border: #b9e0cc;
 
-  --warning: #d97706;
-  --warning-bg: #fffbeb;
-  --warning-border: #fde68a;
+  --warning: #8a5a12;             /* dark amber-brown text, readable on white */
+  --warning-bg: #fdf2df;
+  --warning-border: #f3cf92;
 
-  --danger: #e11d48;
-  --danger-bg: #fff1f2;
-  --danger-border: #fecdd3;
+  --danger: #c22f4a;
+  --danger-bg: #fcedf0;
+  --danger-border: #f3c4ce;
 
-  --info: #0284c7;
-  --info-bg: #f0f9ff;
-  --info-border: #bae6fd;
+  --info: #3a4048;
+  --info-bg: #f3f4f6;
+  --info-border: #d9dde2;
 
-  /* Timetable Session Colors */
-  --lecture-bg: #eff6ff;
-  --lecture-border: #3b82f6;
-  --lecture-text: #1d4ed8;
+  /* Timetable session colours: monochrome, told apart by tone and edge */
+  --lecture-bg: #e8eaee;
+  --lecture-border: #111418;
+  --lecture-text: #111418;
 
-  --tutorial-bg: #fffbeb;
-  --tutorial-border: #f59e0b;
-  --tutorial-text: #92400e;
+  --tutorial-bg: #f3f4f6;
+  --tutorial-border: #5a616b;
+  --tutorial-text: #3a4048;
 
-  --lab-bg: #ecfdf5;
-  --lab-border: #10b981;
-  --lab-text: #065f46;
+  --lab-bg: #ffffff;
+  --lab-border: #a9b0b8;
+  --lab-text: #3a4048;
 
-  /* Sidebar Tokens (KRONO Collapsible Sidebar) */
+  /* Sidebar (ink) */
   --sidebar-width: 250px;
   --sidebar-collapsed-width: 68px;
-  --sidebar-bg: #091024;
+  --sidebar-bg: #111418;
   --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-text: #94a3b8;
+  --sidebar-text: #a9b0b8;
   --sidebar-text-hover: #ffffff;
   --sidebar-text-active: #ffffff;
-  --sidebar-active-bg: rgba(37, 99, 235, 0.24);
-  --sidebar-active-border: #3b82f6;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-active-border: #f2a93b;
 
-  /* Topbar Header Tokens */
+  /* Top bar (ink) */
   --header-height: 60px;
-  --header-bg: #091024;
-  --header-bg-deep: #050b1a;
+  --header-bg: #111418;
+  --header-bg-deep: #0b0d10;
   --header-border: rgba(255, 255, 255, 0.08);
 
-  /* Multi-stop shadows */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.03);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
-  --shadow-popover: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+  /* Shadows: soft and neutral */
+  --shadow-xs: 0 1px 2px rgba(17, 20, 24, 0.05);
+  --shadow-sm: 0 1px 3px rgba(17, 20, 24, 0.07), 0 1px 2px rgba(17, 20, 24, 0.04);
+  --shadow-md: 0 6px 16px -6px rgba(17, 20, 24, 0.14), 0 2px 4px -2px rgba(17, 20, 24, 0.06);
+  --shadow-lg: 0 14px 32px -12px rgba(17, 20, 24, 0.2), 0 4px 8px -4px rgba(17, 20, 24, 0.06);
+  --shadow-popover: 0 16px 36px -10px rgba(17, 20, 24, 0.25), 0 6px 12px -6px rgba(17, 20, 24, 0.1);
 
-  /* Emil Kowalski & Apple physics curves */
+  /* Motion curves */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --press-scale: scale(0.975);
   --transition-fast: 0.12s var(--ease-out);
   --transition-normal: 0.18s var(--ease-out);
@@ -154,81 +172,71 @@
   --transition-card: transform 0.16s var(--ease-out), box-shadow 0.16s ease, border-color 0.16s ease;
   --sidebar-transition: width 220ms var(--ease-spring), padding 220ms var(--ease-spring);
 
-  /* Legacy Badges */
-  --badge-core-bg: #eff6ff;
-  --badge-core-border: #bfdbfe;
-  --badge-core-text: #1d4ed8;
+  /* Badges (monochrome; retake stays functional red) */
+  --badge-core-bg: #eceef1;
+  --badge-core-border: #d9dde2;
+  --badge-core-text: #111418;
 
-  --badge-elective-bg: #fffbeb;
-  --badge-elective-border: #fde68a;
-  --badge-elective-text: #92400e;
+  --badge-elective-bg: #f3f4f6;
+  --badge-elective-border: #d9dde2;
+  --badge-elective-text: #3a4048;
 
-  --badge-retake-bg: #fef2f2;
-  --badge-retake-border: #fecaca;
-  --badge-retake-text: #dc2626;
+  --badge-retake-bg: #fcedf0;
+  --badge-retake-border: #f3c4ce;
+  --badge-retake-text: #c22f4a;
 
-  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #1d4ed8;
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #111418;
 }
 
-/* Dark Mode Tokens */
+/* Dark mode tokens */
 [data-theme='dark'] {
-  --bg-primary: #090d16;
-  --bg-surface: #0f172a;
-  --bg-surface-elevated: #1e293b;
-  --bg-surface-translucent: rgba(15, 23, 42, 0.94);
-  --bg-tint: #1e293b;
-  --bg-tint-strong: #334155;
+  --bg-primary: #0b0d10;
+  --bg-surface: #16191e;
+  --bg-surface-elevated: #1d2127;
+  --bg-surface-translucent: rgba(22, 25, 30, 0.94);
+  --bg-tint: #1d2127;
+  --bg-tint-strong: #2a2f36;
 
-  --surface: #0f172a;
-  --canvas: #090d16;
+  --surface: #16191e;
+  --canvas: #0b0d10;
 
-  --primary: #3b82f6;
-  --primary-hover: #60a5fa;
-  --primary-dark: #1d4ed8;
-  --primary-light: #1e293b;
+  --primary: #f3f4f6;
+  --primary-hover: #ffffff;
+  --primary-dark: #ffffff;
+  --primary-light: #1d2127;
 
-  --accent: #f59e0b;
-  --accent-subtle: #292305;
-  --gold: #f59e0b;
-  --gold-ink: #fef08a;
-  --gold-soft: #292305;
-  --gold-border: #78350f;
+  --gold-ink: #d9dde2;
+  --gold-soft: #2a2416;
+  --gold-border: #6b4f1d;
+  --amber-soft: #2a2416;
 
-  --border-color: #334155;
-  --border-strong: #475569;
-  --border-subtle: #1e293b;
-  --hairline: rgba(241, 245, 249, 0.08);
+  --border-color: #3a4048;
+  --border-strong: #5a616b;
+  --border-subtle: #262b31;
+  --hairline: rgba(243, 244, 246, 0.08);
 
-  --text-primary: #f8fafc;
-  --text-body: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-inverse: #090d16;
-  --text: #f8fafc;
-  --muted: #94a3b8;
+  --text-primary: #f3f4f6;
+  --text-body: #d9dde2;
+  --text-muted: #a9b0b8;
+  --text-inverse: #111418;
+  --text: #f3f4f6;
+  --muted: #a9b0b8;
 
-  --sidebar-bg: #071322;
-  --sidebar-border: #0f2238;
-  --sidebar-text: #94a3b8;
-  --sidebar-text-hover: #ffffff;
-  --sidebar-text-active: #ffffff;
-  --sidebar-active-bg: rgba(59, 130, 246, 0.25);
-  --sidebar-active-border: #3b82f6;
+  --sidebar-bg: #0b0d10;
+  --sidebar-border: #1d2127;
+  --header-bg: #0b0d10;
+  --header-bg-deep: #050607;
+  --header-border: #1d2127;
 
-  --header-bg: #071322;
-  --header-bg-deep: #040c17;
-  --header-border: #0f2238;
+  --lecture-bg: #2a2f36;
+  --lecture-border: #f3f4f6;
+  --lecture-text: #f3f4f6;
+  --tutorial-bg: #1d2127;
+  --tutorial-border: #a9b0b8;
+  --tutorial-text: #d9dde2;
+  --lab-bg: #16191e;
+  --lab-border: #5a616b;
+  --lab-text: #d9dde2;
 
-  --lecture-bg: #172554;
-  --lecture-border: #3b82f6;
-  --lecture-text: #93c5fd;
-
-  --tutorial-bg: #451a03;
-  --tutorial-border: #f59e0b;
-  --tutorial-text: #fde68a;
-
-  --lab-bg: #064e3b;
-  --lab-border: #10b981;
-  --lab-text: #6ee7b7;
-
-  --focus-ring: 0 0 0 2px #090d16, 0 0 0 4px #3b82f6;
+  --focus-ring: 0 0 0 2px #0b0d10, 0 0 0 4px #f3f4f6;
 }

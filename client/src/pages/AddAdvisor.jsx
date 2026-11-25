@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { addAdvisor, isGucEmail, lookupAdvisorByEmail, listAdvisors } from '../services/advisorService';
+import PageHero from '../components/common/PageHero';
 
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
 
@@ -123,9 +124,9 @@ export default function AddAdvisor() {
             gap: '0.4rem',
             padding: '0.45rem 0.85rem',
             borderRadius: 6,
-            border: '1px solid #d5dee8',
+            border: '1px solid #d9dde2',
             background: '#ffffff',
-            color: '#334155',
+            color: '#3a4048',
             fontSize: '0.9rem',
             fontWeight: 500,
             cursor: 'pointer',
@@ -180,16 +181,11 @@ export default function AddAdvisor() {
         </nav>
       </div>
 
-      <p className="eyebrow" style={{ color: 'var(--primary-dark)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>
-        Coordinator
-      </p>
-      <h1 style={{ fontSize: '1.7rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-        Add advisor
-      </h1>
-      <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
-        Enter an advisor's GUC email. The matching full name is loaded before you confirm. New advisors are
-        added; advisors removed earlier are re-activated.
-      </p>
+      <PageHero
+        eyebrow="Coordinator"
+        title="Add advisor"
+        subtitle="Enter an advisor's GUC email. The matching full name is loaded before you confirm. New advisors are added; advisors removed earlier are re-activated."
+      />
 
       <form
         onSubmit={onSubmit}
@@ -214,15 +210,15 @@ export default function AddAdvisor() {
             placeholder="firstname.lastname@guc.edu.eg"
             style={{
               padding: '0.65rem 0.8rem',
-              border: lookupError ? '1px solid #dc2626' : '1px solid var(--border-color)',
+              border: lookupError ? '1px solid #c22f4a' : '1px solid var(--border-color)',
               borderRadius: 'var(--radius-sm)',
               fontSize: '0.9rem',
               outline: 'none',
             }}
           />
         </label>
-        {lookupState === 'loading' && <p className="muted" style={{ margin: 0, color: '#64748b', fontSize: '0.9rem' }}>Looking up account…</p>}
-        {lookupError && <p role="alert" style={{ margin: 0, color: '#9b1c1c', fontSize: '0.9rem', fontWeight: 500 }}>{lookupError}</p>}
+        {lookupState === 'loading' && <p className="muted" style={{ margin: 0, color: '#5a616b', fontSize: '0.9rem' }}>Looking up account…</p>}
+        {lookupError && <p role="alert" style={{ margin: 0, color: '#a8273f', fontSize: '0.9rem', fontWeight: 500 }}>{lookupError}</p>}
         {/* Name Preview & Confirmation Step */}
         {advisor && (
           <div
@@ -273,7 +269,7 @@ export default function AddAdvisor() {
             padding: '0.7rem 1.25rem',
             border: 0,
             borderRadius: 'var(--radius-sm)',
-            background: advisor && confirmed ? 'var(--primary)' : '#9aa7b5',
+            background: advisor && confirmed ? 'var(--primary)' : '#a9b0b8',
             color: 'white',
             fontWeight: 600,
             cursor: advisor && confirmed && !submitting ? 'pointer' : 'not-allowed',
@@ -281,7 +277,7 @@ export default function AddAdvisor() {
         >
           {submitting ? 'Adding…' : 'Add advisor'}
         </button>
-        {submitError && <p role="alert" style={{ margin: 0, color: '#9b1c1c', fontSize: '0.9rem', fontWeight: 500 }}>{submitError}</p>}
+        {submitError && <p role="alert" style={{ margin: 0, color: '#a8273f', fontSize: '0.9rem', fontWeight: 500 }}>{submitError}</p>}
         {successMessage && <p style={{ margin: 0, color: 'var(--badge-active-text)', fontSize: '0.9rem', fontWeight: 600, background: 'var(--badge-active-bg)', border: '1px solid var(--badge-huma-border)', padding: '0.65rem 0.85rem', borderRadius: 'var(--radius-sm)' }}>{successMessage}</p>}
       </form>
 

@@ -5,6 +5,7 @@ import {
   listScheduleActivityHistory,
 } from '../services/scheduleActivityHistoryService';
 import './ScheduleActivityHistory.css';
+import PageHero from '../components/common/PageHero';
 
 const EMPTY_FILTERS = { actionType: '', startDate: '', endDate: '', search: '' };
 const ACTION_LABELS = {
@@ -184,16 +185,11 @@ export default function ScheduleActivityHistory() {
         </div>
       </div>
 
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Coordinator / Administrator · Activity Audit</p>
-          <h1>Schedule Activity History</h1>
-          <p className="page-subtitle">
-            Review and export advising schedule processing and reopening activity. Filter by action and date, or search
-            for a student or staff member.
-          </p>
-        </div>
-      </header>
+      <PageHero
+        eyebrow="Coordinator / Administrator · Activity Audit"
+        title="Schedule Activity History"
+        subtitle="Review and export advising schedule processing and reopening activity. Filter by action and date, or search for a student or staff member."
+      />
 
       <form
         className="sah-filter-panel"

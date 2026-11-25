@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import RecordsBackLink, { useBackHere } from '../components/students/RecordsBackLink';
 import './catalogue/ScheduleTemplates.css';
+import PageHero from '../components/common/PageHero';
 
 export default function AcademicHistoryPage() {
   const { studentId: routeStudentId } = useParams();
@@ -46,7 +47,10 @@ export default function AcademicHistoryPage() {
   return (
     <section className="page template-page">
       <RecordsBackLink />
-      <h1>{isAdvisingStudent ? 'My academic history' : 'Academic history'}</h1>
+      <PageHero
+        title={isAdvisingStudent ? 'My academic history' : 'Academic history'}
+        subtitle="Courses, grades and attempts, term by term."
+      />
 
       {!studentId && (
         <p className="hint">

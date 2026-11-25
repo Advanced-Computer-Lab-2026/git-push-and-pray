@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { getExtraHoursRecords } from '../services/extraHoursRecordService';
 import '../components/students/studentDirectory.css';
 import './ExtraHoursRecords.css';
+import PageHero from '../components/common/PageHero';
 
 const STATUSES = [
   'Awaiting Payment Choice',
@@ -117,15 +118,11 @@ export default function ExtraHoursRecords() {
 
   return (
     <section className="page students-page">
-      <header className="page-header-container">
-        <div className="page-title-group">
-          <p className="eyebrow">Finance</p>
-          <h1>Extra-Hours Financial Records</h1>
-          <p className="page-subtitle">
-            Extra-hours requests, payments and deferred charges.
-          </p>
-        </div>
-      </header>
+      <PageHero
+        eyebrow="Finance"
+        title="Extra-Hours Financial Records"
+        subtitle="Extra-hours requests, payments and deferred charges."
+      />
 
       <div className="filters-bar extra-hours-records-filter-card">
         <div className="extra-hours-records-search-row">
