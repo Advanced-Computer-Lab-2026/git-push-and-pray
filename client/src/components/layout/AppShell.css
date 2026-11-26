@@ -371,37 +371,6 @@
   z-index: 50;
 }
 
-.sidebar-header {
-  padding: 1rem 1rem 0.85rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-}
-
-.sidebar-role-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  white-space: nowrap;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #d9dde2;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 3px 9px;
-  border-radius: var(--radius-full);
-  text-transform: capitalize;
-}
-
-.sidebar-role-badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 .sidebar-nav {
   flex: 1;
   padding: 0.6rem 0.6rem 1rem;
