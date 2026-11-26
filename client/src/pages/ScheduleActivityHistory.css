@@ -19,11 +19,11 @@
 }
 
 .sah-filter-panel {
-  display: grid;
-  grid-template-columns: minmax(150px, 0.8fr) minmax(140px, 0.65fr) minmax(140px, 0.65fr) minmax(240px, 1.4fr) auto;
-  align-items: end;
-  gap: 0.85rem;
-  padding: 1rem 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.9rem 1rem;
+  padding: 1.1rem 1.25rem;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -31,9 +31,21 @@
 }
 
 .sah-filter-field {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.35rem;
-  min-width: 0;
+  flex: 1 1 165px;
+  min-width: 165px;
+}
+
+.sah-search-field {
+  flex: 2 1 290px;
+  min-width: 280px;
+}
+
+.sah-filter-field .form-control {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .sah-filter-field label {
@@ -44,8 +56,14 @@
 
 .sah-filter-actions {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
   justify-content: flex-end;
+}
+
+.sah-filter-actions .btn-sm {
+  min-height: 42px;
+  padding: 0 1.1rem;
 }
 
 .sah-feedback {

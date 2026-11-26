@@ -42,6 +42,7 @@
 .showcase-scene {
   position: relative;
   z-index: 1;
+  zoom: 0.88;
 }
 
 .showcase-head {
@@ -94,8 +95,14 @@
 .login-showcase-panel {
   grid-column: 1;
   grid-row: 1;
-  justify-content: safe center;
-  overflow-y: auto;
+  justify-content: center;
+  overflow: hidden;
+  scrollbar-width: none;
+}
+
+.login-showcase-panel::-webkit-scrollbar,
+.login-auth-panel::-webkit-scrollbar {
+  display: none;
 }
 
 .login-auth-panel { grid-column: 2; grid-row: 1; }
@@ -111,10 +118,9 @@
   justify-content: center;
   min-height: 0;
   height: 100%;
-  padding: clamp(1.25rem, 5vh, 3.5rem) clamp(1.5rem, 5vw, 4.5rem);
-  overflow-x: hidden;
-  overflow-y: auto; /* last resort only; the layout below is sized to fit */
-  scrollbar-width: thin;
+  padding: clamp(1rem, 3.5vh, 2.5rem) clamp(1.5rem, 5vw, 4.5rem);
+  overflow: hidden;
+  scrollbar-width: none;
   background:
     #ffffff;
   border-radius: 28px 0 0 28px;
@@ -124,8 +130,9 @@
 .login-card {
   position: relative;
   width: 100%;
-  max-width: 420px;
+  max-width: 400px;
   margin: auto 0;
+  zoom: 0.88;
 }
 
 .login-header {
@@ -401,6 +408,13 @@
 
 .login-card .form-input.has-toggle {
   padding-right: 52px;
+}
+
+.form-input::-ms-reveal,
+.form-input::-ms-clear,
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
 }
 
 .login-card .form-input::placeholder {

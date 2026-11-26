@@ -49,6 +49,310 @@ const ChevronIcon = () => (
   </svg>
 );
 
+function GlobalSelectDropdown() {
+  const { pathname } = useLocation();
+  const [menu, setMenu] = useState(null);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    setMenu(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleMouseDown = (event) => {
+      if (menuRef.current && menuRef.current.contains(event.target)) {
+        return;
+      }
+      const selectEl = event.target.closest('select');
+      if (!selectEl || selectEl.disabled || selectEl.multiple || Number(selectEl.size) > 1) {
+        setMenu(null);
+        return;
+      }
+      event.preventDefault();
+      setMenu((current) => {
+        if (current && current.el === selectEl) return null;
+        const rect = selectEl.getBoundingClientRect();
+        const options = [...selectEl.options].map((opt, index) => ({
+          index,
+          value: opt.value,
+          label: opt.textContent,
+          disabled: opt.disabled,
+        }));
+        return {
+          el: selectEl,
+          rect,
+          value: selectEl.value,
+          options,
+        };
+      });
+    };
+
+    const handleClickCapture = (event) => {
+      if (menuRef.current && menuRef.current.contains(event.target)) return;
+      const selectEl = event.target.closest('select');
+      if (selectEl && !selectEl.disabled && !selectEl.multiple && !(Number(selectEl.size) > 1)) {
+        event.preventDefault();
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setMenu(null);
+    };
+
+    const handleScrollOrResize = (event) => {
+      if (menuRef.current && menuRef.current.contains(event.target)) return;
+      setMenu(null);
+    };
+
+    document.addEventListener('mousedown', handleMouseDown, true);
+    document.addEventListener('click', handleClickCapture, true);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleScrollOrResize);
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown, true);
+      document.removeEventListener('click', handleClickCapture, true);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleScrollOrResize);
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+    };
+  }, []);
+
+  if (!menu) return null;
+
+  const { el, rect, value, options } = menu;
+  const maxHeight = Math.max(130, Math.min(230, window.innerHeight - rect.bottom - 12));
+
+  const chooseOption = (opt) => {
+    if (opt.disabled) return;
+    try {
+      el.selectedIndex = opt.index;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value')?.set;
+      if (setter) {
+        setter.call(el, opt.value);
+      } else {
+        el.value = opt.value;
+      }
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } finally {
+      setMenu(null);
+    }
+  };
+
+  return (
+    <ul
+      ref={menuRef}
+      className="global-select-dropdown"
+      role="listbox"
+      style={{
+        top: `${rect.bottom + 4}px`,
+        left: `${rect.left}px`,
+        minWidth: `${Math.max(rect.width, 140)}px`,
+        maxWidth: `${Math.max(rect.width, 320)}px`,
+        maxHeight: `${maxHeight}px`,
+      }}
+    >
+      {options.map((opt) => (
+        <li key={`${opt.index}-${opt.value}`}>
+          <button
+            type="button"
+            disabled={opt.disabled}
+            className={`global-select-option ${value === opt.value ? 'is-selected' : ''}`}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              chooseOption(opt);
+            }}
+          >
+            {opt.label}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+const DAY_HEADERS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+const pad2 = (n) => String(n).padStart(2, '0');
+const toIsoDate = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;
+
+function GlobalDateDropdown() {
+  const { pathname } = useLocation();
+  const [picker, setPicker] = useState(null);
+  const pickerRef = useRef(null);
+
+  useEffect(() => {
+    setPicker(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    const parseInitialMonth = (val) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(val || '')) {
+        const [y, m] = val.split('-').map(Number);
+        return { year: y, month: m - 1 };
+      }
+      const now = new Date();
+      return { year: now.getFullYear(), month: now.getMonth() };
+    };
+
+    const handleMouseDown = (event) => {
+      if (pickerRef.current && pickerRef.current.contains(event.target)) {
+        return;
+      }
+      const dateEl = event.target.closest('input[type="date"]');
+      if (!dateEl || dateEl.disabled || dateEl.readOnly) {
+        setPicker(null);
+        return;
+      }
+      event.preventDefault();
+      setPicker((current) => {
+        if (current && current.el === dateEl) return null;
+        const rect = dateEl.getBoundingClientRect();
+        const { year, month } = parseInitialMonth(dateEl.value);
+        return {
+          el: dateEl,
+          rect,
+          value: dateEl.value || '',
+          year,
+          month,
+        };
+      });
+    };
+
+    const handleClickCapture = (event) => {
+      if (pickerRef.current && pickerRef.current.contains(event.target)) return;
+      const dateEl = event.target.closest('input[type="date"]');
+      if (dateEl && !dateEl.disabled && !dateEl.readOnly) {
+        event.preventDefault();
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setPicker(null);
+    };
+
+    const handleScrollOrResize = (event) => {
+      if (pickerRef.current && pickerRef.current.contains(event.target)) return;
+      setPicker(null);
+    };
+
+    document.addEventListener('mousedown', handleMouseDown, true);
+    document.addEventListener('click', handleClickCapture, true);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleScrollOrResize);
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown, true);
+      document.removeEventListener('click', handleClickCapture, true);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleScrollOrResize);
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+    };
+  }, []);
+
+  if (!picker) return null;
+
+  const { el, rect, value, year, month } = picker;
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < firstWeekday; i += 1) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d += 1) cells.push(d);
+
+  const applyDate = (nextIso) => {
+    try {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+      if (setter) {
+        setter.call(el, nextIso);
+      } else {
+        el.value = nextIso;
+      }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } finally {
+      setPicker(null);
+    }
+  };
+
+  const shiftMonth = (delta) => {
+    setPicker((current) => {
+      if (!current) return null;
+      const next = new Date(current.year, current.month + delta, 1);
+      return { ...current, year: next.getFullYear(), month: next.getMonth() };
+    });
+  };
+
+  const leftPos = Math.min(rect.left, Math.max(8, window.innerWidth - 264));
+
+  return (
+    <div
+      ref={pickerRef}
+      className="global-date-dropdown"
+      role="dialog"
+      aria-label="Choose date"
+      style={{
+        top: `${rect.bottom + 4}px`,
+        left: `${leftPos}px`,
+      }}
+    >
+      <div className="global-date-header">
+        <button type="button" className="global-date-nav" onClick={() => shiftMonth(-1)} aria-label="Previous month">
+          ‹
+        </button>
+        <strong className="global-date-title">{MONTH_NAMES[month]} {year}</strong>
+        <button type="button" className="global-date-nav" onClick={() => shiftMonth(1)} aria-label="Next month">
+          ›
+        </button>
+      </div>
+
+      <div className="global-date-weekdays">
+        {DAY_HEADERS.map((d) => (
+          <span key={d}>{d}</span>
+        ))}
+      </div>
+
+      <div className="global-date-grid">
+        {cells.map((day, idx) => {
+          if (!day) return <span key={`empty-${idx}`} className="global-date-empty" />;
+          const iso = toIsoDate(year, month, day);
+          const selected = value === iso;
+          return (
+            <button
+              key={iso}
+              type="button"
+              className={`global-date-day ${selected ? 'is-selected' : ''}`}
+              onClick={() => applyDate(iso)}
+            >
+              {day}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="global-date-footer">
+        <button type="button" className="global-date-action" onClick={() => applyDate('')}>
+          Clear
+        </button>
+        <button
+          type="button"
+          className="global-date-action is-today"
+          onClick={() => {
+            const now = new Date();
+            applyDate(toIsoDate(now.getFullYear(), now.getMonth(), now.getDate()));
+          }}
+        >
+          Today
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -302,6 +606,8 @@ export default function AppShell() {
               <Outlet />
             </main>
           </div>
+          <GlobalSelectDropdown />
+          <GlobalDateDropdown />
         </div>
       </MailProvider>
     </NotificationProvider>
