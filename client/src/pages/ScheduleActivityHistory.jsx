@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   exportScheduleActivityHistoryCsv,
   listScheduleActivityHistory,
@@ -161,33 +160,30 @@ export default function ScheduleActivityHistory() {
   const hasFilters = Object.values(draftFilters).some(Boolean);
 
   return (
-    <section className="page sah-page">
-      <div className="sah-topbar">
-        <Link to="/dashboard" className="records-back-link">
-          ← Back to Dashboard
-        </Link>
-        <div className="sah-topbar-actions">
-          <button
-            type="button"
-            className="btn-primary btn-sm"
-            onClick={exportHistory}
-            disabled={loading || exporting || total === 0}
-          >
-            {exporting ? 'Exporting…' : 'Export CSV'}
-          </button>
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={() => setRefreshVersion((current) => current + 1)}
-            disabled={loading || exporting}
-          >
-            Refresh
-          </button>
-        </div>
-      </div>
-
+    <section className="page sah-page" aria-busy={loading || exporting}>
       <PageHero
         title="Schedule Activity History"
+        subtitle="Review schedule processing and reopening events across students."
+        actions={(
+          <div className="sah-topbar-actions">
+            <button
+              type="button"
+              className="btn-primary btn-sm"
+              onClick={exportHistory}
+              disabled={loading || exporting || total === 0}
+            >
+              {exporting ? 'Exporting…' : 'Export CSV'}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => setRefreshVersion((current) => current + 1)}
+              disabled={loading || exporting}
+            >
+              Refresh
+            </button>
+          </div>
+        )}
       />
 
       <form
@@ -196,51 +192,60 @@ export default function ScheduleActivityHistory() {
         aria-label="Filter schedule activity history"
         onSubmit={submitFilters}
       >
-        <div className="sah-filter-field">
-          <label htmlFor="sah-action">Action type</label>
-          <select
-            id="sah-action"
-            className="form-control"
-            value={draftFilters.actionType}
-            onChange={(event) => updateDraftFilter('actionType', event.target.value)}
-          >
-            <option value="">All actions</option>
-            <option value="processed">Schedule processed</option>
-            <option value="reopened">Schedule reopened</option>
-          </select>
+        <div className="sah-filter-heading">
+          <div>
+            <h2>Filter activity</h2>
+            <p>Narrow results by action, date, or student and staff details.</p>
+          </div>
         </div>
-        <div className="sah-filter-field">
-          <label htmlFor="sah-start-date">Start date</label>
-          <input
-            id="sah-start-date"
-            className="form-control"
-            type="date"
-            value={draftFilters.startDate}
-            onChange={(event) => updateDraftFilter('startDate', event.target.value)}
-          />
+        <div className="sah-filter-grid">
+          <div className="sah-filter-field sah-search-field">
+            <label htmlFor="sah-search">Student or staff search</label>
+            <input
+              id="sah-search"
+              className="form-control"
+              type="search"
+              maxLength={120}
+              value={draftFilters.search}
+              onChange={(event) => updateDraftFilter('search', event.target.value)}
+              placeholder="Student ID, name, or GUC email"
+            />
+          </div>
+          <div className="sah-filter-field">
+            <label htmlFor="sah-action">Action type</label>
+            <select
+              id="sah-action"
+              className="form-control"
+              value={draftFilters.actionType}
+              onChange={(event) => updateDraftFilter('actionType', event.target.value)}
+            >
+              <option value="">All actions</option>
+              <option value="processed">Schedule processed</option>
+              <option value="reopened">Schedule reopened</option>
+            </select>
+          </div>
+          <div className="sah-filter-field">
+            <label htmlFor="sah-start-date">Start date</label>
+            <input
+              id="sah-start-date"
+              className="form-control"
+              type="date"
+              value={draftFilters.startDate}
+              onChange={(event) => updateDraftFilter('startDate', event.target.value)}
+            />
+          </div>
+          <div className="sah-filter-field">
+            <label htmlFor="sah-end-date">End date</label>
+            <input
+              id="sah-end-date"
+              className="form-control"
+              type="date"
+              value={draftFilters.endDate}
+              onChange={(event) => updateDraftFilter('endDate', event.target.value)}
+            />
+          </div>
         </div>
-        <div className="sah-filter-field">
-          <label htmlFor="sah-end-date">End date</label>
-          <input
-            id="sah-end-date"
-            className="form-control"
-            type="date"
-            value={draftFilters.endDate}
-            onChange={(event) => updateDraftFilter('endDate', event.target.value)}
-          />
-        </div>
-        <div className="sah-filter-field sah-search-field">
-          <label htmlFor="sah-search">Student or staff search</label>
-          <input
-            id="sah-search"
-            className="form-control"
-            type="search"
-            maxLength={120}
-            value={draftFilters.search}
-            onChange={(event) => updateDraftFilter('search', event.target.value)}
-            placeholder="Student ID, staff name, or GUC email"
-          />
-        </div>
+
         <div className="sah-filter-actions">
           <button type="submit" className="btn-primary btn-sm" disabled={loading}>
             Apply filters
