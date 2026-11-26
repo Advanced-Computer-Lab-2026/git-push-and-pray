@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import Modal from '../components/common/Modal';
 import PageHero from '../components/common/PageHero';
 import {
+  completeSwapRequest,
   listOpenSwapRequests,
 } from '../services/swapService';
 import './SwapRequests.css';
@@ -83,10 +85,12 @@ function GroupSchedule({ courses }) {
   );
 }
 
-function OpenSwapsTab({ onError }) {
+function OpenSwapsTab({ onError, onChanged }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState([]);
+  const [confirming, setConfirming] = useState(null);
+  const [working, setWorking] = useState(false);
 
   const fetchItems = useCallback(() => {
     setLoading(true);
@@ -100,6 +104,31 @@ function OpenSwapsTab({ onError }) {
   }, [onError]);
 
   useEffect(fetchItems, [fetchItems]);
+
+  const handleComplete = async () => {
+    if (!confirming) return;
+    setWorking(true);
+    try {
+      const res = await completeSwapRequest(confirming.id);
+      if (res?.success) {
+        setConfirming(null);
+        onChanged(
+          `Swap completed — you moved into group ${res.data?.yourNewGroupNumber ?? ''}.${
+            res.data?.withdrewYourOpenRequest ? ' Your own open swap request was withdrawn because your group changed.' : ''
+          }`,
+        );
+        fetchItems();
+      } else {
+        onError(res?.message || 'Failed to complete the swap.');
+      }
+    } catch (error) {
+      onError(apiErrorMessage(error, 'Failed to complete the swap.'));
+      setConfirming(null);
+      fetchItems();
+    } finally {
+      setWorking(false);
+    }
+  };
 
   if (loading) return <div className="sw-loading">Loading open swap requests…</div>;
 
@@ -133,6 +162,9 @@ function OpenSwapsTab({ onError }) {
                     >
                       {isOpen ? 'Hide schedule' : 'View schedule'}
                     </button>
+                    <button type="button" className="btn-sm btn-primary" onClick={() => setConfirming(item)}>
+                      Complete swap
+                    </button>
                   </div>
                 </header>
                 {isOpen && <GroupSchedule courses={item.requesterSchedule} />}
@@ -141,6 +173,35 @@ function OpenSwapsTab({ onError }) {
           })}
         </div>
       )}
+
+      <Modal
+        isOpen={Boolean(confirming)}
+        onClose={() => setConfirming(null)}
+        title={`Swap into group ${confirming?.requesterGroupNumber ?? ''}?`}
+        footer={
+          <>
+            <button type="button" className="btn-secondary" onClick={() => setConfirming(null)}>
+              Cancel
+            </button>
+            <button type="button" className="btn-primary" disabled={working} onClick={handleComplete}>
+              {working ? 'Completing…' : 'Confirm swap'}
+            </button>
+          </>
+        }
+      >
+        {confirming && (
+          <div className="sw-confirm">
+            <p>
+              Your whole schedule will be exchanged with group <strong>{confirming.requesterGroupNumber}</strong> —
+              every lecture, tutorial and lab slot. Your registered courses stay the same.
+            </p>
+            <p className="muted">
+              The swap succeeds only for the first eligible student who completes it, and only before the
+              term's swap deadline.
+            </p>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
@@ -148,6 +209,7 @@ function OpenSwapsTab({ onError }) {
 export default function SwapRequests() {
   const [tab, setTab] = useState('open');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const tabs = [
     { key: 'open', label: 'Open Swaps' },
@@ -161,6 +223,7 @@ export default function SwapRequests() {
         subtitle="Complete an open whole-schedule swap that matches your group and courses, or follow your own requests."
       />
 
+      {notice && <div className="sw-notice sw-notice-ok">{notice}</div>}
       {error && (
         <div className="sw-notice sw-notice-error" role="alert">
           {error}
@@ -177,6 +240,7 @@ export default function SwapRequests() {
             className={`tab-btn${tab === item.key ? ' active' : ''}`}
             onClick={() => {
               setTab(item.key);
+              setNotice('');
               setError('');
             }}
           >
@@ -185,7 +249,14 @@ export default function SwapRequests() {
         ))}
       </div>
 
-      {tab === 'open' && <OpenSwapsTab onError={setError} />}
+      {tab === 'open' && (
+        <OpenSwapsTab
+          onError={setError}
+          onChanged={(message) => {
+            setNotice(message);
+          }}
+        />
+      )}
     </main>
   );
 }

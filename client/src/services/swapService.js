@@ -13,3 +13,9 @@ export async function listOpenSwapRequests() {
   const { data } = await apiClient.get('/schedules/swap-requests/open');
   return data;
 }
+
+// Req 37: complete an eligible open request (first valid completion wins).
+export async function completeSwapRequest(requestId) {
+  const { data } = await apiClient.post(`/schedules/swap-requests/${encodeURIComponent(requestId)}/complete`);
+  return data;
+}

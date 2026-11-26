@@ -1,10 +1,13 @@
+import mongoose from 'mongoose';
 import AcademicTerm from '../models/AcademicTerm.js';
+import Schedule from '../models/Schedule.js';
 import StandardScheduleGroup from '../models/StandardScheduleGroup.js';
 import StudentProfile from '../models/StudentProfile.js';
 import StudentSchedule from '../models/StudentSchedule.js';
 import SwapRequest from '../models/SwapRequest.js';
 import { SWAP_REQUEST_STATUS } from '../constants/swap.js';
 import { AppError } from '../utils/AppError.js';
+import { createNotification } from './notificationService.js';
 import { recordWorkflowAction } from './workflowStatusService.js';
 import {
   findProcessedScheduleForStudent,
@@ -56,6 +59,9 @@ async function tryRecordAction(profileId, action, term, actor) {
     if (!(error instanceof AppError) || error.statusCode !== 409) throw error;
   }
 }
+
+const transactionsUnsupported = (error) =>
+  error?.code === 20 || /Transaction numbers are only allowed|replica set/i.test(String(error?.message ?? ''));
 
 async function requireProcessedSchedule(studentId) {
   const schedule = await findProcessedScheduleForStudent(studentId);
@@ -245,4 +251,202 @@ export async function listOpenSwapRequestsForViewer(studentId) {
     });
   }
   return items;
+}
+
+/**
+ * Req 37 - complete an eligible open swap request.
+ * Re-checks the deadline, request status, desired-group membership, exact subject match,
+ * term and both processed schedules immediately before completion, then exchanges the
+ * two students' group assignments and every slot. The status flip is a compare-and-set,
+ * so only the first valid completion can succeed; a failed exchange is rolled back.
+ */
+export async function completeSwapRequest(studentId, requestId) {
+  if (!mongoose.isObjectIdOrHexString(requestId)) throw new AppError('Invalid request id.', 400);
+
+  const request = await SwapRequest.findById(requestId).lean();
+  if (!request) throw new AppError('Swap request not found.', 404);
+  if (String(request.requester) === String(studentId)) {
+    throw conflict('You cannot complete your own swap request.');
+  }
+  if (request.status !== SWAP_REQUEST_STATUS.OPEN) {
+    throw conflict(`This swap request is ${request.status.toLowerCase()}.`);
+  }
+
+  const deadline = swapDeadlineOf(await AcademicTerm.findById(request.term).lean());
+  if (isPastDeadline(deadline, new Date())) {
+    await expireStaleRequests([request]);
+    throw conflict('The swap deadline has passed; this request is now Expired.');
+  }
+
+  const desired = (request.desiredGroups || []).map(String);
+  const viewer = await requireProcessedSchedule(studentId);
+  if (!desired.includes(String(viewer.groupNumber))) {
+    throw conflict('Your current group is not one of the desired groups of this request.');
+  }
+  if (String(viewer.termId) !== String(request.term)) {
+    throw conflict('Your processed schedule belongs to a different term.');
+  }
+  const viewerCodes = normalizeCourseCodes(viewer.courses);
+  if (!haveSameCourseCodes(viewerCodes, request.courseCodes)) {
+    throw conflict('Your registered course set does not exactly match the requester\'s.');
+  }
+
+  const requesterSchedule = await StudentSchedule.findOne({
+    student: request.requester,
+    status: 'Processed',
+    termId: request.term,
+  }).lean();
+  if (!requesterSchedule) {
+    throw conflict('The requester no longer holds a processed schedule.');
+  }
+  if (String(requesterSchedule.groupNumber) !== String(request.currentGroupNumber)) {
+    throw conflict('The requester\'s group changed since the request was submitted.');
+  }
+  if (!haveSameCourseCodes(viewerCodes, normalizeCourseCodes(requesterSchedule.courses))) {
+    throw conflict('Your registered course set no longer exactly matches the requester\'s.');
+  }
+
+  const completerProfile = await StudentProfile.findOne({ user: studentId }).lean();
+  const [requesterPlan, completerPlan] = await Promise.all([
+    Schedule.findOne({ student: request.requesterProfile, term: request.term }).lean(),
+    completerProfile ? Schedule.findOne({ student: completerProfile._id, term: request.term }).lean() : null,
+  ]);
+
+  const swapPair = [
+    {
+      doc: requesterSchedule,
+      next: { groupNumber: viewer.groupNumber, courses: viewer.courses, template: viewer.template ?? null },
+    },
+    {
+      doc: viewer,
+      next: {
+        groupNumber: request.currentGroupNumber,
+        courses: requesterSchedule.courses,
+        template: requesterSchedule.template ?? null,
+      },
+    },
+  ];
+  const planPair = requesterPlan && completerPlan
+    ? [
+        { doc: requesterPlan, next: { template: completerPlan.template ?? null, entries: completerPlan.entries } },
+        { doc: completerPlan, next: { template: requesterPlan.template ?? null, entries: requesterPlan.entries } },
+      ]
+    : [];
+
+  const exchange = async (session, done) => {
+    const withSession = (options) => (session ? { ...options, session } : options);
+    const claimed = await SwapRequest.findOneAndUpdate(
+      { _id: requestId, status: SWAP_REQUEST_STATUS.OPEN },
+      {
+        $set: {
+          status: SWAP_REQUEST_STATUS.COMPLETED,
+          completedBy: studentId,
+          completedByProfile: completerProfile?._id ?? null,
+          completedFromGroup: viewer.groupNumber,
+          completedAt: new Date(),
+        },
+      },
+      withSession({ new: true }),
+    ).lean();
+    if (!claimed) throw conflict('This swap request was already completed by another student.');
+    done.claimed = true;
+    for (const { doc, next } of swapPair) {
+      const updated = await StudentSchedule.findOneAndUpdate(
+        { _id: doc._id, groupNumber: doc.groupNumber, status: 'Processed' },
+        { $set: next },
+        withSession({ new: true, runValidators: true }),
+      );
+      if (!updated) throw new AppError('The schedules changed during the swap.', 409);
+      done.schedules.push(doc);
+    }
+    for (const { doc, next } of planPair) {
+      await Schedule.updateOne({ _id: doc._id }, { $set: next }, withSession({}));
+      done.plans.push(doc);
+    }
+    return claimed;
+  };
+
+  const undo = async (done) => {
+    for (const plan of done.plans) {
+      await Schedule.updateOne({ _id: plan._id }, { $set: { template: plan.template ?? null, entries: plan.entries } });
+    }
+    for (const doc of done.schedules) {
+      await StudentSchedule.updateOne(
+        { _id: doc._id },
+        { $set: { groupNumber: doc.groupNumber, courses: doc.courses, template: doc.template ?? null } },
+      );
+    }
+    if (done.claimed) {
+      await SwapRequest.updateOne(
+        { _id: requestId, status: SWAP_REQUEST_STATUS.COMPLETED, completedBy: studentId },
+        { $set: { status: SWAP_REQUEST_STATUS.OPEN, completedBy: null, completedByProfile: null, completedFromGroup: null, completedAt: null } },
+      );
+    }
+  };
+
+  let claimed = null;
+  let transactionsSupported = true;
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      claimed = await exchange(session, { claimed: false, schedules: [], plans: [] });
+    });
+  } catch (error) {
+    if (!transactionsUnsupported(error)) {
+      throw error instanceof AppError ? error : conflict('The swap could not be completed. Try again.');
+    }
+    transactionsSupported = false;
+  } finally {
+    await session.endSession();
+  }
+
+  if (!transactionsSupported) {
+    const done = { claimed: false, schedules: [], plans: [] };
+    try {
+      claimed = await exchange(null, done);
+    } catch (error) {
+      await undo(done);
+      throw error instanceof AppError ? error : conflict('The swap could not be completed. Try again.');
+    }
+  }
+  await tryRecordAction(request.requesterProfile, 'swap_completed', request.term, studentId);
+  const completerOpenRequest = await SwapRequest.findOneAndUpdate(
+    { requester: studentId, status: SWAP_REQUEST_STATUS.OPEN },
+    { $set: { status: SWAP_REQUEST_STATUS.WITHDRAWN, withdrawnAt: new Date() } },
+    { new: true },
+  ).lean();
+  if (completerOpenRequest) {
+    await tryRecordAction(completerOpenRequest.requesterProfile, 'swap_withdrawn', completerOpenRequest.term, studentId);
+  }
+  if (completerProfile) {
+    await tryRecordAction(completerProfile._id, 'schedule_assigned', request.term, studentId);
+  }
+
+  try {
+    await createNotification({
+      recipient: request.requester,
+      title: 'Swap completed',
+      message: `Your whole-schedule swap was completed. You are now in group ${claimed.completedFromGroup}.`,
+      category: 'schedule',
+      link: '/my-schedule',
+    });
+    await createNotification({
+      recipient: studentId,
+      title: 'Swap completed',
+      message: `You completed a whole-schedule swap and moved into group ${request.currentGroupNumber}.`,
+      category: 'schedule',
+      link: '/my-schedule',
+    });
+  } catch {
+    // Notifications never block the swap itself.
+  }
+
+  return {
+    id: String(claimed._id),
+    status: claimed.status,
+    yourNewGroupNumber: request.currentGroupNumber,
+    requesterNewGroupNumber: claimed.completedFromGroup,
+    completedAt: claimed.completedAt,
+    withdrewYourOpenRequest: Boolean(completerOpenRequest),
+  };
 }

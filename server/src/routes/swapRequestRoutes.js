@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  completeSwap,
   getOpenSwapRequests,
   submitSwapRequest,
 } from '../controllers/swapRequestController.js';
@@ -17,5 +18,7 @@ const student = [requireAuth, allowRoles(ROLES.NORMAL_STUDENT)];
 router.post('/me/swap-requests', ...student, submitSwapRequest);
 // Req 36 open eligible requests.
 router.get('/swap-requests/open', ...student, getOpenSwapRequests);
+// Req 37 complete one.
+router.post('/swap-requests/:id/complete', ...student, completeSwap);
 
 export default router;
