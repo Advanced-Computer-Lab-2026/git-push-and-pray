@@ -6,6 +6,7 @@ import { getMyWeeklySchedule } from '../services/weeklyScheduleService';
 import {
   createSlotChangeRequest,
   listMySlotChangeRequests,
+  withdrawSlotChangeRequest,
 } from '../services/slotChangeService';
 import { SLOT_CHANGE_NOTE_MAX_LENGTH } from '../constants/slotChange';
 import './SlotChangeRequests.css';
@@ -52,6 +53,8 @@ export default function SlotChangeRequests() {
   const [target, setTarget] = useState(null);
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [confirmWithdraw, setConfirmWithdraw] = useState(null);
+  const [working, setWorking] = useState(false);
 
   const refreshRequests = useCallback(
     () =>
@@ -126,6 +129,28 @@ export default function SlotChangeRequests() {
       setError(apiErrorMessage(err, 'Failed to submit the request.'));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleWithdraw = async () => {
+    if (!confirmWithdraw) return;
+    setWorking(true);
+    setError('');
+    try {
+      const res = await withdrawSlotChangeRequest(confirmWithdraw.id);
+      if (res?.success) {
+        setNotice('Slot-change request withdrawn.');
+        setConfirmWithdraw(null);
+        refreshRequests();
+      } else {
+        setError(res?.message || 'Failed to withdraw the request.');
+      }
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to withdraw the request.'));
+      setConfirmWithdraw(null);
+      refreshRequests();
+    } finally {
+      setWorking(false);
     }
   };
 
@@ -208,6 +233,7 @@ export default function SlotChangeRequests() {
                   <th>Preference note</th>
                   <th>Status</th>
                   <th>Response</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -240,6 +266,21 @@ export default function SlotChangeRequests() {
                         </>
                       ) : (
                         '—'
+                      )}
+                    </td>
+                    <td className="sc-actions-cell">
+                      {request.status === 'Pending' && (
+                        <button
+                          type="button"
+                          className="btn-sm btn-danger"
+                          onClick={() => {
+                            setError('');
+                            setNotice('');
+                            setConfirmWithdraw(request);
+                          }}
+                        >
+                          Withdraw
+                        </button>
                       )}
                     </td>
                   </tr>
@@ -289,6 +330,28 @@ export default function SlotChangeRequests() {
             </div>
           </div>
         )}
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(confirmWithdraw)}
+        onClose={() => setConfirmWithdraw(null)}
+        title="Withdraw this request?"
+        footer={
+          <>
+            <button type="button" className="btn-secondary" onClick={() => setConfirmWithdraw(null)}>
+              Keep request
+            </button>
+            <button type="button" className="btn-danger" disabled={working} onClick={handleWithdraw}>
+              {working ? 'Withdrawing…' : 'Withdraw request'}
+            </button>
+          </>
+        }
+      >
+        <p>
+          Only pending requests can be withdrawn. This one ({confirmWithdraw?.courseCode} ·{' '}
+          {confirmWithdraw?.componentType}) will be marked <strong>Withdrawn</strong> and can no longer be
+          answered.
+        </p>
       </Modal>
     </main>
   );

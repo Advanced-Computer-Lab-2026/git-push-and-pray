@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import AcademicTerm from '../models/AcademicTerm.js';
 import SlotChangeRequest from '../models/SlotChangeRequest.js';
 import StudentProfile from '../models/StudentProfile.js';
@@ -183,4 +184,38 @@ export async function listMySlotChangeRequests(studentId) {
     .populate('response.respondedBy', 'fullName role')
     .lean();
   return requests.map((request) => present(request));
+}
+
+/** Req 42 - withdraw an own Pending request; Approved/Rejected/Withdrawn stay final. */
+export async function withdrawSlotChangeRequest(studentId, requestId) {
+  if (!mongoose.isObjectIdOrHexString(requestId)) throw new AppError('Invalid request id.', 400);
+
+  const request = await SlotChangeRequest.findById(requestId).lean();
+  if (!request || String(request.student) !== String(studentId)) {
+    throw new AppError('Slot-change request not found.', 404);
+  }
+  if (request.status !== SLOT_CHANGE_STATUS.PENDING) {
+    throw conflict(`A ${request.status.toLowerCase()} slot-change request cannot be withdrawn.`);
+  }
+
+  const updated = await SlotChangeRequest.findOneAndUpdate(
+    { _id: requestId, status: SLOT_CHANGE_STATUS.PENDING },
+    { $set: { status: SLOT_CHANGE_STATUS.WITHDRAWN, withdrawnAt: new Date() } },
+    { new: true },
+  ).lean();
+  if (!updated) throw conflict('This request was already answered or withdrawn.');
+
+  const stillPending = await SlotChangeRequest.countDocuments({
+    studentProfile: request.studentProfile,
+    status: SLOT_CHANGE_STATUS.PENDING,
+  });
+  if (stillPending === 0) {
+    await StudentProfile.updateOne(
+      { _id: request.studentProfile },
+      { $pull: { pendingRequestTypes: PENDING_REQUEST_TYPE } },
+    );
+    await tryRecordAction(request.studentProfile, 'draft_ready_for_review', request.term, studentId);
+  }
+
+  return present(updated);
 }

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   createSlotChangeRequest,
   listMySlotChangeRequests,
+  withdrawSlotChangeRequest,
 } from '../services/slotChangeRequestService.js';
 import { errorResponse, success } from '../utils/apiResponse.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
@@ -32,5 +33,10 @@ router
   .get(allowRoles(ROLES.ADVISING_STUDENT), (req, res) =>
     handle(res, listMySlotChangeRequests(viewerId(req)), 'Slot-change requests retrieved.', 'Failed to retrieve your slot-change requests.'),
   );
+
+// Req 42: withdraw an own pending request.
+router.post('/me/:id/withdraw', allowRoles(ROLES.ADVISING_STUDENT), (req, res) =>
+  handle(res, withdrawSlotChangeRequest(viewerId(req), req.params.id), 'Slot-change request withdrawn.', 'Failed to withdraw the request.'),
+);
 
 export default router;
