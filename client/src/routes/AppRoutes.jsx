@@ -26,13 +26,12 @@ import ViewAdvisorWalletBalTrans from '../pages/view_advisor_wallet_bal_trans';
 import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
 import AcademicHistoryPage from '../pages/AcademicHistory';
 import TranscriptPage from '../pages/TranscriptPage';
-import CourseDetails from '../pages/CourseDetails';
 import SwapGroups from '../pages/SwapGroups';
 import SwapRequests from '../pages/SwapRequests';
 import SlotChangeRequests from '../pages/SlotChangeRequests';
 import StaffSlotChangeRequests from '../pages/StaffSlotChangeRequests';
 import ProcessedSchedule from '../pages/ProcessedSchedule';
-import SchedulesTab from '../pages/SchedulesTab';
+import WeeklySchedulePage from '../pages/WeeklySchedulePage';
 import GraduationPlansPage from '../pages/GraduationPlansPage';
 import GraduationPlanBuilder from '../pages/GraduationPlanBuilder';
 import CoordinatorExitExams from '../pages/CoordinatorExitExams';
@@ -76,7 +75,7 @@ export default function AppRoutes() {
 
           {/* Requirements 33, 49: student schedule pages */}
           <Route element={<RoleRoute allowedRoles={[ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT]} />}>
-            <Route path="/my-courses" element={<CourseDetails />} />
+            <Route path="/my-courses" element={<Navigate to="/schedules" replace />} />
             <Route path="/my-schedule" element={<ProcessedSchedule />} />
           </Route>
 
@@ -125,7 +124,8 @@ export default function AppRoutes() {
           <Route path="/students/*" element={<StudentsPage />} />
           <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
           <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
-          <Route path="/schedules/*" element={<SchedulesTab />} />
+          <Route path="/schedules" element={<WeeklySchedulePage />} />
+          <Route path="/schedules/courses" element={<Navigate to="/schedules" replace />} />
           <Route path="/profile" element={<ProfilePage />} />
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
