@@ -37,7 +37,7 @@ export async function chooseExtraHoursPaymentOption(userId, requestId, settlemen
   const request = await ExtraHoursRequest.findOne({
     _id: requestId,
     student: userId,
-    coordinatorDecision: COORDINATOR_DECISIONS.APPROVED,
+    coordinatorDecision: { $in: [COORDINATOR_DECISIONS.APPROVED, 'Approved', 'approved'] },
   })
     .populate('advisor', 'fullName email')
     .populate('decidedBy', 'fullName email')

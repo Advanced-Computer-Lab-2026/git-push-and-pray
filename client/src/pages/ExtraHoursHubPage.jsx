@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import ExtraHoursStatusHistorySection from '../components/advising/ExtraHoursStatusHistorySection';
 import ExtraHoursWithdrawPanel from '../components/advising/ExtraHoursWithdrawPanel';
+import ExtraHoursReversalPanel from '../components/advising/ExtraHoursReversalPanel';
 import ExtraHoursRecords from './ExtraHoursRecords';
 import CoordinatorExtraHoursFinancialRecordsPage from './CoordinatorExtraHoursFinancialRecordsPage';
 import './ExtraHoursHubPage.css';
@@ -115,7 +116,10 @@ export default function ExtraHoursHubPage() {
 
         {activeTab === 'records' && (
           <div className="hub-panel">
-            <ExtraHoursRecords />
+            <ExtraHoursRecords key={historyRefresh} />
+            {(isCoordinator || isAdmin) && (
+              <ExtraHoursReversalPanel onReversed={() => setHistoryRefresh((n) => n + 1)} />
+            )}
           </div>
         )}
 

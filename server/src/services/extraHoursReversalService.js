@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import AcademicTerm from '../models/AcademicTerm.js';
+import Course from '../models/Course.js';
 import CourseOffering from '../models/CourseOffering.js';
 import ExtraHoursDeferredCharge from '../models/ExtraHoursDeferredCharge.js';
 import ExtraHoursPayment from '../models/ExtraHoursPayment.js';
@@ -54,8 +55,13 @@ function ensureStaffViewer(viewer) {
  * unapplied schedule course additions from both Schedule and StudentSchedule.
  */
 export async function revokeApprovedHoursAndScheduleAdditions(requestDoc) {
-  const revokedHours = Number(requestDoc.totalHours || 0);
-  const revokedCourseCodes = (requestDoc.courses || []).map((c) => String(c.code).trim());
+  const rawCourses = requestDoc.courses?.length
+    ? requestDoc.courses
+    : requestDoc.requestedCourses || [];
+  const revokedHours = Number(requestDoc.totalHours ?? requestDoc.totalRequestedHours ?? 0);
+  const revokedCourseCodes = rawCourses
+    .map((c) => String(c.code || c.courseCode || '').trim())
+    .filter(Boolean);
 
   const profile = await StudentProfile.findById(requestDoc.studentProfile).lean();
   const minBaseline = Number(requestDoc.standardAllowance) || CREDIT_LIMITS.max;
@@ -69,13 +75,20 @@ export async function revokeApprovedHoursAndScheduleAdditions(requestDoc) {
     );
   }
 
-  // Remove related course offerings from the draft/ready Schedule if present.
-  const courseIds = (requestDoc.courses || []).map((c) => c.course).filter(Boolean);
+  // Resolve all Course IDs (both direct refs and by course code) and their CourseOfferings
+  const directCourseIds = rawCourses.map((c) => c.course).filter(Boolean);
+  const codeDocs = revokedCourseCodes.length
+    ? await Course.find({ code: { $in: revokedCourseCodes } }).select('_id').lean()
+    : [];
+  const allCourseIds = [
+    ...directCourseIds,
+    ...codeDocs.map((d) => d._id),
+  ];
+
   let offeringIds = [];
-  if (courseIds.length > 0) {
+  if (allCourseIds.length > 0) {
     const offerings = await CourseOffering.find({
-      course: { $in: courseIds },
-      ...(requestDoc.term ? { term: requestDoc.term } : {}),
+      course: { $in: allCourseIds },
     })
       .select('_id')
       .lean();
@@ -86,10 +99,13 @@ export async function revokeApprovedHoursAndScheduleAdditions(requestDoc) {
     .sort({ updatedAt: -1 })
     .select('_id')
     .lean();
-  if (draftSchedule && offeringIds.length > 0) {
+  if (draftSchedule && (offeringIds.length > 0 || allCourseIds.length > 0)) {
+    const pullConditions = [];
+    if (offeringIds.length > 0) pullConditions.push({ courseOffering: { $in: offeringIds } });
+    if (allCourseIds.length > 0) pullConditions.push({ course: { $in: allCourseIds } });
     await Schedule.updateOne(
       { _id: draftSchedule._id },
-      { $pull: { entries: { courseOffering: { $in: offeringIds } } } },
+      { $pull: { entries: { $or: pullConditions } } },
     );
   }
 

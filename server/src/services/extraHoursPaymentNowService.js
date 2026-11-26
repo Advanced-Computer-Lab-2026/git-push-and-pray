@@ -9,6 +9,7 @@ import {
 } from '../constants/extraHours.js';
 import { computeScheduleSelectedHours } from '../utils/creditHours.js';
 import { CREDIT_LIMITS } from '../constants/scheduleStatus.js';
+import Course from '../models/Course.js';
 import CourseOffering from '../models/CourseOffering.js';
 import ExtraHoursPayment from '../models/ExtraHoursPayment.js';
 import ExtraHoursRequest from '../models/ExtraHoursRequest.js';
@@ -73,8 +74,17 @@ function validateSandboxGatewayInput(gatewayDetails = {}) {
  * approved courses to the student's schedule if not already present.
  */
 export async function applyApprovedHoursAndCourses(request, profile) {
+  const rawCourses =
+    Array.isArray(request.courses) && request.courses.length > 0
+      ? request.courses
+      : Array.isArray(request.requestedCourses)
+        ? request.requestedCourses
+        : [];
+  const totalHours =
+    Number(request.totalHours ?? request.totalRequestedHours) ||
+    rawCourses.reduce((sum, c) => sum + (Number(c.creditHours) || 0), 0);
   const baseAllowance = Number(profile?.approvedCreditHourLimit) || Number(request.standardAllowance) || CREDIT_LIMITS.max;
-  const newLimit = Math.min(MAX_TOTAL_HOURS, baseAllowance + Number(request.totalHours || 0));
+  const newLimit = Math.min(MAX_TOTAL_HOURS, baseAllowance + totalHours);
 
   await StudentProfile.updateOne(
     { _id: request.studentProfile },
@@ -84,23 +94,70 @@ export async function applyApprovedHoursAndCourses(request, profile) {
     },
   );
 
+  const normalizedCourses = rawCourses.map((c) => {
+    const code = String(c.code || c.courseCode || '').trim().toUpperCase();
+    const name = String(c.name || c.courseTitle || code || 'Course').trim();
+    const creditHours = Number(c.creditHours) || 0;
+    const directId = c.course?._id || c.course || null;
+    return {
+      course: directId && mongoose.isValidObjectId(directId) ? directId : null,
+      code,
+      name,
+      creditHours,
+    };
+  });
+
+  const missingCodes = normalizedCourses.filter((c) => !c.course && c.code).map((c) => c.code);
+  if (missingCodes.length > 0) {
+    const matchedCourses = await Course.find({ code: { $in: missingCodes } }).select('_id code').lean();
+    const idByCode = new Map(matchedCourses.map((c) => [String(c.code).trim().toUpperCase(), c._id]));
+    for (const item of normalizedCourses) {
+      if (!item.course && item.code && idByCode.has(item.code)) {
+        item.course = idByCode.get(item.code);
+      }
+    }
+  }
+
+  const requestTermId = request.term?._id ?? request.term ?? null;
+
   // Add approved courses to the advisor-built Schedule (if one exists) and StudentSchedule (if one exists).
-  const courseIds = (request.courses || []).map((c) => c.course).filter(Boolean);
-  const offerings = courseIds.length
+  let draftSchedule = requestTermId
+    ? await Schedule.findOne({ student: request.studentProfile, term: requestTermId }).sort({ updatedAt: -1 })
+    : null;
+  if (!draftSchedule) {
+    draftSchedule = await Schedule.findOne({ student: request.studentProfile }).sort({ updatedAt: -1 });
+  }
+
+  const courseIds = normalizedCourses.map((c) => c.course).filter(Boolean);
+  const targetOfferingTerm = draftSchedule?.term || requestTermId;
+  let offerings = courseIds.length
     ? await CourseOffering.find({
         course: { $in: courseIds },
-        ...(request.term ? { term: request.term } : {}),
+        ...(targetOfferingTerm ? { term: targetOfferingTerm } : {}),
         published: true,
       }).lean()
     : [];
+  if (courseIds.length > 0 && offerings.length < courseIds.length) {
+    const fallbackOfferings = await CourseOffering.find({
+      course: { $in: courseIds },
+      published: true,
+    })
+      .sort({ updatedAt: -1 })
+      .lean();
+    const seen = new Set(offerings.map((o) => String(o.course)));
+    for (const off of fallbackOfferings) {
+      if (!seen.has(String(off.course))) {
+        offerings.push(off);
+        seen.add(String(off.course));
+      }
+    }
+  }
   const offeringByCourseId = new Map(offerings.map((o) => [String(o.course), o]));
 
-  const draftSchedule = await Schedule.findOne({ student: request.studentProfile,
-    ...(request.term ? { term: request.term } : {}) }).sort({ updatedAt: -1 });
   if (draftSchedule) {
     const existingOfferingIds = new Set((draftSchedule.entries || []).map((e) => String(e.courseOffering)));
     let addedToSchedule = false;
-    for (const item of request.courses || []) {
+    for (const item of normalizedCourses) {
       const offering = item.course ? offeringByCourseId.get(String(item.course)) : null;
       if (offering && !existingOfferingIds.has(String(offering._id))) {
         draftSchedule.entries.push({ courseOffering: offering._id, course: item.course, assignedSlots: [] });
@@ -114,15 +171,26 @@ export async function applyApprovedHoursAndCourses(request, profile) {
     }
   }
 
-  const studentSchedule = draftSchedule?.bachelorProjectSeason ? null : await StudentSchedule.findOne({
-    studentProfile: request.studentProfile, ...(request.term ? { termId: request.term } : {}),
-  }).sort({ updatedAt: -1 });
+  let studentSchedule = null;
+  if (!draftSchedule?.bachelorProjectSeason) {
+    studentSchedule = requestTermId
+      ? await StudentSchedule.findOne({
+          studentProfile: request.studentProfile,
+          termId: requestTermId,
+        }).sort({ updatedAt: -1 })
+      : null;
+    if (!studentSchedule) {
+      studentSchedule = await StudentSchedule.findOne({
+        studentProfile: request.studentProfile,
+      }).sort({ updatedAt: -1 });
+    }
+  }
   if (studentSchedule) {
     const existingCodes = new Set((studentSchedule.courses || []).map((c) => String(c.courseCode).trim().toUpperCase()));
     let addedToStudentSchedule = false;
-    for (const item of request.courses || []) {
+    for (const item of normalizedCourses) {
       const codeKey = String(item.code).trim().toUpperCase();
-      if (!existingCodes.has(codeKey)) {
+      if (codeKey && !existingCodes.has(codeKey)) {
         studentSchedule.courses.push({
           courseCode: item.code,
           courseName: item.name,
@@ -140,7 +208,7 @@ export async function applyApprovedHoursAndCourses(request, profile) {
 
   return {
     approvedCreditHourLimit: newLimit,
-    appliedCourses: (request.courses || []).map((c) => ({
+    appliedCourses: normalizedCourses.map((c) => ({
       code: c.code,
       name: c.name,
       creditHours: c.creditHours,
@@ -168,7 +236,7 @@ export async function payApprovedExtraHoursNow(userId, requestId, payload = {}) 
   const request = await ExtraHoursRequest.findOne({
     _id: requestId,
     student: userId,
-    coordinatorDecision: COORDINATOR_DECISIONS.APPROVED,
+    coordinatorDecision: { $in: [COORDINATOR_DECISIONS.APPROVED, 'Approved', 'approved'] },
   })
     .populate('advisor', 'fullName email')
     .populate('decidedBy', 'fullName email')
