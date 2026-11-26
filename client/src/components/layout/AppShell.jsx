@@ -58,7 +58,11 @@ export default function AppShell() {
   const roleLabel = distinctRoleLabel(user?.fullName, role);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [collapsedSections, setCollapsedSections] = useState({});
+  const [collapsedSections, setCollapsedSections] = useState(() => Object.fromEntries(
+    getNavigationSections(role)
+      .filter((section) => section.label)
+      .map((section) => [section.id, true]),
+  ));
   const profileMenuRef = useRef(null);
   const sidebarToggleRef = useRef(null);
   const profileToggleRef = useRef(null);
@@ -277,10 +281,6 @@ export default function AppShell() {
               inert={compact && !isSidebarOpen ? '' : undefined}
               aria-label="Sidebar navigation"
             >
-              <div className="sidebar-header">
-                <span className="sidebar-role-badge">{user?.role?.replace('-', ' ') || 'Workspace'}</span>
-              </div>
-
               <nav className="sidebar-nav">
                 {sections.map((section) => {
                   const open = !collapsedSections[section.id];

@@ -42,6 +42,63 @@ it('uses the campus date and limits classes to the teaching period', () => {
   expect(dayClasses(today, schedule, term)).toHaveLength(1);
 });
 
+it('keeps busy days concise until the user expands the agenda', () => {
+  const terms = Array.from({ length: 5 }, (_, index) => ({
+    _id: `term-${index}`,
+    academicYear: `202${index}/202${index + 1}`,
+    season: `Term ${index + 1}`,
+    dates: { advisingDeadline: today, normalSwapDeadline: today },
+  }));
+  render(
+    <MemoryRouter>
+      <DashboardCalendar
+        role="coordinator"
+        data={{ terms, schedule: null, scheduleTerm: null, summary: null, loading: false, errors: [] }}
+      />
+    </MemoryRouter>,
+  );
+
+  expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  const toggle = screen.getByRole('button', { name: 'View all 10 events' });
+  fireEvent.click(toggle);
+  expect(screen.getAllByRole('listitem')).toHaveLength(10);
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  fireEvent.click(toggle);
+  expect(screen.getAllByRole('listitem')).toHaveLength(3);
+});
+
+it.each(['normal-student', 'advising-student', 'advisor', 'coordinator', 'administrator'])(
+  'advances the calendar by one day from the clock for %s',
+  role => {
+    const selectedDate = new Date(`${today}T12:00:00Z`);
+    const nextDate = new Date(selectedDate.getTime() + 86400000);
+    const nextDayLabel = nextDate.toLocaleDateString('en-GB', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+    });
+    const expectedHeading = nextDate.toLocaleDateString('en-GB', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+
+    render(
+      <MemoryRouter>
+        <DashboardCalendar
+          role={role}
+          data={{ terms: [], schedule: null, scheduleTerm: null, summary: null, loading: false, errors: [] }}
+        />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: `Next day: ${nextDayLabel}` }));
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(expectedHeading);
+  },
+);
+
 it('switches month, returns to today and updates a student schedule on focus', async () => {
   termService.getTerms.mockResolvedValue({ data: [term] });
   getMyWeeklySchedule.mockResolvedValueOnce({ schedule }).mockResolvedValue({ schedule: null });
