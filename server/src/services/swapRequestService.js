@@ -253,6 +253,36 @@ export async function listMySwapRequests(studentId) {
   );
 }
 
+/** Req 39 - withdraw an own Open request; other statuses cannot be withdrawn. */
+export async function withdrawSwapRequest(studentId, requestId) {
+  if (!mongoose.isObjectIdOrHexString(requestId)) throw new AppError('Invalid request id.', 400);
+
+  const request = await SwapRequest.findById(requestId).lean();
+  if (!request || String(request.requester) !== String(studentId)) {
+    throw new AppError('Swap request not found.', 404);
+  }
+  if (request.status !== SWAP_REQUEST_STATUS.OPEN) {
+    throw conflict(`A ${request.status.toLowerCase()} swap request cannot be withdrawn.`);
+  }
+
+  const term = await AcademicTerm.findById(request.term).lean();
+  const deadline = swapDeadlineOf(term);
+  if (isPastDeadline(deadline, new Date())) {
+    await expireStaleRequests([request]);
+    throw conflict('The swap deadline has passed; the request is now Expired and cannot be withdrawn.');
+  }
+
+  const updated = await SwapRequest.findOneAndUpdate(
+    { _id: requestId, status: SWAP_REQUEST_STATUS.OPEN },
+    { $set: { status: SWAP_REQUEST_STATUS.WITHDRAWN, withdrawnAt: new Date() } },
+    { new: true },
+  ).lean();
+  if (!updated) throw conflict('The swap request was already completed or withdrawn.');
+
+  await tryRecordAction(request.requesterProfile, 'swap_withdrawn', request.term, studentId);
+  return presentOwnRequest(updated);
+}
+
 /**
  * Req 36 - open swap requests the viewer is eligible to complete, anonymously:
  * viewer's current group is among the request's desired groups, both students hold a

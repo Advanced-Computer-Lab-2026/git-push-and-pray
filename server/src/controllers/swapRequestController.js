@@ -4,6 +4,7 @@ import {
   createSwapRequest,
   listMySwapRequests,
   listOpenSwapRequestsForViewer,
+  withdrawSwapRequest,
 } from '../services/swapRequestService.js';
 
 const studentIdOf = (req) => req.user?.id || req.user?._id;
@@ -34,6 +35,16 @@ export function getMySwapRequests(req, res) {
     listMySwapRequests(studentIdOf(req)),
     'Swap requests retrieved.',
     'Failed to retrieve your swap requests.',
+  );
+}
+
+// Req 39: withdraw an own open request.
+export function withdrawMySwapRequest(req, res) {
+  return handle(
+    res,
+    withdrawSwapRequest(studentIdOf(req), req.params.id),
+    'Swap request withdrawn.',
+    'Failed to withdraw the swap request.',
   );
 }
 
