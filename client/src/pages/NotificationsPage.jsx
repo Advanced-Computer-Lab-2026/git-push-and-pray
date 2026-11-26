@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useNotifications } from '../context/NotificationContext';
 import './NotificationsPage.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const CATEGORY_LABELS = {
   advising: 'Advising',
@@ -89,7 +90,7 @@ export default function NotificationsPage() {
       )}
 
       {loading ? (
-        <p className="notifications-state" role="status">Loading notifications...</p>
+        <LoadingState as="p" className="notifications-state" label="Loading notifications" />
       ) : notifications.length === 0 ? (
         <div className="notifications-state">
           <p>You have no notifications yet.</p>

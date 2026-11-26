@@ -1,4 +1,5 @@
 import { useMail } from '../context/MailContext';
+import LoadingState from '../components/common/LoadingState';
 import './MailsPage.css';
 import PageHero from '../components/common/PageHero';
 
@@ -105,8 +106,7 @@ export default function MailsPage() {
           <div className="mails-items-container">
             {loading && mails.length === 0 ? (
               <div className="mails-state-message">
-                <div className="mails-spinner" />
-                <p>Loading your mails…</p>
+                <LoadingState as="p" compact label="Loading your mails" />
               </div>
             ) : mails.length === 0 ? (
               <div className="mails-state-message">

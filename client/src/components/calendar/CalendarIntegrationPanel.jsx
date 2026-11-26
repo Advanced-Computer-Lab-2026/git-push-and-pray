@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { calendarIntegrationService } from '../../services/calendarIntegrationService';
+import LoadingState from '../common/LoadingState';
 import './CalendarIntegrationPanel.css';
 
 const PROVIDERS = [
@@ -177,7 +178,9 @@ export default function CalendarIntegrationPanel() {
                   disabled={busy || loading}
                 >
                   <LinkIcon />
-                  {connectingProvider === id ? 'Connecting…' : connection ? 'Reconnect' : 'Connect'}
+                  {connectingProvider === id
+                    ? <LoadingState as="span" compact label="Connecting" />
+                    : connection ? 'Reconnect' : 'Connect'}
                 </button>
               </div>
             </article>
@@ -187,7 +190,7 @@ export default function CalendarIntegrationPanel() {
 
       <footer className="calendar-integration-footer">
         {loading
-          ? <p className="calendar-loading" role="status">Loading calendar connections…</p>
+          ? <LoadingState as="p" compact className="calendar-loading" label="Loading calendar connections" />
           : <p className="calendar-note">Events repeat weekly in your calendar and update when you sync again.</p>}
         <button type="button" className="calendar-refresh" onClick={refreshConnections} disabled={loading}>
           <SyncIcon />

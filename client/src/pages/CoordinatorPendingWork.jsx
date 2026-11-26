@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import './CoordinatorPendingWork.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const GROUPS = [
   { id: 'studentType', label: 'Student type' },
@@ -134,7 +135,7 @@ export default function CoordinatorPendingWork() {
 
       {error && <div className="pending-work-error" role="alert">{error}</div>}
       {loading ? (
-        <p role="status" className="pending-work-empty">Loading pending work…</p>
+        <LoadingState as="p" className="pending-work-empty" label="Loading pending work" />
       ) : Object.keys(groupedData).length === 0 ? (
         <p className="pending-work-empty">No matching work was found.</p>
       ) : (

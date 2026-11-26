@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 import { getMyWeeklySchedule } from '../services/weeklyScheduleService';
 import {
   createSlotChangeRequest,
@@ -154,7 +155,7 @@ export default function SlotChangeRequests() {
     }
   };
 
-  if (loading) return <div className="sc-loading">Loading your schedule…</div>;
+  if (loading) return <LoadingState className="sc-loading" label="Loading your schedule" />;
 
   return (
     <main className="page sc-page">

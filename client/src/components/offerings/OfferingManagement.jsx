@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import Badge from '../common/Badge';
+import LoadingState from '../common/LoadingState';
 import Modal from '../common/Modal';
 import CreateOfferingForm from './CreateOfferingForm';
 import DuplicateOfferingsForm from './DuplicateOfferingsForm';
@@ -617,9 +618,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
 
       <div className="card offering-list-card">
         {termsLoading || loading ? (
-          <div className="offering-state" role="status">
-            Loading course offerings…
-          </div>
+          <LoadingState className="offering-state" label="Loading course offerings" />
         ) : !terms.length ? (
           <div className="offering-state">
             <span className="offering-empty-icon" aria-hidden="true">

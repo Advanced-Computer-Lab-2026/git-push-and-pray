@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom';
 import './DashboardCalendar.css';
 import { dateKey, dayClasses, termEvents } from './calendarDates';
+import LoadingState from '../common/LoadingState';
 
 const labels = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const format = (date, options) => date.toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' });
@@ -136,7 +137,7 @@ export default function DashboardCalendar({ role, data }) {
       </div>
       <div className="academic-agenda">
         <h3 aria-live="polite">{format(date, { weekday: 'long', day: 'numeric', month: 'short' })}</h3>
-        {loading && <p role="status">Loading calendar…</p>}
+        {loading && <LoadingState as="p" compact label="Loading calendar" />}
         {errors.length > 0 && <p role="status">Could not load {errors.join(', ')}.</p>}
         {!loading && !errors.length && !entries.length && !classes.length && <p>No events scheduled.</p>}
         {agendaItems.length > 0 && (

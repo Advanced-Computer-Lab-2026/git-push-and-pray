@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getMyExtraHoursFinancialHistory } from '../../services/extraHoursFinancialHistoryService';
+import LoadingState from '../common/LoadingState';
 import './ExtraHoursFinancialHistorySection.css';
 
 // Req 97: View my extra-hours payment and deferred-charge history including each record's settlement option and status.
@@ -79,7 +80,7 @@ export default function ExtraHoursFinancialHistorySection({ refreshTrigger = 0 }
       )}
 
       {loading ? (
-        <p className="ehfh-empty">Loading payment and deferred-charge history…</p>
+        <LoadingState as="p" className="ehfh-empty" label="Loading payment and deferred-charge history" />
       ) : records.length === 0 ? (
         <div className="ehfh-empty">
           <p>No extra-hours payments or deferred charges have been recorded yet.</p>

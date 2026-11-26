@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { addAdvisor, isGucEmail, lookupAdvisorByEmail, listAdvisors } from '../services/advisorService';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
 
@@ -217,7 +218,7 @@ export default function AddAdvisor() {
             }}
           />
         </label>
-        {lookupState === 'loading' && <p className="muted" style={{ margin: 0, color: '#5a616b', fontSize: '0.9rem' }}>Looking up account…</p>}
+        {lookupState === 'loading' && <LoadingState as="p" compact className="muted" label="Looking up account" />}
         {lookupError && <p role="alert" style={{ margin: 0, color: '#a8273f', fontSize: '0.9rem', fontWeight: 500 }}>{lookupError}</p>}
         {/* Name Preview & Confirmation Step */}
         {advisor && (
@@ -287,7 +288,7 @@ export default function AddAdvisor() {
           Active advisors ({advisors.length})
         </h2>
         {loadingAdvisors && advisors.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Loading active advisors…</p>
+          <LoadingState as="p" label="Loading active advisors" />
         ) : advisors.length === 0 ? (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>No active advisors found.</p>
         ) : (

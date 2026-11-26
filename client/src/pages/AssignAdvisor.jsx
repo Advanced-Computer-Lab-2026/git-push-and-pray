@@ -3,6 +3,7 @@ import { useNavigate, NavLink } from 'react-router-dom';
 import { listStudents, assignAdvisor } from '../services/studentService';
 import { listAdvisors } from '../services/advisorService';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const apiMessage = (error, fallback) => error?.response?.data?.message || error?.message || fallback;
 
@@ -268,9 +269,7 @@ export default function AssignAdvisor() {
         </h2>
 
         {loading ? (
-          <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-            Loading students and active advisors...
-          </div>
+          <LoadingState label="Loading students and active advisors" />
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1.5rem' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>

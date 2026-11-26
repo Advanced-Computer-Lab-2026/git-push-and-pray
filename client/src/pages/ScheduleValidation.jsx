@@ -10,6 +10,7 @@ import {
 } from '../services/scheduleWorkflowService';
 import './SlotManagement.css';
 import './ScheduleValidation.css';
+import LoadingState from '../components/common/LoadingState';
 import PageHero from '../components/common/PageHero';
 
 // Reqs 79-82: validate a draft schedule and move it through Draft -> Ready for Student Review -> Processed (-> reopen).
@@ -132,7 +133,7 @@ export default function ScheduleValidation() {
         ) : null}
       />
 
-      {loading && <p role="status">Loading validation…</p>}
+      {loading && <LoadingState as="p" compact label="Loading validation" />}
       {error && <p role="alert" className="slot-feedback is-error">{error}</p>}
       {notice && <p role="status" className="slot-feedback is-success">{notice}</p>}
 

@@ -7,6 +7,7 @@ import {
   listAdvisors,
 } from '../services/advisorService';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
 
@@ -241,7 +242,7 @@ export default function RemoveAdvisor() {
 
         {lookupState === 'loading' && (
           <p className="muted" style={{ margin: 0, color: '#5a616b', fontSize: '0.9rem' }}>
-            Looking up account…
+            <LoadingState as="span" compact label="Looking up account" />
           </p>
         )}
 
@@ -342,12 +343,12 @@ export default function RemoveAdvisor() {
               cursor: 'pointer',
             }}
           >
-            {loadingAdvisors ? 'Refreshing…' : 'Sync list'}
+            {loadingAdvisors ? <LoadingState as="span" compact label="Refreshing advisor list" /> : 'Sync list'}
           </button>
         </div>
 
         {loadingAdvisors && advisors.length === 0 ? (
-          <p style={{ color: '#5a616b', fontSize: '0.9rem' }}>Loading active advisors…</p>
+          <LoadingState as="p" label="Loading active advisors" />
         ) : advisors.length === 0 ? (
           <p style={{ color: '#5a616b', fontSize: '0.9rem' }}>No active advisors currently found.</p>
         ) : (

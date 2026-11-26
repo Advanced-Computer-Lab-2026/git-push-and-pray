@@ -11,6 +11,7 @@ import {
 } from '../services/slotAssignmentService';
 import './SlotManagement.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 // Reqs 75-78: view, assign, change and remove lecture/tutorial/lab slots in a student's draft schedule.
 const SLOT_TYPES = ['lecture', 'tutorial', 'lab'];
@@ -141,7 +142,7 @@ export default function SlotManagement() {
         </p>
       )}
 
-      {loading && <p role="status">Loading draft schedule…</p>}
+      {loading && <LoadingState as="p" compact label="Loading draft schedule" />}
       {error && <p role="alert" className="slot-feedback is-error">{error}</p>}
 
       {!loading && !error && courses.length === 0 && (
@@ -178,7 +179,7 @@ export default function SlotManagement() {
             <h2 id="slot-slots-title">{course ? `${course.courseCode} slots` : 'Slots'}</h2>
 
             {!offeringId && <p className="slot-muted">Select a course to see its available slots.</p>}
-            {slotsLoading && <p role="status">Loading slots…</p>}
+            {slotsLoading && <LoadingState as="p" compact label="Loading slots" />}
             {slotsError && <p role="alert" className="slot-feedback is-error">{slotsError}</p>}
             {notice && <p role="status" className="slot-feedback is-success">{notice}</p>}
 

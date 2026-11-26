@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { listTemplates } from '../../services/scheduleTemplateService';
 import './ScheduleTemplates.css';
 import PageHero from '../../components/common/PageHero';
+import LoadingState from '../../components/common/LoadingState';
 
 const termLabel = (term) => (term ? `${term.season} ${term.academicYear}` : '—');
 
@@ -27,7 +28,7 @@ export default function TemplatesListPage() {
 
       {error && <p className="alert error">{error}</p>}
 
-      {loading && <p className="hint">Loading…</p>}
+      {loading && <LoadingState as="p" compact className="hint" label="Loading templates" />}
       {!loading && !error && templates.length === 0 && <p className="hint">No templates yet. Create the first one.</p>}
 
       {templates.length > 0 && (
