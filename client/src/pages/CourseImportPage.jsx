@@ -123,7 +123,7 @@ export default function CourseImportPage() {
 
       <PageHero
         title="Import courses"
-        subtitle="Upload a UTF-8 CSV to create new catalogue rows and update existing codes in one all-or-nothing import."
+        subtitle="Upload a UTF-8 CSV. Existing course codes are updated. If a row fails validation, no rows are imported."
       />
 
       <section className="instructions-panel" aria-labelledby="csv-contract-heading">

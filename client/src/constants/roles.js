@@ -5,3 +5,8 @@ export const ROLES = Object.freeze({
   COORDINATOR: 'coordinator',
   ADMINISTRATOR: 'administrator',
 });
+export function distinctRoleLabel(name, role) {
+  const label = String(role || '').replaceAll('-', ' ').trim();
+  const normalize = value => String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return normalize(label) === normalize(name) ? '' : label;
+}

@@ -101,7 +101,6 @@ export default function AdvisingPreferencesPage() {
   return (
     <section className="advising-preferences-page">
       <PageHero
-        eyebrow="Advising workspace · Student Schedule"
         title="Student scheduling preferences"
         subtitle="Review an advising student’s latest submitted preferences while preparing a draft schedule."
       />
@@ -168,7 +167,6 @@ export function SchedulePreferencesPage() {
     return (
       <section className="advising-preferences-page">
         <PageHero
-          eyebrow="Advising workspace · Student Schedule"
           title="No student selected"
           subtitle="Look up a student before viewing submitted preferences."
           actions={(
@@ -184,7 +182,6 @@ export function SchedulePreferencesPage() {
   return (
     <section className="advising-preferences-page">
       <PageHero
-        eyebrow="Advising workspace · Student Schedule"
         title="Student schedule preferences"
         subtitle="Review these preferences while creating or updating the draft schedule."
         actions={(

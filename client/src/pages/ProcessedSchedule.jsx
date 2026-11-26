@@ -57,7 +57,7 @@ export default function ProcessedSchedule() {
             {[schedule.term.season, schedule.term.academicYear].filter(Boolean).join(' ')}
             {schedule.groupNumber != null && ` - Group ${schedule.groupNumber}`}
           </p>
-        ) : 'Your processed timetable, ready to print or save as a PDF.'}
+        ) : null}
         actions={hasSchedule ? <ScheduleActions className="processed-schedule-actions" /> : null}
       />
 

@@ -184,7 +184,7 @@ export default function AddAdvisor() {
       <PageHero
         eyebrow="Coordinator"
         title="Add advisor"
-        subtitle="Enter an advisor's GUC email. The matching full name is loaded before you confirm. New advisors are added; advisors removed earlier are re-activated."
+        subtitle="Enter a GUC staff email and confirm the matching name. Adding a removed advisor reactivates their account."
       />
 
       <form

@@ -204,7 +204,7 @@ export default function RemoveAdvisor() {
         tone="danger"
         eyebrow="Coordinator"
         title="Remove advisor"
-        subtitle="Enter an advisor's GUC staff email. Verify their full name in the confirmation step before completing removal. Previous actions and schedule activity history remain intact."
+        subtitle="Confirm the advisor’s name before removal. Their advising history is retained."
       />
 
       {/* Removal Form */}

@@ -112,7 +112,6 @@ export default function MyExitExamRequests() {
   return (
     <section className="meer-page">
       <PageHero
-        eyebrow="Advising Student · Exit-Exam Records"
         title="My Exit-Exam Requests"
         subtitle="View the status of exit-exam requests submitted for you and any Coordinator response."
         actions={(

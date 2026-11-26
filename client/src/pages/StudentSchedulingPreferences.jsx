@@ -210,7 +210,7 @@ export default function StudentSchedulingPreferencesPage() {
     <section className="page page-narrow page-surface">
       <PageHero
         title="Student scheduling preferences"
-        subtitle="Fill in any preferences in the form. Each time you press Done, the completed box is added as one priority card."
+        subtitle="Select Done to add a preference to your priority list."
       />
 
       <div style={{ ...panelStyle, marginBottom: '1.2rem' }}>

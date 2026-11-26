@@ -43,7 +43,6 @@ export default function ScheduleActivityHistoryPage() {
         eyebrow="Coordinator / Administrator"
         iconPath="/schedule-activity-history"
         title="Schedule Activity History"
-        subtitle="Automatically recorded schedule processing and reopening actions."
         actions={<button type="button" onClick={loadHistory} disabled={loading}>Refresh</button>}
       />
 

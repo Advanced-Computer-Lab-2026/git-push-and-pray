@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import WeeklySchedule from '../components/schedules/WeeklySchedule';
 import ScheduleActions from '../components/schedules/ScheduleActions';
-import { ROLES } from '../constants/roles';
+import { ROLES, distinctRoleLabel } from '../constants/roles';
 import { useAuth } from '../context/AuthContext';
 import { getMyWeeklySchedule, getStudentWeeklySchedule, searchStudentsForSchedule } from '../services/weeklyScheduleService';
 import './catalogue/ScheduleTemplates.css';
@@ -75,15 +75,7 @@ export default function WeeklySchedulePage() {
       <PageHero
         iconPath="/schedules"
         title={isStudent ? 'My weekly schedule' : 'Student weekly schedule'}
-        subtitle={isStudent
-          ? 'Your sessions for the week, by day. Print it or save a PDF copy.'
-          : 'Search for a student to open their weekly timetable.'}
-        actions={hasSchedule ? (
-          <ScheduleActions
-            showDownload={isStudent}
-            downloadDisabledReason={isProcessed ? '' : 'available once your schedule is processed'}
-          />
-        ) : null}
+        eyebrow=""
       />
 
       {!isStudent && (
@@ -121,10 +113,16 @@ export default function WeeklySchedulePage() {
       {!loading && data && (
         <>
           <div className="weekly-student">
-            <strong>{data.student.fullName}</strong>
-            <span>{data.student.studentId}</span>
-            <span>{data.student.studentType}</span>
-            <span>{data.student.major} · semester {data.student.currentSemester}</span>
+            <div className="weekly-identity">
+              <strong>{data.student.fullName}</strong>
+              <div className="weekly-identity-meta">
+                {[distinctRoleLabel(data.student.fullName, data.student.studentType), data.student.studentId, data.student.major,
+                  data.student.currentSemester != null && `Semester ${data.student.currentSemester}`]
+                  .filter(Boolean).map((value, index) => <span key={index}>{value}</span>)}
+              </div>
+            </div>
+            {hasSchedule && <ScheduleActions iconOnly showDownload={isStudent}
+              downloadDisabledReason={isProcessed ? '' : 'available once your schedule is processed'} />}
           </div>
 
           {data.schedule

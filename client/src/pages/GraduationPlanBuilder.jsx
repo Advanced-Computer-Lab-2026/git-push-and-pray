@@ -406,7 +406,7 @@ export default function GraduationPlanBuilder() {
 
           {validationErrors.length > 0 && (
             <div className="gb-validation">
-              <h3>Submission blocked — fix these items (Req 107):</h3>
+              <h3>Resolve before submitting</h3>
               <ul>
                 {validationErrors.map((item, i) => (
                   <li key={i}>{item.message}</li>
@@ -430,7 +430,7 @@ export default function GraduationPlanBuilder() {
           </div>
 
           <div className="gb-exam-panel">
-            <h3 className="gb-section-title">Exit exam (Req 108)</h3>
+            <h3 className="gb-section-title">Exit exam</h3>
             {examCandidates.length === 1 ? (
               <div className="gb-exam-eligible">
                 <p>

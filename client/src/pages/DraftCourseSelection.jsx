@@ -235,7 +235,7 @@ export default function DraftCourseSelection() {
 
       <PageHero
         title="Draft Course Selection"
-        subtitle="Select mandatory courses first within the student's credit-hour allowance before adding non-mandatory courses."
+        subtitle="Add mandatory courses first and stay within the student’s credit-hour allowance."
       />
 
       <section className="dcs-lookup-card" aria-label="Load advising student draft">

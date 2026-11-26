@@ -47,9 +47,7 @@ export default function ExtraHoursHubPage() {
   return (
     <div className="extra-hours-hub-page">
       <PageHero
-        eyebrow="Advising & Academic Finance"
         title="Extra Credit Hours Hub"
-        subtitle="Categorized management for extra credit hours: track request decisions, review itemized settlement records, and export audit logs."
       />
 
       {/* 3-Category Navigation Bar */}
@@ -101,7 +99,7 @@ export default function ExtraHoursHubPage() {
             {isCoordinator && (
               <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
                 <Link to="/coordinator/extra-hours" className="btn-primary" style={{ textDecoration: 'none' }}>
-                  Review Extra-Hours Requests (Reqs 84–87) →
+                  Review extra-hours requests
                 </Link>
               </div>
             )}
