@@ -13,3 +13,9 @@ AI_CHATLOG_part3_req128_course-csv-import.txt
 AI_CHATLOG_validation-workflow.txt
 ui_designs/
 .taste-skill/
+CLAUDE.md
+.claude/
+.agents/
+.agent/
+skills-lock.json
+.env.backup
