@@ -39,20 +39,22 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--amber);
+  color: var(--on-amber);
   padding: 0.65rem 1.25rem;
   font-size: 0.9rem;
   font-weight: 650;
-  border-radius: var(--radius-sm);
-  border: none;
+  border-radius: 10px;
+  border: 1.5px solid var(--amber);
   cursor: pointer;
   transition: var(--transition-normal);
   box-shadow: var(--shadow-xs);
 }
 
 .btn-primary:hover {
-  background: var(--primary-hover);
+  background: var(--amber-hover);
+  border-color: var(--amber-hover);
+  color: var(--on-amber);
   box-shadow: var(--shadow-sm);
   /* calm hover */
 }

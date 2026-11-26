@@ -181,6 +181,7 @@ export default function SwapGroups() {
     } finally {
       setSubmitting(false);
       setConfirming(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 

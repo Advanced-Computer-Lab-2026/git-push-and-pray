@@ -50,8 +50,21 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({});
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [openFilter, setOpenFilter] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!openFilter) return undefined;
+    const handleOutside = (event) => {
+      if (!event.target.closest('.student-directory-filter')) {
+        setOpenFilter(null);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [openFilter]);
 
   useEffect(() => {
     let active = true;
@@ -103,11 +116,13 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
 
   const updateFilter = (key, value) => {
     setFilters((current) => ({ ...current, [key]: value }));
+    setVisibleCount(10);
   };
 
   const resetFilters = () => {
     setSearch('');
     setFilters({});
+    setVisibleCount(10);
   };
 
   const updateAccountStatus = async (student, accountStatus) => {
@@ -142,7 +157,7 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
           onChange={(event) => setSearch(event.target.value)}
         />
         {filterFields.map(({ key, label }) => (
-          <label className="student-directory-filter" key={key}>
+          <div className="student-directory-filter" key={key}>
             <span>{label}</span>
             <select
               aria-label={`Filter by ${label}`}
@@ -155,9 +170,9 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
                 <option key={value} value={value}>{optionLabel}</option>
               ))}
             </select>
-          </label>
+          </div>
         ))}
-        <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>
+        <button type="button" className="btn-primary btn-sm" onClick={resetFilters}>
           Reset
         </button>
       </div>
@@ -187,7 +202,7 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
               </tr>
             </thead>
             <tbody>
-              {filteredStudents.map((student) => (
+              {filteredStudents.slice(0, visibleCount).map((student) => (
                 <tr key={student.id}>
                   <td>
                     <button
@@ -230,6 +245,33 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
               )}
             </tbody>
           </table>
+          {filteredStudents.length > 10 && (
+            <div className="student-directory-more-bar">
+              <span className="student-directory-more-count">
+                Showing {Math.min(visibleCount, filteredStudents.length)} of {filteredStudents.length} students
+              </span>
+              <div className="student-directory-more-actions">
+                {visibleCount < filteredStudents.length && (
+                  <button
+                    type="button"
+                    className="btn-primary btn-sm"
+                    onClick={() => setVisibleCount((count) => count + 15)}
+                  >
+                    Show more
+                  </button>
+                )}
+                {visibleCount > 10 && (
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => setVisibleCount(10)}
+                  >
+                    Show less
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
       <StudentDetailsModal

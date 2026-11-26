@@ -66,6 +66,32 @@ export default function WeeklySchedulePage() {
     setSearchParams({ student: studentId });
   };
 
+  const handleSearchSubmit = async (event) => {
+    if (event) event.preventDefault();
+    const query = search.trim();
+    if (query.length < 2) return;
+    setError('');
+    try {
+      const list = results.length > 0 ? results : await searchStudentsForSchedule(query);
+      setResults(list || []);
+      if (Array.isArray(list) && list.length > 0) {
+        const lower = query.toLowerCase();
+        const target =
+          list.find(
+            (s) =>
+              String(s.studentId || '').toLowerCase() === lower ||
+              String(s.email || '').toLowerCase() === lower ||
+              String(s.fullName || '').toLowerCase() === lower,
+          ) || list[0];
+        if (target) {
+          openStudent(target._id);
+        }
+      }
+    } catch (requestError) {
+      setError(errorText(requestError, 'Could not search students.'));
+    }
+  };
+
   const hasSchedule = !loading && Boolean(data?.schedule);
   // The PDF endpoint serves the student's own processed schedule only.
   const isProcessed = String(data?.schedule?.status || '').toLowerCase() === 'processed';
@@ -80,9 +106,31 @@ export default function WeeklySchedulePage() {
 
       {!isStudent && (
         <div className="weekly-search">
-          <label className="field">Find a student (ID, name or GUC email)
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="e.g. 58-30001 or Ahmed" />
-          </label>
+          <div className="field">
+            <span>Find a student (ID, name or GUC email)</span>
+            <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', width: '100%' }}>
+              <input
+                type="search"
+                style={{ flex: 1 }}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    handleSearchSubmit(event);
+                  }
+                }}
+                placeholder="e.g. 58-30001 or Ahmed"
+              />
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ minHeight: '41px', padding: '0 1.35rem', flexShrink: 0 }}
+                onClick={handleSearchSubmit}
+              >
+                Enter
+              </button>
+            </div>
+          </div>
           {results.length > 0 && (
             <table>
               <thead>
@@ -121,7 +169,7 @@ export default function WeeklySchedulePage() {
                   .filter(Boolean).map((value, index) => <span key={index}>{value}</span>)}
               </div>
             </div>
-            {hasSchedule && <ScheduleActions iconOnly showDownload={isStudent}
+            {hasSchedule && <ScheduleActions showDownload={isStudent}
               downloadDisabledReason={isProcessed ? '' : 'available once your schedule is processed'} />}
           </div>
 
