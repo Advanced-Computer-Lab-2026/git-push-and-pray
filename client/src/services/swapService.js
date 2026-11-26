@@ -14,6 +14,12 @@ export async function listMySwapRequests() {
   return data;
 }
 
+// Req 39: withdraw my open request.
+export async function withdrawSwapRequest(requestId) {
+  const { data } = await apiClient.post(`/schedules/me/swap-requests/${encodeURIComponent(requestId)}/withdraw`);
+  return data;
+}
+
 // Req 36: open requests I am eligible to complete (requester is anonymous).
 export async function listOpenSwapRequests() {
   const { data } = await apiClient.get('/schedules/swap-requests/open');

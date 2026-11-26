@@ -6,6 +6,7 @@ import {
   completeSwapRequest,
   listMySwapRequests,
   listOpenSwapRequests,
+  withdrawSwapRequest,
 } from '../services/swapService';
 import './SwapRequests.css';
 
@@ -216,7 +217,7 @@ function OpenSwapsTab({ onError, onChanged }) {
   );
 }
 
-function MyRequestsTab({ requests, loading }) {
+function MyRequestsTab({ requests, loading, onWithdraw }) {
   const [detail, setDetail] = useState(null);
 
   if (loading) return <div className="sw-loading">Loading your swap requests…</div>;
@@ -258,6 +259,11 @@ function MyRequestsTab({ requests, loading }) {
                   <button type="button" className="btn-sm btn-secondary" onClick={() => setDetail(request)}>
                     View
                   </button>
+                  {request.role === 'requester' && request.status === 'Open' && (
+                    <button type="button" className="btn-sm btn-danger" onClick={() => onWithdraw(request)}>
+                      Withdraw
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
@@ -333,6 +339,8 @@ export default function SwapRequests() {
   const [notice, setNotice] = useState('');
   const [myRequests, setMyRequests] = useState([]);
   const [requestsLoading, setRequestsLoading] = useState(true);
+  const [confirmWithdraw, setConfirmWithdraw] = useState(null);
+  const [working, setWorking] = useState(false);
 
   const refreshRequests = useCallback(() => {
     setRequestsLoading(true);
@@ -347,6 +355,28 @@ export default function SwapRequests() {
   useEffect(() => {
     refreshRequests();
   }, [refreshRequests]);
+
+  const handleWithdraw = async () => {
+    if (!confirmWithdraw) return;
+    setWorking(true);
+    setError('');
+    try {
+      const res = await withdrawSwapRequest(confirmWithdraw.id);
+      if (res?.success) {
+        setNotice('Swap request withdrawn.');
+        setConfirmWithdraw(null);
+        refreshRequests();
+      } else {
+        setError(res?.message || 'Failed to withdraw the swap request.');
+      }
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to withdraw the swap request.'));
+      setConfirmWithdraw(null);
+      refreshRequests();
+    } finally {
+      setWorking(false);
+    }
+  };
 
   const tabs = [
     { key: 'open', label: 'Open Swaps' },
@@ -396,7 +426,39 @@ export default function SwapRequests() {
           }}
         />
       )}
-      {tab === 'mine' && <MyRequestsTab requests={myRequests} loading={requestsLoading} />}
+      {tab === 'mine' && (
+        <MyRequestsTab
+          requests={myRequests}
+          loading={requestsLoading}
+          onWithdraw={(request) => {
+            setNotice('');
+            setError('');
+            setConfirmWithdraw(request);
+          }}
+        />
+      )}
+
+      <Modal
+        isOpen={Boolean(confirmWithdraw)}
+        onClose={() => setConfirmWithdraw(null)}
+        title="Withdraw this swap request?"
+        footer={
+          <>
+            <button type="button" className="btn-secondary" onClick={() => setConfirmWithdraw(null)}>
+              Keep request
+            </button>
+            <button type="button" className="btn-danger" disabled={working} onClick={handleWithdraw}>
+              {working ? 'Withdrawing…' : 'Withdraw request'}
+            </button>
+          </>
+        }
+      >
+        <p>
+          The request for group <strong>{confirmWithdraw?.currentGroupNumber}</strong> →{' '}
+          {confirmWithdraw?.desiredGroups.map((g) => g.groupNumber).join(', ')} will no longer be visible
+          to other students. Withdrawn requests cannot be reopened.
+        </p>
+      </Modal>
     </main>
   );
 }
