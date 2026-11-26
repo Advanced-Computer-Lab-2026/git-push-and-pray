@@ -1,6 +1,7 @@
 import AcademicTerm from '../models/AcademicTerm.js';
 import StandardScheduleGroup from '../models/StandardScheduleGroup.js';
 import StudentProfile from '../models/StudentProfile.js';
+import StudentSchedule from '../models/StudentSchedule.js';
 import SwapRequest from '../models/SwapRequest.js';
 import { SWAP_REQUEST_STATUS } from '../constants/swap.js';
 import { AppError } from '../utils/AppError.js';
@@ -196,4 +197,52 @@ export async function createSwapRequest(studentId, { desiredGroups }) {
 
   await tryRecordAction(profile._id, 'swap_requested', schedule.termId, studentId);
   return presentOwnRequest(request);
+}
+
+/**
+ * Req 36 - open swap requests the viewer is eligible to complete, anonymously:
+ * viewer's current group is among the request's desired groups, both students hold a
+ * processed schedule in the same term with the exact same course-code set. The
+ * requester's identity is never returned.
+ */
+export async function listOpenSwapRequestsForViewer(studentId) {
+  const viewer = await findProcessedScheduleForStudent(studentId);
+  if (!viewer) return [];
+  const viewerCodes = normalizeCourseCodes(viewer.courses);
+  if (viewerCodes.length === 0) return [];
+
+  const candidates = await SwapRequest.find({
+    status: SWAP_REQUEST_STATUS.OPEN,
+    term: viewer.termId,
+    desiredGroups: String(viewer.groupNumber),
+    requester: { $ne: studentId },
+  }).sort({ createdAt: -1 }).lean();
+  await expireStaleRequests(candidates);
+
+  const items = [];
+  for (const request of candidates) {
+    if (request.status !== SWAP_REQUEST_STATUS.OPEN) continue;
+    const term = await AcademicTerm.findById(request.term).lean();
+    if (isPastDeadline(swapDeadlineOf(term), new Date())) continue;
+    if (!haveSameCourseCodes(viewerCodes, request.courseCodes)) continue;
+
+    const requesterSchedule = await StudentSchedule.findOne({
+      student: request.requester,
+      status: 'Processed',
+      termId: request.term,
+    }).lean();
+    if (!requesterSchedule) continue;
+    if (String(requesterSchedule.groupNumber) !== String(request.currentGroupNumber)) continue;
+    if (!haveSameCourseCodes(viewerCodes, normalizeCourseCodes(requesterSchedule.courses))) continue;
+
+    items.push({
+      id: String(request._id),
+      term: request.termLabel,
+      requesterGroupNumber: request.currentGroupNumber,
+      requesterSchedule: publicSlots(requesterSchedule.courses),
+      desiredGroups: request.desiredGroups,
+      submittedAt: request.createdAt,
+    });
+  }
+  return items;
 }

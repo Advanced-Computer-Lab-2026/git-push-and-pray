@@ -7,3 +7,9 @@ export async function submitSwapRequest(desiredGroups) {
   const { data } = await apiClient.post('/schedules/me/swap-requests', { desiredGroups });
   return data;
 }
+
+// Req 36: open requests I am eligible to complete (requester is anonymous).
+export async function listOpenSwapRequests() {
+  const { data } = await apiClient.get('/schedules/swap-requests/open');
+  return data;
+}

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  getOpenSwapRequests,
   submitSwapRequest,
 } from '../controllers/swapRequestController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
@@ -14,5 +15,7 @@ const student = [requireAuth, allowRoles(ROLES.NORMAL_STUDENT)];
 
 // Req 35 submit.
 router.post('/me/swap-requests', ...student, submitSwapRequest);
+// Req 36 open eligible requests.
+router.get('/swap-requests/open', ...student, getOpenSwapRequests);
 
 export default router;

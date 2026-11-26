@@ -1,6 +1,7 @@
 import { errorResponse, success } from '../utils/apiResponse.js';
 import {
   createSwapRequest,
+  listOpenSwapRequestsForViewer,
 } from '../services/swapRequestService.js';
 
 const studentIdOf = (req) => req.user?.id || req.user?._id;
@@ -21,5 +22,15 @@ export function submitSwapRequest(req, res) {
     createSwapRequest(studentIdOf(req), { desiredGroups: req.body?.desiredGroups }),
     'Swap request submitted.',
     'Failed to submit the swap request.',
+  );
+}
+
+// Req 36: open requests the viewer is eligible to complete (requester anonymous).
+export function getOpenSwapRequests(req, res) {
+  return handle(
+    res,
+    listOpenSwapRequestsForViewer(studentIdOf(req)),
+    'Open swap requests retrieved.',
+    'Failed to retrieve open swap requests.',
   );
 }

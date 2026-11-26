@@ -26,9 +26,11 @@ import ViewAdvisorWalletBalTrans from '../pages/view_advisor_wallet_bal_trans';
 import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
 import AcademicHistoryPage from '../pages/AcademicHistory';
 import TranscriptPage from '../pages/TranscriptPage';
+import CourseDetails from '../pages/CourseDetails';
 import SwapGroups from '../pages/SwapGroups';
+import SwapRequests from '../pages/SwapRequests';
 import ProcessedSchedule from '../pages/ProcessedSchedule';
-import WeeklySchedulePage from '../pages/WeeklySchedulePage';
+import SchedulesTab from '../pages/SchedulesTab';
 import GraduationPlansPage from '../pages/GraduationPlansPage';
 import GraduationPlanBuilder from '../pages/GraduationPlanBuilder';
 import CoordinatorExitExams from '../pages/CoordinatorExitExams';
@@ -72,13 +74,15 @@ export default function AppRoutes() {
 
           {/* Requirements 33, 49: student schedule pages */}
           <Route element={<RoleRoute allowedRoles={[ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT]} />}>
-            <Route path="/my-courses" element={<Navigate to="/schedules" replace />} />
+            <Route path="/my-courses" element={<CourseDetails />} />
             <Route path="/my-schedule" element={<ProcessedSchedule />} />
           </Route>
 
           {/* Requirement 34: whole-schedule swap groups (normal students) */}
           <Route element={<RoleRoute allowedRoles={[ROLES.NORMAL_STUDENT]} />}>
             <Route path="/swap-groups" element={<SwapGroups />} />
+            {/* Requirements 36-39: open swap requests and my swap requests */}
+            <Route path="/swap-requests" element={<SwapRequests />} />
           </Route>
 
           {/* Requirements 54, 55, 56: advising students (own records), advisors and coordinators */}
@@ -115,8 +119,7 @@ export default function AppRoutes() {
           <Route path="/students/*" element={<StudentsPage />} />
           <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
           <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
-          <Route path="/schedules" element={<WeeklySchedulePage />} />
-          <Route path="/schedules/courses" element={<Navigate to="/schedules" replace />} />
+          <Route path="/schedules/*" element={<SchedulesTab />} />
           <Route path="/profile" element={<ProfilePage />} />
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
