@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   createSlotChangeRequest,
   listMySlotChangeRequests,
+  listSlotChangeRequestsForStaff,
   withdrawSlotChangeRequest,
 } from '../services/slotChangeRequestService.js';
 import { errorResponse, success } from '../utils/apiResponse.js';
@@ -37,6 +38,11 @@ router
 // Req 42: withdraw an own pending request.
 router.post('/me/:id/withdraw', allowRoles(ROLES.ADVISING_STUDENT), (req, res) =>
   handle(res, withdrawSlotChangeRequest(viewerId(req), req.params.id), 'Slot-change request withdrawn.', 'Failed to withdraw the request.'),
+);
+
+// Req 43: Advisor sees assigned advising students, Coordinator sees all.
+router.get('/', allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), (req, res) =>
+  handle(res, listSlotChangeRequestsForStaff(req.user), 'Slot-change requests retrieved.', 'Failed to retrieve slot-change requests.'),
 );
 
 export default router;

@@ -30,6 +30,7 @@ import CourseDetails from '../pages/CourseDetails';
 import SwapGroups from '../pages/SwapGroups';
 import SwapRequests from '../pages/SwapRequests';
 import SlotChangeRequests from '../pages/SlotChangeRequests';
+import StaffSlotChangeRequests from '../pages/StaffSlotChangeRequests';
 import ProcessedSchedule from '../pages/ProcessedSchedule';
 import SchedulesTab from '../pages/SchedulesTab';
 import GraduationPlansPage from '../pages/GraduationPlansPage';
@@ -116,6 +117,8 @@ export default function AppRoutes() {
           </Route>
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
             <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
+            {/* Requirement 43: advising-student slot-change requests */}
+            <Route path="/slot-change-requests" element={<StaffSlotChangeRequests />} />
           </Route>
 
           <Route path="/catalogue/*" element={<CataloguePage />} />
