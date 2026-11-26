@@ -185,13 +185,15 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: 300px;
-  background: #ffffff;
+  width: min(300px, calc(100vw - 2rem));
+  background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.35), 0 4px 12px -2px rgba(0, 0, 0, 0.15);
   z-index: 1000;
-  overflow: hidden;
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   color: var(--text-body);
   transform-origin: top right;
   animation: notifFlyoutEnter 160ms var(--ease-out) both;
@@ -199,7 +201,7 @@
 
 .profile-dropdown-user-card {
   padding: 1rem 1.15rem;
-  background: #ffffff;
+  background: var(--bg-surface);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -708,6 +710,7 @@
   }
 
   .app-sidebar {
+    visibility: hidden;
     width: min(280px, 84vw);
     position: fixed;
     top: 60px;
@@ -719,6 +722,7 @@
   }
 
   .app-sidebar.is-open {
+    visibility: visible;
     transform: translateX(0);
     box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45);
   }
@@ -771,3 +775,17 @@
     padding: 0;
   }
 }
+
+.shell-skip {
+  position: fixed;
+  inset: 8px auto auto 12px;
+  z-index: 1100;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: var(--amber);
+  color: var(--on-amber);
+  transform: translateY(-150%);
+}
+.shell-skip:focus { transform: none; }
+#workspace-content { scroll-margin-top: 68px; }
+@media print { .shell-skip { display: none; } }

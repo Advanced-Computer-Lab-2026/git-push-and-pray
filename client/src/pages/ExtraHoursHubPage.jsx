@@ -11,7 +11,7 @@ import './ExtraHoursHubPage.css';
 import PageHero from '../components/common/PageHero';
 
 /**
- * Unified Extra Credit Hours Hub
+ * Unified Extra credit hours
  * 
  * Consolidates the three extra-hours views into one categorized workspace:
  * 1. Status & Decision History (Requests, decisions, and advisor withdraws)
@@ -57,31 +57,34 @@ export default function ExtraHoursHubPage() {
           <button
             type="button"
             className={`hub-category-btn ${activeTab === 'status' ? 'active' : ''}`}
-            onClick={() => handleTabChange('status')}
+            aria-pressed={activeTab === 'status'}
+          onClick={() => handleTabChange('status')}
           >
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 14 14" />
             </svg>
-            <span>Status &amp; Decision History</span>
+            <span>Decisions</span>
           </button>
         )}
 
         <button
           type="button"
           className={`hub-category-btn ${activeTab === 'records' ? 'active' : ''}`}
+          aria-pressed={activeTab === 'records'}
           onClick={() => handleTabChange('records')}
         >
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <rect width="20" height="14" x="2" y="5" rx="2" />
             <line x1="2" x2="22" y1="10" y2="10" />
           </svg>
-          <span>Financial Records</span>
+          <span>Records</span>
         </button>
 
         <button
           type="button"
           className={`hub-category-btn ${activeTab === 'export' ? 'active' : ''}`}
+          aria-pressed={activeTab === 'export'}
           onClick={() => handleTabChange('export')}
         >
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -89,7 +92,7 @@ export default function ExtraHoursHubPage() {
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" x2="12" y1="15" y2="3" />
           </svg>
-          <span>Financial Export (CSV)</span>
+          <span>CSV export</span>
         </button>
       </nav>
 
@@ -116,7 +119,7 @@ export default function ExtraHoursHubPage() {
 
         {activeTab === 'records' && (
           <div className="hub-panel">
-            <ExtraHoursRecords key={historyRefresh} />
+            <ExtraHoursRecords embedded key={historyRefresh} />
             {(isCoordinator || isAdmin) && (
               <ExtraHoursReversalPanel onReversed={() => setHistoryRefresh((n) => n + 1)} />
             )}
@@ -125,7 +128,7 @@ export default function ExtraHoursHubPage() {
 
         {activeTab === 'export' && (
           <div className="hub-panel">
-            <CoordinatorExtraHoursFinancialRecordsPage />
+            <CoordinatorExtraHoursFinancialRecordsPage embedded />
           </div>
         )}
       </div>

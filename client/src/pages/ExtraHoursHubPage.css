@@ -35,7 +35,7 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: all var(--transition-fast);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .hub-category-btn:hover {
@@ -63,4 +63,11 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+}
+
+.hub-export-action { display: flex; justify-content: flex-end; margin-block-end: 1rem; }
+
+.extra-hours-hub-page > .page-hero { margin-bottom: 0; }
+@media (max-width: 540px) {
+  .hub-category-btn { flex: 1; justify-content: center; gap: .35rem; padding: .55rem .3rem; }
 }

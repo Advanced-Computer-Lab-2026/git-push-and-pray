@@ -528,3 +528,8 @@ input:focus-visible + .toggle-slider {
   margin-bottom: 0.75rem;
   opacity: 0.8;
 }
+
+@media (max-width: 640px) {
+  .slot-card-header, .slot-card-header > div { flex-wrap: wrap; min-width: 0; gap: 0.5rem; }
+  .slot-card-header .capacity-indicator { white-space: normal; }
+}

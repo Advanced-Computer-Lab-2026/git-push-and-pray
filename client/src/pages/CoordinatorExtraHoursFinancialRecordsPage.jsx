@@ -33,7 +33,7 @@ function formatAmount(amount, currency) {
   }
 }
 
-export default function CoordinatorExtraHoursFinancialRecordsPage() {
+export default function CoordinatorExtraHoursFinancialRecordsPage({ embedded = false }) {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -86,28 +86,28 @@ export default function CoordinatorExtraHoursFinancialRecordsPage() {
     }
   };
 
+  const exportButton = (
+    <button
+      type="button"
+      className="btn-primary btn-sm"
+      onClick={exportRecords}
+      disabled={exporting}
+    >
+      {exporting ? 'Exporting…' : 'Export CSV'}
+    </button>
+  );
+
   return (
     <section className="ehr-export-page">
-      <div className="ehr-export-topbar">
+      {!embedded && <div className="ehr-export-topbar">
         <Link to="/dashboard" className="records-back-link">
           ← Back to Dashboard
         </Link>
-      </div>
+      </div>}
 
-      <PageHero
-        title="Extra-Hours Financial Records"
-        subtitle="Payment and deferred-charge records include the linked request when available."
-        actions={(
-          <button
-            type="button"
-            className="btn-primary btn-sm"
-            onClick={exportRecords}
-            disabled={exporting}
-          >
-            {exporting ? 'Exporting…' : 'Export CSV'}
-          </button>
-        )}
-      />
+      {embedded ? <div className="hub-export-action">{exportButton}</div> : (
+        <PageHero title="Extra-Hours Financial Records" actions={exportButton} />
+      )}
 
       {loadError && (
         <div className="ehr-export-feedback ehr-export-feedback--error" role="alert">

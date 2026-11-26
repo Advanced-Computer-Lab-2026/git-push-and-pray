@@ -1091,3 +1091,15 @@ tbody tr:hover td {
     transition-duration: 0.01ms !important;
   }
 }
+
+.route-message {
+  width: min(100% - 2rem, 34rem);
+  margin: clamp(3rem, 16vh, 10rem) auto;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-inline-start: 3px solid var(--amber);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.route-message h1 { font-family: var(--font-display); line-height: 1.15; }
+.route-message p { margin: .65rem 0 1.25rem; color: var(--text-muted); }
+.route-message a { display: inline-flex; }
