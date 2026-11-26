@@ -133,7 +133,7 @@ export default function RemoveAdvisor() {
   return (
     <section className="page" style={{ padding: '2rem', maxWidth: 840, margin: '0 auto' }}>
       {/* Top Navigation & Back Button */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
         <button
           type="button"
           onClick={() => navigate(-1)}
@@ -154,7 +154,7 @@ export default function RemoveAdvisor() {
           ← Back
         </button>
 
-        <nav style={{ display: 'flex', gap: '0.5rem' }}>
+        <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
           <NavLink
             to="/add-advisor"
             style={({ isActive }) => ({
@@ -324,7 +324,7 @@ export default function RemoveAdvisor() {
 
       {/* Active Advisor List (Updates automatically without manual refresh) */}
       <section style={{ marginTop: '2.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#111418' }}>
             Active advisors ({advisors.length})
           </h2>

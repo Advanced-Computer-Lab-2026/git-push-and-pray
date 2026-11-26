@@ -2,10 +2,13 @@
    Token-driven surfaces, hairline tables, status families instead of raw reds/greens. */
 
 .import-page {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 1.25rem;
   color: var(--text-body);
 }
+
+.import-page > .page-hero { margin-bottom: 0; }
 
 .import-page .breadcrumb {
   color: var(--text-muted);
@@ -39,6 +42,8 @@
   margin-top: 0.4rem;
   color: var(--text-muted);
 }
+
+.import-page .example-row { overflow-wrap: anywhere; }
 
 .import-page .instructions-panel,
 .import-page .upload-section,

@@ -44,7 +44,7 @@ function getStatusClass(status) {
   return 'is-neutral';
 }
 
-export default function ExtraHoursRecords() {
+export default function ExtraHoursRecords({ embedded = false }) {
   const navigate = useNavigate();
   const [records, setRecords] = useState([]);
   const [searchText, setSearchText] = useState('');
@@ -118,10 +118,7 @@ export default function ExtraHoursRecords() {
 
   return (
     <section className="page students-page">
-      <PageHero
-        eyebrow="Finance"
-        title="Extra-Hours Financial Records"
-      />
+      {!embedded && <PageHero eyebrow="Finance" title="Extra-Hours Financial Records" />}
 
       <div className="filters-bar extra-hours-records-filter-card">
         <div className="extra-hours-records-search-row">
