@@ -1,20 +1,30 @@
 import { useCallback, useEffect, useState } from 'react';
+import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import PageHero from '../components/common/PageHero';
 import {
   completeSwapRequest,
+  listMySwapRequests,
   listOpenSwapRequests,
 } from '../services/swapService';
 import './SwapRequests.css';
 
 // Requirements 36-39: whole-schedule swap requests for Normal Students.
 //   Open Swaps  - anonymous open requests the student may complete (Req 36/37)
+//   My Requests - own requests with statuses (Req 38) and withdrawal (Req 39)
 
 const SESSION_TYPES = [
   { key: 'lecture', label: 'Lecture' },
   { key: 'tutorial', label: 'Tutorial' },
   { key: 'lab', label: 'Lab' },
 ];
+
+const STATUS_BADGE = {
+  Open: 'core',
+  Completed: 'active',
+  Withdrawn: 'elective',
+  Expired: 'upcoming',
+};
 
 const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -206,13 +216,141 @@ function OpenSwapsTab({ onError, onChanged }) {
   );
 }
 
+function MyRequestsTab({ requests, loading }) {
+  const [detail, setDetail] = useState(null);
+
+  if (loading) return <div className="sw-loading">Loading your swap requests…</div>;
+  if (requests.length === 0) {
+    return <div className="sw-empty">You have not submitted or completed any whole-schedule swap request yet.</div>;
+  }
+
+  return (
+    <div className="sw-tab-panel">
+      <div className="sw-table-wrap">
+        <table className="sw-table">
+          <thead>
+            <tr>
+              <th>Submitted</th>
+              <th>Term</th>
+              <th>Current group</th>
+              <th>Desired groups</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {requests.map((request) => (
+              <tr key={request.id}>
+                <td>
+                  {formatDateTime(request.createdAt)}
+                  {request.role === 'completer' && <span className="sw-role-tag">Completed by you</span>}
+                </td>
+                <td>{termLabel(request.term)}</td>
+                <td>{request.currentGroupNumber}</td>
+                <td>{request.desiredGroups.map((g) => g.groupNumber).join(', ')}</td>
+                <td>
+                  <Badge variant={STATUS_BADGE[request.status] || 'core'}>{request.status}</Badge>
+                  {request.status === 'Completed' && request.movedToGroup && (
+                    <span className="sw-cell-sub">moved to group {request.movedToGroup}</span>
+                  )}
+                </td>
+                <td className="sw-actions-cell">
+                  <button type="button" className="btn-sm btn-secondary" onClick={() => setDetail(request)}>
+                    View
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <Modal
+        isOpen={Boolean(detail)}
+        onClose={() => setDetail(null)}
+        title={detail?.role === 'completer' ? 'Swap you completed' : `Swap request · Group ${detail?.currentGroupNumber ?? ''}`}
+      >
+        {detail && (
+          <div className="sw-detail">
+            <dl className="sw-detail-meta">
+              <div>
+                <dt>Status</dt>
+                <dd>
+                  <Badge variant={STATUS_BADGE[detail.status] || 'core'}>{detail.status}</Badge>
+                </dd>
+              </div>
+              <div>
+                <dt>Term</dt>
+                <dd>{termLabel(detail.term)}</dd>
+              </div>
+              <div>
+                <dt>Submitted</dt>
+                <dd>{formatDateTime(detail.createdAt)}</dd>
+              </div>
+              <div>
+                <dt>Completed</dt>
+                <dd>{formatDateTime(detail.completedAt)}</dd>
+              </div>
+            </dl>
+            {detail.role === 'completer' ? (
+              <>
+                <p>
+                  You moved from group <strong>{detail.currentGroupNumber}</strong> into group{' '}
+                  <strong>{detail.movedToGroup}</strong>.
+                </p>
+                <h4>Group {detail.movedToGroup} schedule</h4>
+                <GroupSchedule courses={detail.desiredGroups[0]?.schedule} />
+              </>
+            ) : (
+              <>
+                <h4>Your snapshot (auto-populated)</h4>
+                <GroupSchedule courses={detail.currentSchedule} />
+                <h4>Desired groups</h4>
+                {detail.desiredGroups.map((group) => (
+                  <div key={group.groupNumber} className="sw-desired">
+                    <p>
+                      <strong>Group {group.groupNumber}</strong>
+                    </p>
+                    {group.schedule ? (
+                      <GroupSchedule courses={group.schedule} />
+                    ) : (
+                      <p className="muted">This group is no longer published.</p>
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
 export default function SwapRequests() {
   const [tab, setTab] = useState('open');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [myRequests, setMyRequests] = useState([]);
+  const [requestsLoading, setRequestsLoading] = useState(true);
+
+  const refreshRequests = useCallback(() => {
+    setRequestsLoading(true);
+    return listMySwapRequests()
+      .then((res) => {
+        if (res?.success) setMyRequests(res.data || []);
+      })
+      .catch((err) => setError(apiErrorMessage(err, 'Could not load your swap requests.')))
+      .finally(() => setRequestsLoading(false));
+  }, []);
+
+  useEffect(() => {
+    refreshRequests();
+  }, [refreshRequests]);
 
   const tabs = [
     { key: 'open', label: 'Open Swaps' },
+    { key: 'mine', label: `My Requests${myRequests.length ? ` (${myRequests.length})` : ''}` },
   ];
 
   return (
@@ -254,9 +392,11 @@ export default function SwapRequests() {
           onError={setError}
           onChanged={(message) => {
             setNotice(message);
+            refreshRequests();
           }}
         />
       )}
+      {tab === 'mine' && <MyRequestsTab requests={myRequests} loading={requestsLoading} />}
     </main>
   );
 }

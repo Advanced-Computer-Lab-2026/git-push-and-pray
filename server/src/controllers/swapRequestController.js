@@ -2,6 +2,7 @@ import { errorResponse, success } from '../utils/apiResponse.js';
 import {
   completeSwapRequest,
   createSwapRequest,
+  listMySwapRequests,
   listOpenSwapRequestsForViewer,
 } from '../services/swapRequestService.js';
 
@@ -23,6 +24,16 @@ export function submitSwapRequest(req, res) {
     createSwapRequest(studentIdOf(req), { desiredGroups: req.body?.desiredGroups }),
     'Swap request submitted.',
     'Failed to submit the swap request.',
+  );
+}
+
+// Req 38: the student's own swap requests with group details and statuses.
+export function getMySwapRequests(req, res) {
+  return handle(
+    res,
+    listMySwapRequests(studentIdOf(req)),
+    'Swap requests retrieved.',
+    'Failed to retrieve your swap requests.',
   );
 }
 

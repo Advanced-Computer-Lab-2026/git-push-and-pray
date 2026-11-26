@@ -8,6 +8,12 @@ export async function submitSwapRequest(desiredGroups) {
   return data;
 }
 
+// Req 38: my submitted / completed / withdrawn / expired requests.
+export async function listMySwapRequests() {
+  const { data } = await apiClient.get('/schedules/me/swap-requests');
+  return data;
+}
+
 // Req 36: open requests I am eligible to complete (requester is anonymous).
 export async function listOpenSwapRequests() {
   const { data } = await apiClient.get('/schedules/swap-requests/open');
