@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { getSwapGroups } from '../services/scheduleService';
+import { getProcessedSchedule, getSwapGroups } from '../services/scheduleService';
+import { submitSwapRequest } from '../services/swapService';
 import './SwapGroups.css';
+import './SwapRequests.css';
 import PageHero from '../components/common/PageHero';
+import Modal from '../components/common/Modal';
 
 const SESSION_TYPES = [
   { key: 'lecture', label: 'Lecture' },
@@ -136,6 +139,50 @@ export default function SwapGroups() {
   const [error, setError] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const tabRefs = useRef([]);
+  const [current, setCurrent] = useState(null);
+  const [desired, setDesired] = useState([]);
+  const [confirming, setConfirming] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [submitError, setSubmitError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    getProcessedSchedule()
+      .then((response) => {
+        if (!cancelled && response?.success) setCurrent(response.data);
+      })
+      .catch(() => {
+        if (!cancelled) setCurrent(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const toggleDesired = (groupNumber) => {
+    setNotice('');
+    setSubmitError('');
+    setDesired((list) =>
+      list.includes(groupNumber) ? list.filter((item) => item !== groupNumber) : [...list, groupNumber],
+    );
+  };
+
+  const handleSubmitRequest = async () => {
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const response = await submitSwapRequest(desired);
+      if (!response?.success) throw new Error(response?.message || 'Failed to submit the swap request.');
+      setNotice(`Swap request submitted for group${desired.length > 1 ? 's' : ''} ${desired.join(', ')}. Eligible students can now see it.`);
+      setDesired([]);
+    } catch (requestError) {
+      setSubmitError(requestError.response?.data?.message || requestError.message || 'Failed to submit the swap request.');
+    } finally {
+      setSubmitting(false);
+      setConfirming(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -184,7 +231,7 @@ export default function SwapGroups() {
       <PageHero
         iconPath="/swap-groups"
         title="Eligible Swap Groups"
-        subtitle="Available groups have the same courses as your processed schedule."
+        subtitle="Groups that take exactly the courses in your processed schedule. Compare when and where each one meets."
         actions={!loading && !error && groups.length > 0 ? (
           <span className="swap-page-count">
             <strong>{groups.length}</strong> {groups.length === 1 ? 'group' : 'groups'} available
@@ -201,6 +248,8 @@ export default function SwapGroups() {
       )}
 
       {error && <p className="swap-alert" role="alert">{error}</p>}
+      {notice && <p className="sw-notice sw-notice-ok" role="status">{notice}</p>}
+      {submitError && <p className="sw-notice sw-notice-error" role="alert">{submitError}</p>}
 
       {!loading && !error && result && groups.length === 0 && (
         <div className="swap-empty">
@@ -239,6 +288,7 @@ export default function SwapGroups() {
                     <span className="swap-rail-meta">
                       {coursesOf(group).length} courses · {info.teachingDays.length} days
                     </span>
+                    {desired.includes(group.groupNumber) && <span className="sw-desired-tag">Desired</span>}
                   </span>
                 </button>
               );
@@ -260,6 +310,14 @@ export default function SwapGroups() {
                 <div><dt>Campus days</dt><dd>{summary.teachingDays.length}</dd></div>
                 {summary.credits > 0 && <div><dt>Credit hours</dt><dd>{summary.credits}</dd></div>}
               </dl>
+              <button
+                type="button"
+                className={desired.includes(selected.groupNumber) ? 'btn-sm btn-secondary' : 'btn-sm btn-primary'}
+                aria-pressed={desired.includes(selected.groupNumber)}
+                onClick={() => toggleDesired(selected.groupNumber)}
+              >
+                {desired.includes(selected.groupNumber) ? 'Remove from my request' : 'Add to my swap request'}
+              </button>
             </header>
 
             <WeekOverview byDay={summary.byDay} />
@@ -275,6 +333,77 @@ export default function SwapGroups() {
           </section>
         </div>
       )}
+
+      {!loading && !error && groups.length > 0 && (
+        <footer className="sw-submit-bar">
+          <span className="muted">
+            Your current group: <strong>{current?.groupNumber ?? '—'}</strong>
+            {' · '}
+            {desired.length === 0
+              ? 'Add one or more groups you would like to move into.'
+              : `Desired: ${desired.join(', ')}`}
+          </span>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={desired.length === 0 || submitting}
+            onClick={() => setConfirming(true)}
+          >
+            Submit swap request
+          </button>
+        </footer>
+      )}
+
+      <Modal
+        isOpen={confirming}
+        onClose={() => setConfirming(false)}
+        title="Submit whole-schedule swap request?"
+        footer={
+          <>
+            <button type="button" className="btn-secondary" onClick={() => setConfirming(false)}>
+              Cancel
+            </button>
+            <button type="button" className="btn-primary" disabled={submitting} onClick={handleSubmitRequest}>
+              {submitting ? 'Submitting…' : 'Submit request'}
+            </button>
+          </>
+        }
+      >
+        <div className="sw-confirm">
+          <p>
+            Your current group <strong>{current?.groupNumber ?? '—'}</strong> and its complete schedule are
+            attached automatically from your processed schedule and cannot be edited.
+          </p>
+          {Array.isArray(current?.week) && current.week.some((day) => day.sessions?.length) && (
+            <div className="sw-week">
+              {current.week.filter((day) => day.sessions?.length).map((day) => (
+                <div key={day.day} className="sw-week-day">
+                  <h4>{day.day}</h4>
+                  <ul>
+                    {day.sessions.map((session, index) => (
+                      <li key={`${session.courseCode}-${index}`}>
+                        <strong>{session.courseCode}</strong>
+                        <span className="sw-session-type">{session.type}</span>
+                        <span>
+                          {session.startTime}–{session.endTime}
+                        </span>
+                        <span className="muted">{session.room}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+          <p>
+            Desired groups: <strong>{desired.join(', ')}</strong>
+          </p>
+          <p className="muted">
+            You can have only one active swap request. It stays open until another eligible student completes
+            it, you withdraw it, or the swap deadline passes.
+          </p>
+        </div>
+      </Modal>
     </main>
   );
 }

@@ -1,0 +1,18 @@
+import { Router } from 'express';
+import {
+  submitSwapRequest,
+} from '../controllers/swapRequestController.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
+import { allowRoles } from '../middleware/roleMiddleware.js';
+import { ROLES } from '../constants/roles.js';
+
+const router = Router();
+
+// Requirements 35-39: Normal Students only. The guard is per route because /schedules
+// is shared by several routers (same pattern as swapGroupsRoutes).
+const student = [requireAuth, allowRoles(ROLES.NORMAL_STUDENT)];
+
+// Req 35 submit.
+router.post('/me/swap-requests', ...student, submitSwapRequest);
+
+export default router;
