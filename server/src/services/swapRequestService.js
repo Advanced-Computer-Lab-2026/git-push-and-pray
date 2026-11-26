@@ -137,6 +137,22 @@ const presentOwnRequest = (request, schedulesByGroup = new Map()) => ({
   expiredAt: request.expiredAt ?? null,
 });
 
+const presentCompletedByMe = (request) => ({
+  id: String(request._id),
+  role: 'completer',
+  status: request.status,
+  term: request.termLabel,
+  currentGroupNumber: request.completedFromGroup,
+  currentSchedule: [],
+  desiredGroups: [{ groupNumber: request.currentGroupNumber, schedule: publicSlots(request.currentCourses) }],
+  completedFromGroup: request.completedFromGroup ?? null,
+  movedToGroup: request.currentGroupNumber,
+  createdAt: request.createdAt,
+  completedAt: request.completedAt ?? null,
+  withdrawnAt: null,
+  expiredAt: null,
+});
+
 /**
  * Req 35 - submit a whole-schedule swap request.
  * The current group and schedule are auto-populated from the processed record; the
@@ -203,6 +219,38 @@ export async function createSwapRequest(studentId, { desiredGroups }) {
 
   await tryRecordAction(profile._id, 'swap_requested', schedule.termId, studentId);
   return presentOwnRequest(request);
+}
+
+/**
+ * Req 38 - the student's own swap requests (statuses Open/Completed/Withdrawn/Expired),
+ * plus the requests the student completed for another student.
+ */
+export async function listMySwapRequests(studentId) {
+  const mine = { $or: [{ requester: studentId }, { completedBy: studentId }] };
+  const requests = await SwapRequest.find(mine).sort({ createdAt: -1 }).lean();
+  await expireStaleRequests(requests.filter((request) => String(request.requester) === String(studentId)));
+  const refreshed = await SwapRequest.find(mine).sort({ createdAt: -1 }).lean();
+
+  const schedulesByGroup = new Map();
+  const terms = new Set(
+    refreshed.map((request) => JSON.stringify(request.termLabel)),
+  );
+  for (const label of terms) {
+    const { academicYear, season } = JSON.parse(label);
+    const groups = await StandardScheduleGroup.find({
+      'term.academicYear': academicYear,
+      'term.season': season,
+    }).lean();
+    for (const group of groups) {
+      schedulesByGroup.set(String(group.groupNumber), publicSlots(group.courses));
+    }
+  }
+
+  return refreshed.map((request) =>
+    String(request.requester) === String(studentId)
+      ? presentOwnRequest(request, schedulesByGroup)
+      : presentCompletedByMe(request),
+  );
 }
 
 /**

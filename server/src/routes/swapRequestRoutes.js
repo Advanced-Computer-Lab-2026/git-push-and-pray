@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   completeSwap,
+  getMySwapRequests,
   getOpenSwapRequests,
   submitSwapRequest,
 } from '../controllers/swapRequestController.js';
@@ -14,8 +15,8 @@ const router = Router();
 // is shared by several routers (same pattern as swapGroupsRoutes).
 const student = [requireAuth, allowRoles(ROLES.NORMAL_STUDENT)];
 
-// Req 35 submit.
-router.post('/me/swap-requests', ...student, submitSwapRequest);
+// Req 35 submit / Req 38 list my requests.
+router.route('/me/swap-requests').post(...student, submitSwapRequest).get(...student, getMySwapRequests);
 // Req 36 open eligible requests.
 router.get('/swap-requests/open', ...student, getOpenSwapRequests);
 // Req 37 complete one.
