@@ -118,7 +118,6 @@ export default function TranscriptPage() {
       <PageHero
         iconPath="/transcript"
         title="Academic Transcript"
-        subtitle="Grades and credit hours for the chosen academic year."
       />
 
       {!targetStudentId && (

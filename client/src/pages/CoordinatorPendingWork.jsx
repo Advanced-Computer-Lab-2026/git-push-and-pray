@@ -106,9 +106,7 @@ export default function CoordinatorPendingWork() {
     <main className="pending-work-page">
       <Link className="pending-work-back" to="/dashboard">← Back to dashboard</Link>
       <PageHero
-        eyebrow="Coordinator workspace"
         title="Pending Work"
-        subtitle="System-derived student status, blocking steps, and requests awaiting action."
         actions={<button type="button" onClick={loadDashboard} disabled={loading}>Refresh</button>}
       />
 

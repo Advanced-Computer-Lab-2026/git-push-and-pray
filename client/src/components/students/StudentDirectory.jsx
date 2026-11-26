@@ -126,7 +126,6 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
       <PageHero
         iconPath="/students"
         title="Student Directory"
-        subtitle="GUC students and their current scheduling workflow status."
       />
 
       <div className="filters-bar">

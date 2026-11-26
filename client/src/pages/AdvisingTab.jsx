@@ -19,7 +19,6 @@ export default function AdvisingTab() {
       <PageHero
         eyebrow="Advising"
         title="My advising"
-        subtitle="Your assigned academic advisor and how to reach them."
       />
       <MyAdvisorCard />
     </section>

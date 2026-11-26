@@ -142,7 +142,6 @@ export default function AdvisorStudents() {
         )}
         <PageHero
           title="Advising Students"
-          subtitle="Your advising students, their workflow status and what they need next."
         />
 
         <div style={{

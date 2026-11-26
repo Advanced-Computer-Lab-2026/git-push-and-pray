@@ -149,9 +149,8 @@ export default function CoordinatorGraduationPlans() {
       </div>
 
       <PageHero
-        eyebrow="Coordinator · Graduation Plans"
         title="Graduation Plans"
-        subtitle="Search submitted plans by student ID or Advisor name/email, then accept or reject with a response note."
+        subtitle="Search by student ID, advisor name or email."
       />
 
       <form className="cgp-search-panel" role="search" aria-label="Search submitted graduation plans" onSubmit={submitSearch}>

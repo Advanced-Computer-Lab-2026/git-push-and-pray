@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
+import { distinctRoleLabel } from '../../constants/roles';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
 import { MailProvider, useMail } from '../../context/MailContext';
@@ -52,7 +53,9 @@ export default function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const onDashboard = pathname.replace(/\/+$/, '') === '/dashboard';
   const role = user?.role?.toLowerCase();
+  const roleLabel = distinctRoleLabel(user?.fullName, role);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [collapsedSections, setCollapsedSections] = useState({});
@@ -114,9 +117,9 @@ export default function AppShell() {
 
             {/* Top-Right Icons: Notifications & Profile Dropdown (LinkedIn Pattern) */}
             <div className="topbar-right">
-              <div className="topbar-action-item">
+              {!onDashboard && <div className="topbar-action-item">
                 <NotificationBell />
-              </div>
+              </div>}
 
               {user && (
                 <div className="topbar-profile-container" ref={profileMenuRef}>
@@ -131,11 +134,11 @@ export default function AppShell() {
                   >
                     <span className="topbar-avatar" aria-hidden="true">
                       {initialsOf(user.fullName, user.email)}
-                      <MailsDot />
+                      {!onDashboard && <MailsDot />}
                     </span>
                     <div className="topbar-user-text">
                       <span className="topbar-user-name">{user.fullName || user.email}</span>
-                      <span className="topbar-user-role">{user.role?.replace('-', ' ')}</span>
+                      {roleLabel && <span className="topbar-user-role">{roleLabel}</span>}
                     </div>
                     <svg
                       viewBox="0 0 24 24"
@@ -164,7 +167,7 @@ export default function AppShell() {
                           <div className="dropdown-user-details">
                             <strong className="dropdown-user-name">{user.fullName || 'User'}</strong>
                             <span className="dropdown-user-email">{user.email}</span>
-                            <span className="dropdown-role-tag">{user.role?.replace('-', ' ')}</span>
+                            {roleLabel && <span className="dropdown-role-tag">{roleLabel}</span>}
                           </div>
                         </div>
                         <Link
@@ -189,7 +192,7 @@ export default function AppShell() {
                           </svg>
                           <span>Workspace Dashboard</span>
                         </Link>
-                        <Link
+                        {!onDashboard && <Link
                           to="/mails"
                           className="profile-dropdown-item"
                           onClick={() => setIsProfileMenuOpen(false)}
@@ -199,7 +202,7 @@ export default function AppShell() {
                           </svg>
                           <span>Mails Inbox</span>
                           <MailsBadge />
-                        </Link>
+                        </Link>}
                       </div>
 
                       <div className="profile-dropdown-divider" />

@@ -99,7 +99,7 @@ export default function CoordinatorExitExams() {
       <PageHero
         eyebrow="Coordinator"
         title="Exit-Exam Requests"
-        subtitle="Approve or reject exit-exam requests for advising students with a single unplaceable failed course."
+        subtitle="Requests are for students with one failed course that cannot fit into their plan."
         actions={(
         <div className="cee-status-filter">
           <label htmlFor="cee-status">Status</label>
