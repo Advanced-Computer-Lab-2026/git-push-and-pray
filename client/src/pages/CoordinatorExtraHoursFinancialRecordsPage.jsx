@@ -6,6 +6,7 @@ import {
 } from '../services/extraHoursFinancialRecordsService';
 import './CoordinatorExtraHoursFinancialRecordsPage.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -125,7 +126,7 @@ export default function CoordinatorExtraHoursFinancialRecordsPage({ embedded = f
       {notice && <p className="ehr-export-feedback ehr-export-feedback--success" role="status">{notice}</p>}
 
       <div className="ehr-export-summary" aria-live="polite">
-        {loading ? 'Loading financial records…' : `${records.length} ${records.length === 1 ? 'record' : 'records'} found`}
+        {loading ? <LoadingState as="span" compact label="Loading financial records" /> : `${records.length} ${records.length === 1 ? 'record' : 'records'} found`}
       </div>
 
       {!loading && !loadError && records.length === 0 && (

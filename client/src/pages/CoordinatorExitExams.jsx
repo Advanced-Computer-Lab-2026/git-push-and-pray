@@ -4,6 +4,7 @@ import Modal from '../components/common/Modal';
 import { approveExitExam, listAllExitExams, rejectExitExam } from '../services/graduationService';
 import './CoordinatorExitExams.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 // Requirement 109: the Coordinator approves or rejects exit-exam requests and
 // always provides a response note. Approval lets an Advisor represent the
@@ -117,7 +118,7 @@ export default function CoordinatorExitExams() {
       {error && <div className="cee-feedback cee-feedback-error">{error}</div>}
 
       {loading ? (
-        <div className="cee-loading">Loading exit-exam requests…</div>
+        <LoadingState className="cee-loading" label="Loading exit-exam requests" />
       ) : requests.length === 0 ? (
         <div className="cee-empty">No exit-exam requests to review.</div>
       ) : (

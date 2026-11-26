@@ -4,6 +4,7 @@ import { getExtraHoursRecords } from '../services/extraHoursRecordService';
 import '../components/students/studentDirectory.css';
 import './ExtraHoursRecords.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const STATUSES = [
   'Awaiting Payment Choice',
@@ -217,7 +218,7 @@ export default function ExtraHoursRecords({ embedded = false }) {
         {error ? (
           <p className="student-directory-message" role="alert">{error}</p>
         ) : loading ? (
-          <p className="student-directory-message" role="status">Loading records…</p>
+          <LoadingState as="p" className="student-directory-message" label="Loading records" />
         ) : records.length === 0 ? (
           <p className="student-directory-message">
             {Object.values(appliedFilters).some(Boolean)

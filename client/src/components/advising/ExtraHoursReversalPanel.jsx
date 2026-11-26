@@ -5,6 +5,7 @@ import {
   getReversibleFinancialRecords,
   refundPaidExtraHoursCharge,
 } from '../../services/extraHoursReversalService';
+import LoadingState from '../common/LoadingState';
 import './ExtraHoursReversalPanel.css';
 
 // Req 102: Coordinator / Administrator refunds a paid extra-hours charge or cancels
@@ -189,7 +190,7 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
       </div>
 
       {loading ? (
-        <p className="ehrp-empty">Loading extra-hours financial records…</p>
+        <LoadingState as="p" className="ehrp-empty" label="Loading extra-hours financial records" />
       ) : records.length === 0 ? (
         <p className="ehrp-empty">No extra-hours financial records found.</p>
       ) : (

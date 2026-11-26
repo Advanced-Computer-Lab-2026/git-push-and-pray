@@ -3,6 +3,7 @@ import {
   downloadSettlementDocumentPdf,
   getSettlementDocument,
 } from '../../services/extraHoursReceiptConfirmationService';
+import LoadingState from '../common/LoadingState';
 import './ExtraHoursReceiptConfirmationPanel.css';
 
 // Req 94: View and download a payment receipt or deferred-payment confirmation.
@@ -88,7 +89,7 @@ export default function ExtraHoursReceiptConfirmationPanel({ request }) {
       data-testid="ehrc-panel"
     >
       {loading ? (
-        <p className="ehrc-loading">Loading settlement document…</p>
+        <LoadingState as="p" className="ehrc-loading" label="Loading settlement document" />
       ) : docData ? (
         <>
           <header className="ehrc-header">

@@ -9,6 +9,7 @@ import {
 } from '../services/graduationPlanService';
 import './CoordinatorGraduationPlans.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const RESPONSE_NOTE_MAX = 1000;
 
@@ -202,7 +203,7 @@ export default function CoordinatorGraduationPlans() {
       <div className="cgp-summary" aria-live="polite">
         <span>
           {loading
-            ? 'Loading submitted graduation plans…'
+            ? <LoadingState as="span" compact label="Loading submitted graduation plans" />
             : `${total} ${total === 1 ? 'submitted plan' : 'submitted plans'} found`}
         </span>
       </div>

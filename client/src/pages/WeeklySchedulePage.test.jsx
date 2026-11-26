@@ -56,7 +56,7 @@ describe('Weekly schedule (Req 31)', () => {
     getMyWeeklySchedule.mockResolvedValue({ student: { ...STUDENT, studentType: 'Advising Student' }, schedule: null });
     renderAs('advising-student');
 
-    expect(await screen.findByRole('status')).toHaveTextContent('No schedule available yet');
+    expect(await screen.findByText('No schedule available yet')).toBeInTheDocument();
     expect(screen.getByText(/once it is ready for your review/)).toBeInTheDocument();
     expect(screen.queryByText(/Could not load/)).not.toBeInTheDocument();
   });
@@ -65,7 +65,7 @@ describe('Weekly schedule (Req 31)', () => {
     getStudentWeeklySchedule.mockResolvedValue({ student: STUDENT, schedule: null });
     renderAs('administrator', '/schedules?student=p1');
 
-    expect(await screen.findByRole('status')).toHaveTextContent('No schedule available yet');
+    expect(await screen.findByText('No schedule available yet')).toBeInTheDocument();
     expect(getStudentWeeklySchedule).toHaveBeenCalledWith('p1');
   });
 });

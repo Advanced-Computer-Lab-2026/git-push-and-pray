@@ -3,6 +3,7 @@ import { useParams, Link, useLocation, useSearchParams } from 'react-router-dom'
 import apiClient from '../services/apiClient';
 import AdvisingOverview from '../components/advising/AdvisingOverview';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 export default function AdvisorStudentDetails() {
   const { studentId } = useParams();
@@ -31,13 +32,7 @@ export default function AdvisorStudentDetails() {
   }, [studentId]);
 
   if (loading) {
-    return (
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <div style={{ height: '400px', background: '#e4e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          Loading student details...
-        </div>
-      </div>
-    );
+    return <LoadingState className="site-loading-screen" label="Loading student details" />;
   }
 
   if (error) {

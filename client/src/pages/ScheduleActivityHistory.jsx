@@ -6,6 +6,7 @@ import {
 } from '../services/scheduleActivityHistoryService';
 import './ScheduleActivityHistory.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const EMPTY_FILTERS = { actionType: '', startDate: '', endDate: '', search: '' };
 const ACTION_LABELS = {
@@ -290,7 +291,7 @@ export default function ScheduleActivityHistory() {
       )}
 
       <div className="sah-summary" aria-live="polite">
-        {loading ? 'Loading schedule activity…' : `${total} ${total === 1 ? 'activity' : 'activities'} found`}
+        {loading ? <LoadingState as="span" compact label="Loading schedule activity" /> : `${total} ${total === 1 ? 'activity' : 'activities'} found`}
       </div>
 
       {!loading && !error && activities.length === 0 && (

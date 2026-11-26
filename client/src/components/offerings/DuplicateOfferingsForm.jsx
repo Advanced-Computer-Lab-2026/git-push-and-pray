@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { offeringService } from '../../services/offeringService';
+import LoadingState from '../common/LoadingState';
 
 const SOURCE_SEASONS = ['winter', 'spring', 'summer'];
 
@@ -209,7 +210,7 @@ export default function DuplicateOfferingsForm({
               Cancel
             </button>
             <button type="submit" className="btn-primary" disabled={submitDisabled}>
-              {loadingPreview ? 'Loading review…' : 'Review duplication'}
+              {loadingPreview ? <LoadingState as="span" compact label="Loading review" /> : 'Review duplication'}
             </button>
           </div>
         </form>

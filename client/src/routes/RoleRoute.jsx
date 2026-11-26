@@ -1,22 +1,12 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import LoadingState from '../components/common/LoadingState';
 
 export default function RoleRoute({ allowedRoles }) {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-        fontSize: '1.2rem',
-        fontFamily: 'sans-serif'
-      }}>
-        Loading Permissions...
-      </div>
-    );
+    return <LoadingState className="site-loading-screen" label="Checking permissions" />;
   }
 
   if (!user || !allowedRoles.map(r => r.toLowerCase()).includes(user.role?.toLowerCase())) {

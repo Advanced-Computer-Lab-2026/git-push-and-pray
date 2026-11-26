@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { offeringService } from '../../services/offeringService';
+import LoadingState from '../common/LoadingState';
 
 const DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
@@ -119,7 +120,7 @@ export default function CreateOfferingForm({ initialTermId, onCreated, onCancel 
   }
 
   if (loadingOptions) {
-    return <p role="status">Loading course, term, and instructor options…</p>;
+    return <LoadingState as="p" label="Loading course, term, and instructor options" />;
   }
 
   if (!options.courses.length || !options.terms.length) {

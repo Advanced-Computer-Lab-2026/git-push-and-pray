@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { listMyExitExamRequests } from '../services/exitExamService';
 import './MyExitExamRequests.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -122,7 +123,7 @@ export default function MyExitExamRequests() {
       />
 
       {loading ? (
-        <p className="meer-state" role="status">Loading your exit-exam requests…</p>
+        <LoadingState as="p" className="meer-state" label="Loading your exit-exam requests" />
       ) : error ? (
         <div className="meer-state meer-state--error" role="alert">
           <p>{error}</p>

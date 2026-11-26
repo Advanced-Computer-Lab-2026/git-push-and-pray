@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import RecordsBackLink from '../components/students/RecordsBackLink';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const SEASONS_ORDER = ['Winter', 'Spring', 'Summer', 'First Makeup', 'Second Makeup'];
 
@@ -155,7 +156,14 @@ export default function TranscriptPage() {
             </>
           )}
         </select>
-        {loadingYears && <span style={{ marginLeft: '1rem', color: '#5a616b' }}>Loading years...</span>}
+        {loadingYears && (
+          <LoadingState
+            as="span"
+            compact
+            label="Loading transcript years"
+            style={{ marginLeft: '1rem', color: '#5a616b' }}
+          />
+        )}
       </div>
 
       {selectedYear && transcriptData && orderedSections.length > 0 && (
@@ -188,7 +196,7 @@ export default function TranscriptPage() {
         </div>
       )}
 
-      {loadingTranscript && <p style={{ color: '#5a616b' }}>Loading transcript...</p>}
+      {loadingTranscript && <LoadingState as="p" compact label="Loading transcript" />}
 
       {!loadingTranscript && selectedYear && transcriptData && orderedSections.length === 0 && (
         <p style={{ fontStyle: 'italic', color: '#5a616b' }}>No results for this year</p>

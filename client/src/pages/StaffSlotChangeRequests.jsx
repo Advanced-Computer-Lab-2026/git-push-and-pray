@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Badge from '../components/common/Badge';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import { listStaffSlotChangeRequests } from '../services/slotChangeService';
@@ -101,7 +102,7 @@ export default function StaffSlotChangeRequests() {
       )}
 
       {loading ? (
-        <div className="sc-loading">Loading slot-change requests…</div>
+        <LoadingState className="sc-loading" label="Loading slot-change requests" />
       ) : visible.length === 0 ? (
         <div className="sc-loading">
           {requests.length === 0

@@ -1,11 +1,78 @@
-/* GUC Schedule Portal — student directory (redesign v2)
-   Hairline table on a white card, light tinted uppercase header row,
-   pill status badges, navy display headings via tokens. */
+/* Student directory search and filter controls */
+.student-directory-tools {
+  display: grid;
+  gap: 1.1rem;
+  margin-bottom: 1.25rem;
+  padding: clamp(1rem, 2vw, 1.35rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+}
 
-.student-search-label {
+.student-directory-search {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.student-directory-search-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+}
+
+.student-directory-search-heading label {
   color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.student-directory-search-heading span {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.student-directory-search .search-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  border-radius: 12px;
+}
+
+.student-directory-filter-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-top: 0.15rem;
+}
+
+.student-directory-filter-heading h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.student-directory-filter-heading > span {
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-tint);
+  color: var(--text-muted);
+  font-size: 0.72rem;
   font-weight: 650;
-  white-space: nowrap;
+}
+
+.student-directory-filter-heading .btn-secondary {
+  margin-left: auto;
+}
+
+.student-directory-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem 1rem;
 }
 
 .student-directory-filter {
@@ -19,8 +86,16 @@
 }
 
 .student-directory-filter .filter-select {
-  min-width: 140px;
-  max-width: 230px;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.student-directory-filter .filter-select.is-active {
+  border-color: var(--primary);
+  background: var(--primary-light);
 }
 
 .student-directory-name {
@@ -198,10 +273,18 @@
   text-align: center;
 }
 
-@media (max-width: 600px) {
-  .student-search-label {
-    width: 100%;
-  }
+@media (max-width: 1000px) {
+  .student-directory-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .student-directory-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .student-directory-filter-grid { grid-template-columns: 1fr; }
+  .student-directory-search-heading { align-items: flex-start; flex-direction: column; }
+  .student-directory-filter-heading { flex-wrap: wrap; }
 }
 
 .student-record-links {
