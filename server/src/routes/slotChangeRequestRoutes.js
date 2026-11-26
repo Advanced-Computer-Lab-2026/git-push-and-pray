@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   createSlotChangeRequest,
+  listMySlotChangeRequests,
 } from '../services/slotChangeRequestService.js';
 import { errorResponse, success } from '../utils/apiResponse.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
@@ -22,9 +23,14 @@ const handle = (res, action, okMessage, fallbackMessage) =>
 
 router.use(requireAuth);
 
-// Req 40 create (advising students only).
-router.post('/me', allowRoles(ROLES.ADVISING_STUDENT), (req, res) =>
-  handle(res, createSlotChangeRequest(viewerId(req), req.body), 'Slot-change request submitted.', 'Failed to submit the slot-change request.'),
-);
+// Req 40 create / Req 41 list my requests (advising students only).
+router
+  .route('/me')
+  .post(allowRoles(ROLES.ADVISING_STUDENT), (req, res) =>
+    handle(res, createSlotChangeRequest(viewerId(req), req.body), 'Slot-change request submitted.', 'Failed to submit the slot-change request.'),
+  )
+  .get(allowRoles(ROLES.ADVISING_STUDENT), (req, res) =>
+    handle(res, listMySlotChangeRequests(viewerId(req)), 'Slot-change requests retrieved.', 'Failed to retrieve your slot-change requests.'),
+  );
 
 export default router;

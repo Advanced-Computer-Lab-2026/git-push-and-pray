@@ -7,3 +7,9 @@ export async function createSlotChangeRequest(payload) {
   const { data } = await apiClient.post('/slot-change-requests/me', payload);
   return data;
 }
+
+// Req 41: my requests, statuses and the Advisor/Coordinator response.
+export async function listMySlotChangeRequests() {
+  const { data } = await apiClient.get('/slot-change-requests/me');
+  return data;
+}
