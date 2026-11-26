@@ -1,0 +1,211 @@
+/* Requirements 40-43 — slot-change request pages (new UI design system). */
+
+.sc-page {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.sc-page h1 {
+  margin: 0.15rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  color: var(--text-primary);
+}
+
+.sc-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 1.2rem 1.35rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.sc-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.sc-card-head h2 {
+  margin: 0.1rem 0 0;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+}
+
+.sc-notice {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.sc-notice-ok {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+}
+
+.sc-notice-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+.sc-notice-info {
+  background: var(--info-bg);
+  color: var(--info);
+  border: 1px solid var(--info-border);
+}
+
+.sc-loading {
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 2.2rem 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Assigned slot picker */
+.sc-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.8rem;
+}
+
+.sc-slot {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-tint);
+  padding: 0.85rem 0.95rem;
+  display: grid;
+  gap: 0.3rem;
+  transition: var(--transition-normal);
+}
+
+.sc-slot:hover {
+  border-color: var(--primary-light);
+  box-shadow: var(--shadow-xs);
+}
+
+.sc-slot header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sc-slot header strong {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.sc-slot-type {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-full);
+  padding: 0.1rem 0.55rem;
+}
+
+.sc-slot-when {
+  font-weight: 650;
+  color: var(--text-body);
+  font-size: 0.88rem;
+}
+
+.sc-slot-meta {
+  font-size: 0.78rem;
+  margin-bottom: 0.3rem;
+}
+
+/* Requests table */
+.sc-table-wrap {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: auto;
+}
+
+.sc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.sc-table th {
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-tint);
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.sc-table td {
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-body);
+  vertical-align: top;
+}
+
+.sc-table tbody tr:hover {
+  background: var(--bg-tint);
+}
+
+.sc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.sc-cell-sub {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.sc-capitalize {
+  text-transform: capitalize;
+}
+
+.sc-note-cell {
+  max-width: 240px;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+}
+
+.sc-actions-cell {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.sc-modal-body {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.sc-modal-body p {
+  font-size: 0.9rem;
+}
+
+/* Staff view extras (Req 43) */
+.sc-status-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
