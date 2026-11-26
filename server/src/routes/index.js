@@ -46,6 +46,7 @@ import extraHoursReversalRoutes from './extraHoursReversalRoutes.js';
 import coordinatorPendingWorkRoutes from './coordinatorPendingWorkRoutes.js';
 import advisingDeadlineReminderRoutes from './advisingDeadlineReminderRoutes.js';
 import swapRequestRoutes from './swapRequestRoutes.js';
+import slotChangeRequestRoutes from './slotChangeRequestRoutes.js';
 
 const router = Router();
 
@@ -88,6 +89,8 @@ router.use('/schedules', swapGroupsRoutes);
 router.use('/schedules', processedScheduleRoutes);
 // Requirements 35-39: whole-schedule swap requests between normal students
 router.use('/schedules', swapRequestRoutes);
+// Requirements 40-43: advising-student slot-change requests
+router.use('/slot-change-requests', slotChangeRequestRoutes);
 router.use('/schedule-templates', scheduleTemplateRoutes);
 router.use('/weekly-schedules', weeklyScheduleRoutes);
 // Requirements 75-78: slot management in a student's draft schedule

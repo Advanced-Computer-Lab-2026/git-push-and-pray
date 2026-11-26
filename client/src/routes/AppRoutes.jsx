@@ -29,6 +29,7 @@ import TranscriptPage from '../pages/TranscriptPage';
 import CourseDetails from '../pages/CourseDetails';
 import SwapGroups from '../pages/SwapGroups';
 import SwapRequests from '../pages/SwapRequests';
+import SlotChangeRequests from '../pages/SlotChangeRequests';
 import ProcessedSchedule from '../pages/ProcessedSchedule';
 import SchedulesTab from '../pages/SchedulesTab';
 import GraduationPlansPage from '../pages/GraduationPlansPage';
@@ -105,6 +106,8 @@ export default function AppRoutes() {
             <Route path="/my-graduation-plan" element={<MyGraduationPlan />} />
             {/* Requirement 115: view exit-exam request status and Coordinator response */}
             <Route path="/my-exit-exam-requests" element={<MyExitExamRequests />} />
+            {/* Requirements 40-42: slot-change requests on a schedule ready for review */}
+            <Route path="/slot-changes" element={<SlotChangeRequests />} />
           </Route>
 
           {/* Advising tab: Req 58 preference lookup for advisors/coordinators, Req 15 "my advisor" for advising students */}

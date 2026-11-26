@@ -17,6 +17,7 @@ export const ROLE_LINKS = {
     { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
     { to: '/advising', label: 'Advising', group: 'Advising' },
     { to: '/preferences', label: 'Preferences', group: 'Schedule' },
+    { to: '/slot-changes', label: 'Slot Changes', group: 'Schedule' },
     { to: '/my-graduation-plan', label: 'Graduation Plan', group: 'Advising' },
     { to: '/my-exit-exam-requests', label: 'Exit-Exam Requests', group: 'Advising' },
     { to: '/academic-history', label: 'Academic History', group: 'Records' },
