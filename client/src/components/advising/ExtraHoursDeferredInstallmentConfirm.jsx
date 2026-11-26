@@ -68,7 +68,18 @@ export default function ExtraHoursDeferredInstallmentConfirm({ request, onReques
           </div>
           <div>
             <dt>Approved Credit-Hour Limit</dt>
-            <dd>{confirmation.activation?.approvedCreditHourLimit} hours</dd>
+            <dd>{confirmation.activation?.approvedCreditHourLimit} hours (+{request.totalHours} h activated)</dd>
+          </div>
+          <div>
+            <dt>Activated Courses on Schedule</dt>
+            <dd>
+              {(request.courses || []).map((c) => `${c.code} — ${c.name} (${c.creditHours} h)`).join(', ') ||
+                'Approved courses activated'}
+            </dd>
+          </div>
+          <div>
+            <dt>Wallet / Gateway Charged</dt>
+            <dd>{money(0, confirmation.deferredCharge.currency)} (Deferred to Next Installment)</dd>
           </div>
         </dl>
       </section>

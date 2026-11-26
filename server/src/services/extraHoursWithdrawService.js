@@ -22,6 +22,9 @@ import { AppError } from '../utils/AppError.js';
  */
 
 function evaluateWithdrawalEligibility(reqDoc, hasPaidPayment, hasActiveDeferred) {
+  const decision = String(reqDoc.coordinatorDecision || '').toLowerCase();
+  const settlementStatus = String(reqDoc.settlementStatus || '').toLowerCase();
+
   if (reqDoc.status === EXTRA_HOURS_STATUSES.WITHDRAWN) {
     return {
       canWithdraw: false,
@@ -31,7 +34,8 @@ function evaluateWithdrawalEligibility(reqDoc, hasPaidPayment, hasActiveDeferred
 
   if (
     reqDoc.status === EXTRA_HOURS_STATUSES.PAID ||
-    reqDoc.settlementStatus === SETTLEMENT_STATUSES.PAID ||
+    settlementStatus === SETTLEMENT_STATUSES.PAID ||
+    settlementStatus === 'settled' ||
     hasPaidPayment
   ) {
     return {
@@ -43,7 +47,7 @@ function evaluateWithdrawalEligibility(reqDoc, hasPaidPayment, hasActiveDeferred
 
   if (
     reqDoc.status === EXTRA_HOURS_STATUSES.DEFERRED ||
-    reqDoc.settlementStatus === SETTLEMENT_STATUSES.DEFERRED ||
+    settlementStatus === SETTLEMENT_STATUSES.DEFERRED ||
     hasActiveDeferred
   ) {
     return {
@@ -54,7 +58,7 @@ function evaluateWithdrawalEligibility(reqDoc, hasPaidPayment, hasActiveDeferred
   }
 
   if (
-    reqDoc.coordinatorDecision === COORDINATOR_DECISIONS.REJECTED ||
+    decision === COORDINATOR_DECISIONS.REJECTED ||
     reqDoc.status === EXTRA_HOURS_STATUSES.REJECTED
   ) {
     return {
@@ -64,10 +68,12 @@ function evaluateWithdrawalEligibility(reqDoc, hasPaidPayment, hasActiveDeferred
   }
 
   if (
-    reqDoc.coordinatorDecision === COORDINATOR_DECISIONS.APPROVED ||
+    decision === COORDINATOR_DECISIONS.APPROVED ||
     reqDoc.status === EXTRA_HOURS_STATUSES.AWAITING_PAYMENT_CHOICE ||
     reqDoc.status === EXTRA_HOURS_STATUSES.REFUNDED ||
-    reqDoc.settlementStatus === SETTLEMENT_STATUSES.REFUNDED
+    reqDoc.status === EXTRA_HOURS_STATUSES.CANCELLED ||
+    settlementStatus === SETTLEMENT_STATUSES.REFUNDED ||
+    settlementStatus === 'cancelled'
   ) {
     return {
       canWithdraw: false,
@@ -77,8 +83,8 @@ function evaluateWithdrawalEligibility(reqDoc, hasPaidPayment, hasActiveDeferred
   }
 
   if (
-    reqDoc.coordinatorDecision === COORDINATOR_DECISIONS.PENDING &&
-    reqDoc.status === EXTRA_HOURS_STATUSES.PENDING_APPROVAL
+    decision === COORDINATOR_DECISIONS.PENDING &&
+    (reqDoc.status === EXTRA_HOURS_STATUSES.PENDING_APPROVAL || reqDoc.status === 'Pending')
   ) {
     return {
       canWithdraw: true,
@@ -116,16 +122,16 @@ function presentAdvisorRequest(reqDoc, hasPaidPayment = false, hasActiveDeferred
     termLabel: reqDoc.term?.academicYear
       ? `${reqDoc.term.season} ${reqDoc.term.academicYear}`
       : null,
-    courses: (reqDoc.courses || []).map((c) => ({
-      code: c.code,
-      name: c.name,
+    courses: (reqDoc.courses?.length ? reqDoc.courses : reqDoc.requestedCourses || []).map((c) => ({
+      code: c.code || c.courseCode,
+      name: c.name || c.courseTitle,
       creditHours: c.creditHours,
       subtotal: c.subtotal,
     })),
-    totalHours: reqDoc.totalHours,
+    totalHours: reqDoc.totalHours ?? reqDoc.totalRequestedHours,
     totalCost: reqDoc.totalCost,
     currency: reqDoc.currency || EXTRA_HOURS_CURRENCY,
-    coordinatorDecision: reqDoc.coordinatorDecision,
+    coordinatorDecision: String(reqDoc.coordinatorDecision || 'pending').toLowerCase(),
     status: reqDoc.status,
     settlementOption: reqDoc.settlementOption || null,
     settlementStatus: reqDoc.settlementStatus || SETTLEMENT_STATUSES.UNSETTLED,
@@ -223,8 +229,8 @@ export async function withdrawExtraHoursRequest(advisorUserId, requestId) {
   const updated = await ExtraHoursRequest.findOneAndUpdate(
     {
       _id: reqDoc._id,
-      coordinatorDecision: COORDINATOR_DECISIONS.PENDING,
-      status: EXTRA_HOURS_STATUSES.PENDING_APPROVAL,
+      coordinatorDecision: { $in: [COORDINATOR_DECISIONS.PENDING, 'Pending', 'pending'] },
+      status: { $in: [EXTRA_HOURS_STATUSES.PENDING_APPROVAL, 'Pending Approval', 'Pending'] },
     },
     {
       $set: {

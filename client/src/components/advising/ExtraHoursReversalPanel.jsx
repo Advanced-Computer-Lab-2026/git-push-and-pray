@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   cancelUnpaidDeferredExtraHoursCharge,
   createSampleReversibleCharges,
@@ -43,6 +43,15 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
   const [creatingSample, setCreatingSample] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const bannerRef = useRef(null);
+
+  const scrollToBanner = () => {
+    setTimeout(() => {
+      if (bannerRef.current && typeof bannerRef.current.scrollIntoView === 'function') {
+        bannerRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 50);
+  };
 
   const loadRecords = async () => {
     setLoading(true);
@@ -77,12 +86,14 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
       setSuccessMsg(
         `Refunded ${money(res.walletCredit?.creditedAmount, record.currency)} to ${record.student?.fullName}'s wallet (new balance: ${money(res.walletCredit?.resultingBalance, record.currency)}) and revoked ${res.revocation?.revokedHours} credit hour(s) (${(res.revocation?.revokedCourses || []).join(', ')}).`,
       );
+      scrollToBanner();
       if (onReversed) onReversed(res);
     } catch (err) {
       setError(
         err?.response?.data?.message ||
           'Could not refund this paid extra-hours charge.',
       );
+      scrollToBanner();
     } finally {
       setBusyId(null);
     }
@@ -101,12 +112,14 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
       setSuccessMsg(
         `Removed unpaid deferred charge (${record.reference}) from next installment without crediting the wallet and revoked ${res.revocation?.revokedHours} credit hour(s) (${(res.revocation?.revokedCourses || []).join(', ')}).`,
       );
+      scrollToBanner();
       if (onReversed) onReversed(res);
     } catch (err) {
       setError(
         err?.response?.data?.message ||
           'Could not cancel this unpaid deferred charge.',
       );
+      scrollToBanner();
     } finally {
       setBusyId(null);
     }
@@ -161,17 +174,19 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
         </button>
       </header>
 
-      {error && (
-        <p className="ehrp-alert ehrp-alert--error" role="alert">
-          {error}
-        </p>
-      )}
+      <div ref={bannerRef}>
+        {error && (
+          <p className="ehrp-alert ehrp-alert--error" role="alert">
+            {error}
+          </p>
+        )}
 
-      {successMsg && (
-        <p className="ehrp-alert ehrp-alert--success" role="status">
-          {successMsg}
-        </p>
-      )}
+        {successMsg && (
+          <p className="ehrp-alert ehrp-alert--success" role="status">
+            {successMsg}
+          </p>
+        )}
+      </div>
 
       {loading ? (
         <p className="ehrp-empty">Loading extra-hours financial records…</p>

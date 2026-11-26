@@ -54,8 +54,22 @@ export default function ExtraHoursPaymentChoicePanel({ request, onRequestUpdated
     setFeedback('');
     try {
       const updated = await chooseExtraHoursPaymentOption(request.id, selectedOption);
-      setFeedback(`Payment option saved: "${OPTION_LABELS[updated.settlementOption]}".`);
+      setFeedback(
+        updated.settlementOption === 'pay_now'
+          ? 'Payment option saved: "Pay Now". Complete your payment in the checkout section below to confirm and change status to Paid.'
+          : 'Payment option saved: "Add to Next University Installment". Confirm the deferral in the section below to change status to Deferred to Next Installment.',
+      );
       if (onRequestUpdated) onRequestUpdated(updated);
+      setTimeout(() => {
+        const targetSelector =
+          updated.settlementOption === 'pay_now'
+            ? '[data-testid="ehpn-checkout"]'
+            : '[data-testid="ehdi-confirm-panel"]';
+        const el = document.querySelector(targetSelector);
+        if (el && typeof el.scrollIntoView === 'function') {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 80);
     } catch (err) {
       const msg = err?.response?.data?.message || 'Could not save your payment option. Please try again.';
       setError(msg);

@@ -34,6 +34,13 @@ function StatusBadge({ status }) {
 }
 
 function RequestDetails({ request, onRequestUpdated }) {
+  const choiceLabel =
+    request.settlementOption === 'pay_now'
+      ? 'Option: Pay Now'
+      : request.settlementOption === 'next_installment'
+      ? 'Option: Next Installment'
+      : null;
+
   return (
     <article className="ehr-details" aria-labelledby="ehr-details-heading">
       <header className="ehr-details__header">
@@ -41,7 +48,14 @@ function RequestDetails({ request, onRequestUpdated }) {
           <p className="ehr-eyebrow">Approved extra-hours request</p>
           <h2 id="ehr-details-heading">{request.term?.label || 'Extra credit hours'}</h2>
         </div>
-        <StatusBadge status={request.status} />
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          {choiceLabel && request.status === 'Awaiting Payment Choice' && (
+            <span className="ehr-badge ehr-badge--info" data-testid="ehr-selected-option-badge">
+              {choiceLabel}
+            </span>
+          )}
+          <StatusBadge status={request.status} />
+        </div>
       </header>
 
       <dl className="ehr-meta">
@@ -114,6 +128,24 @@ function RequestDetails({ request, onRequestUpdated }) {
         {request.status === 'Awaiting Payment Choice' &&
           ' Approval alone does not activate the extra hours or add the courses to your schedule until the amount is settled.'}
       </p>
+
+      {(request.status === 'Paid' || request.status === 'Deferred to Next Installment') && (
+        <div
+          className="ehr-note"
+          data-testid="ehr-activation-banner"
+          style={{
+            background: '#ecfdf5',
+            borderColor: '#10b981',
+            color: '#065f46',
+          }}
+        >
+          <strong>Extra Hours &amp; Courses Immediately Activated:</strong> +{request.totalHours} credit hour(s) and{' '}
+          {request.courses.map((c) => `${c.code} — ${c.name} (${c.creditHours} h)`).join(' · ')} are active on your
+          schedule.
+          {request.status === 'Deferred to Next Installment' &&
+            ' Linked as an outstanding deferred charge on your next university installment — no charge was made to your wallet or payment gateway.'}
+        </div>
+      )}
 
       <ExtraHoursPaymentChoicePanel request={request} onRequestUpdated={onRequestUpdated} />
       <ExtraHoursPayNowCheckout request={request} onRequestUpdated={onRequestUpdated} />

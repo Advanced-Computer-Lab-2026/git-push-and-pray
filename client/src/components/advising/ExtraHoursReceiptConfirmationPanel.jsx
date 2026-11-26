@@ -125,14 +125,6 @@ export default function ExtraHoursReceiptConfirmationPanel({ request }) {
                 <dt>Transaction Reference</dt>
                 <dd>{docData.transactionReference}</dd>
               </div>
-              <div>
-                <dt>Amount Paid</dt>
-                <dd>{money(docData.amountPaid, docData.currency)}</dd>
-              </div>
-              <div>
-                <dt>Payment Date</dt>
-                <dd>{formatDate(docData.paidAt)}</dd>
-              </div>
             </dl>
           ) : (
             <dl className="ehrc-grid" data-testid="ehrc-deferred-details">
@@ -147,10 +139,6 @@ export default function ExtraHoursReceiptConfirmationPanel({ request }) {
               <div>
                 <dt>Confirmation Date</dt>
                 <dd>{formatDate(docData.confirmationDate)}</dd>
-              </div>
-              <div>
-                <dt>Deferred-Charge Reference</dt>
-                <dd>{docData.deferredChargeReference}</dd>
               </div>
             </dl>
           )}

@@ -99,8 +99,6 @@ router.use('/slot-management', slotAssignmentRoutes);
 router.use('/schedule-workflow', scheduleWorkflowRoutes);
 // Requirements 124-125: Coordinators and Administrators filter and search schedule activity history.
 router.use('/schedule-activity-history', scheduleActivityHistoryRoutes);
-// Requirement 88: advising student views Coordinator-approved extra-hours requests
-router.use('/extra-hours-requests', extraHoursRequestRoutes);
 // Requirement 90: advising student chooses payment option for an approved extra-hours request
 router.use('/extra-hours-requests', extraHoursPaymentChoiceRoutes);
 // Requirement 91: advising student pays approved extra-hours request now via wallet or sandbox gateway
@@ -117,9 +115,11 @@ router.use('/extra-hours-requests', extraHoursFinancialHistoryRoutes);
 router.use('/extra-hours-requests', extraHoursStatusHistoryRoutes);
 // Requirement 96: advisor withdraws an extra-hours request before Coordinator approval
 router.use('/extra-hours-requests', extraHoursWithdrawRoutes);
-router.use('/extra-hours-records', extraHoursRecordsRoutes);
 // Requirement 102: coordinator / administrator refunds a paid charge or cancels an unpaid deferred charge
 router.use('/extra-hours-requests', extraHoursReversalRoutes);
+// Requirement 88: advising student views Coordinator-approved extra-hours requests
+router.use('/extra-hours-requests', extraHoursRequestRoutes);
+router.use('/extra-hours-records', extraHoursRecordsRoutes);
 
 // Requirements 103-111: graduation plans and exit-exam requests
 router.use('/graduation', graduationRoutes);

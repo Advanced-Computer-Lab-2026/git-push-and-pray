@@ -54,6 +54,7 @@ export default function ExtraHoursStatusHistoryPage() {
         <ExtraHoursStatusHistorySection
           showStudentSearch={isStaff}
           refreshTrigger={historyRefresh}
+          hideEmbeddedReversal
         />
       )}
     </section>

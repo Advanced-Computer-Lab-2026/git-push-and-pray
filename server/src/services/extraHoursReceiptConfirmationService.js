@@ -51,7 +51,7 @@ export async function getSettlementDocumentForStudent(userId, requestId) {
   const request = await ExtraHoursRequest.findOne({
     _id: requestId,
     student: userId,
-    coordinatorDecision: COORDINATOR_DECISIONS.APPROVED,
+    coordinatorDecision: { $in: [COORDINATOR_DECISIONS.APPROVED, 'Approved', 'approved'] },
   })
     .populate('advisor', 'fullName email')
     .populate('decidedBy', 'fullName email')
@@ -202,21 +202,18 @@ export function streamSettlementDocumentPdf(docData, res) {
   pdf.moveDown(1);
 
   if (isPaid) {
-    pdf.font('Helvetica-Bold').fontSize(12).text('Payment Details');
+    pdf.font('Helvetica-Bold').fontSize(12).text('Paid Receipt Details');
     pdf.moveDown(0.3);
     pdf.font('Helvetica').fontSize(10);
     pdf.text(`Payment Method: ${docData.paymentMethodLabel}`);
     pdf.text(`Transaction Reference: ${docData.transactionReference}`);
-    pdf.text(`Amount Paid: ${docData.currency} ${Number(docData.amountPaid).toFixed(2)}`);
-    pdf.text(`Payment Date: ${formatDateText(docData.paidAt)}`);
   } else {
-    pdf.font('Helvetica-Bold').fontSize(12).text('Deferred Charge Details (Unpaid - Added to Next Installment)');
+    pdf.font('Helvetica-Bold').fontSize(12).text('Deferred-Payment Confirmation Details');
     pdf.moveDown(0.3);
     pdf.font('Helvetica').fontSize(10);
     pdf.text(`Related Installment: ${docData.relatedInstallment}`);
     pdf.text(`Amount Due: ${docData.currency} ${Number(docData.amountDue).toFixed(2)}`);
     pdf.text(`Confirmation Date: ${formatDateText(docData.confirmationDate)}`);
-    pdf.text(`Deferred-Charge Reference: ${docData.deferredChargeReference}`);
   }
 
   pdf.moveDown(1);
@@ -225,11 +222,13 @@ export function streamSettlementDocumentPdf(docData, res) {
   pdf.font('Helvetica').fontSize(10);
   for (const course of docData.courses || []) {
     pdf.text(
-      `${course.code} - ${course.name} | ${course.creditHours} h x ${docData.currency} ${course.pricePerHour} = ${docData.currency} ${course.subtotal}`,
+      `${course.code} - ${course.name} | Credit Hours: ${course.creditHours} | Price per Hour: ${docData.currency} ${Number(course.pricePerHour).toFixed(2)} | Subtotal: ${docData.currency} ${Number(course.subtotal).toFixed(2)}`,
     );
   }
   pdf.moveDown(0.5);
+  const totalCostValue = Number(isPaid ? docData.amountPaid : docData.amountDue).toFixed(2);
   pdf.font('Helvetica-Bold').text(`Total Extra Hours: ${docData.totalHours}`);
+  pdf.font('Helvetica-Bold').text(`Total Cost: ${docData.currency} ${totalCostValue}`);
 
   pdf.end();
 }

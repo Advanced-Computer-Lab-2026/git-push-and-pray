@@ -47,13 +47,14 @@ const formatDecisionLabel = (decision) => {
 };
 
 function deriveDisplaySettlementStatus(reqDoc, payments, deferredCharges) {
+  const decision = String(reqDoc.coordinatorDecision || '').toLowerCase();
   if (reqDoc.status === 'Withdrawn') {
     return 'Withdrawn';
   }
-  if (reqDoc.coordinatorDecision === 'rejected') {
+  if (decision === 'rejected' || reqDoc.status === 'Rejected') {
     return 'Rejected';
   }
-  if (reqDoc.coordinatorDecision === 'pending') {
+  if (decision === 'pending' || reqDoc.status === 'Pending Approval' || reqDoc.status === 'Pending') {
     return 'Pending Approval';
   }
 
@@ -117,24 +118,25 @@ function buildDecisionAndStatusTimeline(reqDoc, payments, deferredCharges) {
   });
 
   // 2. Coordinator Decision
-  if (reqDoc.coordinatorDecision === 'approved') {
+  const decision = String(reqDoc.coordinatorDecision || '').toLowerCase();
+  if (decision === 'approved') {
     events.push({
       stage: 'coordinator_decision',
       coordinatorDecision: 'Approved',
       status: 'Awaiting Payment Choice',
       title: 'Coordinator Approved — Awaiting Payment Choice',
       actor: reqDoc.decidedBy?.fullName || 'Coordinator',
-      detail: reqDoc.coordinatorNote || 'Eligibility and itemized cost confirmed. Request is Awaiting Payment Choice.',
+      detail: reqDoc.coordinatorNote || reqDoc.responseNote || 'Eligibility and itemized cost confirmed. Request is Awaiting Payment Choice.',
       occurredAt: reqDoc.decidedAt || reqDoc.updatedAt || reqDoc.createdAt,
     });
-  } else if (reqDoc.coordinatorDecision === 'rejected') {
+  } else if (decision === 'rejected') {
     events.push({
       stage: 'coordinator_decision',
       coordinatorDecision: 'Rejected',
       status: 'Rejected',
       title: 'Coordinator Rejected Request',
       actor: reqDoc.decidedBy?.fullName || 'Coordinator',
-      detail: reqDoc.coordinatorNote || 'Extra-hours request was rejected by the Coordinator.',
+      detail: reqDoc.coordinatorNote || reqDoc.responseNote || 'Extra-hours request was rejected by the Coordinator.',
       occurredAt: reqDoc.decidedAt || reqDoc.updatedAt || reqDoc.createdAt,
     });
   } else if (reqDoc.status === 'Withdrawn') {
@@ -212,7 +214,7 @@ function buildDecisionAndStatusTimeline(reqDoc, payments, deferredCharges) {
   if (
     sortedPayments.length === 0 &&
     sortedDeferred.length === 0 &&
-    reqDoc.coordinatorDecision === 'approved' &&
+    decision === 'approved' &&
     reqDoc.status &&
     reqDoc.status !== 'Awaiting Payment Choice'
   ) {
@@ -333,17 +335,17 @@ export async function listExtraHoursStatusHistory(viewer, query = {}) {
       termLabel: reqDoc.term?.academicYear
         ? `${reqDoc.term.season} ${reqDoc.term.academicYear}`
         : null,
-      courses: (reqDoc.courses || []).map((c) => ({
-        code: c.code,
-        name: c.name,
+      courses: (reqDoc.courses?.length ? reqDoc.courses : reqDoc.requestedCourses || []).map((c) => ({
+        code: c.code || c.courseCode,
+        name: c.name || c.courseTitle,
         creditHours: c.creditHours,
         subtotal: c.subtotal,
       })),
-      totalHours: reqDoc.totalHours,
+      totalHours: reqDoc.totalHours ?? reqDoc.totalRequestedHours,
       totalCost: reqDoc.totalCost,
       currency: reqDoc.currency || EXTRA_HOURS_CURRENCY,
       coordinatorDecision: formatDecisionLabel(reqDoc.coordinatorDecision),
-      coordinatorNote: reqDoc.coordinatorNote || '',
+      coordinatorNote: reqDoc.coordinatorNote || reqDoc.responseNote || '',
       decidedBy: reqDoc.decidedBy?.fullName || null,
       decidedAt: reqDoc.decidedAt || null,
       currentStatus,

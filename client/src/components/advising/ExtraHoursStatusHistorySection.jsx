@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getExtraHoursStatusHistory } from '../../services/extraHoursStatusHistoryService';
+import { useAuth } from '../../context/AuthContext';
+import { ROLES } from '../../constants/roles';
+import ExtraHoursReversalPanel from './ExtraHoursReversalPanel';
 import './ExtraHoursStatusHistorySection.css';
 
 // Req 95: Advising Student / Advisor / Coordinator views the status and decision history of an extra-hours request.
@@ -39,11 +42,26 @@ const STATUS_TONE = {
   'Pending Approval': 'warning',
 };
 
+function useOptionalAuthUser() {
+  try {
+    return useAuth()?.user || null;
+  } catch {
+    return null;
+  }
+}
+
 export default function ExtraHoursStatusHistorySection({
   studentIdFilter = '',
   showStudentSearch = false,
   refreshTrigger = 0,
+  hideEmbeddedReversal = false,
 }) {
+  const user = useOptionalAuthUser();
+  const [localRefresh, setLocalRefresh] = useState(0);
+  const canReverseCharges =
+    !hideEmbeddedReversal &&
+    showStudentSearch &&
+    (user?.role === ROLES.COORDINATOR || user?.role === ROLES.ADMINISTRATOR);
   const [searchInput, setSearchInput] = useState(studentIdFilter);
   const [appliedStudentId, setAppliedStudentId] = useState(studentIdFilter);
   const [requests, setRequests] = useState([]);
@@ -80,7 +98,7 @@ export default function ExtraHoursStatusHistorySection({
     return () => {
       active = false;
     };
-  }, [appliedStudentId, refreshTrigger]);
+  }, [appliedStudentId, refreshTrigger, localRefresh]);
 
   const handleFilterSubmit = (event) => {
     event.preventDefault();
@@ -88,11 +106,15 @@ export default function ExtraHoursStatusHistorySection({
   };
 
   return (
-    <section
-      className="ehsh-section"
-      aria-labelledby="ehsh-heading"
-      data-testid="ehsh-section"
-    >
+    <>
+      {canReverseCharges && (
+        <ExtraHoursReversalPanel onReversed={() => setLocalRefresh((n) => n + 1)} />
+      )}
+      <section
+        className="ehsh-section"
+        aria-labelledby="ehsh-heading"
+        data-testid="ehsh-section"
+      >
       <header className="ehsh-header">
         <div>
           <p className="ehsh-eyebrow">Extra-Hours Audit Trail</p>
@@ -226,6 +248,7 @@ export default function ExtraHoursStatusHistorySection({
           })}
         </div>
       )}
-    </section>
+      </section>
+    </>
   );
 }
