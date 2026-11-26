@@ -3,6 +3,7 @@ import { getExtraHoursStatusHistory } from '../../services/extraHoursStatusHisto
 import { useAuth } from '../../context/AuthContext';
 import { ROLES } from '../../constants/roles';
 import ExtraHoursReversalPanel from './ExtraHoursReversalPanel';
+import LoadingState from '../common/LoadingState';
 import './ExtraHoursStatusHistorySection.css';
 
 // Req 95: Advising Student / Advisor / Coordinator views the status and decision history of an extra-hours request.
@@ -161,7 +162,7 @@ export default function ExtraHoursStatusHistorySection({
       )}
 
       {loading ? (
-        <p className="ehsh-empty">Loading status and decision history…</p>
+        <LoadingState as="p" className="ehsh-empty" label="Loading status and decision history" />
       ) : requests.length === 0 ? (
         <div className="ehsh-empty">
           <p>No extra-hours requests found.</p>

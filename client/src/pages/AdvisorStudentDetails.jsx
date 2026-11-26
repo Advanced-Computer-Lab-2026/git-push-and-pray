@@ -3,6 +3,7 @@ import { useParams, Link, useLocation, useSearchParams } from 'react-router-dom'
 import apiClient from '../services/apiClient';
 import AdvisingOverview from '../components/advising/AdvisingOverview';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 export default function AdvisorStudentDetails() {
   const { studentId } = useParams();
@@ -31,13 +32,7 @@ export default function AdvisorStudentDetails() {
   }, [studentId]);
 
   if (loading) {
-    return (
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <div style={{ height: '400px', background: '#e4e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          Loading student details...
-        </div>
-      </div>
-    );
+    return <LoadingState className="site-loading-screen" label="Loading student details" />;
   }
 
   if (error) {
@@ -89,13 +84,13 @@ export default function AdvisorStudentDetails() {
         </nav>
       </PageHero>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '2rem' }}>
         {/* Student Information Section */}
         <section style={{ backgroundColor: '#f7f8f9', padding: '1.5rem', borderRadius: '8px', border: '1px solid #d9dde2' }}>
           <h2 style={{ marginTop: 0, fontSize: '1.2rem', borderBottom: '1px solid #d9dde2', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
             Student Information
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', overflowWrap: 'anywhere', gap: '1rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Email</label>
               <div style={{ fontWeight: '500' }}>{student.email}</div>
@@ -133,7 +128,7 @@ export default function AdvisorStudentDetails() {
             Advising Information
           </h2>
           {student.userId && <AdvisingOverview studentId={student.userId} />}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', overflowWrap: 'anywhere', gap: '1rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Advisor</label>
               <div style={{ fontWeight: '500' }}>{student.advisor?.fullName || 'Unassigned'}</div>

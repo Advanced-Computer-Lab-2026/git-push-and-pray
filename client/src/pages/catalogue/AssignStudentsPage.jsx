@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { assignStudent, getTemplate, listEligibleStudents } from '../../services/scheduleTemplateService';
 import './ScheduleTemplates.css';
 import PageHero from '../../components/common/PageHero';
+import LoadingState from '../../components/common/LoadingState';
 
 export default function AssignStudentsPage() {
   const { id } = useParams();
@@ -46,7 +47,7 @@ export default function AssignStudentsPage() {
   }
 
   if (loading) {
-    return <section className="page template-page"><p className="hint">Loading…</p></section>;
+    return <section className="page template-page"><LoadingState as="p" className="hint" label="Loading eligible students" /></section>;
   }
 
   return (

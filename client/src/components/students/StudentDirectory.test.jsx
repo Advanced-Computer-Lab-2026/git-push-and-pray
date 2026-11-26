@@ -181,6 +181,26 @@ describe('StudentDirectory', () => {
     expect(screen.queryByText('Omar Adel')).not.toBeInTheDocument();
   });
 
+  it('shows active filter count and resets search and filters together', async () => {
+    getStudents.mockResolvedValue({ data: students });
+
+    render(<StudentDirectory />);
+    await screen.findByText('Mariam Hassan');
+    fireEvent.change(screen.getByRole('searchbox', { name: /search students/i }), {
+      target: { value: 'Mariam' },
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filter by Student type' }), {
+      target: { value: 'Normal Student' },
+    });
+
+    expect(screen.getByText('2 active')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+
+    expect(screen.getByText('No filters selected')).toBeInTheDocument();
+    expect(screen.getByText('Mariam Hassan')).toBeInTheDocument();
+    expect(screen.getByText('Omar Adel')).toBeInTheDocument();
+  });
+
   it('opens the selected student detail view and closes it', async () => {
     getStudents.mockResolvedValue({ data: students });
 

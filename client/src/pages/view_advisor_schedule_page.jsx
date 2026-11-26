@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { advisingService } from '../services/view_advisor_schedule_service';
 import { termService } from '../services/termService';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 function formatTimeRanges(ranges = []) {
   return ranges
@@ -147,7 +148,7 @@ export default function AdvisingPreferencesPage() {
           </div>
 
           <button className="btn-primary" type="submit" disabled={loading || termsLoading || !activeTerm}>
-            {loading ? 'Loading preferences…' : 'View preferences'}
+            {loading ? <LoadingState as="span" compact label="Loading preferences" /> : 'View preferences'}
           </button>
         </form>
       </section>
