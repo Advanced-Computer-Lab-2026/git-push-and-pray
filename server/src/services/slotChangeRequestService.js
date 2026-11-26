@@ -3,6 +3,8 @@ import AcademicTerm from '../models/AcademicTerm.js';
 import SlotChangeRequest from '../models/SlotChangeRequest.js';
 import StudentProfile from '../models/StudentProfile.js';
 import StudentSchedule from '../models/StudentSchedule.js';
+import User from '../models/User.js';
+import { ROLES } from '../constants/roles.js';
 import { PENDING_REQUEST_TYPE, SLOT_CHANGE_STATUS } from '../constants/slotChange.js';
 import { AppError } from '../utils/AppError.js';
 import { assertSlotChangeRequestsOpen } from './scheduleWorkflowService.js';
@@ -218,4 +220,38 @@ export async function withdrawSlotChangeRequest(studentId, requestId) {
   }
 
   return present(updated);
+}
+
+/**
+ * Req 43 - staff view of advising-student slot-change requests.
+ * An Advisor sees requests from their assigned advising students; a Coordinator sees
+ * every advising-student request.
+ */
+export async function listSlotChangeRequestsForStaff(viewer) {
+  const viewerId = viewer.id || viewer._id;
+  const advisingUsers = await User.find({ role: ROLES.ADVISING_STUDENT }).distinct('_id');
+  const filter = { student: { $in: advisingUsers } };
+  if (viewer.role === ROLES.ADVISOR) {
+    filter.studentProfile = { $in: await StudentProfile.distinct('_id', { advisor: viewerId }) };
+  }
+
+  const requests = await SlotChangeRequest.find(filter)
+    .sort({ createdAt: -1 })
+    .populate('student', 'fullName email')
+    .populate({ path: 'studentProfile', select: 'studentId major advisor', populate: { path: 'advisor', select: 'fullName' } })
+    .populate('response.respondedBy', 'fullName role')
+    .lean();
+
+  return requests.map((request) => ({
+    ...present(request),
+    student: {
+      id: String(request.student?._id ?? request.student ?? ''),
+      fullName: request.student?.fullName ?? null,
+      email: request.student?.email ?? null,
+      studentId: request.studentProfile?.studentId ?? null,
+      major: request.studentProfile?.major ?? null,
+      advisor: request.studentProfile?.advisor?._id ? String(request.studentProfile.advisor._id) : null,
+      advisorName: request.studentProfile?.advisor?.fullName ?? null,
+    },
+  }));
 }
