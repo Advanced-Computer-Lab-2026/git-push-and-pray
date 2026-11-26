@@ -13,3 +13,11 @@ export async function listMySlotChangeRequests() {
   const { data } = await apiClient.get('/slot-change-requests/me');
   return data;
 }
+
+// Req 42: withdraw my pending request.
+export async function withdrawSlotChangeRequest(requestId) {
+  const { data } = await apiClient.post(
+    `/slot-change-requests/me/${encodeURIComponent(requestId)}/withdraw`,
+  );
+  return data;
+}
