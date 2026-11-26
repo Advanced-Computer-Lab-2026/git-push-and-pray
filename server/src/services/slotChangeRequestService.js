@@ -175,3 +175,12 @@ export async function createSlotChangeRequest(studentId, payload) {
 
   return present(created.toObject());
 }
+
+/** Req 41 - the advising student's own slot-change requests, statuses and responses. */
+export async function listMySlotChangeRequests(studentId) {
+  const requests = await SlotChangeRequest.find({ student: studentId })
+    .sort({ createdAt: -1 })
+    .populate('response.respondedBy', 'fullName role')
+    .lean();
+  return requests.map((request) => present(request));
+}

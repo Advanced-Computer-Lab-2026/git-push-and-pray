@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import PageHero from '../components/common/PageHero';
 import { getMyWeeklySchedule } from '../services/weeklyScheduleService';
 import {
   createSlotChangeRequest,
+  listMySlotChangeRequests,
 } from '../services/slotChangeService';
 import { SLOT_CHANGE_NOTE_MAX_LENGTH } from '../constants/slotChange';
 import './SlotChangeRequests.css';
@@ -14,7 +15,27 @@ import './SlotChangeRequests.css';
 // and before the advising deadline, follow the request's status and the
 // Advisor/Coordinator response, and withdraw pending requests.
 
+const STATUS_BADGE = {
+  Pending: 'upcoming',
+  Approved: 'active',
+  Rejected: 'elective',
+  Withdrawn: 'core',
+};
+
 const TYPE_LABEL = { lecture: 'Lecture', tutorial: 'Tutorial', lab: 'Lab' };
+
+const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+const formatDateTime = (value) => {
+  if (!value) return '—';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '—' : dateTimeFormatter.format(d);
+};
 
 const apiErrorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
@@ -24,6 +45,7 @@ const slotText = (slot) =>
 
 export default function SlotChangeRequests() {
   const [weekly, setWeekly] = useState(null);
+  const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -31,11 +53,23 @@ export default function SlotChangeRequests() {
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const refreshRequests = useCallback(
+    () =>
+      listMySlotChangeRequests()
+        .then((res) => {
+          if (res?.success) setRequests(res.data || []);
+        })
+        .catch((err) => setError(apiErrorMessage(err, 'Could not load your slot-change requests.'))),
+    [],
+  );
+
   useEffect(() => {
     let cancelled = false;
-    getMyWeeklySchedule()
-      .then((weeklyData) => {
-        if (!cancelled) setWeekly(weeklyData ?? null);
+    Promise.all([getMyWeeklySchedule(), listMySlotChangeRequests()])
+      .then(([weeklyData, requestsRes]) => {
+        if (cancelled) return;
+        setWeekly(weeklyData ?? null);
+        if (requestsRes?.success) setRequests(requestsRes.data || []);
       })
       .catch((err) => {
         if (!cancelled) setError(apiErrorMessage(err, 'Unable to load your schedule.'));
@@ -84,6 +118,7 @@ export default function SlotChangeRequests() {
           `Change requested for your ${target.type} of ${target.courseCode}. Your advisor and the coordinator can now review it.`,
         );
         setTarget(null);
+        refreshRequests();
       } else {
         setError(res?.message || 'Failed to submit the request.');
       }
@@ -151,6 +186,69 @@ export default function SlotChangeRequests() {
           )}
         </section>
       )}
+
+      <section className="sc-card">
+        <div className="sc-card-head">
+          <div>
+            <p className="eyebrow">Status and responses</p>
+            <h2>My requests</h2>
+          </div>
+        </div>
+        {requests.length === 0 ? (
+          <p className="muted">You have not submitted any slot-change request yet.</p>
+        ) : (
+          <div className="sc-table-wrap">
+            <table className="sc-table">
+              <thead>
+                <tr>
+                  <th>Submitted</th>
+                  <th>Course</th>
+                  <th>Component</th>
+                  <th>Current slot</th>
+                  <th>Preference note</th>
+                  <th>Status</th>
+                  <th>Response</th>
+                </tr>
+              </thead>
+              <tbody>
+                {requests.map((request) => (
+                  <tr key={request.id}>
+                    <td>{formatDateTime(request.submittedAt)}</td>
+                    <td>
+                      <strong>{request.courseCode}</strong>
+                      <span className="sc-cell-sub">{request.courseName}</span>
+                    </td>
+                    <td className="sc-capitalize">{request.componentType}</td>
+                    <td>{slotText(request.currentSlot)}</td>
+                    <td className="sc-note-cell">{request.preferenceNote || '—'}</td>
+                    <td>
+                      <Badge variant={STATUS_BADGE[request.status] || 'core'}>{request.status}</Badge>
+                    </td>
+                    <td className="sc-note-cell">
+                      {request.response ? (
+                        <>
+                          {request.response.approvedSlot && (
+                            <span>
+                              New slot: <strong>{slotText(request.response.approvedSlot)}</strong>
+                            </span>
+                          )}
+                          {request.response.note && <span>{request.response.note}</span>}
+                          <span className="sc-cell-sub">
+                            {request.response.respondedBy?.fullName || 'Staff'} ·{' '}
+                            {formatDateTime(request.response.respondedAt)}
+                          </span>
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <Modal
         isOpen={Boolean(target)}
