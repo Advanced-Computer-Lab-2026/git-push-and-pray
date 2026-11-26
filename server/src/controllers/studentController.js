@@ -255,6 +255,7 @@ export async function listStudents(req, res, next) {
     const workflowStatus = queryString(req.query.workflowStatus, 'workflowStatus');
     const blockingStep = queryString(req.query.blockingStep, 'blockingStep');
     const accountStatus = queryString(req.query.accountStatus, 'accountStatus').toLowerCase();
+    const searchRegex = search ? new RegExp(escapeRegex(search), 'i') : null;
 
     if (studentType && !STUDENT_TYPE_ROLES[studentType.toLowerCase()]) {
       throw new AppError('studentType must be Normal Student or Advising Student.', 400);
@@ -279,7 +280,14 @@ export async function listStudents(req, res, next) {
 
     // Users allowed by the type/account filters; the text search is applied separately
     // so a student-ID match is not lost when the text also matches someone's name or email.
-    const matchedUsers = await User.find(userQuery).select('_id').lean();
+    const matchedUsersQuery = User.find(userQuery).select('_id').lean();
+    const textMatchesQuery = search
+      ? User.find({
+          ...userQuery,
+          $or: [{ fullName: searchRegex }, { email: searchRegex }],
+        }).select('_id').lean()
+      : Promise.resolve([]);
+    const [matchedUsers, textMatches] = await Promise.all([matchedUsersQuery, textMatchesQuery]);
     if (matchedUsers.length === 0) {
       return success(res, [], 'Student directory retrieved');
     }
@@ -307,11 +315,6 @@ export async function listStudents(req, res, next) {
     }
 
     if (search) {
-      const searchRegex = new RegExp(escapeRegex(search), 'i');
-      const textMatches = await User.find({
-        ...userQuery,
-        $or: [{ fullName: searchRegex }, { email: searchRegex }],
-      }).select('_id').lean();
       const searchConditions = [{ studentId: searchRegex }];
       if (textMatches.length > 0) {
         searchConditions.push({ user: { $in: textMatches.map(({ _id }) => _id) } });
@@ -319,11 +322,12 @@ export async function listStudents(req, res, next) {
       profileQuery.$and = [...(profileQuery.$and || []), { $or: searchConditions }];
     }
 
-    const candidateProfileIds = await StudentProfile.distinct('_id', {
-      user: { $in: matchedUsers.map(({ _id }) => _id) },
+    const expiringProfileIds = await StudentProfile.distinct('_id', {
+      ...profileQuery,
+      workflowStatus: 'Swap Request Open',
     });
-    if (candidateProfileIds.length > 0) {
-      await refreshWorkflowStatus(candidateProfileIds);
+    if (expiringProfileIds.length > 0) {
+      await refreshWorkflowStatus(expiringProfileIds);
     }
     if (workflowStatus) profileQuery.workflowStatus = exactMatch(workflowStatus);
 
@@ -336,16 +340,17 @@ export async function listStudents(req, res, next) {
     const profileIds = profiles.map(({ _id }) => _id);
     const [normalSchedules, studentSchedules] = profileIds.length > 0
       ? await Promise.all([
-          Schedule.find({ student: { $in: profileIds } }).sort({ updatedAt: -1 }).lean(),
-          StudentSchedule.find({ studentProfile: { $in: profileIds } }).sort({ updatedAt: -1 }).lean(),
+          Schedule.find({ student: { $in: profileIds } }).select('student updatedAt').lean(),
+          StudentSchedule.find({ studentProfile: { $in: profileIds } }).select('studentProfile updatedAt').lean(),
         ])
       : [[], []];
     const schedulesByProfile = new Map();
     for (const schedule of [...normalSchedules, ...studentSchedules]) {
       const profileId = String(schedule.studentProfile || schedule.student);
-      const current = schedulesByProfile.get(profileId) || [];
-      current.push(schedule);
-      schedulesByProfile.set(profileId, current);
+      const current = schedulesByProfile.get(profileId);
+      if (!current || new Date(schedule.updatedAt) > new Date(current)) {
+        schedulesByProfile.set(profileId, schedule.updatedAt);
+      }
     }
 
     const students = profiles
@@ -357,7 +362,6 @@ export async function listStudents(req, res, next) {
         return true;
       })
       .map((profile) => {
-        const schedules = schedulesByProfile.get(String(profile._id)) || [];
         // Normal students have no advisor: their advisor fields are always empty.
         const advisorUser = canHaveAdvisor(profile.user?.role) ? profile.advisor : null;
         return {
@@ -384,11 +388,7 @@ export async function listStudents(req, res, next) {
           accountStatus: profile.user?.accountStatus || null,
           workflowStatus: profile.workflowStatus || null,
           blockingStep: profile.blockingStep || null,
-          lastUpdatedAt: latestDate(
-            profile.updatedAt,
-            profile.workflowUpdatedAt,
-            ...schedules.map(({ updatedAt }) => updatedAt),
-          ),
+          lastUpdatedAt: latestDate(profile.updatedAt, profile.workflowUpdatedAt, schedulesByProfile.get(String(profile._id))),
         };
       });
 

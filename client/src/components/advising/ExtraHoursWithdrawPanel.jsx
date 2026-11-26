@@ -4,6 +4,7 @@ import {
   getAdvisorExtraHoursRequests,
   withdrawExtraHoursRequest,
 } from '../../services/extraHoursWithdrawService';
+import LoadingState from '../common/LoadingState';
 import './ExtraHoursWithdrawPanel.css';
 
 // Req 96: An Advisor withdraws an extra-hours request before Coordinator approval.
@@ -135,7 +136,7 @@ export default function ExtraHoursWithdrawPanel({ onWithdrawn }) {
       )}
 
       {loading ? (
-        <p className="ehwp-empty">Loading extra-hours requests…</p>
+        <LoadingState as="p" className="ehwp-empty" label="Loading extra-hours requests" />
       ) : requests.length === 0 ? (
         <p className="ehwp-empty">No extra-hours requests found.</p>
       ) : (

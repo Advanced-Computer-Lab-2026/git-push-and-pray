@@ -10,6 +10,7 @@ import TermList from '../components/terms/TermList';
 import TermModal from '../components/terms/TermModal';
 import OfferingManagement from '../components/offerings/OfferingManagement';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 export default function CataloguePage() {
   const { user } = useAuth();
@@ -221,9 +222,7 @@ export default function CataloguePage() {
           )}
 
           {coursesLoading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
-              Loading courses catalogue...
-            </div>
+            <LoadingState label="Loading course catalogue" />
           ) : (
             <CourseList
               courses={courses}
@@ -255,9 +254,7 @@ export default function CataloguePage() {
           )}
 
           {termsLoading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
-              Loading academic terms...
-            </div>
+            <LoadingState label="Loading academic terms" />
           ) : (
             <TermList
               terms={terms}

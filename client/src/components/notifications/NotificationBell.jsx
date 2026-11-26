@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '../../context/NotificationContext';
+import LoadingState from '../common/LoadingState';
 import './NotificationBell.css';
 
 // Icon per category. Unknown categories fall back to the "system" icon.
@@ -158,7 +159,7 @@ function NotificationBellInner() {
 
           <div className="notif-list-wrapper">
             {loading ? (
-              <p className="notif-empty">Loading notifications...</p>
+              <LoadingState as="p" compact className="notif-empty" label="Loading notifications" />
             ) : notifications.length === 0 ? (
               <div className="notif-empty">
                 <span className="notif-empty-icon" aria-hidden="true">

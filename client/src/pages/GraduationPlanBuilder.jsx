@@ -15,6 +15,7 @@ import {
 } from '../services/graduationService';
 import './GraduationPlanBuilder.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 // Requirements 103-108: the Advisor creates a graduation plan assigning every
 // remaining course to the next Winter/Spring/Summer terms, keeps unfinished
@@ -295,7 +296,7 @@ export default function GraduationPlanBuilder() {
       {error && <div className="gb-feedback gb-feedback-error">{error}</div>}
       {notice && <div className="gb-feedback gb-feedback-ok">{notice}</div>}
 
-      {loading && <div className="gb-loading">Loading graduation requirements…</div>}
+      {loading && <LoadingState className="gb-loading" label="Loading graduation requirements" />}
 
       {status && !loading && (
         <>

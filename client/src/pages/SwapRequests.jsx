@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 import {
   completeSwapRequest,
   listMySwapRequests,
@@ -141,7 +142,7 @@ function OpenSwapsTab({ onError, onChanged }) {
     }
   };
 
-  if (loading) return <div className="sw-loading">Loading open swap requests…</div>;
+  if (loading) return <LoadingState className="sw-loading" label="Loading open swap requests" />;
 
   return (
     <div className="sw-tab-panel">
@@ -220,7 +221,7 @@ function OpenSwapsTab({ onError, onChanged }) {
 function MyRequestsTab({ requests, loading, onWithdraw }) {
   const [detail, setDetail] = useState(null);
 
-  if (loading) return <div className="sw-loading">Loading your swap requests…</div>;
+  if (loading) return <LoadingState className="sw-loading" label="Loading your swap requests" />;
   if (requests.length === 0) {
     return <div className="sw-empty">You have not submitted or completed any whole-schedule swap request yet.</div>;
   }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const Badge = ({ status }) => {
   const colors = {
@@ -279,13 +280,11 @@ export default function AdvisorStudents() {
       {filterOptionsError && <p role="alert">{filterOptionsError}</p>}
 
       <div aria-live="polite" style={{ marginBottom: '1rem', fontWeight: 'bold' }}>
-        {loading ? 'Loading students...' : `${data.pagination.total} students found`}
+        {loading ? <LoadingState as="span" compact label="Loading students" /> : `${data.pagination.total} students found`}
       </div>
 
       {loading ? (
-        <div style={{ height: '400px', background: '#e4e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          Loading...
-        </div>
+        <LoadingState className="advisor-students-loading" label="Loading student records" />
       ) : data.students.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '3rem' }}>
           <p>No students match your search and filters</p>

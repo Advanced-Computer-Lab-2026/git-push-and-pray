@@ -18,16 +18,33 @@ const scenes = {
   [ROLES.ADMINISTRATOR]: 'pulse',
 };
 
+const coordinatorActions = [
+  { to: '/coordinator/pending-work', label: 'Review pending work' },
+  { to: '/removal-requests', label: 'Review course removal requests' },
+  { to: '/slot-change-requests', label: 'Review student slot changes' },
+  { to: '/graduation-plans', label: 'Review graduation plans' },
+];
+
 function Workspace({ user }) {
   const role = user.role.toLowerCase();
   const data = useCalendarData(role);
   const [activeSession, setActiveSession] = useState(null);
   const now = new Date();
-  const hour = now.getHours();
+  const hour = Number(new Intl.DateTimeFormat('en-GB', {
+    hour: 'numeric',
+    hourCycle: 'h23',
+    timeZone: 'Africa/Cairo',
+  }).format(now));
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const [first, second] = (user.fullName || '').trim().split(/\s+/);
   const name = first.endsWith('.') && second ? `${first} ${second}` : first;
   const variant = scenes[role] || 'pulse';
+  const dateLabel = now.toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Africa/Cairo',
+  });
   const sessions = dayClasses(dateKey(now), data.schedule, data.scheduleTerm);
 
   return (
@@ -35,12 +52,23 @@ function Workspace({ user }) {
       <header className="dash-hero">
         <div className="dash-hero-glow" aria-hidden="true" />
         <div className="dash-hero-text">
-          <div className="dash-hero-chips"><span className="dash-chip is-role">{role.replaceAll('-', ' ')}</span></div>
+          <div className="dash-hero-chips">
+            <Link to="/profile" className="dash-chip is-role">Your {role.replaceAll('-', ' ')} profile</Link>
+          </div>
           <h1>{greeting}{name && <>, <span className="dash-hero-name">{name}</span></>}</h1>
-          <p className="dash-hero-date">{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' })}</p>
+          <p className="dash-hero-date">
+            <time dateTime={dateKey(now)}>{dateLabel}</time>
+          </p>
         </div>
         <div className="dash-hero-scene">
-          <DashboardScene variant={variant} now={now} sessions={sessions} activeKey={activeSession} onActiveChange={setActiveSession} />
+          <DashboardScene
+            variant={variant}
+            now={now}
+            sessions={sessions}
+            activeKey={activeSession}
+            onActiveChange={setActiveSession}
+            actions={role === ROLES.COORDINATOR ? coordinatorActions : undefined}
+          />
         </div>
       </header>
       <div className="dash-main">

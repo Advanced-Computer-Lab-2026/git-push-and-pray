@@ -58,8 +58,41 @@ export default function AppShell() {
   const roleLabel = distinctRoleLabel(user?.fullName, role);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [collapsedSections, setCollapsedSections] = useState({});
+  const [collapsedSections, setCollapsedSections] = useState(() => Object.fromEntries(
+    getNavigationSections(role)
+      .filter((section) => section.label)
+      .map((section) => [section.id, true]),
+  ));
   const profileMenuRef = useRef(null);
+  const sidebarToggleRef = useRef(null);
+  const profileToggleRef = useRef(null);
+  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 768px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 768px)');
+    const resize = () => {
+      setCompact(media.matches);
+      if (!media.matches) setIsSidebarOpen(false);
+    };
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, []);
+
+  useEffect(() => {
+    if (!isProfileMenuOpen && !isSidebarOpen) return;
+    const close = event => {
+      if (event.key !== 'Escape') return;
+      if (isProfileMenuOpen) {
+        setIsProfileMenuOpen(false);
+        profileToggleRef.current?.focus();
+      } else {
+        setIsSidebarOpen(false);
+        sidebarToggleRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [isProfileMenuOpen, isSidebarOpen]);
+
   const sections = getNavigationSections(role);
   const activeSectionId = sections.find((section) => section.links.some((link) => isActive(pathname, link)))?.id;
 
@@ -92,12 +125,15 @@ export default function AppShell() {
     <NotificationProvider>
       <MailProvider>
         <div className="app-shell">
+          <a className="shell-skip" href="#workspace-content">Skip to content</a>
           {/* Topbar: University Branding on Left, Notifications & Profile as Top-Right Icons */}
           <header className="app-topbar">
             <div className="topbar-left">
               <button
                 type="button"
                 className="sidebar-toggle-btn"
+                ref={sidebarToggleRef}
+                aria-controls="workspace-sidebar"
                 aria-label={isSidebarOpen ? 'Close sidebar menu' : 'Open sidebar menu'}
                 aria-expanded={isSidebarOpen}
                 onClick={() => setIsSidebarOpen((prev) => !prev)}
@@ -125,6 +161,7 @@ export default function AppShell() {
                 <div className="topbar-profile-container" ref={profileMenuRef}>
                   <button
                     type="button"
+                    ref={profileToggleRef}
                     className={`topbar-profile-btn ${isProfileMenuOpen ? 'is-active' : ''}`}
                     onClick={() => setIsProfileMenuOpen((prev) => !prev)}
                     aria-haspopup="true"
@@ -240,12 +277,10 @@ export default function AppShell() {
 
             <aside
               className={`app-sidebar ${isSidebarOpen ? 'is-open' : ''}`}
+              id="workspace-sidebar"
+              inert={compact && !isSidebarOpen ? '' : undefined}
               aria-label="Sidebar navigation"
             >
-              <div className="sidebar-header">
-                <span className="sidebar-role-badge">{user?.role?.replace('-', ' ') || 'Workspace'}</span>
-              </div>
-
               <nav className="sidebar-nav">
                 {sections.map((section) => {
                   const open = !collapsedSections[section.id];
@@ -298,7 +333,7 @@ export default function AppShell() {
               </div>
             </aside>
 
-            <main className="app-main-content">
+            <main className="app-main-content" id="workspace-content" tabIndex={-1}>
               <Outlet />
             </main>
           </div>

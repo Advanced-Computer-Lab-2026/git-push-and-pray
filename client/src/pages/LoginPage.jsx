@@ -3,15 +3,16 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
 import LoginScene from '../components/auth/LoginScene';
+import { ROLES } from '../constants/roles';
 import BrandLogo, { BrandMonogram, BRAND_NAME, BRAND_NAME_AR } from '../components/brand/BrandLogo';
 import './LoginPage.css';
 
 const DEMO_ACCOUNTS = [
-  { label: 'Coordinator', email: 'seed.coordinator@guc.edu.eg', tone: 'coordinator' },
-  { label: 'Admin', email: 'seed.admin@guc.edu.eg', tone: 'admin' },
-  { label: 'Advisor', email: 'advisor@guc.edu.eg', tone: 'advisor' },
-  { label: 'Student / Alice', email: 'alice@student.guc.edu.eg', tone: 'advising' },
-  { label: 'Normal Student', email: 'normal@student.guc.edu.eg', tone: 'student' },
+  { label: 'Coordinator', email: 'seed.coordinator@guc.edu.eg', tone: 'coordinator', role: ROLES.COORDINATOR },
+  { label: 'Admin', email: 'seed.admin@guc.edu.eg', tone: 'admin', role: ROLES.ADMINISTRATOR },
+  { label: 'Advisor', email: 'advisor@guc.edu.eg', tone: 'advisor', role: ROLES.ADVISOR },
+  { label: 'Student / Alice', email: 'alice@student.guc.edu.eg', tone: 'advising', role: ROLES.ADVISING_STUDENT },
+  { label: 'Normal Student', email: 'normal@student.guc.edu.eg', tone: 'student', role: ROLES.NORMAL_STUDENT },
 ];
 const DEMO_PASSWORD = 'password123';
 
@@ -56,6 +57,7 @@ export default function LoginPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [errorNonce, setErrorNonce] = useState(0);
   const [successBanner, setSuccessBanner] = useState('');
+  const [preview, setPreview] = useState({ version: 0 });
 
   // Requirement 2: Password Reset Modal State
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
@@ -107,9 +109,10 @@ export default function LoginPage() {
   };
 
   // Quick-fill helper for verifying pre-seeded accounts across all roles
-  const handleQuickFill = (demoEmail, demoPassword) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
+  const handleQuickFill = (account) => {
+    setEmail(account.email);
+    setPassword(DEMO_PASSWORD);
+    setPreview(current => ({ role: account.role, version: current.version + 1 }));
     setErrorMessage('');
     setSuccessBanner('');
   };
@@ -236,7 +239,7 @@ export default function LoginPage() {
                   key={account.email}
                   type="button"
                   className={`demo-pill-btn tone-${account.tone} ${email === account.email ? 'is-selected' : ''}`}
-                  onClick={() => handleQuickFill(account.email, DEMO_PASSWORD)}
+                  onClick={() => handleQuickFill(account)}
                   title={account.email}
                 >
                   <span className="demo-pill-dot" aria-hidden="true" />
@@ -263,7 +266,7 @@ export default function LoginPage() {
         </header>
 
         <div className="showcase-scene">
-          <LoginScene />
+          <LoginScene key={preview.version} initialRole={preview.role} />
         </div>
 
       </section>

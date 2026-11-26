@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { userService } from '../services/userService';
 import { useAuth } from '../context/AuthContext';
 import CalendarIntegrationPanel from '../components/calendar/CalendarIntegrationPanel';
+import LoadingState from '../components/common/LoadingState';
 import './ProfilePage.css';
 
 /**
@@ -54,8 +55,8 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="profile-container" style={{ textAlign: 'center', padding: '60px 0' }}>
-        <p style={{ color: 'var(--text-muted)', fontSize: '16px' }}>Loading profile information...</p>
+      <div className="profile-container">
+        <LoadingState label="Loading profile information" />
       </div>
     );
   }

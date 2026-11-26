@@ -4,6 +4,7 @@ import { getStudents, setStudentAccountStatus } from '../../services/studentServ
 import StudentDetailsModal from './StudentDetailsModal';
 import './studentDirectory.css';
 import PageHero from '../common/PageHero';
+import LoadingState from '../common/LoadingState';
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -100,6 +101,7 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
       return [key, [...options.entries()].sort((first, second) => first[1].localeCompare(second[1]))];
     }),
   ), [students]);
+  const activeFilterCount = Object.values(filters).filter(Boolean).length + (search.trim() ? 1 : 0);
 
   const updateFilter = (key, value) => {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -121,49 +123,60 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
   };
 
   return (
-    <section className="page students-page">
+    <section className="page students-page" aria-busy={loading}>
       {openOnly && <Link to="/dashboard" className="page-back-link">← Back to dashboard</Link>}
       <PageHero
         iconPath="/students"
         title="Student Directory"
       />
 
-      <div className="filters-bar">
-        <label className="student-search-label" htmlFor="student-directory-search">
-          Search students
-        </label>
-        <input
-          id="student-directory-search"
-          aria-label="Search students by student ID, full name, or GUC email"
-          className="search-input"
-          type="search"
-          placeholder="Search by student ID, full name, or GUC email"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        {filterFields.map(({ key, label }) => (
-          <label className="student-directory-filter" key={key}>
-            <span>{label}</span>
-            <select
-              aria-label={`Filter by ${label}`}
-              className="filter-select"
-              value={filters[key] || ''}
-              onChange={(event) => updateFilter(key, event.target.value)}
-            >
-              <option value="">All</option>
-              {filterOptions[key].map(([value, optionLabel]) => (
-                <option key={value} value={value}>{optionLabel}</option>
-              ))}
-            </select>
-          </label>
-        ))}
-        <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>
-          Reset
-        </button>
-      </div>
+      <section className="student-directory-tools" aria-label="Search and filter students">
+        <div className="student-directory-search">
+          <div className="student-directory-search-heading">
+            <label htmlFor="student-directory-search">Search students</label>
+            <span>Search by student ID, full name, or GUC email</span>
+          </div>
+          <input
+            id="student-directory-search"
+            aria-label="Search students by student ID, full name, or GUC email"
+            className="search-input"
+            type="search"
+            placeholder="Enter a student ID, name, or email"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <div className="student-directory-filter-heading">
+          <h2>Filter students</h2>
+          <span aria-live="polite">
+            {activeFilterCount ? `${activeFilterCount} active` : 'No filters selected'}
+          </span>
+          <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>
+            Reset
+          </button>
+        </div>
+        <div className="student-directory-filter-grid">
+          {filterFields.map(({ key, label }) => (
+            <label className="student-directory-filter" key={key}>
+              <span>{label}</span>
+              <select
+                aria-label={`Filter by ${label}`}
+                className={`filter-select${filters[key] ? ' is-active' : ''}`}
+                value={filters[key] || ''}
+                onChange={(event) => updateFilter(key, event.target.value)}
+              >
+                <option value="">All</option>
+                {filterOptions[key].map(([value, optionLabel]) => (
+                  <option key={value} value={value}>{optionLabel}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      </section>
 
       {error && <p className="student-directory-message" role="alert">{error}</p>}
-      {loading && <p className="student-directory-message" role="status">Loading students…</p>}
+      {loading && <LoadingState className="student-directory-message" label="Loading student records" />}
 
       {!loading && !error && (
         <div className="student-directory-table-wrap">
