@@ -1,5 +1,6 @@
 import { errorResponse, success } from '../utils/apiResponse.js';
 import {
+  completeSwapRequest,
   createSwapRequest,
   listOpenSwapRequestsForViewer,
 } from '../services/swapRequestService.js';
@@ -32,5 +33,15 @@ export function getOpenSwapRequests(req, res) {
     listOpenSwapRequestsForViewer(studentIdOf(req)),
     'Open swap requests retrieved.',
     'Failed to retrieve open swap requests.',
+  );
+}
+
+// Req 37: complete an eligible open request (first valid completion wins).
+export function completeSwap(req, res) {
+  return handle(
+    res,
+    completeSwapRequest(studentIdOf(req), req.params.id),
+    'Swap completed.',
+    'Failed to complete the swap.',
   );
 }
