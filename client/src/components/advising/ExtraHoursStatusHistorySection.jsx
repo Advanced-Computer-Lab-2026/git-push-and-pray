@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
 import { getExtraHoursStatusHistory } from '../../services/extraHoursStatusHistoryService';
-import { useAuth } from '../../context/AuthContext';
-import { ROLES } from '../../constants/roles';
-import ExtraHoursReversalPanel from './ExtraHoursReversalPanel';
 import LoadingState from '../common/LoadingState';
 import ExtraHoursPagination from '../common/ExtraHoursPagination';
 import './ExtraHoursStatusHistorySection.css';
@@ -46,26 +43,11 @@ const STATUS_TONE = {
   'Pending Approval': 'warning',
 };
 
-function useOptionalAuthUser() {
-  try {
-    return useAuth()?.user || null;
-  } catch {
-    return null;
-  }
-}
-
 export default function ExtraHoursStatusHistorySection({
   studentIdFilter = '',
   showStudentSearch = false,
   refreshTrigger = 0,
-  hideEmbeddedReversal = false,
 }) {
-  const user = useOptionalAuthUser();
-  const [localRefresh, setLocalRefresh] = useState(0);
-  const canReverseCharges =
-    !hideEmbeddedReversal &&
-    showStudentSearch &&
-    (user?.role === ROLES.COORDINATOR || user?.role === ROLES.ADMINISTRATOR);
   const [searchInput, setSearchInput] = useState(studentIdFilter);
   const [appliedStudentId, setAppliedStudentId] = useState(studentIdFilter);
   const [requests, setRequests] = useState([]);
@@ -106,7 +88,7 @@ export default function ExtraHoursStatusHistorySection({
     return () => {
       active = false;
     };
-  }, [appliedStudentId, refreshTrigger, localRefresh]);
+  }, [appliedStudentId, refreshTrigger]);
 
   const handleFilterSubmit = (event) => {
     event.preventDefault();
@@ -119,9 +101,6 @@ export default function ExtraHoursStatusHistorySection({
 
   return (
     <>
-      {canReverseCharges && (
-        <ExtraHoursReversalPanel onReversed={() => setLocalRefresh((n) => n + 1)} />
-      )}
       <section
         className="ehsh-section"
         aria-labelledby="ehsh-heading"
@@ -144,7 +123,7 @@ export default function ExtraHoursStatusHistorySection({
               placeholder="Filter by Student ID (e.g. 49-10010)"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="ehsh-search-input"
+              className="search-input"
               aria-label="Filter by Student ID"
             />
             <button type="submit" className="btn-secondary ehsh-search-btn">

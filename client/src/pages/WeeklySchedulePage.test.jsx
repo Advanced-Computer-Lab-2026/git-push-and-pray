@@ -1,6 +1,6 @@
 // Req 31: the weekly calendar with days off, and a friendly empty state instead of an error or blank page.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { MemoryRouter } from 'react-router-dom';
 import WeeklySchedulePage from './WeeklySchedulePage';
@@ -50,6 +50,30 @@ describe('Weekly schedule (Req 31)', () => {
     expect(await screen.findByText('Days off: Saturday, Monday, Tuesday, Wednesday, Thursday, Friday')).toBeInTheDocument();
     expect(screen.getAllByText('Day off')).toHaveLength(6);
     expect(screen.getAllByText('CSEN 501').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Print schedule' })).toHaveTextContent(/^$/);
+    expect(screen.getByRole('button', { name: 'Download PDF' })).toHaveTextContent(/^$/);
+  });
+
+  it('puts standard and custom slots in time order and aligns each session with its day and slot', async () => {
+    const sunday = SCHEDULE.week[1];
+    const custom = { ...sunday.sessions[0], courseCode: 'CSEN 502', courseName: 'Networks', startTime: '09:00', endTime: '10:30' };
+    getMyWeeklySchedule.mockResolvedValue({ student: STUDENT, schedule: {
+      ...SCHEDULE,
+      week: SCHEDULE.week.map(day => day === sunday ? { ...day, sessions: [...day.sessions, custom] } : day),
+    } });
+    renderAs('normal-student');
+
+    const table = await screen.findByRole('table', { name: 'Class times by day' });
+    const columns = within(table).getAllByRole('columnheader');
+    expect(columns.map(column => column.textContent)).toEqual([
+      'Day', 'Slot 108:30 – 10:00', 'Custom slot09:00 – 10:30', 'Slot 210:15 – 11:45',
+      'Slot 312:00 – 13:30', 'Slot 413:45 – 15:15', 'Slot 515:45 – 17:15',
+    ]);
+    const sundayRow = within(table).getByRole('rowheader', { name: /Sunday/ }).closest('tr');
+    expect(within(sundayRow).getAllByRole('cell')[1]).toHaveTextContent('Networks');
+    expect(within(sundayRow).getAllByRole('cell')[2]).toHaveTextContent('Databases I');
+    const monday = within(table).getByRole('rowheader', { name: 'Monday' }).closest('tr');
+    expect(within(monday).getByRole('cell')).toHaveAttribute('colspan', '6');
   });
 
   it('shows "No schedule available yet" to a student whose schedule is not visible yet', async () => {
@@ -59,6 +83,35 @@ describe('Weekly schedule (Req 31)', () => {
     expect(await screen.findByText('No schedule available yet')).toBeInTheDocument();
     expect(screen.getByText(/once it is ready for your review/)).toBeInTheDocument();
     expect(screen.queryByText(/Could not load/)).not.toBeInTheDocument();
+  });
+
+  it('marks every open interval on a teaching day, including before and after classes', async () => {
+    const session = SCHEDULE.week[1].sessions[0];
+    const early = { ...session, startTime: '08:30', endTime: '10:00' };
+    const late = { ...session, startTime: '13:45', endTime: '15:15' };
+    const overlapping = { ...session, startTime: '10:00', endTime: '11:00' };
+    getMyWeeklySchedule.mockResolvedValue({ student: STUDENT, schedule: {
+      ...SCHEDULE,
+      week: SCHEDULE.week.map(day => {
+        if (day.day === 'Sunday') return { ...day, sessions: [early, late] };
+        if (day.day === 'Monday') return { ...day, dayOff: false, sessions: [early, overlapping, late] };
+        return day;
+      }),
+    } });
+    renderAs('normal-student');
+
+    const table = await screen.findByRole('table', { name: 'Class times by day' });
+    const cellsFor = day => within(within(table).getByRole('rowheader', { name: new RegExp(day) }).closest('tr')).getAllByRole('cell');
+    const sunday = cellsFor('Sunday');
+    const monday = cellsFor('Monday');
+    // The custom 10:00–11:00 column appears before standard slot 2 on both days.
+    expect(sunday[2]).toHaveTextContent('Free slot');
+    expect(monday[2]).toBeEmptyDOMElement();
+    expect(monday[3]).toHaveTextContent('Free slot');
+    expect(sunday.at(-1)).toHaveTextContent('Free slot');
+    const teachingDay = within(table).getByRole('rowheader', { name: /Sunday/ }).closest('tr');
+    expect(within(teachingDay).getAllByText('Free slot')).toHaveLength(4);
+    expect(cellsFor('Friday')[0]).toHaveTextContent('Day off');
   });
 
   it('shows staff the same empty state for a student without a schedule', async () => {

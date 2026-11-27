@@ -1,5 +1,5 @@
-import { Component, useEffect, useId } from 'react';
-import { createPortal } from 'react-dom';
+import { Component, useId } from 'react';
+import ModalLayer from './ModalLayer';
 
 // If something inside a dialog throws while rendering (e.g. an unexpected API response),
 // show a message in the dialog instead of unmounting the whole app.
@@ -31,40 +31,14 @@ class DialogErrorBoundary extends Component {
   clipping, and a `position: fixed` element inside a transformed ancestor would be
   positioned and clipped relative to that ancestor instead of the viewport.
 */
-export default function Modal({ isOpen, onClose, title, children, footer, className = '' }) {
+export default function Modal({ isOpen, onClose, title, children, footer, className = '', role }) {
   const titleId = useId();
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  // Keep the page behind the dialog from scrolling while it is open.
-  useEffect(() => {
-    if (!isOpen || typeof document === 'undefined') return undefined;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const dialog = (
-    <div className="modal-overlay" onClick={onClose}>
-      <div
-        className={className ? `modal-content ${className}` : 'modal-content'}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onClick={(e) => e.stopPropagation()}
-      >
+  return (
+    <ModalLayer role={role} aria-labelledby={titleId} onClose={onClose}>
+      <div className={`modal-content ${className}`.trim()}>
         <div className="modal-header">
           <h2 id={titleId}>{title}</h2>
           <button type="button" className="modal-close" onClick={onClose} aria-label="Close modal">
@@ -78,8 +52,6 @@ export default function Modal({ isOpen, onClose, title, children, footer, classN
         </div>
         {footer && <div className="modal-footer">{footer}</div>}
       </div>
-    </div>
+    </ModalLayer>
   );
-
-  return typeof document !== 'undefined' ? createPortal(dialog, document.body) : dialog;
 }

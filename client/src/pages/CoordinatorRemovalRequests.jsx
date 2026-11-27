@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
+import SearchField from '../components/common/SearchField';
+import SuccessToast from '../components/common/SuccessToast';
 import {
   approveRemovalRequest,
   getRemovalRequestDetails,
@@ -63,6 +64,7 @@ const apiErrorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
 
 export default function CoordinatorRemovalRequests() {
+  const searchField = useRef(null);
   const [requests, setRequests] = useState([]);
   const [advisors, setAdvisors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -205,54 +207,24 @@ export default function CoordinatorRemovalRequests() {
 
   return (
     <section className="page crr-page">
-      <div className="crr-topbar">
-        <Link to="/dashboard" className="records-back-link">
-          ← Back to Dashboard
-        </Link>
-        <button type="button" className="btn-secondary btn-sm" onClick={fetchRequests} disabled={loading}>
-          Refresh
-        </button>
-      </div>
-
       <PageHero
         title="Mandatory-Course Removal Requests"
-        subtitle="Review eligibility before approving or rejecting a removal request."
+        actions={<button type="button" onClick={fetchRequests} disabled={loading}>Refresh</button>}
       />
 
       {/* Reqs 66 & 67: Search and Filter Bar */}
       <div className="crr-filters" role="search" aria-label="Search and filter removal requests">
-        <div className="crr-field">
-          <label htmlFor="crr-search">Search</label>
-          <div className="crr-search-wrap">
-            <input
-              id="crr-search"
-              type="text"
-              className="form-control"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Student ID, course code, or advisor name/email"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                className="crr-clear-search"
-                aria-label="Clear search"
-                onClick={() => {
-                  setSearchInput('');
-                  setDebouncedSearch('');
-                }}
-              >
-                ×
-              </button>
-            )}
-          </div>
-        </div>
+        <SearchField id="crr-search" label="Search" value={searchInput} onChange={setSearchInput} inputRef={searchField}
+          placeholder="Student ID, course, or advisor" onClear={() => {
+            setSearchInput('');
+            setDebouncedSearch('');
+          }} />
 
-        <div className="crr-field">
+        <div className="filter-field">
           <label htmlFor="crr-filter-advisor">Requesting Advisor</label>
           <select
             id="crr-filter-advisor"
-            className="form-control"
+            className="filter-control"
             value={advisorId}
             onChange={(e) => setAdvisorId(e.target.value)}
           >
@@ -265,11 +237,11 @@ export default function CoordinatorRemovalRequests() {
           </select>
         </div>
 
-        <div className="crr-field">
+        <div className="filter-field">
           <label htmlFor="crr-filter-status">Status</label>
           <select
             id="crr-filter-status"
-            className="form-control"
+            className="filter-control"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
           >
@@ -280,48 +252,31 @@ export default function CoordinatorRemovalRequests() {
           </select>
         </div>
 
-        <div className="crr-field">
+        <div className="filter-field">
           <label htmlFor="crr-filter-start">Submitted From</label>
           <input
             id="crr-filter-start"
             type="date"
-            className="form-control"
+            className="filter-control"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
         </div>
 
-        <div className="crr-field">
+        <div className="filter-field">
           <label htmlFor="crr-filter-end">Submitted To</label>
           <input
             id="crr-filter-end"
             type="date"
-            className="form-control"
+            className="filter-control"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
           />
         </div>
 
-        <div className="crr-filter-actions">
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            disabled={activeFilterCount === 0}
-            onClick={clearFilters}
-          >
-            Clear ({activeFilterCount})
-          </button>
-        </div>
       </div>
 
-      {notice && (
-        <div className="crr-feedback crr-feedback--success" role="status">
-          <span>{notice}</span>
-          <button type="button" className="btn-sm" onClick={() => setNotice('')}>
-            Dismiss
-          </button>
-        </div>
-      )}
+      <SuccessToast message={notice} onDismiss={() => setNotice('')} />
 
       {error && (
         <div className="crr-feedback crr-feedback--error" role="alert">
@@ -332,12 +287,18 @@ export default function CoordinatorRemovalRequests() {
         </div>
       )}
 
-      <div className="crr-summary" aria-live="polite">
-        <span>
+      <div className="crr-summary">
+        <span aria-live="polite">
           {loading
             ? <LoadingState as="span" compact label="Loading removal requests" />
             : `${requests.length} ${requests.length === 1 ? 'request' : 'requests'} found`}
         </span>
+        {activeFilterCount > 0 && (
+          <button type="button" className="page-nav-control crr-clear-filters" onClick={() => {
+            searchField.current?.focus();
+            clearFilters();
+          }}>Clear ({activeFilterCount})</button>
+        )}
       </div>
 
       {!loading && !error && requests.length === 0 ? (
@@ -358,44 +319,44 @@ export default function CoordinatorRemovalRequests() {
         !loading &&
         requests.length > 0 && (
           <div className="crr-table-wrap">
-            <table className="crr-table">
-              <thead>
-                <tr>
-                  <th scope="col">Student</th>
-                  <th scope="col">Course</th>
-                  <th scope="col">Requesting Advisor</th>
-                  <th scope="col">Category</th>
-                  <th scope="col">Submitted</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Action</th>
+            <table className="crr-table" role="table" aria-label="Removal requests">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">Student</th>
+                  <th scope="col" role="columnheader">Course</th>
+                  <th scope="col" role="columnheader">Requesting Advisor</th>
+                  <th scope="col" role="columnheader">Category</th>
+                  <th scope="col" role="columnheader">Submitted</th>
+                  <th scope="col" role="columnheader">Status</th>
+                  <th scope="col" role="columnheader">Action</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {requests.map((req) => (
-                  <tr key={req.id}>
-                    <td>
+                  <tr key={req.id} role="row">
+                    <td role="cell" className="crr-student-cell">
                       <div className="crr-cell-primary">{req.student?.studentId || '—'}</div>
                       <div className="crr-cell-sub">{req.student?.fullName || 'Unknown student'}</div>
                     </td>
-                    <td>
+                    <td role="cell" className="crr-course-cell">
                       <div className="crr-cell-primary">{req.course?.code || '—'}</div>
                       <div className="crr-cell-sub">{req.course?.name || ''}</div>
                     </td>
-                    <td>
+                    <td role="cell" className="crr-advisor-cell">
                       <div className="crr-cell-primary">{req.advisor?.fullName || '—'}</div>
                       <div className="crr-cell-sub">{req.advisor?.email || ''}</div>
                     </td>
-                    <td>
+                    <td role="cell" className="crr-category-cell">
                       <div>{CATEGORY_LABELS[req.category] || req.category}</div>
                       {req.makeupType && (
                         <div className="crr-cell-sub">{MAKEUP_LABELS[req.makeupType] || req.makeupType}</div>
                       )}
                     </td>
-                    <td>{formatDate(req.submissionDate)}</td>
-                    <td>
+                    <td role="cell" className="crr-submitted-cell">{formatDate(req.submissionDate)}</td>
+                    <td role="cell" className="crr-status-cell">
                       <Badge variant={STATUS_BADGE[req.status] || 'core'}>{req.status}</Badge>
                     </td>
-                    <td>
+                    <td role="cell" className="crr-action-cell">
                       <button
                         type="button"
                         className="btn-secondary btn-sm"
@@ -416,6 +377,7 @@ export default function CoordinatorRemovalRequests() {
       <Modal
         isOpen={Boolean(selectedRequest)}
         onClose={closeDetails}
+        className="crr-dialog"
         title={
           selectedRequest
             ? `Removal Request · ${selectedRequest.course?.code || ''} (${selectedRequest.student?.studentId || ''})`
@@ -460,12 +422,12 @@ export default function CoordinatorRemovalRequests() {
           <div>
             {detailLoading && <LoadingState as="p" compact label="Refreshing request details" />}
             {detailError && (
-              <p role="alert" className="crr-feedback crr-feedback--error" style={{ marginBottom: '1rem' }}>
+              <p role="alert" className="crr-feedback crr-feedback--error">
                 {detailError}
               </p>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <div className="crr-detail-heading">
               <span>
                 Submitted on <strong>{formatDateTime(selectedRequest.submissionDate)}</strong>
               </span>
@@ -473,7 +435,7 @@ export default function CoordinatorRemovalRequests() {
             </div>
 
             <div className="crr-detail-grid">
-              <div className="crr-detail-card">
+              <section className="crr-detail-section">
                 <h3>Student Info</h3>
                 <dl className="crr-detail-dl">
                   <div>
@@ -504,9 +466,9 @@ export default function CoordinatorRemovalRequests() {
                     </dd>
                   </div>
                 </dl>
-              </div>
+              </section>
 
-              <div className="crr-detail-card">
+              <section className="crr-detail-section">
                 <h3>Course &amp; Advisor Info</h3>
                 <dl className="crr-detail-dl">
                   <div>
@@ -537,7 +499,7 @@ export default function CoordinatorRemovalRequests() {
                     <dd>{selectedRequest.advisor?.email || '—'}</dd>
                   </div>
                 </dl>
-              </div>
+              </section>
             </div>
 
             <div className="crr-reason-box">

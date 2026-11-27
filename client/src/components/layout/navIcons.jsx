@@ -138,12 +138,6 @@ const ICONS = {
       <path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17" />
     </>
   ),
-  mail: (
-    <>
-      <rect x="2" y="4" width="20" height="16" rx="2" />
-      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-    </>
-  ),
   fallback: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -175,7 +169,6 @@ const RULES = [
   [(p) => p.includes('academic') || p.includes('transcript'), 'file'],
   [(p) => p.includes('wallet'), 'wallet'],
   [(p) => p.includes('extra-hours') || p.includes('finance'), 'clockPlus'],
-  [(p) => p.includes('mail'), 'mail'],
   [(p) => p.includes('student'), 'users'],
 ];
 

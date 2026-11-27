@@ -111,6 +111,9 @@
   font-size: 0.86rem;
 }
 
+.student-directory .page-hero { margin-bottom: 1rem; }
+.student-directory > .student-search-filters { margin-bottom: 1rem; }
+
 /* Inline deactivation confirmation */
 .student-account-actions [role='alertdialog'] {
   display: flex;
@@ -131,11 +134,15 @@
   font-weight: 600;
 }
 
-.student-directory .page-hero { margin-bottom: 1rem; }
-.student-directory > .student-search-filters { margin-bottom: 1rem; }
+.student-directory {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
 
 .student-directory-table-wrap {
-  overflow-x: auto;
+  width: 100%;
+  overflow: visible;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
@@ -143,31 +150,33 @@
 
 .student-directory-table {
   width: 100%;
-  min-width: 1120px;
+  min-width: 0;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
 }
 
 .student-directory-table th,
 .student-directory-table td {
-  padding: .75rem 1.1rem;
+  padding: .55rem .45rem;
   border-bottom: 1px solid var(--border-subtle);
-  vertical-align: top;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
 }
 
 .student-directory-table th {
   color: var(--text-muted);
   background: var(--bg-tint);
-  font-size: 0.72rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .student-directory-table td {
   color: var(--text-body);
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   transition: background-color 0.15s ease;
 }
 
@@ -196,16 +205,8 @@
 
 
 
-.modal-overlay:has(.normal-student-dialog) {
-  align-items: safe center;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
 .modal-content.normal-student-dialog {
   max-width: 580px;
-  max-height: none;
-  overflow: visible;
 }
 
 .normal-student-dialog .modal-header {
@@ -240,3 +241,15 @@
 .student-details-item dd {
   font-variant-numeric: tabular-nums;
 }
+
+.student-directory-table th:nth-child(1), .student-directory-table td:nth-child(1) { width: 12%; }
+.student-directory-table th:nth-child(2), .student-directory-table td:nth-child(2) { width: 12%; }
+.student-directory-table th:nth-child(3), .student-directory-table td:nth-child(3) { width: 8%; }
+.student-directory-table th:nth-child(4), .student-directory-table td:nth-child(4) { width: 9%; }
+.student-directory-table th:nth-child(5), .student-directory-table td:nth-child(5) { width: 9%; }
+.student-directory-table th:nth-child(6), .student-directory-table td:nth-child(6) { width: 8%; }
+.student-directory-table th:nth-child(7), .student-directory-table td:nth-child(7) { width: 9%; }
+.student-directory-table th:nth-child(8), .student-directory-table td:nth-child(8) { width: 10%; }
+.student-directory-table th:nth-child(9), .student-directory-table td:nth-child(9) { width: 9%; }
+.student-directory-table th:nth-child(10), .student-directory-table td:nth-child(10) { width: 7%; }
+.student-directory-table th:nth-child(11), .student-directory-table td:nth-child(11) { width: 7%; }
