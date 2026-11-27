@@ -108,10 +108,12 @@ export default function WeeklySchedulePage() {
       {!isStudent && (
         <div className="weekly-search">
           <div className="field">
-            <span>Find a student (ID, name or GUC email)</span>
+            <label htmlFor="weekly-student-search">Find a student (ID, name or GUC email)</label>
             <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', width: '100%' }}>
               <input
+                id="weekly-student-search"
                 type="search"
+                className="filter-control"
                 style={{ flex: 1 }}
                 value={search}
                 onChange={handleSearchChange}

@@ -307,22 +307,6 @@
   box-shadow: var(--shadow-xs);
 }
 
-.weekly-search input[type='search'] {
-  padding: 0.65rem 0.95rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font-size: 0.92rem;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.weekly-search input[type='search']:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
-}
-
 .weekly-student {
   display: flex;
   flex-wrap: wrap;

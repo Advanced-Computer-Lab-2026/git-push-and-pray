@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect, useId } from 'react';
 import Modal from '../common/Modal';
+import './TermModal.css';
 
 export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
+  const formId = useId();
   const [formData, setFormData] = useState({
     academicYear: '2025/2026',
     season: 'Spring',
@@ -64,6 +66,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setError('');
 
     const { dates, academicYear, season } = formData;
@@ -98,48 +101,76 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
     }
   };
 
+  const termDates = [
+    ['termStart', 'Term Start Date'],
+    ['termEnd', 'Term End Date'],
+    ['teachingStart', 'Teaching Start Date'],
+    ['teachingEnd', 'Teaching End Date'],
+  ];
+  const deadlines = [
+    ['advisingDeadline', 'Advising Season Deadline', 'Advising schedule actions close after this date.'],
+    ['normalSwapDeadline', 'Normal Student Swap Deadline', 'Whole-schedule swaps close after this date.'],
+  ];
+
+  const dateField = ([name, label, hint]) => {
+    const id = `${formId}-${name}`;
+    return (
+      <div key={name} className="form-group">
+        <label htmlFor={id}>{label}</label>
+        <input
+          id={id}
+          type="date"
+          className="form-control"
+          value={formData.dates[name]}
+          onChange={(event) => handleDateChange(name, event.target.value)}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          required
+        />
+        {hint && <small id={`${id}-hint`} className="term-modal-hint">{hint}</small>}
+      </div>
+    );
+  };
+
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => { if (!isSubmitting) onClose(); }}
       title={termToEdit ? 'Edit Academic Term' : 'Create Academic Term'}
+      className="term-modal"
       footer={
         <>
           <button type="button" className="btn-secondary" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </button>
-          <button type="button" className="btn-primary" onClick={handleSubmit} disabled={isSubmitting}>
+          <button type="submit" form={formId} className="btn-primary" disabled={isSubmitting}>
             {isSubmitting ? 'Saving...' : termToEdit ? 'Save Changes' : 'Create Term'}
           </button>
         </>
       }
     >
-      <form onSubmit={handleSubmit}>
-        {error && (
-          <div style={{ padding: '0.75rem', background: '#fbecef', color: '#c22f4a', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
-            {error}
-          </div>
-        )}
+      <form id={formId} onSubmit={handleSubmit} className="term-modal-form" noValidate>
+        {error && <p className="modal-error" role="alert">{error}</p>}
 
-        <div className="form-row">
+        <div className="term-modal-grid term-modal-grid--identity">
           <div className="form-group">
-            <label>Academic Year</label>
+            <label htmlFor={`${formId}-academicYear`}>Academic Year</label>
             <input
-              type="text"
+              id={`${formId}-academicYear`}
               className="form-control"
               placeholder="e.g. 2025/2026"
               value={formData.academicYear}
-              onChange={(e) => handleInputChange('academicYear', e.target.value)}
+              onChange={(event) => handleInputChange('academicYear', event.target.value)}
               required
             />
           </div>
 
           <div className="form-group">
-            <label>Season</label>
+            <label htmlFor={`${formId}-season`}>Season</label>
             <select
+              id={`${formId}-season`}
               className="form-control"
               value={formData.season}
-              onChange={(e) => handleInputChange('season', e.target.value)}
+              onChange={(event) => handleInputChange('season', event.target.value)}
             >
               <option value="Winter">Winter</option>
               <option value="Spring">Spring</option>
@@ -147,106 +178,35 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
               <option value="Fall">Fall</option>
             </select>
           </div>
-        </div>
-
-        <div className="form-group">
-          <label>Status</label>
-          <select
-            className="form-control"
-            value={formData.status}
-            onChange={(e) => handleInputChange('status', e.target.value)}
-          >
-            <option value="Active">Active</option>
-            <option value="Upcoming">Upcoming</option>
-            <option value="Archived">Archived</option>
-          </select>
-        </div>
-
-        <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', margin: '1.25rem 0 0.75rem' }}>
-          Term & Teaching Dates
-        </h3>
-
-        <div className="form-row">
-          <div className="form-group">
-            <label>Term Start Date</label>
-            <input
-              type="date"
-              className="form-control"
-              value={formData.dates.termStart}
-              onChange={(e) => handleDateChange('termStart', e.target.value)}
-              required
-            />
-          </div>
 
           <div className="form-group">
-            <label>Term End Date</label>
-            <input
-              type="date"
+            <label htmlFor={`${formId}-status`}>Status</label>
+            <select
+              id={`${formId}-status`}
               className="form-control"
-              value={formData.dates.termEnd}
-              onChange={(e) => handleDateChange('termEnd', e.target.value)}
-              required
-            />
+              value={formData.status}
+              onChange={(event) => handleInputChange('status', event.target.value)}
+            >
+              <option value="Active">Active</option>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Archived">Archived</option>
+            </select>
           </div>
         </div>
 
-        <div className="form-row">
-          <div className="form-group">
-            <label>Teaching Start Date</label>
-            <input
-              type="date"
-              className="form-control"
-              value={formData.dates.teachingStart}
-              onChange={(e) => handleDateChange('teachingStart', e.target.value)}
-              required
-            />
+        <section className="term-modal-section" aria-labelledby={`${formId}-dates`}>
+          <h3 id={`${formId}-dates`}>Term &amp; Teaching Dates</h3>
+          <div className="term-modal-grid term-modal-grid--dates">
+            {termDates.map(dateField)}
           </div>
+        </section>
 
-          <div className="form-group">
-            <label>Teaching End Date</label>
-            <input
-              type="date"
-              className="form-control"
-              value={formData.dates.teachingEnd}
-              onChange={(e) => handleDateChange('teachingEnd', e.target.value)}
-              required
-            />
+        <section className="term-modal-section" aria-labelledby={`${formId}-deadlines`}>
+          <h3 id={`${formId}-deadlines`}>Advising &amp; Registration Deadlines</h3>
+          <div className="term-modal-grid">
+            {deadlines.map(dateField)}
           </div>
-        </div>
-
-        <h3 style={{ fontSize: '1rem', color: 'var(--text-primary)', margin: '1.25rem 0 0.75rem' }}>
-          Advising & Registration Deadlines
-        </h3>
-
-        <div className="form-row">
-          <div className="form-group">
-            <label>Advising Season Deadline</label>
-            <input
-              type="date"
-              className="form-control"
-              value={formData.dates.advisingDeadline}
-              onChange={(e) => handleDateChange('advisingDeadline', e.target.value)}
-              required
-            />
-            <small style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
-              Actions for advising schedules are blocked after this date.
-            </small>
-          </div>
-
-          <div className="form-group">
-            <label>Normal Student Swap Deadline</label>
-            <input
-              type="date"
-              className="form-control"
-              value={formData.dates.normalSwapDeadline}
-              onChange={(e) => handleDateChange('normalSwapDeadline', e.target.value)}
-              required
-            />
-            <small style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
-              Whole-schedule swaps are blocked after this date.
-            </small>
-          </div>
-        </div>
+        </section>
       </form>
     </Modal>
   );

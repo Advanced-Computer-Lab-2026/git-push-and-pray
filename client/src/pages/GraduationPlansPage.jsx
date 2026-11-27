@@ -133,7 +133,7 @@ export default function GraduationPlansPage() {
         <div className="gp-filters">
           <div className="gp-field">
             <label htmlFor="gp-status">Status</label>
-            <select id="gp-status" className="form-control" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <select id="gp-status" className="filter-control" value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="all">All statuses</option>
               <option value="Submitted">Submitted</option>
               <option value="Accepted">Accepted</option>
@@ -142,7 +142,7 @@ export default function GraduationPlansPage() {
           </div>
           <div className="gp-field">
             <label htmlFor="gp-advisor">Advisor</label>
-            <select id="gp-advisor" className="form-control" value={advisorId} onChange={(e) => setAdvisorId(e.target.value)}>
+            <select id="gp-advisor" className="filter-control" value={advisorId} onChange={(e) => setAdvisorId(e.target.value)}>
               <option value="all">All advisors</option>
               {advisors.map((advisor) => (
                 <option key={advisor.id} value={advisor.id}>
@@ -153,11 +153,11 @@ export default function GraduationPlansPage() {
           </div>
           <div className="gp-field">
             <label htmlFor="gp-from">Submitted from</label>
-            <input id="gp-from" type="date" className="form-control" value={submittedFrom} onChange={(e) => setSubmittedFrom(e.target.value)} />
+            <input id="gp-from" type="date" className="filter-control" value={submittedFrom} onChange={(e) => setSubmittedFrom(e.target.value)} />
           </div>
           <div className="gp-field">
             <label htmlFor="gp-to">Submitted to</label>
-            <input id="gp-to" type="date" className="form-control" value={submittedTo} onChange={(e) => setSubmittedTo(e.target.value)} />
+            <input id="gp-to" type="date" className="filter-control" value={submittedTo} onChange={(e) => setSubmittedTo(e.target.value)} />
           </div>
           <div className="gp-filter-actions">
             <button type="button" className="btn-secondary" onClick={clearFilters} disabled={activeFilterCount === 0}>

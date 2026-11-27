@@ -275,7 +275,7 @@ export default function CoordinatorExtraHoursRequests() {
               <input
                 id="student-id-search"
                 type="text"
-                className="cehr-input"
+                className="cehr-input filter-control"
                 placeholder="e.g. 60-10001 or 58-..."
                 value={searchStudentId}
                 onChange={(e) => setSearchStudentId(e.target.value)}
@@ -314,7 +314,7 @@ export default function CoordinatorExtraHoursRequests() {
             </label>
             <select
               id="filter-advisor"
-              className="cehr-select"
+              className="cehr-select filter-control"
               value={filterAdvisor}
               onChange={(e) => setFilterAdvisor(e.target.value)}
               data-testid="filter-advisor-select"
@@ -335,7 +335,7 @@ export default function CoordinatorExtraHoursRequests() {
             </label>
             <select
               id="filter-decision"
-              className="cehr-select"
+              className="cehr-select filter-control"
               value={filterDecision}
               onChange={(e) => setFilterDecision(e.target.value)}
               data-testid="filter-decision-select"
@@ -354,7 +354,7 @@ export default function CoordinatorExtraHoursRequests() {
             </label>
             <select
               id="filter-settlement-option"
-              className="cehr-select"
+              className="cehr-select filter-control"
               value={filterSettlementOption}
               onChange={(e) => setFilterSettlementOption(e.target.value)}
               data-testid="filter-settlement-option-select"
@@ -373,7 +373,7 @@ export default function CoordinatorExtraHoursRequests() {
             </label>
             <select
               id="filter-settlement-status"
-              className="cehr-select"
+              className="cehr-select filter-control"
               value={filterSettlementStatus}
               onChange={(e) => setFilterSettlementStatus(e.target.value)}
               data-testid="filter-settlement-status-select"
