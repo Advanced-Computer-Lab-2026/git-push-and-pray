@@ -55,6 +55,11 @@ const slotChangeRequestSchema = new mongoose.Schema(
       respondedAt: { type: Date, default: null },
     },
     withdrawnAt: { type: Date, default: null },
+    responder: { type: ObjectId, ref: 'User' },
+    responseNote: { type: String, trim: true },
+    respondedAt: { type: Date },
+    replacementSlotId: { type: ObjectId },
+    replacementSlot: { type: mongoose.Schema.Types.Mixed },
   },
   { timestamps: true },
 );

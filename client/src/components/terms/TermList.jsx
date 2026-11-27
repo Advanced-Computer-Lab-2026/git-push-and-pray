@@ -73,7 +73,7 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
                       {term.season} {term.academicYear}
                     </h3>
                     <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.4rem' }}>
-                      <Badge variant={term.status === 'Active' ? 'active' : 'upcoming'}>
+                      <Badge variant={{ Active: 'active', Completed: 'core' }[term.status] || 'upcoming'}>
                         {term.status}
                       </Badge>
                     </div>
