@@ -25,6 +25,8 @@ const STAFF = [
   { fullName: 'Hala Samir', email: 'seed.advisor3@guc.edu.eg', role: ROLES.ADVISOR },
   { fullName: 'Tarek Nabil', email: 'seed.advisor4@guc.edu.eg', role: ROLES.ADVISOR },
   { fullName: 'Rania Mostafa', email: 'seed.advisor5@guc.edu.eg', role: ROLES.ADVISOR },
+  // Reqs 11/13: an advisor account that is not in the advising system yet, so the Coordinator can add it.
+  { fullName: 'Youssef Kamel', email: 'seed.advisor6@guc.edu.eg', role: ROLES.ADVISOR, advisingStatus: 'pending' },
 ];
 
 const ADVISING_STUDENTS = [
@@ -187,7 +189,7 @@ async function attempt(label, action) {
   }
 }
 
-async function seedUser({ fullName, email, role, inactive = false, advisor = null }, passwordHash) {
+async function seedUser({ fullName, email, role, inactive = false, advisor = null, advisingStatus }, passwordHash) {
   const wasCreated = await upsertByFilter(User, { email }, {
     fullName,
     email,
@@ -196,6 +198,7 @@ async function seedUser({ fullName, email, role, inactive = false, advisor = nul
     accountStatus: inactive ? 'inactive' : 'active',
     advisor: advisor?._id ?? null,
     advisorEmail: advisor?.email ?? null,
+    ...(advisingStatus ? { advisingStatus } : {}),
   });
   record(wasCreated, `user ${email}`);
   return User.findOne({ email });

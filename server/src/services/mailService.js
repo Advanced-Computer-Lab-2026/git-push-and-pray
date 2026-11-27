@@ -54,6 +54,8 @@ export async function sendMail(
     sentAt = new Date(),
     idempotencyKey,
     deliverExternally = false,
+    senderUser = null,
+    parentMail = null,
   },
   { createTransport = createSmtpTransport } = {},
 ) {
@@ -73,8 +75,12 @@ export async function sendMail(
         recipient: {
           user: recipientUser,
           email: recipientEmail,
+          fullName: recipient?.fullName || '',
+          role: recipient?.role || '',
         },
         sender: sender || 'GUC Advising System',
+        ...(senderUser ? { senderUser } : {}),
+        ...(parentMail ? { parentMail } : {}),
         subject,
         body,
         type,

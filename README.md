@@ -44,7 +44,6 @@ The project builds and runs on the `main` branch, and the client test suite pass
 - **Some server tests fail.** For example, the five "Advisor Students API" tests in `server/tests/advisor.test.js` fail, and several older requirement tests no longer match the current response shapes.
 - **`npm run lint` reports four errors** (unused sample-data helpers in `ExtraHoursReversalPanel.jsx` and `ExtraHoursWithdrawPanel.jsx`).
 - **Emails are printed, not sent, unless SMTP is configured.** Password-reset codes (Req 2), the advisor added/removed emails (Req 13) and probation warnings (Req 118) are printed in full in the server console. To send real email, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and either `SMTP_FROM` or `SMTP_USER` in `server/.env`, plus `SMTP_PASSWORD` when the provider requires authentication.
-- **There is no in-app mailbox page.** Sent mails are stored and available through the `/api/mails` endpoints only.
 - **The Processing History page (Req 123) is empty until a schedule is processed or reopened.** Seed data alone does not create entries.
 - **Calendar sync (Req 116) needs Google OAuth credentials.** Configure the Google client ID, secret and callback URI in `server/.env` before using "Connect".
 - **Extra-hours payments use a sandbox gateway.** No real money moves, and card details are never stored.
@@ -120,6 +119,7 @@ Captured from the running client with sample data.
 - Reset a forgotten password with a one-time code (OTP); log out.
 - A **role-specific dashboard** with an interactive animated scene, live unread counts and quick links.
 - **Notifications** (bell and inbox, mark one or all as read).
+- A **Mails** inbox: official emails (added to or removed from advising, probation warnings) arrive here, and users can compose to and reply to any registered user, with Inbox, Sent, Unread and Alerts folders.
 - A **profile** page with role details.
 - A sidebar grouped by section, and a consistent page header on every page; works on phones.
 
@@ -151,7 +151,7 @@ Captured from the running client with sample data.
 - **Schedule validation** and workflow: *Ready for review*, *Process*, *Reopen* (with a reason).
 - **Graduation plans:** build a private draft, then submit it, with validation of course coverage, offering seasons, prerequisites and credit limits. Raise **exit-exam requests**.
 - Raise and withdraw **extra-hours requests**.
-- **Slot-change requests** from assigned advisees: search, filter, open the details, compare alternative slots (capacity and clashes) and approve or reject with a note.
+- **Slot-change requests** from assigned advisees: search, filter, open the details, compare alternative slots (capacity and clashes) and approve or reject with a note; the student is notified of the decision.
 - An email when added to or removed from the advising system, plus notifications when a student is assigned and advising-deadline reminders.
 
 ### Coordinator
@@ -413,6 +413,7 @@ Every account created by `seed:dev` uses the password **`password123`**.
 | `seed.admin@guc.edu.eg` | Administrator |
 | `seed.coordinator@guc.edu.eg` | Coordinator |
 | `seed.advisor1@guc.edu.eg` … `seed.advisor5@guc.edu.eg` | Advisors |
+| `seed.advisor6@guc.edu.eg` | Advisor account not yet in the advising system, for trying *Add advisor* (Req 11) |
 | `ahmed.hassan@student.guc.edu.eg` (`52-10001`) | Advising student, schedule in *Draft* |
 | `salma.youssef@student.guc.edu.eg` (`52-10002`) | Advising student, *Ready for Student Review* |
 | `youssef.ali@student.guc.edu.eg` (`49-10005`) | Advising student, *Processed* |
@@ -468,7 +469,8 @@ Content-Type: application/json
 | `POST` | `/auth/logout` | Logged in | End the session |
 | `GET` | `/users/profile/me` | Logged in | Profile with role-specific details |
 | `GET` | `/notifications` · `PATCH /notifications/:id/read` · `PATCH /notifications/mark-all-read` | Logged in | Notification inbox |
-| `GET` | `/mails` · `GET /mails/unread-count` · `PATCH /mails/:id/read` | Logged in | Stored mails (API only; no inbox page) |
+| `GET` | `/mails` · `GET /mails/unread-count` · `PATCH /mails/:id/read` · `PATCH /mails/mark-all-read` | Logged in | Own inbox and sent mail |
+| `GET` / `POST` | `/mails/recipients?q=` · `/mails` | Logged in | Find a registered user and send or reply to a mail |
 | `GET` | `/weekly-schedules/me` | Students | Own weekly schedule (Req 31) |
 | `GET` | `/weekly-schedules/students/:id` | Staff | A student's weekly schedule |
 | `GET` | `/schedules/me/processed` (add `?format=pdf` for a PDF) | Students | Processed schedule (Req 49) |
@@ -583,7 +585,7 @@ Contributions are welcome, and the [Build Status](#build-status) list is a good 
 - fix the failing server tests and the four lint errors listed under Build Status;
 - make Pending Work and the Academic History table fit phone screens;
 - add an app-wide error boundary and code-split the routes;
-- add an in-app mailbox page and configure SMTP delivery for real email;
+- configure SMTP so emails are delivered to real inboxes, not only the in-app Mails page;
 - add more end-to-end tests.
 
 To contribute:
