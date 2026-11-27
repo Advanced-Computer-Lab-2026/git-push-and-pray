@@ -133,6 +133,30 @@ function seatsRemaining(slot) {
   return Math.max(0, capacity - (Number.isFinite(assigned) ? assigned : 0));
 }
 
+function transactionSupported() {
+  const topology = mongoose.connection.getClient().topology?.description?.type;
+  return topology === 'ReplicaSetWithPrimary' || topology === 'Sharded';
+}
+
+async function refreshSlotChangeWorkflow(profileId, session) {
+  if (!profileId) return;
+  const profile = await StudentProfile.findById(profileId).select('_id user').session(session).lean();
+  if (!profile) return;
+
+  const pending = await mongoose.connection.db.collection('slotchangerequests').countDocuments({
+    $or: [{ studentProfile: profile._id }, { student: profile.user }],
+    status: 'Pending',
+  }, { session });
+
+  if (pending === 0) {
+    await StudentProfile.updateOne(
+      { _id: profile._id },
+      { $pull: { pendingRequestTypes: 'Slot Change' }, $set: { workflowStatus: 'Ready for Student Review' } },
+      { session },
+    );
+  }
+}
+
 router.get('/', authenticate, allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), async (req, res, next) => {
   try {
     const role = req.user.role;
@@ -334,6 +358,229 @@ router.get('/:requestId/alternatives', authenticate, allowRoles(ROLES.ADVISOR, R
       } : null,
       alternatives,
     }, 'Slot-change alternatives retrieved successfully.');
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.patch('/:requestId/decision', authenticate, allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), async (req, res, next) => {
+  try {
+    if (!mongoose.isObjectIdOrHexString(String(req.params.requestId))) {
+      throw new AppError('Invalid slot-change request ID.', 400);
+    }
+
+    const decision = String(req.body?.decision || '').trim().toLowerCase();
+    if (!['approve', 'reject'].includes(decision)) {
+      throw new AppError('Decision must be approve or reject.', 400);
+    }
+
+    const responseNote = typeof req.body?.responseNote === 'string' ? req.body.responseNote.trim() : '';
+    const replacementSlotId = req.body?.replacementSlotId;
+    if (decision === 'approve' && !replacementSlotId) {
+      throw new AppError('replacementSlotId is required to approve.', 400);
+    }
+
+    if (!transactionSupported()) {
+      throw new AppError('MongoDB transactions are not available on this server.', 503);
+    }
+
+    const requestId = new mongoose.Types.ObjectId(String(req.params.requestId));
+    let result;
+
+    await mongoose.connection.transaction(async (session) => {
+      const collection = mongoose.connection.db.collection('slotchangerequests');
+      const document = await collection.findOne({ _id: requestId }, { session });
+      if (!document) throw new AppError('Slot-change request not found.', 404);
+
+      const profiles = await getScopedProfiles(req);
+      const profileIds = new Set(profiles.map((profile) => String(profile._id)));
+      const userIds = new Set(profiles.map((profile) => String(profile.user)).filter(Boolean));
+      const belongsToScope =
+        (document.studentProfile && profileIds.has(String(document.studentProfile))) ||
+        (document.student && userIds.has(String(document.student)));
+      if (!belongsToScope) throw new AppError('Slot-change request not found.', 404);
+
+      if (document.status !== 'Pending') {
+        throw new AppError('Only a Pending slot-change request can be decided.', 409);
+      }
+
+      const responder = req.user._id || req.user.id;
+      const respondedAt = new Date();
+
+      if (decision === 'reject') {
+        await collection.updateOne(
+          { _id: requestId, status: 'Pending' },
+          { $set: { status: 'Rejected', responder, responseNote, respondedAt } },
+          { session },
+        );
+        await refreshSlotChangeWorkflow(document.studentProfile, session);
+        result = { status: 'Rejected', responder: String(responder), responseNote, respondedAt };
+        return;
+      }
+
+      if (!mongoose.isObjectIdOrHexString(String(replacementSlotId))) {
+        throw new AppError('Invalid replacementSlotId.', 400);
+      }
+
+      const courseCode = document.course?.courseCode || document.courseCode;
+      const componentType = document.componentType;
+      const termId = document.term;
+      if (!courseCode || !termId) {
+        throw new AppError('The slot-change request is missing its course or term.', 400);
+      }
+
+      const offering = await CourseOffering.findOne({
+        term: termId,
+        published: true,
+      }).populate('course', 'code name').session(session).lean();
+
+      if (!offering || String(offering.course?.code || '') !== String(courseCode)) {
+        throw new AppError('No published offering was found for this request.', 400);
+      }
+
+      const replacementId = new mongoose.Types.ObjectId(String(replacementSlotId));
+      const replacement = (offering.slots || []).find((slot) =>
+        String(slot._id) === String(replacementId) && slot.componentType === componentType,
+      );
+      if (!replacement) {
+        throw new AppError('The replacement slot is invalid for this course and component type.', 400);
+      }
+
+      if (replacement.capacity != null) {
+        const assigned = Number(replacement.assignedStudentsCount ?? 0);
+        if (Number(replacement.capacity) - (Number.isFinite(assigned) ? assigned : 0) <= 0) {
+          throw new AppError('No seats left.', 409);
+        }
+      }
+
+      const current = document.currentSlot;
+      const oldSlot = (offering.slots || []).find((slot) =>
+        slot.componentType === componentType &&
+        String(slot.groupNumber) === String(current?.groupNumber) &&
+        slot.day === current?.day &&
+        slot.startTime === current?.startTime &&
+        slot.endTime === current?.endTime,
+      );
+      if (!oldSlot) {
+        throw new AppError('The current slot was not found in the published offering.', 400);
+      }
+
+      let schedule = null;
+      if (document.studentProfile) {
+        schedule = await StudentSchedule.findOne({
+          studentProfile: document.studentProfile,
+          termId,
+        }).session(session);
+      }
+      if (!schedule && document.student) {
+        schedule = await StudentSchedule.findOne({ student: document.student, termId }).session(session);
+      }
+      if (!schedule) {
+        throw new AppError('The completed student schedule was not found.', 409);
+      }
+
+      const scheduledSlots = (schedule.courses || []).flatMap((course) =>
+        (course.slots || []).map((slot) => ({
+          courseCode: course.courseCode,
+          type: slot.type,
+          groupNumber: slot.groupNumber,
+          day: slot.day,
+          startTime: slot.startTime,
+          endTime: slot.endTime,
+          room: slot.room,
+        })),
+      );
+
+      const clash = scheduledSlots
+        .filter((slot) => !sameSlot(slot, current))
+        .some((slot) => slotsOverlap(replacement, slot));
+      if (clash) {
+        throw new AppError('The replacement slot clashes with another slot in the student schedule.', 409);
+      }
+
+      if (String(oldSlot._id) === String(replacement._id)) {
+        throw new AppError('The replacement slot must differ from the current slot.', 400);
+      }
+
+      if (Number(oldSlot.assignedStudentsCount ?? 0) <= 0) {
+        throw new AppError('The current slot has no assigned seat to release.', 409);
+      }
+
+      const oldUpdate = await CourseOffering.findOneAndUpdate(
+        { _id: offering._id, 'slots._id': oldSlot._id },
+        { $inc: { 'slots.$.assignedStudentsCount': -1 } },
+        { new: true, session },
+      ).lean();
+      if (!oldUpdate) throw new AppError('The current slot could not be updated.', 409);
+
+      const newUpdate = await CourseOffering.findOneAndUpdate(
+        { _id: offering._id, 'slots._id': replacement._id },
+        { $inc: { 'slots.$.assignedStudentsCount': 1 } },
+        { new: true, session },
+      ).lean();
+      if (!newUpdate) throw new AppError('The replacement slot could not be updated.', 409);
+
+      let replaced = false;
+      for (const course of schedule.courses || []) {
+        if (String(course.courseCode) !== String(courseCode)) continue;
+        for (let index = 0; index < (course.slots || []).length; index += 1) {
+          const slot = course.slots[index];
+          const matches = slot.type === componentType &&
+            String(slot.groupNumber) === String(current?.groupNumber) &&
+            slot.day === current?.day &&
+            slot.startTime === current?.startTime &&
+            slot.endTime === current?.endTime;
+          if (matches) {
+            course.slots[index] = {
+              type: replacement.componentType,
+              groupNumber: replacement.groupNumber,
+              day: replacement.day,
+              startTime: replacement.startTime,
+              endTime: replacement.endTime,
+              room: replacement.location,
+              instructor: slot.instructor || '',
+            };
+            replaced = true;
+          }
+        }
+      }
+      if (!replaced) {
+        throw new AppError('The current slot was not found in the completed student schedule.', 409);
+      }
+
+      schedule.status = 'Ready for Student Review';
+      await schedule.save({ session });
+
+      await collection.updateOne(
+        { _id: requestId, status: 'Pending' },
+        { $set: {
+          status: 'Approved',
+          responder,
+          responseNote,
+          respondedAt,
+          replacementSlotId: replacement._id,
+          replacementSlot: {
+            groupNumber: replacement.groupNumber,
+            day: replacement.day,
+            startTime: replacement.startTime,
+            endTime: replacement.endTime,
+            room: replacement.location,
+          },
+        } },
+        { session },
+      );
+
+      await refreshSlotChangeWorkflow(document.studentProfile, session);
+      result = {
+        status: 'Approved',
+        responder: String(responder),
+        responseNote,
+        respondedAt,
+        replacementSlotId: String(replacement._id),
+      };
+    });
+
+    return success(res, { decision: result }, 'Slot-change request decision saved successfully.');
   } catch (error) {
     return next(error);
   }
