@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getStudents, setStudentAccountStatus } from '../../services/studentService';
 import StudentDetailsModal from './StudentDetailsModal';
 import './studentDirectory.css';
 import PageHero from '../common/PageHero';
+import StudentSearchFilters from './StudentSearchFilters';
 import LoadingState from '../common/LoadingState';
 
 const formatDate = (value) => {
@@ -43,13 +44,14 @@ const filterLabel = (student, key, value) => {
 };
 
 // canChangeAccountStatus: only Administrators activate / deactivate accounts (Req 10).
-// canViewRecords: Coordinators may open advising students' academic records (Reqs 54-56).
-export default function StudentDirectory({ canChangeAccountStatus = false, canViewRecords = false }) {
+export default function StudentDirectory({ canChangeAccountStatus = false }) {
   const [searchParams] = useSearchParams();
   const openOnly = searchParams.get('openOnly') === 'true';
   const [students, setStudents] = useState([]);
-  const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({});
+  const [search, setSearch] = useState(() => searchParams.get('q') || '');
+  const [filters, setFilters] = useState(() => Object.fromEntries(filterFields.map(({ key }) =>
+    [key, searchParams.get(key) || ''],
+  )));
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -102,6 +104,13 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
     }),
   ), [students]);
   const activeFilterCount = Object.values(filters).filter(Boolean).length + (search.trim() ? 1 : 0);
+  const returnParams = new URLSearchParams();
+  if (openOnly) returnParams.set('openOnly', 'true');
+  if (search.trim()) returnParams.set('q', search);
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) returnParams.set(key, value);
+  }
+  const profileSearch = returnParams.size ? '?' + returnParams.toString() : '';
 
   const updateFilter = (key, value) => {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -123,45 +132,21 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
   };
 
   return (
-    <section className="page students-page" aria-busy={loading}>
+    <section className="page students-page student-directory" aria-busy={loading}>
       {openOnly && <Link to="/dashboard" className="page-back-link">← Back to dashboard</Link>}
       <PageHero
         iconPath="/students"
         title="Student Directory"
       />
 
-      <section className="student-directory-tools" aria-label="Search and filter students">
-        <div className="student-directory-search">
-          <div className="student-directory-search-heading">
-            <label htmlFor="student-directory-search">Search students</label>
-            <span>Search by student ID, full name, or GUC email</span>
-          </div>
-          <input
-            id="student-directory-search"
-            aria-label="Search students by student ID, full name, or GUC email"
-            className="search-input"
-            type="search"
-            placeholder="Enter a student ID, name, or email"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </div>
-        <div className="student-directory-filter-heading">
-          <h2>Filter students</h2>
-          <span aria-live="polite">
-            {activeFilterCount ? `${activeFilterCount} active` : 'No filters selected'}
-          </span>
-          <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>
-            Reset
-          </button>
-        </div>
-        <div className="student-directory-filter-grid">
+      <StudentSearchFilters id="student-directory-search" value={search} onChange={setSearch}
+        onReset={resetFilters} activeCount={activeFilterCount} balanced>
           {filterFields.map(({ key, label }) => (
-            <label className="student-directory-filter" key={key}>
+            <label className="advisee-field" key={key}>
               <span>{label}</span>
               <select
                 aria-label={`Filter by ${label}`}
-                className={`filter-select${filters[key] ? ' is-active' : ''}`}
+                className={filters[key] ? 'is-active' : 'student-filter-select'}
                 value={filters[key] || ''}
                 onChange={(event) => updateFilter(key, event.target.value)}
               >
@@ -172,14 +157,13 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
               </select>
             </label>
           ))}
-        </div>
-      </section>
+      </StudentSearchFilters>
 
       {error && <p className="student-directory-message" role="alert">{error}</p>}
       {loading && <LoadingState className="student-directory-message" label="Loading student records" />}
 
       {!loading && !error && (
-        <div className="student-directory-table-wrap">
+        <div className="student-directory-table-wrap" role="region" aria-label="Student results" tabIndex={0}>
           <table className="student-directory-table">
             <caption className="student-directory-caption">
               {filteredStudents.length} {filteredStudents.length === 1 ? 'student' : 'students'}
@@ -203,14 +187,19 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
               {filteredStudents.map((student) => (
                 <tr key={student.id}>
                   <td>
-                    <button
+                    {hasAdvisorField(student) ? (
+                      <Link className="student-directory-name"
+                        to={`/students/${encodeURIComponent(student.id || student.studentId)}${profileSearch}`}>
+                        {student.fullName || 'Student details'}
+                      </Link>
+                    ) : <button
                       type="button"
                       className="student-directory-name"
                       aria-label={`View details for ${student.fullName}`}
                       onClick={() => setSelectedStudent(student)}
                     >
                       {student.fullName || '—'}
-                    </button>
+                    </button>}
                   </td>
                   <td>{student.email || '—'}</td>
                   <td>{student.studentId || '—'}</td>
@@ -249,7 +238,6 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
         student={selectedStudent}
         onClose={() => setSelectedStudent(null)}
         onAccountStatusChange={canChangeAccountStatus ? updateAccountStatus : null}
-        canViewRecords={canViewRecords}
       />
     </section>
   );

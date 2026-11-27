@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+﻿import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import {
   isGucEmail,
@@ -138,19 +138,7 @@ export default function RemoveAdvisor() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            padding: '0.45rem 0.85rem',
-            borderRadius: 6,
-            border: '1px solid #d9dde2',
-            background: '#ffffff',
-            color: '#3a4048',
-            fontSize: '0.9rem',
-            fontWeight: 500,
-            cursor: 'pointer',
-          }}
+          className="page-nav-control"
         >
           ← Back
         </button>

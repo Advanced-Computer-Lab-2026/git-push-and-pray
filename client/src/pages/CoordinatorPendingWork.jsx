@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import './CoordinatorPendingWork.css';
@@ -105,7 +105,7 @@ export default function CoordinatorPendingWork() {
 
   return (
     <main className="pending-work-page">
-      <Link className="pending-work-back" to="/dashboard">← Back to dashboard</Link>
+      <Link className="pending-work-back page-nav-control" to="/dashboard">← Back to dashboard</Link>
       <PageHero
         title="Pending Work"
         actions={<button type="button" onClick={loadDashboard} disabled={loading}>Refresh</button>}

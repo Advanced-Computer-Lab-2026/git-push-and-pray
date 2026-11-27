@@ -11,20 +11,7 @@
 
 .slot-page .slot-back {
   justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  color: var(--primary);
-  font-weight: 600;
-  font-size: 0.9rem;
-  border-radius: var(--radius-sm);
-  transition: var(--transition-normal);
-}
-
-.slot-page .slot-back:hover {
-  color: var(--primary-dark);
-  transform: translateX(-2px);
+  margin: 0;
 }
 
 .slot-layout {

@@ -12,8 +12,6 @@
 
 .template-page .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .template-page .page-header h1 { margin: 0; }
-.template-page .back-link { color: var(--primary); font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; transition: var(--transition-normal); }
-.template-page .back-link:hover { text-decoration: underline; color: var(--primary-dark); }
 
 .template-page form { display: flex; flex-direction: column; gap: 1.5rem; }
 .template-page .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }

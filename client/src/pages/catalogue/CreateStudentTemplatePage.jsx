@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createTemplate, getTemplateOptions } from '../../services/scheduleTemplateService';
 import TemplateCourseSelector from './TemplateCourseSelector';
@@ -73,7 +73,7 @@ export default function CreateStudentTemplatePage() {
 
   return (
     <section className="page template-page">
-      <Link to="/catalogue/templates" className="back-link">← Back to templates</Link>
+      <Link to="/catalogue/templates" className="back-link page-nav-control">← Back to templates</Link>
       <PageHero
         title="Create standard schedule template"
         subtitle="Pick the cohort and group, then choose each course's lecture, tutorial and lab slots."

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { assignStudent, getTemplate, listEligibleStudents } from '../../services/scheduleTemplateService';
 import './ScheduleTemplates.css';
@@ -52,7 +52,7 @@ export default function AssignStudentsPage() {
 
   return (
     <section className="page template-page">
-      <Link to="/catalogue/templates" className="back-link">← Back to templates</Link>
+      <Link to="/catalogue/templates" className="back-link page-nav-control">← Back to templates</Link>
       <PageHero
         eyebrow="Schedule templates"
         title={template ? `Assign students: ${template.major} semester ${template.semester}, group ${template.groupNumber}` : 'Assign students'}
@@ -95,4 +95,4 @@ export default function AssignStudentsPage() {
       )}
     </section>
   );
-}   
+}

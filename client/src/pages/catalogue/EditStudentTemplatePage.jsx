@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getTemplate, getTemplateOptions, updateTemplate } from '../../services/scheduleTemplateService';
 import TemplateCourseSelector from './TemplateCourseSelector';
@@ -100,7 +100,7 @@ export default function EditStudentTemplatePage() {
 
   return (
     <section className="page template-page">
-      <Link to="/catalogue/templates" className="back-link">← Back to templates</Link>
+      <Link to="/catalogue/templates" className="back-link page-nav-control">← Back to templates</Link>
       <PageHero
         title="Edit schedule template"
         subtitle="Update this group's courses and slots, then save or publish."
