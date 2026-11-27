@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import PageHero from '../components/common/PageHero';
@@ -15,6 +15,9 @@ const Badge = ({ status }) => {
     'Ready for Student Review': '#fdf2df',
     'Reopened': '#fbecef',
   };
+  const labels = {
+    'Ready for Student Review': 'Ready for Review',
+  };
   return (
     <span style={{
       padding: '2px 8px',
@@ -22,9 +25,10 @@ const Badge = ({ status }) => {
       fontSize: '0.85rem',
       color: '#252a31',
       backgroundColor: colors[status] || '#f3f4f6',
-      border: '1px solid #d9dde2'
+      border: '1px solid #d9dde2',
+      whiteSpace: 'nowrap',
     }}>
-      {status}
+      {labels[status] || status}
     </span>
   );
 };

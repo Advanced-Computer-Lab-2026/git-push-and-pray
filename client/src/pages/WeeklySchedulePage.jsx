@@ -67,27 +67,27 @@ export default function WeeklySchedulePage() {
     setSearchParams({ student: studentId });
   };
 
+  const handleSearchChange = (event) => {
+    const nextValue = event.target.value;
+    setSearch(nextValue);
+    if (selectedId || data) {
+      setData(null);
+      setSearchParams({}, { replace: true });
+    }
+  };
+
   const handleSearchSubmit = async (event) => {
     if (event) event.preventDefault();
     const query = search.trim();
     if (query.length < 2) return;
     setError('');
+    if (selectedId || data) {
+      setData(null);
+      setSearchParams({}, { replace: true });
+    }
     try {
-      const list = results.length > 0 ? results : await searchStudentsForSchedule(query);
+      const list = await searchStudentsForSchedule(query);
       setResults(list || []);
-      if (Array.isArray(list) && list.length > 0) {
-        const lower = query.toLowerCase();
-        const target =
-          list.find(
-            (s) =>
-              String(s.studentId || '').toLowerCase() === lower ||
-              String(s.email || '').toLowerCase() === lower ||
-              String(s.fullName || '').toLowerCase() === lower,
-          ) || list[0];
-        if (target) {
-          openStudent(target._id);
-        }
-      }
     } catch (requestError) {
       setError(errorText(requestError, 'Could not search students.'));
     }
@@ -114,7 +114,7 @@ export default function WeeklySchedulePage() {
                 type="search"
                 style={{ flex: 1 }}
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={handleSearchChange}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') {
                     handleSearchSubmit(event);
@@ -159,7 +159,7 @@ export default function WeeklySchedulePage() {
       {error && <p className="alert error">{error}</p>}
       {loading && <LoadingState as="p" compact className="hint" label="Loading schedule" />}
 
-      {!loading && data && (
+      {!loading && data && (isStudent || (!search.trim() && results.length === 0)) && (
         <>
           <div className="weekly-student">
             <div className="weekly-identity">

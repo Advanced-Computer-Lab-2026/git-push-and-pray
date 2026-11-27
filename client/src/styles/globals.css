@@ -423,6 +423,7 @@ a.card:hover {
   letter-spacing: 0.04em;
   border: 1px solid transparent;
   line-height: 1.45;
+  white-space: nowrap;
 }
 
 .badge-core {
@@ -1286,3 +1287,58 @@ tbody tr:hover td {
 .route-message h1 { font-family: var(--font-display); line-height: 1.15; }
 .route-message p { margin: .65rem 0 1.25rem; color: var(--text-muted); }
 .route-message a { display: inline-flex; }
+
+/* Extra-Hours Pagination Bar (shared across all stakeholders) */
+.eh-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--border-subtle, #e5e7eb);
+  background: var(--bg-surface, #ffffff);
+  border-radius: 0 0 16px 16px;
+  flex-wrap: wrap;
+}
+
+.eh-pagination--card {
+  margin-top: 0.9rem;
+  border: 1px solid var(--border-subtle, #e5e7eb);
+  border-radius: 16px;
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(16, 24, 40, 0.04));
+}
+
+.eh-pagination-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.eh-pagination-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #9ca3af;
+  color: #111827;
+}
+
+.eh-pagination-btn:disabled {
+  opacity: 0.5;
+  color: #6b7280;
+  background: #ffffff;
+  cursor: not-allowed;
+}
+
+.eh-pagination-info {
+  color: var(--text-muted, #64748b);
+  font-size: 0.875rem;
+  font-weight: 500;
+}

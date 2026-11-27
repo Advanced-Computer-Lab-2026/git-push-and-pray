@@ -215,20 +215,25 @@ export default function GraduationPlansPage() {
                   </td>
                   <td>{formatDateTime(plan.submittedAt)}</td>
                   <td className="gp-actions-cell">
-                    {isCoordinator || plan.status !== 'Draft' ? (
-                      <button type="button" className="btn-sm btn-secondary" onClick={() => openDetail(plan)}>
-                        View
-                      </button>
-                    ) : (
-                      <Link className="btn-sm btn-secondary" to={`/graduation/${plan.id}`}>
-                        Open
-                      </Link>
-                    )}
-                    {!isCoordinator && plan.status === 'Draft' && (
-                      <button type="button" className="btn-sm btn-danger" onClick={() => handleDeleteDraft(plan)}>
-                        Delete
-                      </button>
-                    )}
+                    <div className="gp-actions-row">
+                      {isCoordinator || plan.status !== 'Draft' ? (
+                        <button type="button" className="btn-sm btn-secondary" onClick={() => openDetail(plan)}>
+                          View
+                        </button>
+                      ) : (
+                        <Link
+                          className="btn-sm btn-secondary"
+                          to={`/graduation/${plan.id}${plan.student?.studentId ? `?student=${encodeURIComponent(plan.student.studentId)}` : ''}`}
+                        >
+                          Open
+                        </Link>
+                      )}
+                      {!isCoordinator && plan.status === 'Draft' && (
+                        <button type="button" className="btn-sm btn-danger" onClick={() => handleDeleteDraft(plan)}>
+                          Delete
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
