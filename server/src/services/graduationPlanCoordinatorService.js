@@ -4,10 +4,7 @@ import User from '../models/User.js';
 import { GRADUATION_PLAN_STATUSES } from '../constants/graduationPlan.js';
 import { AppError } from '../utils/AppError.js';
 import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
-import {
-  dispatchAdvisorNotification,
-  dispatchStudentNotification,
-} from './notificationService.js';
+import { safeDispatchNotification } from './notificationService.js';
 import {
   validateGraduationPlanDecisionBody,
   validateGraduationPlanId,
@@ -139,16 +136,24 @@ async function decideGraduationPlan(planId, coordinatorId, decision, body) {
     throw new AppError('This graduation plan was already reviewed by another Coordinator.', 409);
   }
 
+  const studentUserId = plan.student?.user?._id;
   if (decision === 'Accepted') {
-    await dispatchStudentNotification({
+    await safeDispatchNotification({
       eventType: NOTIFICATION_EVENT_TYPES.GRADUATION_PLAN_ACCEPTED,
-      recipientId: plan.student.user._id,
+      recipientId: studentUserId,
       resourceId: plan._id,
     });
   } else {
-    await dispatchAdvisorNotification({
+    // Req 117: the student is told about every graduation-plan decision; the Advisor also
+    // gets the plan back in their drafts.
+    await safeDispatchNotification({
+      eventType: NOTIFICATION_EVENT_TYPES.GRADUATION_PLAN_REJECTED,
+      recipientId: studentUserId,
+      resourceId: plan._id,
+    });
+    await safeDispatchNotification({
       eventType: NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED,
-      recipientId: plan.advisor._id,
+      recipientId: plan.advisor?._id,
       resourceId: plan._id,
     });
   }

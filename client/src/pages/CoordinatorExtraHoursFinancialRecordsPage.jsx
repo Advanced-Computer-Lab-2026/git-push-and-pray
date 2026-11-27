@@ -34,7 +34,7 @@ function formatAmount(amount, currency) {
   }
 }
 
-export default function CoordinatorExtraHoursFinancialRecordsPage({ embedded = false }) {
+export default function CoordinatorExtraHoursFinancialRecordsPage({ embedded = false, filters = {} }) {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -78,7 +78,7 @@ export default function CoordinatorExtraHoursFinancialRecordsPage({ embedded = f
     setExportError('');
     setNotice('');
     try {
-      const filename = await downloadExtraHoursFinancialRecords();
+      const filename = await downloadExtraHoursFinancialRecords(filters);
       setNotice(`Financial records exported as ${filename}.`);
     } catch (exportError) {
       setExportError(exportError.message || 'Could not export extra-hours financial records.');

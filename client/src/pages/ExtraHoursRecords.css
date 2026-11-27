@@ -53,6 +53,15 @@
   .extra-hours-records-filter-row {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .extra-hours-records-results-header {
+    align-items: flex-start;
+  }
+
+  .extra-hours-records-results-actions {
+    align-items: flex-end;
+    flex-direction: column-reverse;
+  }
 }
 
 .extra-hours-records-results-card {
@@ -89,6 +98,12 @@
   font-size: 0.8rem;
   font-weight: 550;
   white-space: nowrap;
+}
+
+.extra-hours-records-results-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .extra-hours-records-table-wrap {

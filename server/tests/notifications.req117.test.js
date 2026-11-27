@@ -81,32 +81,6 @@ test('Req 117: dispatches typed schedule notifications only to the owning advisi
     });
   });
 
-  test('Req 117: dispatches rejected graduation-plan notifications to the owning Advisor', async () => {
-    let planFilter;
-    let saved;
-    await withMocks([
-      [User, { findById: () => query({ role: 'advisor' }) }],
-      [GraduationPlan, {
-        exists: async (filter) => {
-          planFilter = filter;
-          return { _id: RESOURCE_ID };
-        },
-      }],
-      [Notification, { create: async (document) => { saved = document; return document; } }],
-    ], async () => {
-      await dispatchAdvisorNotification({
-        eventType: NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED,
-        recipientId: STUDENT_ID,
-        resourceId: RESOURCE_ID,
-      });
-    });
-
-    assert.deepEqual(planFilter, { _id: RESOURCE_ID, advisor: STUDENT_ID });
-    assert.equal(saved.recipient, STUDENT_ID);
-    assert.equal(saved.eventType, NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED);
-    assert.equal(saved.link, `/graduation?planId=${RESOURCE_ID}`);
-  });
-
   assert.deepEqual(scheduleFilter, {
     _id: RESOURCE_ID,
     student: '64f000000000000000000003',
@@ -115,6 +89,32 @@ test('Req 117: dispatches typed schedule notifications only to the owning advisi
   assert.equal(saved.eventType, NOTIFICATION_EVENT_TYPES.SCHEDULE_READY_FOR_REVIEW);
   assert.equal(saved.category, 'advising');
   assert.equal(saved.link, `/my-schedule?scheduleId=${RESOURCE_ID}`);
+});
+
+test('Req 117: dispatches rejected graduation-plan notifications to the owning Advisor', async () => {
+  let planFilter;
+  let saved;
+  await withMocks([
+    [User, { findById: () => query({ role: 'advisor' }) }],
+    [GraduationPlan, {
+      exists: async (filter) => {
+        planFilter = filter;
+        return { _id: RESOURCE_ID };
+      },
+    }],
+    [Notification, { create: async (document) => { saved = document; return document; } }],
+  ], async () => {
+    await dispatchAdvisorNotification({
+      eventType: NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED,
+      recipientId: STUDENT_ID,
+      resourceId: RESOURCE_ID,
+    });
+  });
+
+  assert.deepEqual(planFilter, { _id: RESOURCE_ID, advisor: STUDENT_ID });
+  assert.equal(saved.recipient, STUDENT_ID);
+  assert.equal(saved.eventType, NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED);
+  assert.equal(saved.link, `/graduation?planId=${RESOURCE_ID}`);
 });
 
 test('Req 117: refuses notifications for a different student type', async () => {

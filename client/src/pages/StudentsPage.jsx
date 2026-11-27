@@ -29,6 +29,8 @@ export default function StudentsPage() {
   return (
     <StudentDirectory
       canChangeAccountStatus={role === ROLES.ADMINISTRATOR}
+      canViewRecords={role === ROLES.COORDINATOR}
+      canViewScheduleHistory={role === ROLES.COORDINATOR || role === ROLES.ADMINISTRATOR}
     />
   );
 }

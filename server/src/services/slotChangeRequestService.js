@@ -8,7 +8,7 @@ import { ROLES } from '../constants/roles.js';
 import { PENDING_REQUEST_TYPE, SLOT_CHANGE_STATUS } from '../constants/slotChange.js';
 import { AppError } from '../utils/AppError.js';
 import { assertSlotChangeRequestsOpen } from './scheduleWorkflowService.js';
-import { createNotification } from './notificationService.js';
+import { notifyCurrentAdvisorOfSlotChange } from './notificationEventService.js';
 import { recordWorkflowAction } from './workflowStatusService.js';
 
 /**
@@ -29,6 +29,15 @@ async function tryRecordAction(profileId, action, term, actor) {
     await recordWorkflowAction(profileId, action, { term: term || null, actor: actor || null });
   } catch (error) {
     if (!(error instanceof AppError) || error.statusCode !== 409) throw error;
+  }
+}
+
+/** Req 119: notifications never block the slot-change request itself. */
+async function notifyAdvisorSafely(details) {
+  try {
+    await notifyCurrentAdvisorOfSlotChange(details);
+  } catch (error) {
+    console.error('[Req 119] Failed to notify the advisor about a slot-change request:', error.message);
   }
 }
 
@@ -162,19 +171,7 @@ export async function createSlotChangeRequest(studentId, payload) {
   );
   await tryRecordAction(profile._id, 'change_requested', workflowSchedule.term, studentId);
 
-  if (profile.advisor) {
-    try {
-      await createNotification({
-        recipient: profile.advisor,
-        title: 'New slot-change request',
-        message: `An advising student requested a change to their ${created.componentType} slot for ${created.courseCode}.`,
-        category: 'advising',
-        link: '/slot-change-requests',
-      });
-    } catch {
-      // Notifications never block the request itself.
-    }
-  }
+  await notifyAdvisorSafely({ studentProfileId: profile._id, requestId: created._id, action: 'submitted' });
 
   return present(created.toObject());
 }
@@ -218,6 +215,12 @@ export async function withdrawSlotChangeRequest(studentId, requestId) {
     );
     await tryRecordAction(request.studentProfile, 'draft_ready_for_review', request.term, studentId);
   }
+
+  await notifyAdvisorSafely({
+    studentProfileId: request.studentProfile,
+    requestId: updated._id,
+    action: 'withdrawn',
+  });
 
   return present(updated);
 }
