@@ -55,6 +55,7 @@ import DraftCourseSelection from '../pages/DraftCourseSelection';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
+import SlotChangeRequestDetails from '../pages/SlotChangeRequestDetails';
 
 export default function AppRoutes() {
   return (
@@ -116,6 +117,8 @@ export default function AppRoutes() {
             <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
             {/* Requirement 43: advising-student slot-change requests */}
             <Route path="/slot-change-requests" element={<StaffSlotChangeRequests />} />
+            <Route path="/slot-change-requests/:requestId" element={<SlotChangeRequestDetails />} />
+            <Route path="/advising/slot-change-requests/:requestId" element={<SlotChangeRequestDetails />} />
           </Route>
 
           <Route path="/catalogue/*" element={<CataloguePage />} />

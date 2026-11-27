@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
@@ -21,22 +22,34 @@ const COMMON_COLUMNS = ['Course', 'Current slot', 'Status', 'Submitted', 'Prefer
 const ADVISOR_COLUMNS = ['Student', ...COMMON_COLUMNS];
 const COORDINATOR_COLUMNS = ['Student', 'Advisor', ...COMMON_COLUMNS];
 
+const EMPTY_FILTERS = { status: '', advisorId: '', courseCode: '', from: '', to: '' };
+
 export default function StaffSlotChangeRequests() {
   const { user } = useAuth();
   const isCoordinator = String(user?.role || '').toLowerCase() === ROLES.COORDINATOR;
+  const navigate = useNavigate();
 
   const [requests, setRequests] = useState([]);
+  const [advisors, setAdvisors] = useState([]);
+  const [courseCodes, setCourseCodes] = useState([]);
+  const [draftSearch, setDraftSearch] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
+  const [draftFilters, setDraftFilters] = useState(EMPTY_FILTERS);
+  const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [status, setStatus] = useState('all');
 
   useEffect(() => {
     let cancelled = false;
-    listStaffSlotChangeRequests()
+    setLoading(true);
+    setError('');
+    listStaffSlotChangeRequests({ q: submittedSearch, ...appliedFilters })
       .then((res) => {
         if (cancelled) return;
-        if (res?.success) setRequests(res.data || []);
-        else setError(res?.message || 'Failed to load slot-change requests.');
+        const data = res?.data;
+        setRequests(Array.isArray(data?.requests) ? data.requests : []);
+        setAdvisors(Array.isArray(data?.advisors) ? data.advisors : []);
+        setCourseCodes(Array.isArray(data?.courseCodes) ? data.courseCodes : []);
       })
       .catch((err) => {
         if (!cancelled) setError(apiErrorMessage(err, 'Failed to load slot-change requests.'));
@@ -47,9 +60,9 @@ export default function StaffSlotChangeRequests() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [submittedSearch, appliedFilters]);
 
-  const visible = status === 'all' ? requests : requests.filter((request) => request.status === status);
+  const openRequest = (requestId) => navigate(`/advising/slot-change-requests/${requestId}`);
 
   return (
     <main className="page sc-page">
@@ -60,24 +73,96 @@ export default function StaffSlotChangeRequests() {
             ? 'Every slot-change request submitted by an advising student.'
             : 'Slot-change requests from your assigned advising students.'
         }
-        actions={
-          <label className="sc-status-filter" htmlFor="scs-status">
-            Status
-            <select
-              id="scs-status"
-              className="filter-select"
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
+        actions={null}
+      />
+
+      <form
+        className="sc-card"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSubmittedSearch(draftSearch.trim());
+        }}
+      >
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 1fr) auto', gap: '0.75rem', alignItems: 'end' }}>
+          <label className="sc-status-filter" htmlFor="slot-change-search">
+            Search requests
+            <div className="sc-search-frame">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="m16 16 4 4" strokeLinecap="round" />
+              </svg>
+              <input
+                id="slot-change-search"
+                type="search"
+                className="sc-search-input"
+                placeholder="Search by student ID, student name or course code"
+                value={draftSearch}
+                onChange={(event) => setDraftSearch(event.target.value)}
+              />
+            </div>
+          </label>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button type="submit" className="btn-primary btn-sm">Search</button>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => { setDraftSearch(''); setSubmittedSearch(''); }}
             >
-              <option value="all">All ({requests.length})</option>
-              <option value="Pending">Pending ({requests.filter((r) => r.status === 'Pending').length})</option>
-              <option value="Approved">Approved ({requests.filter((r) => r.status === 'Approved').length})</option>
-              <option value="Rejected">Rejected ({requests.filter((r) => r.status === 'Rejected').length})</option>
-              <option value="Withdrawn">Withdrawn ({requests.filter((r) => r.status === 'Withdrawn').length})</option>
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: isCoordinator ? 'repeat(6, minmax(110px, 1fr)) auto auto' : 'repeat(5, minmax(110px, 1fr)) auto auto', gap: '0.75rem', alignItems: 'end', marginTop: '0.75rem' }}>
+          <label className="sc-status-filter" htmlFor="slot-change-status">
+            Status
+            <select id="slot-change-status" className="filter-select" value={draftFilters.status} onChange={(event) => setDraftFilters((current) => ({ ...current, status: event.target.value }))}>
+              <option value="">All</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Withdrawn">Withdrawn</option>
             </select>
           </label>
-        }
-      />
+
+          {isCoordinator && (
+            <label className="sc-status-filter" htmlFor="slot-change-advisor">
+              Advisor
+              <select id="slot-change-advisor" className="filter-select" value={draftFilters.advisorId} onChange={(event) => setDraftFilters((current) => ({ ...current, advisorId: event.target.value }))}>
+                <option value="">All</option>
+                {advisors.map((advisor) => <option key={advisor.id} value={advisor.id}>{advisor.fullName}</option>)}
+              </select>
+            </label>
+          )}
+
+          <label className="sc-status-filter" htmlFor="slot-change-course">
+            Course code
+            <select id="slot-change-course" className="filter-select" value={draftFilters.courseCode} onChange={(event) => setDraftFilters((current) => ({ ...current, courseCode: event.target.value }))}>
+              <option value="">All</option>
+              {courseCodes.map((courseCode) => <option key={courseCode} value={courseCode}>{courseCode}</option>)}
+            </select>
+          </label>
+
+          <label className="sc-status-filter" htmlFor="slot-change-from">
+            From
+            <input id="slot-change-from" type="date" className="filter-select" value={draftFilters.from} onChange={(event) => setDraftFilters((current) => ({ ...current, from: event.target.value }))} />
+          </label>
+
+          <label className="sc-status-filter" htmlFor="slot-change-to">
+            To
+            <input id="slot-change-to" type="date" className="filter-select" value={draftFilters.to} onChange={(event) => setDraftFilters((current) => ({ ...current, to: event.target.value }))} />
+          </label>
+
+          <button type="button" className="btn-primary btn-sm" onClick={() => setAppliedFilters(draftFilters)}>Apply</button>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => { setDraftFilters(EMPTY_FILTERS); setAppliedFilters(EMPTY_FILTERS); setDraftSearch(''); setSubmittedSearch(''); }}
+          >
+            Reset
+          </button>
+        </div>
+      </form>
 
       {error && (
         <div className="sc-notice sc-notice-error" role="alert">
@@ -87,21 +172,33 @@ export default function StaffSlotChangeRequests() {
 
       {loading ? (
         <LoadingState className="sc-loading" label="Loading slot-change requests" />
-      ) : visible.length === 0 ? (
+      ) : requests.length === 0 ? (
         <div className="sc-loading">
-          {requests.length === 0
+          {appliedFilters === EMPTY_FILTERS && !submittedSearch
             ? 'No advising-student slot-change requests yet.'
-            : 'No requests match the selected status.'}
+            : 'No slot-change requests match your search.'}
         </div>
       ) : (
         <section className="sc-list" aria-labelledby="sc-staff-requests-title">
           <div className="sc-list-head">
             <h2 id="sc-staff-requests-title">Requests</h2>
-            <span className="sc-cell-sub">{visible.length} {visible.length === 1 ? 'request' : 'requests'}</span>
+            <span className="sc-cell-sub">{requests.length} {requests.length === 1 ? 'request' : 'requests'}</span>
           </div>
           <SlotChangeTable labelledBy="sc-staff-requests-title" columns={isCoordinator ? COORDINATOR_COLUMNS : ADVISOR_COLUMNS}>
-            {visible.map((request) => (
-              <tr key={request.id} role="row">
+            {requests.map((request) => (
+              <tr
+                key={request.id}
+                role="link"
+                tabIndex={0}
+                className="sc-table-row"
+                onClick={() => openRequest(request.id)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openRequest(request.id);
+                  }
+                }}
+              >
                 <SlotChangeCell label="Student">
                   <strong>{request.student?.fullName || '—'}</strong>
                   <span className="sc-cell-sub">
