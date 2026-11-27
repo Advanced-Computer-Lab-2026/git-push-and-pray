@@ -89,6 +89,10 @@ before(async () => {
   await db.collection('courserecords').insertOne({
     _id: oid(), student: null, course: C.mand._id, term: termId, attemptType: 'regular', gradePercentage: 30, mandatoryReasons: ['failed'],
   });
+  // Req 123: processing and reopening record activity, which needs the x-role test identity to be a real staff User.
+  await db.collection('users').insertOne({
+    _id: new mongoose.Types.ObjectId('64f000000000000000000001'), fullName: 'Test Staff', email: 'staff@guc.edu.eg', role: 'coordinator',
+  });
 });
 
 after(async () => {
@@ -116,7 +120,7 @@ test('Req 79: lists every issue type, grouped, with course/slot, explanation and
     [O.math, S.mathLec, S.mathTut], // prerequisite CSEN 100 not passed
     [O.physB, S.physClash], // clashes with CSEN lecture, over capacity
     [O.unpub, S.hist], // unpublished offering; credits 24 > 18
-  ]);
+  ], { currentSemester: 8, gpa: 3.8 }); // semester 8 allows 24, reduced by 25% for GPA >= 3.7 to 18
   await mongoose.connection.db.collection('courserecords').updateMany({ course: C.mand._id }, { $set: { student: bad.profile } });
   const res = await as('coordinator')(request(app).get(url('bad', 'validation')));
   assert.equal(res.status, 200, res.text);

@@ -144,6 +144,11 @@ export async function createRemovalRequest(advisorId, studentId, body) {
       makeupType: input.makeupType,
       reason: input.reason,
     });
+    // Req 52: the Advisor list filters students by their pending request types.
+    await StudentProfile.updateOne(
+      { _id: profile._id },
+      { $addToSet: { pendingRequestTypes: 'Mandatory Course Removal' } },
+    );
     let notificationWarning = null;
     try {
       await notifyCoordinatorsOfRequest({
