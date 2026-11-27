@@ -61,6 +61,7 @@ describe('Advisor Students API', () => {
     await StudentProfile.create({
       user: student._id,
       studentId: '64-11111',
+      studentType: 'Advising Student',
       advisor: advisor._id,
       major: 'CS',
       currentSemester: 1,

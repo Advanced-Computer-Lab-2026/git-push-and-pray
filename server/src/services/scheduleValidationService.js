@@ -150,9 +150,9 @@ export async function validateSchedule({ schedule, profile, user }) {
 
   // Credit hours: no courses / above the allowed or approved maximum block; below the minimum only warns.
   const total = rows.reduce((sum, row) => sum + (Number(row.course?.creditHours) || 0), 0);
-  const maximum = schedule.bachelorProjectSeason
-    ? (await getDraftCreditAllowance(profile, schedule.term)).maxAllowedHours
-    : Math.max(CREDIT_LIMITS.max, Number(profile.approvedCreditHourLimit) || 0);
+  // Same allowance the draft-courses page enforces (Req 73): the student's standard allowance plus
+  // settled extra hours for this term.
+  const { maxAllowedHours: maximum } = await getDraftCreditAllowance(profile, schedule.term);
   if (schedule.bachelorProjectSeason) {
     const companions = rows.map((row) => row.course).filter((course) =>
       course && String(course._id) !== String(schedule.bachelorProjectCourse));

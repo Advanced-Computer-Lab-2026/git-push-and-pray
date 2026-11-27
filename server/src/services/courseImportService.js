@@ -30,6 +30,12 @@ function canonicalFaculty(value) {
   return ALLOWED_FACULTIES.find((item) => item.toLowerCase() === trimmed.toLowerCase()) || null;
 }
 
+// The CSV faculty/major column also sets the major the course belongs to, which draft-course
+// eligibility reads (Req 70). MET courses are common to both majors.
+function majorOfFaculty(faculty) {
+  return faculty === 'CS' || faculty === 'DMET' ? faculty : 'All';
+}
+
 function canonicalCourseType(value) {
   const trimmed = String(value ?? '').trim().toLowerCase();
   return ALLOWED_COURSE_TYPES.includes(trimmed) ? trimmed : null;
@@ -334,6 +340,7 @@ export function parseAndValidateCsv(buffer, existingCodeKeys) {
         creditHours: hours.value,
         courseType,
         faculty,
+        major: majorOfFaculty(faculty),
         recommendedSemester,
         offeringSeason,
         offeringSeasons: offeringSeason ? [offeringSeason] : [],
@@ -401,6 +408,7 @@ export async function applyValidatedCourses(prepared) {
       creditHours: row.creditHours,
       courseType: row.courseType,
       faculty: row.faculty,
+      major: row.major,
       recommendedSemester: row.recommendedSemester,
       offeringSeason: row.offeringSeason,
       offeringSeasons: row.offeringSeasons,

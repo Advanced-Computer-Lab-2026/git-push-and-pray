@@ -136,6 +136,21 @@ async function decideGraduationPlan(planId, coordinatorId, decision, body) {
     throw new AppError('This graduation plan was already reviewed by another Coordinator.', 409);
   }
 
+  // Req 52: once no submitted plan awaits a decision, the student no longer has a pending graduation plan.
+  const studentProfileId = plan.student?._id ?? plan.student;
+  if (studentProfileId) {
+    const stillPending = await GraduationPlan.exists({
+      student: studentProfileId,
+      status: GRADUATION_PLAN_STATUSES.SUBMITTED,
+    });
+    if (!stillPending) {
+      await StudentProfile.updateOne(
+        { _id: studentProfileId },
+        { $pull: { pendingRequestTypes: 'Graduation Plan' } },
+      );
+    }
+  }
+
   const studentUserId = plan.student?.user?._id;
   if (decision === 'Accepted') {
     await safeDispatchNotification({
