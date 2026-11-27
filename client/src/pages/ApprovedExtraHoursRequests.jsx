@@ -10,6 +10,9 @@ import { getApprovedExtraHoursRequest, getApprovedExtraHoursRequests } from '../
 import './ApprovedExtraHoursRequests.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
+
+const PAGE_SIZE = 5;
 
 // Req 88: view a Coordinator-approved extra-hours request with its courses, credit hours,
 // price per hour, subtotals and total cost.
@@ -159,6 +162,7 @@ function RequestDetails({ request, onRequestUpdated }) {
 
 export default function ApprovedExtraHoursRequests() {
   const [requests, setRequests] = useState([]);
+  const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState(null);
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -205,6 +209,18 @@ export default function ApprovedExtraHoursRequests() {
     setHistoryRefresh((n) => n + 1);
   };
 
+  const totalPages = Math.max(1, Math.ceil(requests.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRequests = requests.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const handlePageChange = (nextPage) => {
+    setPage(nextPage);
+    const firstOnPage = requests[(nextPage - 1) * PAGE_SIZE];
+    if (firstOnPage) {
+      select(firstOnPage.id);
+    }
+  };
+
   return (
     <section className="ehr-page">
       <PageHero
@@ -229,25 +245,33 @@ export default function ApprovedExtraHoursRequests() {
         )
       ) : (
         <div className="ehr-layout">
-          <ul className="ehr-list" aria-label="Approved requests">
-            {requests.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className={`ehr-list__item${item.id === selectedId ? ' is-active' : ''}`}
-                  onClick={() => select(item.id)}
-                  aria-pressed={item.id === selectedId}
-                >
-                  <span className="ehr-list__title">{item.term?.label || 'Extra credit hours'}</span>
-                  <span className="ehr-list__meta">
-                    {item.totalHours} h · {item.courses.length} course{item.courses.length === 1 ? '' : 's'}
-                  </span>
-                  <span className="ehr-list__amount">{money(item.totalCost, item.currency)}</span>
-                  <StatusBadge status={item.status} />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div>
+            <ul className="ehr-list" aria-label="Approved requests">
+              {pagedRequests.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className={`ehr-list__item${item.id === selectedId ? ' is-active' : ''}`}
+                    onClick={() => select(item.id)}
+                    aria-pressed={item.id === selectedId}
+                  >
+                    <span className="ehr-list__title">{item.term?.label || 'Extra credit hours'}</span>
+                    <span className="ehr-list__meta">
+                      {item.totalHours} h · {item.courses.length} course{item.courses.length === 1 ? '' : 's'}
+                    </span>
+                    <span className="ehr-list__amount">{money(item.totalCost, item.currency)}</span>
+                    <StatusBadge status={item.status} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <ExtraHoursPagination
+              page={safePage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              variant="card"
+            />
+          </div>
           <div className={detailLoading ? 'ehr-loading' : undefined}>
             {detailLoading && <LoadingState as="p" compact label="Refreshing request details" />}
             {selected && <RequestDetails request={selected} onRequestUpdated={handleRequestUpdated} />}

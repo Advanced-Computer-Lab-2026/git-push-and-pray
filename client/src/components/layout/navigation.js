@@ -8,11 +8,9 @@ export const ROLE_LINKS = {
     { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
     { to: '/swap-groups', label: 'Swap Groups', group: 'Schedule' },
     { to: '/swap-requests', label: 'Swap Requests', group: 'Schedule' },
-    { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
   ],
   [ROLES.ADVISING_STUDENT]: [
     { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
-    { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
     { to: '/advising', label: 'Advising', group: 'Advising' },
     { to: '/preferences', label: 'Preferences', group: 'Schedule' },
     { to: '/slot-changes', label: 'Slot Changes', group: 'Schedule' },

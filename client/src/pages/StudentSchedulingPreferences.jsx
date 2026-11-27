@@ -285,7 +285,7 @@ export default function StudentSchedulingPreferencesPage() {
               />
             </label>
 
-            <button type="button" onClick={addPreferenceCard} style={primaryButtonStyle}>Done — add this preference box</button>
+            <button type="button" className="btn-primary" onClick={addPreferenceCard} style={primaryButtonStyle}>Done — add this preference box</button>
           </section>
         )}
 
@@ -331,7 +331,7 @@ export default function StudentSchedulingPreferencesPage() {
         {message && <p role="status" style={{ margin: 0, color: '#0f8a5f', fontWeight: 600 }}>{message}</p>}
 
         {isOpen && (
-          <button type="submit" disabled={saving || loading} style={primaryButtonStyle}>
+          <button type="submit" className="btn-primary" disabled={saving || loading} style={primaryButtonStyle}>
             {saving ? 'Saving…' : 'Save preferences'}
           </button>
         )}
@@ -352,7 +352,7 @@ const hintStyle = { color: '#3a4048' };
 const cardStyle = { display: 'flex', alignItems: 'center', gap: '0.65rem', padding: '0.8rem', border: '1px solid #d9dde2', borderRadius: 10, background: '#fff' };
 const dragHandleStyle = { color: '#5a616b', fontSize: '1.25rem', userSelect: 'none' };
 const rankStyle = { display: 'grid', placeItems: 'center', width: 28, height: 28, flexShrink: 0, borderRadius: 6, background: 'var(--primary-light)', color: 'var(--primary-dark)', fontWeight: 650 };
-const primaryButtonStyle = { justifySelf: 'start', padding: '0.65rem 1rem', border: 'none', borderRadius: 6, background: 'var(--primary)', color: '#fff', fontWeight: 600, cursor: 'pointer' };
+const primaryButtonStyle = { justifySelf: 'start' };
 const smallButtonStyle = { padding: '0.4rem 0.65rem', border: '1px solid #d9dde2', borderRadius: 6, background: '#fff', cursor: 'pointer' };
 const removeButtonStyle = { padding: '0.45rem 0.65rem', border: '1px solid #f1c3cc', borderRadius: 6, background: '#fbecef', color: '#a8273f', cursor: 'pointer' };
 const inputStyle = { width: '100%', padding: '0.75rem 0.8rem', borderRadius: 8, border: '1px solid #d9dde2', background: '#fff', fontSize: '0.96rem', boxSizing: 'border-box' };

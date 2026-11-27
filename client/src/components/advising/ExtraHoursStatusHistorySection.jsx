@@ -4,7 +4,10 @@ import { useAuth } from '../../context/AuthContext';
 import { ROLES } from '../../constants/roles';
 import ExtraHoursReversalPanel from './ExtraHoursReversalPanel';
 import LoadingState from '../common/LoadingState';
+import ExtraHoursPagination from '../common/ExtraHoursPagination';
 import './ExtraHoursStatusHistorySection.css';
+
+const PAGE_SIZE = 5;
 
 // Req 95: Advising Student / Advisor / Coordinator views the status and decision history of an extra-hours request.
 // The history shows the Coordinator decision and whether the request is:
@@ -66,6 +69,7 @@ export default function ExtraHoursStatusHistorySection({
   const [searchInput, setSearchInput] = useState(studentIdFilter);
   const [appliedStudentId, setAppliedStudentId] = useState(studentIdFilter);
   const [requests, setRequests] = useState([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -82,7 +86,10 @@ export default function ExtraHoursStatusHistorySection({
     const params = appliedStudentId ? { studentId: appliedStudentId } : {};
     getExtraHoursStatusHistory(params)
       .then((data) => {
-        if (active) setRequests(data || []);
+        if (active) {
+          setRequests(data || []);
+          setPage(1);
+        }
       })
       .catch((err) => {
         if (active) {
@@ -105,6 +112,10 @@ export default function ExtraHoursStatusHistorySection({
     event.preventDefault();
     setAppliedStudentId(searchInput.trim());
   };
+
+  const totalPages = Math.max(1, Math.ceil(requests.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRequests = requests.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <>
@@ -168,9 +179,10 @@ export default function ExtraHoursStatusHistorySection({
           <p>No extra-hours requests found.</p>
         </div>
       ) : (
-        <div className="ehsh-cards">
-          {requests.map((req) => {
-            const decisionTone = DECISION_TONE[req.coordinatorDecision] || 'muted';
+        <>
+          <div className="ehsh-cards">
+            {pagedRequests.map((req) => {
+              const decisionTone = DECISION_TONE[req.coordinatorDecision] || 'muted';
             const statusTone = STATUS_TONE[req.currentStatus] || 'muted';
             const courseList = (req.courses || [])
               .map((c) => `${c.code} (${c.creditHours} h)`)
@@ -247,7 +259,14 @@ export default function ExtraHoursStatusHistorySection({
               </article>
             );
           })}
-        </div>
+          </div>
+          <ExtraHoursPagination
+            page={safePage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            variant="card"
+          />
+        </>
       )}
       </section>
     </>

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getStudents, setStudentAccountStatus } from '../../services/studentService';
 import StudentDetailsModal from './StudentDetailsModal';
@@ -6,6 +6,9 @@ import './studentDirectory.css';
 import PageHero from '../common/PageHero';
 import StudentSearchFilters from './StudentSearchFilters';
 import LoadingState from '../common/LoadingState';
+import ExtraHoursPagination from '../common/ExtraHoursPagination';
+
+const PAGE_SIZE = 20;
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -54,6 +57,7 @@ export default function StudentDirectory({
   const [searchParams] = useSearchParams();
   const openOnly = searchParams.get('openOnly') === 'true';
   const [students, setStudents] = useState([]);
+  const [page, setPage] = useState(1);
   const [search, setSearch] = useState(() => searchParams.get('q') || '');
   const [filters, setFilters] = useState(() => Object.fromEntries(filterFields.map(({ key }) =>
     [key, searchParams.get(key) || ''],
@@ -98,6 +102,17 @@ export default function StudentDirectory({
       return matchesSearch && matchesFilters && matchesOpen;
     });
   }, [filters, openOnly, search, students]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, filters, openOnly]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredStudents.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedStudents = useMemo(
+    () => filteredStudents.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filteredStudents, safePage],
+  );
 
   const filterOptions = useMemo(() => Object.fromEntries(
     filterFields.map(({ key }) => {
@@ -190,7 +205,7 @@ export default function StudentDirectory({
               </tr>
             </thead>
             <tbody>
-              {filteredStudents.map((student) => (
+              {pagedStudents.map((student) => (
                 <tr key={student.id}>
                   <td>
                     {hasAdvisorField(student) ? (
@@ -238,6 +253,9 @@ export default function StudentDirectory({
               )}
             </tbody>
           </table>
+          {filteredStudents.length > 0 && (
+            <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
+          )}
         </div>
       )}
       <StudentDetailsModal

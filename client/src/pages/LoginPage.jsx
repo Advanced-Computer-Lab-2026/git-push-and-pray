@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
@@ -9,9 +9,9 @@ import './LoginPage.css';
 
 const DEMO_ACCOUNTS = [
   { label: 'Coordinator', email: 'seed.coordinator@guc.edu.eg', tone: 'coordinator', role: ROLES.COORDINATOR },
-  { label: 'Admin', email: 'seed.admin@guc.edu.eg', tone: 'admin', role: ROLES.ADMINISTRATOR },
+  { label: 'Administrator', email: 'seed.admin@guc.edu.eg', tone: 'admin', role: ROLES.ADMINISTRATOR },
   { label: 'Advisor', email: 'advisor@guc.edu.eg', tone: 'advisor', role: ROLES.ADVISOR },
-  { label: 'Student / Alice', email: 'alice@student.guc.edu.eg', tone: 'advising', role: ROLES.ADVISING_STUDENT },
+  { label: 'Advising Student', email: 'alice@student.guc.edu.eg', tone: 'advising', role: ROLES.ADVISING_STUDENT },
   { label: 'Normal Student', email: 'normal@student.guc.edu.eg', tone: 'student', role: ROLES.NORMAL_STUDENT },
 ];
 const DEMO_PASSWORD = 'password123';

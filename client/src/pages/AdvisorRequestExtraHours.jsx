@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import {
   getStudentExtraHoursEligibility,
@@ -39,10 +39,10 @@ export default function AdvisorRequestExtraHours() {
 
   // Reversible navigation back target
   const backTarget = location.state?.back?.to || (
-    activeStudentId ? `/advisor/students/${encodeURIComponent(activeStudentId)}` : '/advisor/students'
+    paramStudentId ? `/advisor/students/${encodeURIComponent(paramStudentId)}` : '/extra-hours-history'
   );
   const backLabel = location.state?.back?.label || (
-    activeStudentId ? 'Back to student details' : 'Back to students'
+    paramStudentId ? 'Back to student details' : 'Back to extra hours'
   );
 
   const fetchEligibility = async (idToFetch) => {
