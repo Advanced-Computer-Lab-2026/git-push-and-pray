@@ -78,6 +78,10 @@ export async function getMyProcessedSchedule(req, res) {
 
       buildPdf({
         title: `Processed Schedule - ${termLabel}`,
+        termLabel,
+        groupNumber: schedule.groupNumber ?? null,
+        totalCreditHours,
+        week,
         headerLines: [
           `Term: ${termLabel}`,
           `Total credit hours: ${totalCreditHours}`,

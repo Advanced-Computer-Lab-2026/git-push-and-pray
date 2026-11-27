@@ -3,7 +3,10 @@ import { useAuth } from '../../context/AuthContext';
 import Badge from '../common/Badge';
 import LoadingState from '../common/LoadingState';
 import Modal from '../common/Modal';
+import ExtraHoursPagination from '../common/ExtraHoursPagination';
 import CreateOfferingForm from './CreateOfferingForm';
+
+const PAGE_SIZE = 10;
 import DuplicateOfferingsForm from './DuplicateOfferingsForm';
 import { offeringService } from '../../services/offeringService';
 import './offerings.css';
@@ -371,6 +374,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
   const { user } = useAuth();
   const canManageOfferings = user?.role === 'administrator';
   const [offerings, setOfferings] = useState([]);
+  const [page, setPage] = useState(1);
   const [courses, setCourses] = useState([]);
   const [instructors, setInstructors] = useState([]);
   const [selectedTermId, setSelectedTermId] = useState('');
@@ -540,6 +544,14 @@ export default function OfferingManagement({ terms, termsLoading }) {
     }
   }
 
+  useEffect(() => {
+    setPage(1);
+  }, [selectedTermId, offerings.length]);
+
+  const totalPages = Math.max(1, Math.ceil(offerings.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedOfferings = offerings.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   const currentTerm = terms.find((term) => term._id === selectedTermId);
 
   if (!canManageOfferings) {
@@ -651,7 +663,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
                 </tr>
               </thead>
               <tbody>
-                {offerings.map((offering) => (
+                {pagedOfferings.map((offering) => (
                   <tr key={offering._id}>
                     <td>
                       <strong>{offering.course?.code || 'Course'}</strong>
@@ -711,6 +723,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
                 ))}
               </tbody>
             </table>
+            <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
           </div>
         )}
       </div>

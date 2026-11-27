@@ -21,10 +21,10 @@
 }
 
 .gp-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(170px, 1fr)) repeat(2, minmax(150px, 1fr)) auto;
-  gap: 0.85rem;
-  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.9rem 1rem;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -33,9 +33,16 @@
 }
 
 .gp-field {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.35rem;
-  min-width: 0;
+  flex: 1 1 170px;
+  min-width: 170px;
+}
+
+.gp-field .form-control {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .gp-field label {
@@ -50,6 +57,11 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.gp-filter-actions .btn-sm {
+  min-height: 42px;
+  padding: 0 1.1rem;
 }
 
 .gp-feedback {
@@ -118,7 +130,7 @@
   padding: 0.8rem 1rem;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-body);
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .gp-table tbody tr:hover {
@@ -136,9 +148,15 @@
 }
 
 .gp-actions-cell {
-  display: flex;
-  gap: 0.45rem;
-  flex-wrap: wrap;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.gp-actions-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
 }
 
 /* Detail modal */
