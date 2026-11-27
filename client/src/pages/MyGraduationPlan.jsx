@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getMyAcceptedGraduationPlan } from '../services/graduationPlanService';
 import './MyGraduationPlan.css';
@@ -54,6 +54,7 @@ export default function MyGraduationPlan() {
 
   return (
     <section className="mgp-page">
+      <Link to="/dashboard" className="page-back-link">← Back to Dashboard</Link>
       <PageHero
         title="My Graduation Plan"
         subtitle="Your plan appears here after coordinator approval."
@@ -170,9 +171,6 @@ export default function MyGraduationPlan() {
         </div>
       )}
 
-      <Link to="/dashboard" className="mgp-back-link">
-        ← Back to Dashboard
-      </Link>
     </section>
   );
 }

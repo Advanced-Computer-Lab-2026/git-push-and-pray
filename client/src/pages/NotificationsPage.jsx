@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import { useNotifications } from '../context/NotificationContext';
 import './NotificationsPage.css';
 import PageHero from '../components/common/PageHero';
@@ -61,7 +61,7 @@ export default function NotificationsPage() {
 
   return (
     <section className="notifications-page" aria-labelledby="notifications-heading">
-      <Link className="notifications-back" to="/dashboard">← Back to dashboard</Link>
+      <Link className="notifications-back page-nav-control" to="/dashboard">← Back to dashboard</Link>
       <PageHero
         iconPath="/notifications"
         title="Notifications"

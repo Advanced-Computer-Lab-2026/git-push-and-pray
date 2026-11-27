@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { listStudents, assignAdvisor } from '../services/studentService';
 import { listAdvisors } from '../services/advisorService';
@@ -162,19 +162,7 @@ export default function AssignAdvisor() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            padding: '0.45rem 0.85rem',
-            borderRadius: 6,
-            border: '1px solid #d9dde2',
-            background: 'var(--bg-surface, #ffffff)',
-            color: 'var(--text-body, #3a4048)',
-            fontSize: '0.9rem',
-            fontWeight: 500,
-            cursor: 'pointer',
-          }}
+          className="page-nav-control"
         >
           ← Back
         </button>

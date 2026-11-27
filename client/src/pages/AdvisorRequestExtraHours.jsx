@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import {
   getStudentExtraHoursEligibility,
@@ -251,7 +251,7 @@ export default function AdvisorRequestExtraHours() {
   return (
     <div className="areh-page">
       <nav className="areh-nav" aria-label="Breadcrumb">
-        <Link to={backTarget} className="areh-back-link">
+        <Link to={backTarget} className="areh-back-link page-nav-control">
           ← {backLabel}
         </Link>
       </nav>

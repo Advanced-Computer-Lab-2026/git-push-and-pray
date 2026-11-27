@@ -1,0 +1,77 @@
+﻿.student-search-filters {
+  padding: clamp(.9rem, 1.5vw, 1.25rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.advisee-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .75rem;
+}
+
+.advisee-search-row .advisee-field { flex: 1 1 16rem; }
+
+.advisee-field {
+  display: grid;
+  gap: .375rem;
+  min-width: 0;
+}
+
+.advisee-field > :is(label, span) {
+  color: var(--text-secondary, var(--text-body));
+  font-size: .8125rem;
+  font-weight: 650;
+}
+
+.advisee-search, .advisee-field select {
+  min-height: 44px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.advisee-search {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding-inline: .8rem .35rem;
+}
+
+.advisee-search svg { flex: none; color: var(--text-muted); }
+.advisee-search .advisee-search-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  appearance: none;
+}
+
+.advisee-search:focus-within { outline: 2px solid var(--amber); outline-offset: 2px; }
+.advisee-search .advisee-search-input:focus { outline: none; }
+.advisee-search button { width: 36px; height: 36px; border-radius: 6px; font-size: 1.35rem; }
+.advisee-field select { width: 100%; padding-inline: .65rem; font: inherit; font-size: .9rem; }
+
+.advisee-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.75rem), 1fr));
+  gap: .75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.advisee-search-input::-webkit-search-cancel-button { appearance: none; }
+.student-search-filters .filter-reset { margin-block: 0; margin-inline-start: auto; min-height: 44px; white-space: nowrap; }
+.advisee-search button:hover { background: var(--primary-light); }
+.student-search-filters :is(button, select):focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.advisee-field select.is-active { border-color: var(--primary); }
+.advisee-filter-grid.is-balanced { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .advisee-filter-grid.is-balanced { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

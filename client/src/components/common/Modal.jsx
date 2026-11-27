@@ -59,7 +59,7 @@ export default function Modal({ isOpen, onClose, title, children, footer, classN
   const dialog = (
     <div className="modal-overlay" onClick={onClose}>
       <div
-        className={`modal-content ${className}`.trim()}
+        className={className ? `modal-content ${className}` : 'modal-content'}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
