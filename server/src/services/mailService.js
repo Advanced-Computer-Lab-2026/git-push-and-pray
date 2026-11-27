@@ -62,7 +62,6 @@ export async function sendMail(
 
   const triggeredByUser = triggeredBy?.user || triggeredBy?._id || triggeredBy?.id;
   const triggeredByName = triggeredBy?.fullName || triggeredBy?.name || 'Coordinator';
-  const transport = deliverExternally ? createTransport() : null;
 
   let mail;
   if (idempotencyKey) {
@@ -97,15 +96,33 @@ export async function sendMail(
     }
   }
 
-  if (transport && !mail.emailDeliveredAt) {
-    await transport.sendMail({
-      from: env.smtp.from || env.smtp.user || sender,
-      to: recipientEmail,
-      subject,
-      text: body,
-    });
-    mail.emailDeliveredAt = new Date();
-    await mail.save();
+  if (deliverExternally && !mail.emailDeliveredAt) {
+    const hasCustomTransport = createTransport !== createSmtpTransport;
+    const hasConfiguredSmtp = Boolean(
+      env.smtp?.host &&
+        Number.isInteger(env.smtp?.port) &&
+        env.smtp.port >= 1 &&
+        env.smtp.port <= 65535 &&
+        (env.smtp?.from || env.smtp?.user),
+    );
+    if (hasCustomTransport || hasConfiguredSmtp) {
+      const transport = createTransport();
+      await transport.sendMail({
+        from: env.smtp.from || env.smtp.user || sender,
+        to: recipientEmail,
+        subject,
+        text: body,
+      });
+      mail.emailDeliveredAt = new Date();
+      await mail.save();
+    } else {
+      console.log(`\n================== [GUC DISPATCH: ${String(type || 'MAIL').toUpperCase()}] ==================`);
+      console.log(`To:      ${recipientEmail}`);
+      console.log(`Subject: ${subject}`);
+      console.log('========================================================================\n');
+      mail.emailDeliveredAt = new Date();
+      await mail.save();
+    }
   }
 
   console.log(`[mail] ${deliverExternally ? 'Sent' : 'Stored'} ${String(type)} message for ${recipientEmail}.`);

@@ -44,7 +44,12 @@ const filterLabel = (student, key, value) => {
 
 // canChangeAccountStatus: only Administrators activate / deactivate accounts (Req 10).
 // canViewRecords: Coordinators may open advising students' academic records (Reqs 54-56).
-export default function StudentDirectory({ canChangeAccountStatus = false, canViewRecords = false }) {
+// canViewScheduleHistory: Coordinators and Administrators see recorded processing/reopening history (Req 123).
+export default function StudentDirectory({
+  canChangeAccountStatus = false,
+  canViewRecords = false,
+  canViewScheduleHistory = false,
+}) {
   const [searchParams] = useSearchParams();
   const openOnly = searchParams.get('openOnly') === 'true';
   const [students, setStudents] = useState([]);
@@ -250,6 +255,7 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
         onClose={() => setSelectedStudent(null)}
         onAccountStatusChange={canChangeAccountStatus ? updateAccountStatus : null}
         canViewRecords={canViewRecords}
+        canViewScheduleHistory={canViewScheduleHistory}
       />
     </section>
   );

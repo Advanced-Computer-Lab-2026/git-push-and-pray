@@ -31,6 +31,7 @@ export default function StudentDetailsModal({
   onClose,
   onAccountStatusChange,
   canViewRecords = false,
+  canViewScheduleHistory = canViewRecords,
 }) {
   const [updating, setUpdating] = useState(false);
   const [confirmingDeactivation, setConfirmingDeactivation] = useState(false);
@@ -93,7 +94,8 @@ export default function StudentDetailsModal({
       {student?.studentType === 'Advising Student' && student.userId && (
         <AdvisingOverview studentId={student.userId} />
       )}
-      {student && canViewRecords && student.studentType === 'Advising Student' && student.userId && (
+      {/* Req 123: Coordinators and Administrators see the recorded processing/reopening history */}
+      {student && canViewScheduleHistory && student.studentType === 'Advising Student' && (student.studentId || student.userId) && (
         <ScheduleActivityHistoryPanel studentId={student.studentId || student.userId} />
       )}
       {/* Reqs 54-56: Coordinators may open any advising student's academic records */}

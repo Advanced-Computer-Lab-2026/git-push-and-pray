@@ -17,6 +17,7 @@ import {
 import { computeGraduationStatus } from './graduationRulesService.js';
 import { findAdvisingStudent } from './graduationPlanService.js';
 import { safeDispatchNotification } from './notificationService.js';
+import { COORDINATOR_REQUEST_EVENTS, notifyCoordinatorsOfRequest } from './coordinatorNotificationService.js';
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 
@@ -94,25 +95,45 @@ export async function createExitExamRequest(advisorId, studentIdRef, body) {
     throw new AppError('A pending exit-exam request already exists for this student and course.', 409);
   }
 
+  let created;
   try {
-    const created = await ExitExamRequest.create({
+    created = await ExitExamRequest.create({
       student: profile._id,
       course: courseId,
       advisor: advisorId,
       reason,
     });
-    await StudentProfile.updateOne(
-      { _id: profile._id },
-      { $addToSet: { pendingRequestTypes: PENDING_TYPE_EXIT_EXAM } },
-    );
-    const detailed = await populateRequest(ExitExamRequest.findById(created._id)).lean();
-    return { request: present(detailed) };
   } catch (error) {
     if (error?.code === 11000) {
       throw new AppError('A pending exit-exam request already exists for this student and course.', 409);
     }
     throw error;
   }
+
+  await StudentProfile.updateOne(
+    { _id: profile._id },
+    { $addToSet: { pendingRequestTypes: PENDING_TYPE_EXIT_EXAM } },
+  );
+
+  // Req 120: an exit-exam request requires a Coordinator decision, so notify active Coordinators.
+  let notificationWarning = null;
+  try {
+    await notifyCoordinatorsOfRequest({
+      eventType: COORDINATOR_REQUEST_EVENTS.EXIT_EXAM_SUBMITTED,
+      title: 'Exit-exam request',
+      requestType: 'Exit-exam request',
+      requestId: created._id,
+      studentProfileId: profile._id,
+      advisorId,
+      link: `/exit-exams?requestId=${encodeURIComponent(String(created._id))}`,
+    });
+  } catch (error) {
+    console.error('[Req 120] Failed to notify Coordinators about exit-exam request:', error);
+    notificationWarning = 'The request was saved, but Coordinator notifications could not be sent.';
+  }
+
+  const detailed = await populateRequest(ExitExamRequest.findById(created._id)).lean();
+  return { request: present(detailed), notificationWarning };
 }
 
 // The Advisor's own requests (statuses are tracked here until the Coordinator decides).
