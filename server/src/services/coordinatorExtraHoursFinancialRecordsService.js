@@ -5,6 +5,7 @@ import ExtraHoursRequest from '../models/ExtraHoursRequest.js';
 import StudentProfile from '../models/StudentProfile.js';
 import { EXTRA_HOURS_CURRENCY } from '../constants/extraHours.js';
 import { AppError } from '../utils/AppError.js';
+import { buildRecords } from './extraHoursRecordService.js';
 import {
   formatDeferredStatus,
   formatPaymentChannel,
@@ -13,9 +14,29 @@ import {
 
 const OBJECT_ID_PATTERN = /^[0-9a-f]{24}$/i;
 const MAX_SEARCH_LENGTH = 120;
+const FILTER_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function readDateFilter(value) {
+  if (value === undefined || value === '') return null;
+  if (typeof value !== 'string' || !FILTER_DATE_PATTERN.test(value)) {
+    throw new AppError('Dates must be in YYYY-MM-DD format.', 400);
+  }
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    throw new AppError('Dates must be in YYYY-MM-DD format.', 400);
+  }
+  return value;
+}
+
+function readSelectFilter(value, field) {
+  if (value === undefined || value === '') return '';
+  if (typeof value !== 'string') throw new AppError(`${field} must be a string.`, 400);
+  const normalized = value.trim();
+  return normalized.toLowerCase() === 'all' ? '' : normalized;
 }
 
 function readSearch(query) {
@@ -26,6 +47,20 @@ function readSearch(query) {
     throw new AppError(`search must be at most ${MAX_SEARCH_LENGTH} characters.`, 400);
   }
   return search;
+}
+
+function readFilters(query) {
+  const from = readDateFilter(query.from);
+  const to = readDateFilter(query.to);
+  if (from && to && from > to) {
+    throw new AppError('The start date must be on or before the end date.', 400);
+  }
+  return {
+    from,
+    to,
+    settlementOption: readSelectFilter(query.settlementOption, 'settlementOption'),
+    status: readSelectFilter(query.status, 'status'),
+  };
 }
 
 async function buildRecordQueries(search) {
@@ -94,6 +129,7 @@ function presentDeferredCharge(charge, request, profile) {
 
 export async function listCoordinatorExtraHoursFinancialRecords(query = {}) {
   const search = readSearch(query);
+  const filters = readFilters(query);
   const { paymentQuery, deferredQuery } = await buildRecordQueries(search);
   const [payments, deferredCharges] = await Promise.all([
     ExtraHoursPayment.find(paymentQuery).sort({ paidAt: -1, createdAt: -1, _id: -1 }).lean(),
@@ -107,7 +143,7 @@ export async function listCoordinatorExtraHoursFinancialRecords(query = {}) {
   if (requestIds.length === 0) return [];
 
   const requests = await ExtraHoursRequest.find({ _id: { $in: requestIds } })
-    .select('studentProfile studentId')
+    .select('studentProfile studentId status')
     .lean();
   const requestById = new Map(requests.map((request) => [String(request._id), request]));
   const profileIds = [...new Set([
@@ -142,6 +178,19 @@ export async function listCoordinatorExtraHoursFinancialRecords(query = {}) {
     const firstTime = first.date ? new Date(first.date).getTime() : 0;
     const secondTime = second.date ? new Date(second.date).getTime() : 0;
     return secondTime - firstTime;
+  }).filter((record) => {
+    const settlementOption = record.recordType === 'payment' ? 'pay_now' : 'next_installment';
+    if (filters.settlementOption && settlementOption !== filters.settlementOption) return false;
+    if (filters.status && requestById.get(record.requestId)?.status !== filters.status) return false;
+    if (filters.from || filters.to) {
+      if (!record.date) return false;
+      const date = new Date(record.date);
+      if (Number.isNaN(date.getTime())) return false;
+      const dateOnly = date.toISOString().slice(0, 10);
+      if (filters.from && dateOnly < filters.from) return false;
+      if (filters.to && dateOnly > filters.to) return false;
+    }
+    return true;
   });
 }
 
@@ -158,7 +207,9 @@ function csvDateTime(value) {
 }
 
 export async function exportCoordinatorExtraHoursFinancialRecords(query = {}) {
-  const records = await listCoordinatorExtraHoursFinancialRecords(query);
+  const search = readSearch(query);
+  const filters = readFilters(query);
+  const records = await buildRecords(search, filters);
   const rows = [
     [
       'Student ID',
@@ -173,12 +224,16 @@ export async function exportCoordinatorExtraHoursFinancialRecords(query = {}) {
       'Status',
     ],
     ...records.map((record) => [
-      record.studentId,
-      record.studentName,
-      record.requestId,
+      record.student.studentId,
+      record.student.fullName,
+      record.request,
       record.amount,
       record.currency,
-      record.settlementOption,
+      record.settlementOption === 'pay_now'
+        ? 'Pay Now'
+        : record.settlementOption === 'next_installment'
+          ? 'Add to Next University Installment'
+          : '',
       record.paymentChannel,
       record.reference,
       csvDateTime(record.date),

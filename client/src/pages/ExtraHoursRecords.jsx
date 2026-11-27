@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getExtraHoursRecords } from '../services/extraHoursRecordService';
+import { downloadExtraHoursFinancialRecords } from '../services/extraHoursFinancialRecordsService';
 import '../components/students/studentDirectory.css';
 import './ExtraHoursRecords.css';
 import PageHero from '../components/common/PageHero';
@@ -64,6 +65,9 @@ export default function ExtraHoursRecords({ embedded = false }) {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const [exportNotice, setExportNotice] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -101,7 +105,8 @@ export default function ExtraHoursRecords({ embedded = false }) {
   };
 
   const submitSearch = () => {
-    setSubmittedSearch(searchText.trim());
+    const search = searchText.trim();
+    setSubmittedSearch(search);
   };
 
   const clearSearch = () => {
@@ -115,6 +120,25 @@ export default function ExtraHoursRecords({ embedded = false }) {
     setAppliedFilters(clearedFilters);
     setSearchText('');
     setSubmittedSearch('');
+  };
+
+  const exportRecords = async () => {
+    setExporting(true);
+    setExportError('');
+    setExportNotice('');
+    try {
+      const filename = await downloadExtraHoursFinancialRecords({
+        search: submittedSearch,
+        ...appliedFilters,
+      });
+      setExportNotice(`Financial records exported as ${filename}.`);
+    } catch (requestError) {
+      setExportError(
+        requestError.message || 'Could not export extra-hours financial records.',
+      );
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -208,12 +232,29 @@ export default function ExtraHoursRecords({ embedded = false }) {
             <h2>Records</h2>
             <p>Review and open a request to see its payment history.</p>
           </div>
-          {!loading && !error && (
-            <span className="extra-hours-records-count">
-              {records.length} {records.length === 1 ? 'record' : 'records'}
-            </span>
-          )}
+          <div className="extra-hours-records-results-actions">
+            {!loading && !error && (
+              <span className="extra-hours-records-count">
+                {records.length} {records.length === 1 ? 'record' : 'records'}
+              </span>
+            )}
+            <button
+              type="button"
+              className="btn-primary btn-sm"
+              onClick={exportRecords}
+              disabled={exporting}
+            >
+              {exporting ? 'Exporting…' : 'Export CSV'}
+            </button>
+          </div>
         </div>
+
+        {exportError && (
+          <p className="student-directory-message" role="alert">{exportError}</p>
+        )}
+        {exportNotice && (
+          <p className="student-directory-message" role="status">{exportNotice}</p>
+        )}
 
         {error ? (
           <p className="student-directory-message" role="alert">{error}</p>
