@@ -8,6 +8,9 @@ import {
 import './CoordinatorExtraHoursRequests.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
+
+const PAGE_SIZE = 5;
 
 const money = (value, currency = 'EGP') =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value ?? 0);
@@ -67,6 +70,7 @@ function SettlementStatusBadge({ status }) {
 
 export default function CoordinatorExtraHoursRequests() {
   const [requests, setRequests] = useState([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -125,6 +129,16 @@ export default function CoordinatorExtraHoursRequests() {
       .then(setRequests)
       .catch(() => {});
   };
+
+  useEffect(() => {
+    setPage(1);
+  }, [requests.length, filterDecision, filterSettlementOption, filterSettlementStatus, filterAdvisor]);
+
+  const totalPages = Math.max(1, Math.ceil(requests.length / PAGE_SIZE));
+  const pagedRequests = useMemo(() => {
+    const safePage = Math.min(page, totalPages);
+    return requests.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  }, [requests, page, totalPages]);
 
   // Derive unique advisors for the filter dropdown
   const uniqueAdvisors = useMemo(() => {
@@ -426,7 +440,7 @@ export default function CoordinatorExtraHoursRequests() {
                 </tr>
               </thead>
               <tbody>
-                {requests.map((req) => {
+                {pagedRequests.map((req) => {
                   const studentObj = typeof req.student === 'object' ? req.student : null;
                   const advisorObj = typeof req.advisor === 'object' ? req.advisor : req.requestingAdvisor;
                   const studentName = studentObj?.fullName || 'Student';
@@ -492,6 +506,7 @@ export default function CoordinatorExtraHoursRequests() {
                 })}
               </tbody>
             </table>
+            <ExtraHoursPagination page={page} totalPages={totalPages} onPageChange={setPage} />
           </div>
         )}
       </section>

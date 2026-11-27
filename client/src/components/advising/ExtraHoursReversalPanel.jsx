@@ -6,7 +6,10 @@ import {
   refundPaidExtraHoursCharge,
 } from '../../services/extraHoursReversalService';
 import LoadingState from '../common/LoadingState';
+import ExtraHoursPagination from '../common/ExtraHoursPagination';
 import './ExtraHoursReversalPanel.css';
+
+const PAGE_SIZE = 5;
 
 // Req 102: Coordinator / Administrator refunds a paid extra-hours charge or cancels
 // an unpaid deferred charge for an eligible cancelled request.
@@ -39,6 +42,7 @@ const STATUS_TONE = {
 
 export default function ExtraHoursReversalPanel({ onReversed }) {
   const [records, setRecords] = useState([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [creatingSample, setCreatingSample] = useState(false);
@@ -147,6 +151,10 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
     }
   };
 
+  const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRecords = records.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   return (
     <section
       className="ehrp-panel"
@@ -163,16 +171,6 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
             unapplied schedule additions while retaining reversal history.
           </p>
         </div>
-
-        <button
-          type="button"
-          className="btn-secondary ehrp-sample-btn"
-          onClick={handleCreateSample}
-          disabled={creatingSample}
-          data-testid="ehrp-sample-btn"
-        >
-          {creatingSample ? 'Creating…' : '+ Create Sample Paid & Deferred Records'}
-        </button>
       </header>
 
       <div ref={bannerRef}>
@@ -207,7 +205,7 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
               </tr>
             </thead>
             <tbody>
-              {records.map((rec) => {
+              {pagedRecords.map((rec) => {
                 const tone = STATUS_TONE[rec.status] || 'muted';
                 const courseSummary = (rec.courses || [])
                   .map((c) => `${c.code} (${c.creditHours} h)`)
@@ -312,6 +310,7 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
               })}
             </tbody>
           </table>
+          <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
         </div>
       )}
     </section>

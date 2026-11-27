@@ -130,7 +130,7 @@
   padding: 0.8rem 1rem;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-body);
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .gp-table tbody tr:hover {
@@ -148,9 +148,15 @@
 }
 
 .gp-actions-cell {
-  display: flex;
-  gap: 0.45rem;
-  flex-wrap: wrap;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.gp-actions-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
 }
 
 /* Detail modal */

@@ -5,7 +5,10 @@ import {
   withdrawExtraHoursRequest,
 } from '../../services/extraHoursWithdrawService';
 import LoadingState from '../common/LoadingState';
+import ExtraHoursPagination from '../common/ExtraHoursPagination';
 import './ExtraHoursWithdrawPanel.css';
+
+const PAGE_SIZE = 5;
 
 // Req 96: An Advisor withdraws an extra-hours request before Coordinator approval.
 // An approved, rejected, paid or deferred request cannot be withdrawn.
@@ -32,6 +35,7 @@ const DECISION_LABEL = {
 
 export default function ExtraHoursWithdrawPanel({ onWithdrawn }) {
   const [requests, setRequests] = useState([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [creatingSample, setCreatingSample] = useState(false);
@@ -96,6 +100,10 @@ export default function ExtraHoursWithdrawPanel({ onWithdrawn }) {
     }
   };
 
+  const totalPages = Math.max(1, Math.ceil(requests.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRequests = requests.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   return (
     <section
       className="ehwp-panel"
@@ -111,16 +119,6 @@ export default function ExtraHoursWithdrawPanel({ onWithdrawn }) {
             request cannot be withdrawn — approved requests use the cancellation or refund flow.
           </p>
         </div>
-
-        <button
-          type="button"
-          className="btn-secondary ehwp-sample-btn"
-          onClick={handleCreateSamplePending}
-          disabled={creatingSample}
-          data-testid="ehwp-create-sample-btn"
-        >
-          {creatingSample ? 'Creating…' : '+ Create Sample Pending Request'}
-        </button>
       </header>
 
       {error && (
@@ -152,7 +150,7 @@ export default function ExtraHoursWithdrawPanel({ onWithdrawn }) {
               </tr>
             </thead>
             <tbody>
-              {requests.map((req) => {
+              {pagedRequests.map((req) => {
                 const statusTone = STATUS_TONE[req.status] || 'muted';
                 const courseSummary = (req.courses || [])
                   .map((c) => `${c.code} (${c.creditHours} h)`)
@@ -222,6 +220,7 @@ export default function ExtraHoursWithdrawPanel({ onWithdrawn }) {
               })}
             </tbody>
           </table>
+          <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
         </div>
       )}
     </section>
