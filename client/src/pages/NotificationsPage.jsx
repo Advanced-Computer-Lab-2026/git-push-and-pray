@@ -61,7 +61,6 @@ export default function NotificationsPage() {
 
   return (
     <section className="notifications-page" aria-labelledby="notifications-heading">
-      <Link className="notifications-back page-nav-control" to="/dashboard">← Back to dashboard</Link>
       <PageHero
         iconPath="/notifications"
         title="Notifications"

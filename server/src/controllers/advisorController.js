@@ -5,7 +5,7 @@ import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
 import { escapeRegex, GUC_EMAIL } from '../utils/validation.js';
-import { sendMail } from '../services/mailService.js';
+import { mailService } from '../services/mailService.js';
 
 const normalizeEmail = (value) => String(value || '').trim().toLowerCase();
 
@@ -104,7 +104,7 @@ export async function addAdvisor(req, res, next) {
           timeZone: 'UTC',
         }) + ' UTC';
 
-      await sendMail({
+      const mail = await mailService.sendMail({
         recipient: {
           user: user._id,
           email: user.email,
@@ -113,11 +113,13 @@ export async function addAdvisor(req, res, next) {
         subject: 'You have been added to the advising system',
         body: `Dear ${user.fullName},\n\nYou have been ${action === 'reactivate' ? 're-added' : 'added'} to the advising system as an active advisor.\n\nAction Date/Time: ${actionTime}\nCoordinator: ${coordinatorName}\n\nYou can now log in, access assigned student profiles, and manage academic advising schedules.\n\nBest regards,\nGUC Advising System`,
         type: 'advisor_added',
+        deliverExternally: true,
         triggeredBy: {
           user: coordinatorId,
           fullName: coordinatorName,
         },
       });
+      mailWarning = !mail.emailDeliveredAt;
     } catch (mailError) {
       console.error('[Req 13] Failed to send advisor added email:', mailError);
       mailWarning = true;
@@ -193,7 +195,7 @@ export async function removeAdvisor(req, res, next) {
           timeZone: 'UTC',
         }) + ' UTC';
 
-      await sendMail({
+      const mail = await mailService.sendMail({
         recipient: {
           user: user._id,
           email: user.email,
@@ -202,11 +204,13 @@ export async function removeAdvisor(req, res, next) {
         subject: 'You have been removed from the advising system',
         body: `Dear ${user.fullName},\n\nYou have been removed from the advising system.\n\nAction Date/Time: ${actionTime}\nCoordinator: ${coordinatorName}\n\nPlease note that your GUC account remains active and you can still log in to view your mails, but your active advising role has ended.\n\nBest regards,\nGUC Advising System`,
         type: 'advisor_removed',
+        deliverExternally: true,
         triggeredBy: {
           user: coordinatorId,
           fullName: coordinatorName,
         },
       });
+      mailWarning = !mail.emailDeliveredAt;
     } catch (mailError) {
       console.error('[Req 13] Failed to send advisor removed email:', mailError);
       mailWarning = true;

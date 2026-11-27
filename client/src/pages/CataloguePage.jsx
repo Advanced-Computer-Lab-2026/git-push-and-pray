@@ -40,6 +40,7 @@ export default function CataloguePage() {
   const [terms, setTerms] = useState([]);
   const [termsLoading, setTermsLoading] = useState(true);
   const [termsError, setTermsError] = useState('');
+  const [termMailWarning, setTermMailWarning] = useState(false);
   const [termToEdit, setTermToEdit] = useState(null);
   const [termToDelete, setTermToDelete] = useState(null);
   const [isTermModalOpen, setIsTermModalOpen] = useState(false);
@@ -141,11 +142,10 @@ export default function CataloguePage() {
 
   // Term actions (Req 16.0, 17.0)
   const handleCreateOrUpdateTerm = async (termData) => {
-    if (termToEdit) {
-      await termService.updateTerm(termToEdit._id, termData);
-    } else {
-      await termService.createTerm(termData);
-    }
+    const response = termToEdit
+      ? await termService.updateTerm(termToEdit._id, termData)
+      : await termService.createTerm(termData);
+    setTermMailWarning(response.mailWarning === true);
     await fetchTerms();
   };
 
@@ -239,6 +239,11 @@ export default function CataloguePage() {
       {/* Tab 2: Academic Terms */}
       {activeTab === 'terms' && (
         <div>
+          {termMailWarning && (
+            <p className="alert-box alert-error" role="alert">
+              The term was saved, but some probation warning emails could not be delivered. Contact support about email delivery.
+            </p>
+          )}
           {termsError && (
             <div
               style={{

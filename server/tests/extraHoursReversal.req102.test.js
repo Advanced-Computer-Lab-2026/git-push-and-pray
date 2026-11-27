@@ -10,11 +10,14 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
+import { createMockToken } from '../src/middleware/authMiddleware.js';
 
 const oid = () => new mongoose.Types.ObjectId();
 const LIST_ENDPOINT = '/api/extra-hours-requests/reversals';
 const refundEndpoint = (id) => `/api/extra-hours-requests/reversals/payments/${id}/refund`;
 const cancelEndpoint = (id) => `/api/extra-hours-requests/reversals/deferred/${id}/cancel`;
+const submitEndpoint = (id) => `/api/extra-hours-requests/reversals/requests/${id}`;
+const studentToken = (id) => `Bearer ${createMockToken({ _id: id, role: 'advising-student', accountStatus: 'active' })}`;
 
 const student1Id = oid();
 const profile1Id = oid();
@@ -25,6 +28,7 @@ const wallet2Id = oid();
 const advisorId = oid();
 const coordinatorId = oid();
 const termId = oid();
+const otherTermId = oid();
 const course1Id = oid();
 const offering1Id = oid();
 const course2Id = oid();
@@ -47,7 +51,7 @@ before(async () => {
     { _id: student1Id, fullName: 'Farida Nasser', email: 'farida.nasser@student.guc.edu.eg', role: 'advising-student' },
     { _id: student2Id, fullName: 'Hassan Mahmoud', email: 'hassan.mahmoud@student.guc.edu.eg', role: 'advising-student' },
     { _id: advisorId, fullName: 'Mona Adel', email: 'seed.advisor1@guc.edu.eg', role: 'advisor' },
-    { _id: coordinatorId, fullName: 'Seed Coordinator', email: 'seed.coordinator@guc.edu.eg', role: 'coordinator' },
+    { _id: coordinatorId, fullName: 'Seed Coordinator', email: 'seed.coordinator@guc.edu.eg', role: 'coordinator', accountStatus: 'active' },
   ]);
 
   await db.collection('studentprofiles').insertMany([
@@ -95,13 +99,23 @@ before(async () => {
       student: profile1Id,
       term: termId,
       status: 'Draft',
-      entries: [{ courseOffering: offering1Id, assignedSlots: [] }],
+      entries: [
+        { courseOffering: offering1Id, course: course1Id, extraHoursRequest: reqPaidId, assignedSlots: [] },
+        { courseOffering: offering2Id, course: course2Id, assignedSlots: [] },
+      ],
     },
     {
       student: profile2Id,
       term: termId,
       status: 'Draft',
-      entries: [{ courseOffering: offering2Id, assignedSlots: [] }],
+      entries: [{ courseOffering: offering2Id, course: course2Id, extraHoursRequest: reqDeferredId, assignedSlots: [] }],
+    },
+    {
+      student: profile1Id,
+      term: otherTermId,
+      status: 'draft',
+      updatedAt: new Date(),
+      entries: [{ courseOffering: offering1Id, course: course1Id, assignedSlots: [] }],
     },
   ]);
 
@@ -111,14 +125,14 @@ before(async () => {
       studentProfile: profile1Id,
       termId,
       status: 'Draft',
-      courses: [{ courseCode: 'CSEN 602', courseName: 'Operating Systems', creditHours: 2, slots: [] }],
+      courses: [{ courseCode: 'CSEN 602', courseName: 'Operating Systems', creditHours: 2, extraHoursRequest: reqPaidId, slots: [] }],
     },
     {
       student: student2Id,
       studentProfile: profile2Id,
       termId,
       status: 'Draft',
-      courses: [{ courseCode: 'DMET 501', courseName: 'Media Engineering', creditHours: 2, slots: [] }],
+      courses: [{ courseCode: 'DMET 501', courseName: 'Media Engineering', creditHours: 2, extraHoursRequest: reqDeferredId, slots: [] }],
     },
   ]);
 
@@ -211,8 +225,37 @@ before(async () => {
 });
 
 after(async () => {
-  await mongoose.connection.dropDatabase();
+  if (mongoose.connection.readyState === 1) await mongoose.connection.dropDatabase();
   await mongoose.disconnect();
+});
+
+test('only the charge owner can request a reversal and active Coordinators are notified once', async () => {
+  const premature = await request(app).post(refundEndpoint(paymentId)).set('x-role', 'coordinator').send({});
+  assert.equal(premature.status, 409);
+
+  const wrongStudent = await request(app).post(submitEndpoint(reqPaidId))
+    .set('Authorization', studentToken(student2Id)).send({ reason: 'Cancel this charge.' });
+  assert.equal(wrongStudent.status, 404);
+
+  const submit = (id, student, reason) => request(app).post(submitEndpoint(id))
+    .set('Authorization', studentToken(student)).send({ reason });
+  assert.equal((await submit(reqPaidId, student1Id, '   ')).status, 400);
+  const submitted = await submit(reqPaidId, student1Id, 'Course dropped before registration closed.');
+  assert.equal(submitted.status, 201);
+  assert.equal(submitted.body.data.reversalRequest.status, 'Pending');
+  assert.equal((await submit(reqPaidId, student1Id, 'Duplicate request.')).status, 409);
+  assert.equal((await submit(reqDeferredId, student2Id, 'Cancel the deferred charge.')).status, 201);
+
+  const notifications = await mongoose.connection.db.collection('notifications').find({
+    eventType: 'coordinator_financial_reversal_submitted',
+    recipient: coordinatorId,
+    'metadata.requestId': String(reqPaidId),
+  }).toArray();
+  assert.equal(notifications.length, 1);
+  assert.equal(notifications[0].link, `/extra-hours-hub?tab=reversals&requestId=${reqPaidId}`);
+  const queue = await request(app).get(LIST_ENDPOINT).set('x-role', 'coordinator');
+  assert.equal(queue.status, 200);
+  assert.equal(queue.body.data.records.find((record) => record.id === String(paymentId)).canRefund, true);
 });
 
 test('coordinator refunds a paid extra-hours charge to student wallet, revokes hours & schedule additions, retains reversal history, and blocks double refund', async () => {
@@ -241,14 +284,17 @@ test('coordinator refunds a paid extra-hours charge to student wallet, revokes h
   assert.equal(tx.amount, 1600);
   assert.equal(tx.resultingBalance, 2600);
 
-  const schedule = await db.collection('schedules').findOne({ student: profile1Id });
-  assert.equal(schedule.entries.length, 0);
+  const schedule = await db.collection('schedules').findOne({ student: profile1Id, term: termId });
+  assert.deepEqual(schedule.entries.map((entry) => String(entry.course)), [String(course2Id)]);
+  assert.equal(schedule.selectedCreditHours, 2);
+  assert.equal((await db.collection('schedules').findOne({ student: profile1Id, term: otherTermId })).entries.length, 1);
 
   const studentSchedule = await db.collection('studentschedules').findOne({ studentProfile: profile1Id });
   assert.equal(studentSchedule.courses.length, 0);
 
   const updatedReq = await db.collection('extrahoursrequests').findOne({ _id: reqPaidId });
   assert.equal(updatedReq.status, 'Refunded');
+  assert.equal(updatedReq.reversalRequest.status, 'Completed');
   assert.equal(updatedReq.reversalHistory.length, 1);
   assert.equal(updatedReq.reversalHistory[0].action, 'refund_paid_charge');
   assert.equal(updatedReq.reversalHistory[0].walletCredited, true);

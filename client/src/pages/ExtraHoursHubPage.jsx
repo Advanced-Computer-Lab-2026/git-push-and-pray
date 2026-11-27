@@ -127,7 +127,10 @@ export default function ExtraHoursHubPage() {
         {activeTab === 'reversals' && (
           <div className="hub-panel">
             {(isCoordinator || isAdmin) && (
-              <ExtraHoursReversalPanel onReversed={() => setHistoryRefresh((n) => n + 1)} />
+              <ExtraHoursReversalPanel
+                focusedRequestId={searchParams.get('requestId')}
+                onReversed={() => setHistoryRefresh((n) => n + 1)}
+              />
             )}
           </div>
         )}

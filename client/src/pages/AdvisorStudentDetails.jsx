@@ -163,7 +163,7 @@ export default function AdvisorStudentDetails({ directory = false, canViewRecord
           {student.userId && <AdvisingOverview studentId={student.userId} />}
         </section>
       </div>
-      {directory && canViewRecords && student.userId && (
+      {directory && (canViewRecords || canChangeAccountStatus) && student.userId && (
         <div className="advisee-panel"><ScheduleActivityHistoryPanel studentId={student.studentId || student.userId} /></div>
       )}
     </div>

@@ -198,18 +198,29 @@ export async function forgotPassword(req, res, next) {
 
     // 5. Save with a 10-minute expiry (600,000 ms)
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-    await OtpToken.create({
+    const otpToken = await OtpToken.create({
       email: normalizedEmail,
       otpHash,
       expiresAt,
     });
 
     // 6. Dispatch email notification
-    await mailService.sendOtpEmail(normalizedEmail, rawOtp);
+    let delivery;
+    try {
+      delivery = await mailService.sendOtpEmail(normalizedEmail, rawOtp);
+    } catch {
+      await OtpToken.deleteOne({ _id: otpToken._id });
+      return res.status(503).json({
+        success: false,
+        message: 'The reset email could not be sent. Try again later or contact support.',
+      });
+    }
 
     return res.status(200).json({
       success: true,
-      message: 'A 6-digit one-time password (OTP) has been sent to your GUC inbox. Valid for 10 minutes.',
+      message: delivery === 'development-console'
+        ? 'The reset code is in the local API terminal. It expires in 10 minutes.'
+        : 'Check your GUC email for the 6-digit reset code. It expires in 10 minutes.',
       expiresAt,
     });
   } catch (error) {

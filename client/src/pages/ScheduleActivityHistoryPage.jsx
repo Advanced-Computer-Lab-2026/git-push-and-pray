@@ -1,36 +1,44 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { getScheduleActivityHistory } from '../services/scheduleHistoryService';
 import './ScheduleActivityHistoryPage.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import SearchField from '../components/common/SearchField';
 
 const EMPTY_FILTERS = { action: '', startDate: '', endDate: '', search: '' };
+const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 const formatTimestamp = (value) => {
+  if (!value) return 'Date unavailable';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? 'Date unavailable' : dateTimeFormatter.format(date);
 };
 
 export default function ScheduleActivityHistoryPage() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [refreshCount, setRefreshCount] = useState(0);
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadHistory = useCallback(async () => {
+  useEffect(() => {
+    let active = true;
     setLoading(true);
     setError('');
-    try {
-      const result = await getScheduleActivityHistory(filters);
-      setActivities(result.activities);
-    } catch (requestError) {
-      setError(requestError.response?.data?.message || 'Could not load schedule activity history.');
-    } finally {
-      setLoading(false);
-    }
-  }, [filters]);
+    const timer = setTimeout(async () => {
+      try {
+        const result = await getScheduleActivityHistory({ ...filters, search: filters.search.trim() });
+        if (!Array.isArray(result?.activities)) throw new Error('Invalid activity results.');
+        if (active) setActivities(result.activities);
+      } catch (requestError) {
+        if (active) setError(requestError.response?.data?.message || 'Could not load schedule activity history.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }, filters.search ? 250 : 0);
+    return () => { active = false; clearTimeout(timer); };
+  }, [filters, refreshCount]);
 
-  useEffect(() => { loadHistory(); }, [loadHistory]);
+  const hasFilters = Object.values(filters).some(Boolean);
 
   const updateFilter = (event) => {
     const { name, value } = event.target;
@@ -39,16 +47,17 @@ export default function ScheduleActivityHistoryPage() {
 
   return (
     <main className="schedule-history-page">
-      <Link to="/dashboard" className="schedule-history-back page-nav-control">← Back to dashboard</Link>
       <PageHero
-        eyebrow="Coordinator / Administrator"
         iconPath="/schedule-activity-history"
-        title="Schedule Activity History"
-        actions={<button type="button" onClick={loadHistory} disabled={loading}>Refresh</button>}
+        title="Processing History"
+        actions={<button className="btn-secondary" type="button" onClick={() => setRefreshCount((count) => count + 1)} disabled={loading}>Refresh</button>}
       />
 
-      <form className="schedule-history-filters" onSubmit={(event) => event.preventDefault()}>
-        <label>
+      <form className="schedule-history-filters" role="search" aria-label="Filter processing history" onSubmit={(event) => event.preventDefault()}>
+        <SearchField id="processing-history-search" label="Search student or staff" value={filters.search}
+          onChange={(search) => setFilters((current) => ({ ...current, search }))}
+          placeholder="Name, student ID, or email…" maxLength={120} />
+        <label className="filter-field">
           Action
           <select className="filter-control" name="action" value={filters.action} onChange={updateFilter}>
             <option value="">All actions</option>
@@ -56,43 +65,37 @@ export default function ScheduleActivityHistoryPage() {
             <option value="Reopened">Reopened</option>
           </select>
         </label>
-        <label>
+        <label className="filter-field">
           Start date
           <input className="filter-control" type="date" name="startDate" value={filters.startDate} onChange={updateFilter} />
         </label>
-        <label>
+        <label className="filter-field">
           End date
           <input className="filter-control" type="date" name="endDate" value={filters.endDate} onChange={updateFilter} />
         </label>
-        <label>
-          Search student or staff
-          <input
-            type="search"
-            className="filter-control" name="search"
-            value={filters.search}
-            onChange={updateFilter}
-            placeholder="Name, student ID, or email"
-          />
-        </label>
-        <button type="button" onClick={() => setFilters(EMPTY_FILTERS)}>Clear filters</button>
+        <button className="btn-secondary" type="button" disabled={!hasFilters} onClick={() => setFilters(EMPTY_FILTERS)}>Clear filters</button>
       </form>
 
       {error && <p className="schedule-history-error" role="alert">{error}</p>}
       {loading ? (
         <LoadingState as="p" label="Loading schedule activity history" />
+      ) : error ? null : activities.length === 0 ? (
+        <p className="schedule-history-empty" role="status">
+          {hasFilters ? 'No processing or reopening actions match these filters.' : 'No processing or reopening actions have been recorded.'}
+        </p>
       ) : (
         <div className="schedule-history-table-wrap">
           <table className="schedule-history-table">
             <thead>
               <tr>
-                <th>Student ID</th>
-                <th>Action</th>
-                <th>Version</th>
-                <th>Staff name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Timestamp</th>
-                <th>Reopening reason</th>
+                <th scope="col">Student ID</th>
+                <th scope="col">Action</th>
+                <th scope="col">Version</th>
+                <th scope="col">Staff name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Date and time</th>
+                <th scope="col">Reopening reason</th>
               </tr>
             </thead>
             <tbody>
@@ -108,9 +111,6 @@ export default function ScheduleActivityHistoryPage() {
                   <td>{activity.reopeningReason || '—'}</td>
                 </tr>
               ))}
-              {activities.length === 0 && (
-                <tr><td colSpan="8">No schedule activity matches these filters.</td></tr>
-              )}
             </tbody>
           </table>
         </div>

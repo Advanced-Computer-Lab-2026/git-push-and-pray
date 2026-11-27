@@ -1,79 +1,18 @@
 /* Coordinator Extra Hours Requests (Requirements 84 - 87) */
 
+.cehr-container > .page-hero { margin-bottom: 0; }
+
 .cehr-container {
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
-}
-
-.cehr-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.cehr-breadcrumbs {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--text-muted, #5a616b);
-  margin-bottom: 0.5rem;
-}
-
-.cehr-back-link {
-  color: var(--primary-color, #111418);
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.cehr-back-link:hover {
-  text-decoration: underline;
-}
-
-.cehr-breadcrumb-separator {
-  color: var(--border-color, #d9dde2);
-}
-
-.cehr-breadcrumb-current {
-  color: var(--text-color, #111418);
-  font-weight: 500;
-}
-
-.cehr-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.cehr-primary-btn {
-  background: var(--primary-color, #111418);
-  color: #ffffff;
-  border: 1px solid transparent;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.cehr-primary-btn:hover:not(:disabled) {
-  background: var(--primary-hover, #3a4048);
-}
-
-.cehr-primary-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  display: grid;
+  gap: 1rem;
 }
 
 .cehr-secondary-btn {
-  background: var(--surface-color, #ffffff);
-  color: var(--text-color, #111418);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   border: 1px solid var(--border-color, #d9dde2);
   padding: 0.5rem 1rem;
   border-radius: 6px;
@@ -88,7 +27,7 @@
 }
 
 .cehr-secondary-btn:hover {
-  background: var(--bg-muted, #f7f8f9);
+  background: var(--bg-tint);
   border-color: #d9dde2;
 }
 
@@ -131,7 +70,7 @@
 
 /* Search and Filters */
 .cehr-controls-card {
-  background: var(--surface-color, #ffffff);
+  background: var(--bg-surface);
   border: 1px solid var(--border-color, #d9dde2);
   border-radius: 8px;
   padding: 1.25rem;
@@ -140,13 +79,11 @@
 }
 
 .cehr-search-form {
-  margin-bottom: 1rem;
-}
-
-.cehr-search-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .65rem;
+  margin-bottom: .75rem;
 }
 
 .cehr-label {
@@ -155,42 +92,6 @@
   color: var(--text-muted, #3a4048);
   text-transform: uppercase;
   letter-spacing: 0.025em;
-}
-
-.cehr-search-input-wrap {
-  display: flex;
-  gap: 0.5rem;
-  max-width: 500px;
-  position: relative;
-}
-
-.cehr-input { flex: 1; }
-
-.cehr-search-btn {
-  background: var(--primary-color, #111418);
-  color: #ffffff;
-  border: none;
-  padding: 0.5rem 1.25rem;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.cehr-search-btn:hover {
-  background: var(--primary-hover, #3a4048);
-}
-
-.cehr-clear-btn {
-  background: none;
-  border: none;
-  color: var(--text-muted, #a9b0b8);
-  font-size: 1rem;
-  cursor: pointer;
-  padding: 0 0.5rem;
-}
-
-.cehr-clear-btn:hover {
-  color: #3a4048;
 }
 
 .cehr-filters-grid {
@@ -230,7 +131,7 @@
 
 /* Table Section */
 .cehr-table-section {
-  background: var(--surface-color, #ffffff);
+  background: var(--bg-surface);
   border: 1px solid var(--border-color, #d9dde2);
   border-radius: 8px;
   overflow: hidden;
@@ -250,7 +151,7 @@
 .cehr-table-header h2 {
   font-size: 1.125rem;
   font-weight: 600;
-  color: var(--text-color, #111418);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -259,16 +160,11 @@
 
 .cehr-count-badge {
   font-size: 0.75rem;
-  background: var(--bg-muted, #f3f4f6);
+  background: var(--bg-tint);
   color: var(--text-muted, #3a4048);
   padding: 0.15rem 0.5rem;
   border-radius: 9999px;
   font-weight: 600;
-}
-
-.cehr-table-hint {
-  font-size: 0.8125rem;
-  color: var(--text-muted, #5a616b);
 }
 
 .cehr-table-wrapper {
@@ -284,7 +180,7 @@
 }
 
 .cehr-table th {
-  background: var(--bg-muted, #f7f8f9);
+  background: var(--bg-tint);
   padding: 0.75rem 1rem;
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -296,7 +192,7 @@
 .cehr-table td {
   padding: 0.875rem 1rem;
   border-bottom: 1px solid var(--border-color, #f3f4f6);
-  color: var(--text-color, #111418);
+  color: var(--text-primary);
   vertical-align: middle;
 }
 
@@ -319,7 +215,7 @@
 .cehr-student-id {
   font-family: monospace;
   font-size: 0.9375rem;
-  color: var(--text-color, #111418);
+  color: var(--text-primary);
 }
 
 .cehr-cost-text {
@@ -385,7 +281,7 @@
 }
 
 .cehr-inspect-btn {
-  background: var(--surface-color, #ffffff);
+  background: var(--bg-surface);
   border: 1px solid var(--border-color, #d9dde2);
   padding: 0.4rem 0.75rem;
   border-radius: 6px;
@@ -405,13 +301,13 @@
 
 .cehr-empty-box,
 .cehr-loading-box {
-  padding: 3rem 1.5rem;
+  padding: 1.1rem;
   text-align: center;
   color: var(--text-muted, #5a616b);
 }
 
 .cehr-empty-box h3 {
-  color: var(--text-color, #111418);
+  color: var(--text-primary);
   margin-bottom: 0.5rem;
 }
 
@@ -450,7 +346,7 @@
 .cehr-modal-header h2 {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--text-color, #111418);
+  color: var(--text-primary);
   margin: 0.25rem 0 0;
 }
 
@@ -497,7 +393,7 @@
 .cehr-section-title {
   font-size: 0.9375rem;
   font-weight: 700;
-  color: var(--text-color, #111418);
+  color: var(--text-primary);
   margin: 0 0 0.55rem;
   letter-spacing: -0.01em;
 }
@@ -715,7 +611,7 @@
   flex-shrink: 0;
   padding: 0.65rem clamp(0.85rem, 2.7vw, 1.35rem);
   border-top: 1px solid var(--border-color, #d9dde2);
-  background: var(--bg-muted, #f7f8f9);
+  background: var(--bg-tint);
   display: flex;
   justify-content: flex-end;
 }

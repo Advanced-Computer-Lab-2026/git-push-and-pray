@@ -4,6 +4,7 @@ import ExtraHoursRequest from '../models/ExtraHoursRequest.js';
 import ExitExamRequest from '../models/ExitExamRequest.js';
 import GraduationPlan from '../models/GraduationPlan.js';
 import Schedule from '../models/Schedule.js';
+import SlotChangeRequest from '../models/SlotChangeRequest.js';
 import StudentProfile from '../models/StudentProfile.js';
 import StudentSchedule from '../models/StudentSchedule.js';
 import User from '../models/User.js';
@@ -69,6 +70,10 @@ async function ownsResource(resourceScope, recipientId, resourceId) {
 
   if (resourceScope === 'extra-hours-request') {
     return Boolean(await ExtraHoursRequest.exists({ _id: resourceId, student: recipientId }));
+  }
+
+  if (resourceScope === 'slot-change-request') {
+    return Boolean(await SlotChangeRequest.exists({ _id: resourceId, student: recipientId }));
   }
 
   if (resourceScope === 'advisor-graduation-plan') {

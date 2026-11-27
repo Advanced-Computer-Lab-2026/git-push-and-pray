@@ -96,36 +96,16 @@ export async function sendMail(
     }
   }
 
-  if (deliverExternally && !mail.emailDeliveredAt) {
-    const hasCustomTransport = createTransport !== createSmtpTransport;
-    const hasConfiguredSmtp = Boolean(
-      env.smtp?.host &&
-        Number.isInteger(env.smtp?.port) &&
-        env.smtp.port >= 1 &&
-        env.smtp.port <= 65535 &&
-        (env.smtp?.from || env.smtp?.user),
-    );
-    if (hasCustomTransport || hasConfiguredSmtp) {
-      const transport = createTransport();
-      await transport.sendMail({
-        from: env.smtp.from || env.smtp.user || sender,
-        to: recipientEmail,
-        subject,
-        text: body,
-      });
-      mail.emailDeliveredAt = new Date();
-      await mail.save();
-    } else {
-      console.log(`\n================== [GUC DISPATCH: ${String(type || 'MAIL').toUpperCase()}] ==================`);
-      console.log(`To:      ${recipientEmail}`);
-      console.log(`Subject: ${subject}`);
-      console.log('========================================================================\n');
-      mail.emailDeliveredAt = new Date();
-      await mail.save();
-    }
+  if (deliverExternally && !mail.emailDeliveredAt && (env.smtp.host || createTransport !== createSmtpTransport)) {
+    await createTransport().sendMail({
+      from: env.smtp.from || env.smtp.user || sender,
+      to: recipientEmail,
+      subject,
+      text: body,
+    });
+    mail.emailDeliveredAt = new Date();
+    await mail.save();
   }
-
-  console.log(`[mail] ${deliverExternally ? 'Sent' : 'Stored'} ${String(type)} message for ${recipientEmail}.`);
 
   return mail;
 }
@@ -147,26 +127,28 @@ export const mailService = {
   },
 
   /**
-   * Dispatches the OTP to the recipient's institutional email address.
-   * In development and local test environments, formats and logs the email to console
-   * to guarantee smooth end-to-end testing without external mail server blockers.
-   * 
-   * @param {string} email - Destination GUC email address.
-   * @param {string} otp - The 6-digit one-time password.
-   * @returns {Promise<boolean>}
+   * Sends password reset codes directly without storing their plaintext in Mail.
+   * An explicitly enabled development fallback may print the code to the API console.
    */
-  async sendOtpEmail(email, otp) {
-    const expiresMinutes = 10;
-    
-    // Clear console output for easy test verification
-    console.log('\n================== [GUC DISPATCH: PASSWORD RESET OTP] ==================');
-    console.log(`✉️  Recipient: ${email}`);
-    console.log(`🔑  OTP Code:  ${otp}`);
-    console.log(`⏳  Validity:  ${expiresMinutes} minutes`);
-    console.log('ℹ️  Action:    Use this code in the password reset verification dialog.');
-    console.log('========================================================================\n');
+  async sendOtpEmail(email, otp, { createTransport = createSmtpTransport } = {}) {
+    if (
+      createTransport === createSmtpTransport &&
+      !env.smtp.host &&
+      env.nodeEnv === 'development' &&
+      !env.isTestRun &&
+      process.env.PASSWORD_RESET_LOG_OTP === 'true'
+    ) {
+      console.info(`[development] Password reset code for ${email}: ${otp}`);
+      return 'development-console';
+    }
 
-    return true;
+    await createTransport().sendMail({
+      from: env.smtp.from || env.smtp.user,
+      to: email,
+      subject: 'Nazamly password reset code',
+      text: `Your password reset code is ${otp}. It expires in 10 minutes. If you did not request a reset, you can ignore this email.`,
+    });
+    return 'email';
   },
 
   sendMail,

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getExtraHoursStatusHistory } from '../../services/extraHoursStatusHistoryService';
 import LoadingState from '../common/LoadingState';
 import ExtraHoursPagination from '../common/ExtraHoursPagination';
+import SearchField from '../common/SearchField';
 import './ExtraHoursStatusHistorySection.css';
 
 const PAGE_SIZE = 5;
@@ -108,39 +109,20 @@ export default function ExtraHoursStatusHistorySection({
       >
       <header className="ehsh-header">
         <div>
-          <p className="ehsh-eyebrow">Extra-Hours Audit Trail</p>
           <h2 id="ehsh-heading">Extra-Hours Status & Decision History</h2>
-          <p className="ehsh-subtitle">
-            Coordinator decisions and chronological status history showing whether each request is Awaiting Payment
-            Choice, Paid, Deferred to Next Installment, Failed, Cancelled or Refunded.
-          </p>
         </div>
 
         {showStudentSearch && (
           <form onSubmit={handleFilterSubmit} className="ehsh-search-form">
-            <input
-              type="text"
-              placeholder="Filter by Student ID (e.g. 49-10010)"
+            <SearchField id="extra-hours-history-student" label="Filter by Student ID" compact
+              placeholder="e.g. 49-10010"
               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className="search-input"
-              aria-label="Filter by Student ID"
+              onChange={setSearchInput}
+              onClear={() => { setSearchInput(''); setAppliedStudentId(''); }}
             />
             <button type="submit" className="btn-secondary ehsh-search-btn">
               Filter
             </button>
-            {appliedStudentId && (
-              <button
-                type="button"
-                className="btn-secondary ehsh-search-btn"
-                onClick={() => {
-                  setSearchInput('');
-                  setAppliedStudentId('');
-                }}
-              >
-                Clear
-              </button>
-            )}
           </form>
         )}
       </header>

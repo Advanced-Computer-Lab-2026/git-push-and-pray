@@ -67,6 +67,7 @@ export function presentApprovedRequest(request) {
     status: request.status,
     settlementOption: request.settlementOption ?? null,
     settlementStatus: request.settlementStatus,
+    reversalRequest: request.reversalRequest || null,
     submittedAt: (request.submissionDate || request.createdAt) ?? null,
   };
 }
@@ -778,6 +779,8 @@ export async function decideExtraHoursRequest(coordinatorUserId, requestId, body
         : typeof body.note === 'string'
           ? body.note.trim()
           : '';
+
+  if (!note) throw new AppError('A response note is required.', 400);
 
   if (normalizedDecision === 'Approved') {
     // Re-verify eligibility upon approval (Req 87)

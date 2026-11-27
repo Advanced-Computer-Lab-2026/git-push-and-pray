@@ -8,8 +8,10 @@ import { env } from '../src/config/env.js';
 import { connectDatabase } from '../src/config/database.js';
 import User from '../src/models/User.js';
 import Mail from '../src/models/Mail.js';
+import StudentProfile from '../src/models/StudentProfile.js';
 import { ROLES } from '../src/constants/roles.js';
-import { sendMail } from '../src/services/mailService.js';
+import { mailService, sendMail } from '../src/services/mailService.js';
+import { addAdvisor, removeAdvisor } from '../src/controllers/advisorController.js';
 
 const makeToken = (user) =>
   jwt.sign(
@@ -25,7 +27,53 @@ const makeToken = (user) =>
     { expiresIn: '1h' }
   );
 
+test('Req 13: advisor membership changes deliver both messages through SMTP', async (t) => {
+  const coordinator = { _id: new mongoose.Types.ObjectId(), fullName: 'Test Coordinator' };
+  const advisor = {
+    _id: new mongoose.Types.ObjectId(),
+    fullName: 'Test Advisor',
+    email: 'advisor@guc.edu.eg',
+    role: ROLES.ADVISOR,
+    advisingStatus: 'pending',
+    save: async () => {},
+  };
+  const delivered = [];
+  t.mock.property(mongoose.connection, '_readyState', 1);
+  t.mock.method(User, 'findOne', () => ({ select: async () => advisor }));
+  t.mock.method(StudentProfile, 'find', () => ({
+    then: (resolve) => resolve([]),
+    lean: async () => [],
+  }));
+  t.mock.method(Mail, 'create', async (record) => ({ ...record, save: async () => {} }));
+  t.mock.method(mailService, 'sendMail', (options) => sendMail(options, {
+    createTransport: () => ({
+      sendMail: async (message) => { delivered.push(message); },
+    }),
+  }));
+
+  const req = { user: coordinator, body: { email: advisor.email } };
+  const res = { status: () => ({ json: (body) => assert.equal(body.data.mailWarning, false) }) };
+  await addAdvisor(req, res, assert.ifError);
+  await removeAdvisor(req, res, assert.ifError);
+
+  assert.equal(advisor.advisingStatus, 'removed');
+  assert.deepEqual(delivered.map(({ to }) => to), [advisor.email, advisor.email]);
+  assert.match(delivered[0].subject, /added/);
+  assert.match(delivered[1].subject, /removed/);
+});
+
 test('Requirement 13: Mail system and Advisor notifications', async (t) => {
+  const deliveredMessages = [];
+  t.mock.method(mailService, 'sendMail', (options) =>
+    sendMail(options, {
+      createTransport: () => ({
+        sendMail: async (message) => {
+          deliveredMessages.push(message);
+          return { messageId: 'test-message' };
+        },
+      }),
+    }),
+  );
   // Test 1: Authentication enforcement
   await t.test('Mail endpoints reject unauthenticated access with 401', async () => {
     const listRes = await request(app).get('/api/mails');
@@ -154,6 +202,9 @@ test('Requirement 13: Mail system and Advisor notifications', async (t) => {
     assert.ok(mail.body.includes(coordinatorUser.fullName), "Body must state Coordinator's full name");
     assert.equal(mail.triggeredBy.fullName, coordinatorUser.fullName);
     assert.equal(mail.read, false);
+    assert.ok(mail.emailDeliveredAt instanceof Date);
+    assert.equal(deliveredMessages[0].to, advisorEmail);
+    assert.equal(deliveredMessages[0].subject, mail.subject);
     addedMailId = mail._id.toString();
   });
 
@@ -178,6 +229,9 @@ test('Requirement 13: Mail system and Advisor notifications', async (t) => {
     assert.ok(mail.body.includes(advisorUser.fullName), 'Body must address advisor by full name');
     assert.ok(mail.body.includes(coordinatorUser.fullName), "Body must state Coordinator's full name");
     assert.equal(mail.read, false);
+    assert.ok(mail.emailDeliveredAt instanceof Date);
+    assert.equal(deliveredMessages[1].to, advisorEmail);
+    assert.equal(deliveredMessages[1].subject, mail.subject);
     removedMailId = mail._id.toString();
   });
 

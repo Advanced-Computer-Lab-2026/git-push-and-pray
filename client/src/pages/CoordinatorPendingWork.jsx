@@ -105,18 +105,17 @@ export default function CoordinatorPendingWork() {
 
   return (
     <main className="pending-work-page">
-      <Link className="pending-work-back page-nav-control" to="/dashboard">← Back to dashboard</Link>
       <PageHero
         title="Pending Work"
-        actions={<button type="button" onClick={loadDashboard} disabled={loading}>Refresh</button>}
+        actions={<button className="btn-secondary" type="button" onClick={loadDashboard} disabled={loading}>Refresh</button>}
       />
 
       {dashboard && (
-        <section className="pending-work-metrics" aria-label="Pending work summary">
-          <article><span>Total students</span><strong>{dashboard.metrics.totalStudents}</strong></article>
-          <article><span>Open advising schedules</span><strong>{dashboard.metrics.openAdvisingSchedules}</strong></article>
-          <article><span>Pending requests</span><strong>{dashboard.metrics.pendingRequests}</strong></article>
-        </section>
+        <dl className="pending-work-metrics" aria-label="Pending work summary">
+          <div><dt>Total students</dt><dd>{dashboard.metrics.totalStudents}</dd></div>
+          <div><dt>Open advising schedules</dt><dd>{dashboard.metrics.openAdvisingSchedules}</dd></div>
+          <div><dt>Pending requests</dt><dd>{dashboard.metrics.pendingRequests}</dd></div>
+        </dl>
       )}
 
       <nav className="pending-work-tabs" aria-label="Group pending work">
@@ -124,7 +123,7 @@ export default function CoordinatorPendingWork() {
           <button
             type="button"
             key={group.id}
-            className={grouping === group.id ? 'is-active' : ''}
+            className="btn-secondary"
             aria-pressed={grouping === group.id}
             onClick={() => setGrouping(group.id)}
           >

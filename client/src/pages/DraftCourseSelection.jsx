@@ -14,6 +14,7 @@ import { termService } from '../services/termService';
 import './DraftCourseSelection.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import SearchField from '../components/common/SearchField';
 import SuccessToast from '../components/common/SuccessToast';
 
 // Req 63: Advisor / Coordinator selects mandatory courses (and checks credit-hour allowance)
@@ -21,6 +22,14 @@ import SuccessToast from '../components/common/SuccessToast';
 
 const apiErrorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
+
+const displayStudentId = (value) => /^[0-9a-f]{24}$/i.test(value || '') ? '' : value || '';
+const scheduleStatusLabels = {
+  draft: 'Draft',
+  ready_for_student_review: 'Ready for Student Review',
+  processed: 'Processed',
+  not_started: 'Not started',
+};
 
 export default function DraftCourseSelection() {
   const { studentId } = useParams();
@@ -30,7 +39,7 @@ export default function DraftCourseSelection() {
   const termId = params.get('termId');
   const [terms, setTerms] = useState([]);
 
-  const [lookupInput, setLookupInput] = useState(studentId || '');
+  const [lookupInput, setLookupInput] = useState(null);
   const [data, setData] = useState(null);
   const [checkedIds, setCheckedIds] = useState([]);
   const [loading, setLoading] = useState(Boolean(studentId));
@@ -38,8 +47,9 @@ export default function DraftCourseSelection() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const backTarget = location.state?.back?.to || '/advisors/courses';
-  const backLabel = location.state?.back?.label || '← Back to Mandatory Courses';
+  const back = location.state?.back;
+  const showBack = back?.to && back.to !== '/advisors/courses';
+  const studentIdValue = lookupInput ?? (data?.student?.studentId || displayStudentId(studentId));
 
   const applyServerState = useCallback((payload) => {
     setData(payload);
@@ -79,15 +89,19 @@ export default function DraftCourseSelection() {
   }, [studentId]);
 
   useEffect(() => {
-    setLookupInput(studentId || '');
+    setLookupInput(null);
+    setData(null);
+  }, [studentId]);
+
+  useEffect(() => {
     loadSelection();
-  }, [studentId, loadSelection]);
+  }, [loadSelection]);
 
   const handleLookupSubmit = (event) => {
     event.preventDefault();
-    const trimmed = lookupInput.trim();
+    const trimmed = studentIdValue.trim();
     if (!trimmed) {
-      setError('Enter a GUC student ID or record ID to load a student draft.');
+      setError('Enter a GUC student ID to load a draft.');
       return;
     }
     setError('');
@@ -221,21 +235,18 @@ export default function DraftCourseSelection() {
     <section className="page dcs-page">
       <PageHero
         title="Draft Course Selection"
-        subtitle="Build a draft within the student’s credit-hour allowance."
-        actions={<Link to={backTarget}>{backLabel}</Link>}
+        actions={showBack ? <Link to={back.to}>{back.label}</Link> : null}
       />
 
       <section className="dcs-workspace" aria-label="Advising student draft">
         <div className="dcs-workspace-controls">
           <form className="dcs-lookup-form" onSubmit={handleLookupSubmit}>
             <div className="dcs-lookup-field">
-              <label htmlFor="dcs-student-lookup">Advising Student ID</label>
-              <input
+              <SearchField
                 id="dcs-student-lookup"
-                type="text"
-                className="form-control"
-                value={lookupInput}
-                onChange={(e) => setLookupInput(e.target.value)}
+                label="Advising Student ID"
+                value={studentIdValue}
+                onChange={setLookupInput}
                 placeholder="e.g. 64-12345"
               />
             </div>
@@ -246,7 +257,7 @@ export default function DraftCourseSelection() {
           {!loading && data && terms.length > 0 && (
             <div className="dcs-lookup-field dcs-term-field">
               <label htmlFor="draft-term">Academic term</label>
-              <select id="draft-term" className="form-control" value={data.term?.id || ''}
+              <select id="draft-term" className="filter-control" value={data.term?.id || ''}
                 disabled={Boolean(busyAction)}
                 onChange={(event) => {
                   setNotice('');
@@ -290,7 +301,7 @@ export default function DraftCourseSelection() {
               </div>
               <div className="dcs-badges">
                 <Badge variant={data.schedule.editable ? 'elective' : 'active'}>
-                  Schedule: {data.schedule.status.replace(/_/g, ' ')}
+                  {scheduleStatusLabels[data.schedule.status] || data.schedule.status}
                 </Badge>
                 {allowance.isProbationReduced && (
                   <Badge variant="upcoming">Probation: 25% reduced (rounded up)</Badge>
@@ -298,42 +309,40 @@ export default function DraftCourseSelection() {
               </div>
             </div>
 
-            {data.schedulingPreferences && (
-              <div className={data.schedulingPreferences.preferences.length ? 'dcs-preferences' : 'dcs-preferences dcs-preferences--empty'}>
+            {data.schedulingPreferences?.preferences.length > 0 && (
+              <div className="dcs-preferences">
                 <h3>Scheduling preferences</h3>
                 {data.schedulingPreferences.lastUpdatedAt && (
                   <p>Updated {new Date(data.schedulingPreferences.lastUpdatedAt).toLocaleString()}</p>
                 )}
-                {data.schedulingPreferences.preferences.length === 0 ? <p>No preferences submitted for this term.</p> : (
-                  <ul>
-                    {data.schedulingPreferences.preferences.map((preference) => (
-                      <li key={preference.priority}>
-                        <strong>Priority {preference.priority}</strong>
-                        <ul>
-                          {[
-                            ['Preferred days', preference.preferredDays],
-                            ['Avoided days', preference.avoidedDays],
-                            ['Preferred times', preference.preferredTimeRanges?.map(({ start, end }) => `${start}–${end}`)],
-                            ['Avoided times', preference.avoidedTimeRanges?.map(({ start, end }) => `${start}–${end}`)],
-                            ['Preferred groups', preference.preferredGroups],
-                            ['Desired days off', preference.desiredDaysOff],
-                          ].filter(([, values]) => values?.length).map(([label, values]) => (
-                            <li key={label}>{label} — {values.join(', ')}</li>
-                          ))}
-                          {preference.note && <li>{preference.note}</li>}
-                        </ul>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <ul>
+                  {data.schedulingPreferences.preferences.map((preference) => (
+                    <li key={preference.priority}>
+                      <strong>Priority {preference.priority}</strong>
+                      <ul>
+                        {[
+                          ['Preferred days', preference.preferredDays],
+                          ['Avoided days', preference.avoidedDays],
+                          ['Preferred times', preference.preferredTimeRanges?.map(({ start, end }) => `${start}–${end}`)],
+                          ['Avoided times', preference.avoidedTimeRanges?.map(({ start, end }) => `${start}–${end}`)],
+                          ['Preferred groups', preference.preferredGroups],
+                          ['Desired days off', preference.desiredDaysOff],
+                        ].filter(([, values]) => values?.length).map(([label, values]) => (
+                          <li key={label}>{label} — {values.join(', ')}</li>
+                        ))}
+                        {preference.note && <li>{preference.note}</li>}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
 
             {!editable && (
               <div className="dcs-feedback dcs-feedback--warning" role="status">
-                <span>
-                  This schedule is currently <strong>{data.schedule.status.replace(/_/g, ' ')}</strong> and cannot be modified. Reopen it from Schedule Validation to edit courses.
-                </span>
+                {data.schedule.status === 'processed'
+                  ? 'Reopen this processed schedule in Schedule Validation to edit its courses.'
+                  : 'Courses are read-only while the schedule is ready for student review.'}
               </div>
             )}
 

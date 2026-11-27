@@ -469,6 +469,10 @@ a.card:hover {
   margin-bottom: 1.5rem;
 }
 
+.catalogue-filters { align-items: flex-end; }
+.catalogue-filters .filter-field { flex: 1 1 16rem; }
+.catalogue-filters .btn-secondary { min-height: var(--filter-control-height); }
+
 :root {
   --filter-control-height: 44px;
   --filter-control-radius: 9px;

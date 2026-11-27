@@ -92,6 +92,7 @@ before(async () => {
       major: 'Computer Science',
       currentSemester: 5,
       advisor: advisors.tariq._id,
+      pendingRequestTypes: ['Graduation Plan', 'Extra Hours'],
     },
     {
       _id: students.beta.profileId,
@@ -101,6 +102,7 @@ before(async () => {
       major: 'Media Engineering',
       currentSemester: 7,
       advisor: advisors.nadia._id,
+      pendingRequestTypes: ['Graduation Plan'],
     },
   ]);
   await db.collection('graduationplans').insertMany([
@@ -191,6 +193,9 @@ test('Req 113: Coordinator acceptance confirms the plan and records the response
     recipient: students.alpha.userId,
     eventType: NOTIFICATION_EVENT_TYPES.GRADUATION_PLAN_ACCEPTED,
   }));
+  // Req 52: no submitted plan awaits a decision any more; other pending types are kept.
+  const profile = await mongoose.connection.db.collection('studentprofiles').findOne({ _id: students.alpha.profileId });
+  assert.deepEqual(profile.pendingRequestTypes, ['Extra Hours']);
 });
 
 test('Req 113: Coordinator rejection returns the plan to a private draft with the response note', async () => {
@@ -208,6 +213,8 @@ test('Req 113: Coordinator rejection returns the plan to a private draft with th
   assert.equal(saved.status, 'Draft');
   assert.equal(saved.lastDecision, 'Rejected');
   assert.equal(saved.responseNote, 'Please revise the proposed course placement.');
+  const profile = await mongoose.connection.db.collection('studentprofiles').findOne({ _id: students.beta.profileId });
+  assert.deepEqual(profile.pendingRequestTypes, []);
 
   const advisorNotification = await Notification.findOne({
     recipient: advisors.nadia._id,

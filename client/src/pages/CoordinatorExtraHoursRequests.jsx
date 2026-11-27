@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   decideExtraHoursRequest,
@@ -10,6 +10,8 @@ import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
 import ModalLayer from '../components/common/ModalLayer';
 import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
+import SearchField from '../components/common/SearchField';
+import useLinkedRequest from '../hooks/useLinkedRequest';
 
 const PAGE_SIZE = 5;
 
@@ -78,6 +80,9 @@ export default function CoordinatorExtraHoursRequests() {
 
   // Search & Filters state
   const [searchStudentId, setSearchStudentId] = useState('');
+  const [submittedStudentId, setSubmittedStudentId] = useState('');
+  const [advisorOptions, setAdvisorOptions] = useState([]);
+  const requestSequence = useRef(0);
   const [filterAdvisor, setFilterAdvisor] = useState('All');
   const [filterDecision, setFilterDecision] = useState('All');
   const [filterSettlementOption, setFilterSettlementOption] = useState('All');
@@ -91,69 +96,61 @@ export default function CoordinatorExtraHoursRequests() {
   const [submittingDecision, setSubmittingDecision] = useState(false);
   const [actionError, setActionError] = useState('');
 
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
+    const sequence = ++requestSequence.current;
     setLoading(true);
     setError('');
     try {
       const data = await getCoordinatorExtraHoursRequests({
-        studentId: searchStudentId.trim() || undefined,
+        studentId: submittedStudentId || undefined,
         advisor: filterAdvisor !== 'All' ? filterAdvisor : undefined,
         coordinatorDecision: filterDecision !== 'All' ? filterDecision : undefined,
         settlementOption: filterSettlementOption !== 'All' ? filterSettlementOption : undefined,
         settlementStatus: filterSettlementStatus !== 'All' ? filterSettlementStatus : undefined,
       });
+      if (sequence !== requestSequence.current) return;
       setRequests(data);
+      setPage(1);
+      if (!submittedStudentId && [filterAdvisor, filterDecision, filterSettlementOption, filterSettlementStatus].every((filter) => filter === 'All')) {
+        const names = data.map((request) => {
+          const advisor = request.advisor || request.requestingAdvisor;
+          return typeof advisor === 'string' ? advisor : advisor?.fullName;
+        }).filter(Boolean);
+        setAdvisorOptions([...new Set(names)].sort((first, second) => first.localeCompare(second)));
+      }
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to load extra-hours requests. Please try again.');
+      if (sequence === requestSequence.current) setError(err?.response?.data?.message || 'Failed to load extra-hours requests. Please try again.');
     } finally {
-      setLoading(false);
+      if (sequence === requestSequence.current) setLoading(false);
     }
-  };
+  }, [submittedStudentId, filterAdvisor, filterDecision, filterSettlementOption, filterSettlementStatus]);
 
   useEffect(() => {
     fetchRequests();
-  }, [filterDecision, filterSettlementOption, filterSettlementStatus, filterAdvisor]);
+    return () => { requestSequence.current += 1; };
+  }, [fetchRequests]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    fetchRequests();
+    const studentId = searchStudentId.trim();
+    if (studentId === submittedStudentId) fetchRequests();
+    else setSubmittedStudentId(studentId);
   };
 
   const handleResetFilters = () => {
     setSearchStudentId('');
+    setSubmittedStudentId('');
     setFilterAdvisor('All');
     setFilterDecision('All');
     setFilterSettlementOption('All');
     setFilterSettlementStatus('All');
-    // Reload full list
-    getCoordinatorExtraHoursRequests({})
-      .then(setRequests)
-      .catch(() => {});
   };
-
-  useEffect(() => {
-    setPage(1);
-  }, [requests.length, filterDecision, filterSettlementOption, filterSettlementStatus, filterAdvisor]);
 
   const totalPages = Math.max(1, Math.ceil(requests.length / PAGE_SIZE));
   const pagedRequests = useMemo(() => {
     const safePage = Math.min(page, totalPages);
     return requests.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   }, [requests, page, totalPages]);
-
-  // Derive unique advisors for the filter dropdown
-  const uniqueAdvisors = useMemo(() => {
-    const map = new Map();
-    for (const req of requests) {
-      const adv = req.advisor || req.requestingAdvisor;
-      if (adv && typeof adv === 'object' && adv.fullName) {
-        map.set(adv.fullName, adv.fullName);
-      } else if (typeof adv === 'string' && adv) {
-        map.set(adv, adv);
-      }
-    }
-    return Array.from(map.values());
-  }, [requests]);
 
   // Inspect Request in Modal
   const openInspectModal = async (reqItem) => {
@@ -182,9 +179,17 @@ export default function CoordinatorExtraHoursRequests() {
     setResponseNote('');
   };
 
+  useLinkedRequest(requests, openInspectModal);
+
   // Handle Approve / Reject submission
   const handleExecuteDecision = async (decisionType) => {
     if (!activeRequest) return;
+    const note = responseNote.trim();
+    if (!note) {
+      setDecisionPendingAction(null);
+      setActionError('Enter a response note before confirming the decision.');
+      return;
+    }
     const isApproval = decisionType.toLowerCase().startsWith('approve');
     const normalizedDecision = isApproval ? 'Approved' : 'Rejected';
     setSubmittingDecision(true);
@@ -194,7 +199,7 @@ export default function CoordinatorExtraHoursRequests() {
     try {
       const updated = await decideExtraHoursRequest(activeRequest.id || activeRequest._id, {
         decision: normalizedDecision,
-        responseNote: responseNote.trim(),
+        responseNote: note,
       });
 
       // Update active request
@@ -223,23 +228,15 @@ export default function CoordinatorExtraHoursRequests() {
 
   return (
     <div className="cehr-container" data-testid="coordinator-extra-hours-page">
-      {/* Page Header */}
-      <div className="cehr-breadcrumbs">
-        <Link to="/dashboard" className="cehr-back-link page-nav-control">
-          ← Back to Dashboard
-        </Link>
-        <span className="cehr-breadcrumb-separator">/</span>
-        <span className="cehr-breadcrumb-current">Extra-Hours Management</span>
-      </div>
       <PageHero
-        title="Coordinator Extra-Hours Requests"
+        title="Extra-Hours Requests"
         actions={(
           <>
-            <Link to="/extra-hours-history" className="cehr-secondary-btn">
-              View Decision History →
+            <Link to="/extra-hours-history" className="btn-secondary">
+              Decision history
             </Link>
-            <button type="button" className="cehr-primary-btn" onClick={fetchRequests} disabled={loading}>
-              {loading ? <LoadingState as="span" compact label="Refreshing requests" /> : '↻ Refresh Requests'}
+            <button type="button" className="btn-secondary" onClick={fetchRequests} disabled={loading}>
+              {loading ? <LoadingState as="span" compact label="Refreshing requests" /> : 'Refresh'}
             </button>
           </>
         )}
@@ -249,7 +246,7 @@ export default function CoordinatorExtraHoursRequests() {
       {error && (
         <div className="cehr-alert cehr-alert--danger" role="alert">
           <span>{error}</span>
-          <button type="button" className="cehr-alert-close" onClick={() => setError('')}>
+          <button type="button" className="cehr-alert-close" aria-label="Dismiss error" onClick={() => setError('')}>
             ✕
           </button>
         </div>
@@ -258,7 +255,7 @@ export default function CoordinatorExtraHoursRequests() {
       {successMessage && (
         <div className="cehr-alert cehr-alert--success" role="status">
           <span>{successMessage}</span>
-          <button type="button" className="cehr-alert-close" onClick={() => setSuccessMessage('')}>
+          <button type="button" className="cehr-alert-close" aria-label="Dismiss confirmation" onClick={() => setSuccessMessage('')}>
             ✕
           </button>
         </div>
@@ -266,44 +263,11 @@ export default function CoordinatorExtraHoursRequests() {
 
       {/* Search & Filter Toolbar */}
       <section className="cehr-controls-card" aria-label="Search and filter controls">
-        <form onSubmit={handleSearchSubmit} className="cehr-search-form">
-          <div className="cehr-search-group">
-            <label htmlFor="student-id-search" className="cehr-label">
-              Search by student ID
-            </label>
-            <div className="cehr-search-input-wrap">
-              <input
-                id="student-id-search"
-                type="text"
-                className="cehr-input filter-control"
-                placeholder="e.g. 60-10001 or 58-..."
-                value={searchStudentId}
-                onChange={(e) => setSearchStudentId(e.target.value)}
-                data-testid="student-id-search-input"
-              />
-              <button type="submit" className="cehr-search-btn" data-testid="search-submit-btn">
-                Search
-              </button>
-              {searchStudentId && (
-                <button
-                  type="button"
-                  className="cehr-clear-btn"
-                  onClick={() => {
-                    setSearchStudentId('');
-                    getCoordinatorExtraHoursRequests({
-                      advisor: filterAdvisor !== 'All' ? filterAdvisor : undefined,
-                      coordinatorDecision: filterDecision !== 'All' ? filterDecision : undefined,
-                      settlementOption: filterSettlementOption !== 'All' ? filterSettlementOption : undefined,
-                      settlementStatus: filterSettlementStatus !== 'All' ? filterSettlementStatus : undefined,
-                    }).then(setRequests);
-                  }}
-                  title="Clear search"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-          </div>
+        <form onSubmit={handleSearchSubmit} className="cehr-search-form" role="search" aria-label="Search extra-hours requests">
+          <SearchField id="student-id-search" label="Search by student ID" value={searchStudentId}
+            onChange={setSearchStudentId} onClear={() => { setSearchStudentId(''); setSubmittedStudentId(''); }}
+            placeholder="e.g. 60-10001" />
+          <button type="submit" className="btn-primary" data-testid="search-submit-btn">Search</button>
         </form>
 
         <div className="cehr-filters-grid" aria-label="Filters">
@@ -320,7 +284,7 @@ export default function CoordinatorExtraHoursRequests() {
               data-testid="filter-advisor-select"
             >
               <option value="All">All Advisors</option>
-              {uniqueAdvisors.map((advName) => (
+              {advisorOptions.map((advName) => (
                 <option key={advName} value={advName}>
                   {advName}
                 </option>
@@ -361,8 +325,8 @@ export default function CoordinatorExtraHoursRequests() {
             >
               <option value="All">All Options</option>
               <option value="None">None</option>
-              <option value="PayNow">PayNow</option>
-              <option value="Installment">Installment</option>
+              <option value="PayNow">Pay now</option>
+              <option value="Installment">Next installment</option>
             </select>
           </div>
 
@@ -379,9 +343,9 @@ export default function CoordinatorExtraHoursRequests() {
               data-testid="filter-settlement-status-select"
             >
               <option value="All">All Statuses</option>
-              <option value="NotApplicable">NotApplicable</option>
-              <option value="AwaitingPaymentChoice">AwaitingPaymentChoice</option>
-              <option value="PendingPayment">PendingPayment</option>
+              <option value="NotApplicable">Not applicable</option>
+              <option value="AwaitingPaymentChoice">Awaiting payment choice</option>
+              <option value="PendingPayment">Pending payment</option>
               <option value="Settled">Settled</option>
               <option value="Failed">Failed</option>
             </select>
@@ -402,14 +366,8 @@ export default function CoordinatorExtraHoursRequests() {
 
       {/* Summary Table & Results Count */}
       <section className="cehr-table-section">
-        <div className="cehr-table-header">
-          <h2>
-            Extra-Hours Requests
-            <span className="cehr-count-badge">{requests.length}</span>
-          </h2>
-          <span className="cehr-table-hint">
-            Click &quot;Inspect / Review&quot; on any request to view full details and decide approval or rejection.
-          </span>
+        <div className="cehr-table-header" aria-live="polite">
+          <h2>Requests <span className="cehr-count-badge">{requests.length}</span></h2>
         </div>
 
         {loading ? (
@@ -754,13 +712,13 @@ export default function CoordinatorExtraHoursRequests() {
 
                   <div className="cehr-form-group">
                     <label htmlFor="coordinator-response-note" className="cehr-label">
-                      Response Note (included in student &amp; advisor notifications)
+                      Response note (required)
                     </label>
                     <textarea
                       id="coordinator-response-note"
                       className="cehr-textarea"
                       rows={3}
-                      placeholder="Add an optional explanation for approval or a specific reason if rejecting..."
+                      placeholder="Explain the decision…"
                       value={responseNote}
                       onChange={(e) => setResponseNote(e.target.value)}
                       data-testid="response-note-input"

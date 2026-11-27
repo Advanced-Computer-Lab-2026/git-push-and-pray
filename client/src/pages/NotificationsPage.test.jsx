@@ -58,20 +58,19 @@ describe('Notifications tab (Req 5)', () => {
     );
   });
 
-  it('labels coordinator request types and provides explicit dashboard navigation', async () => {
+  it('labels coordinator request types without repeating sidebar navigation', async () => {
     notificationService.getNotifications.mockResolvedValue({ notifications: NOTIFICATIONS, unreadCount: 2 });
     renderInbox();
 
     expect(await screen.findByText('Extra-hours request', { selector: '.notifications-event-type' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '← Back to dashboard' })).toHaveAttribute('href', '/dashboard');
+    expect(screen.queryByRole('link', { name: /back to dashboard/i })).not.toBeInTheDocument();
   });
 
-  it('shows advisor event labels in the inbox and an explicit dashboard navigation link', async () => {
+  it('shows advisor event labels in the inbox', async () => {
     notificationService.getNotifications.mockResolvedValue({ notifications: NOTIFICATIONS, unreadCount: 2 });
     renderInbox();
 
     expect(await screen.findByText('Student assignment', { selector: '.notifications-event-type' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '← Back to dashboard' })).toHaveAttribute('href', '/dashboard');
   });
 
   it('marks everything as read with one request', async () => {

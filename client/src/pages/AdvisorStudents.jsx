@@ -3,35 +3,28 @@ import { useSearchParams, Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import Badge from '../components/common/Badge';
 import StudentSearchFilters from '../components/students/StudentSearchFilters';
 import './AdvisorStudents.css';
 
-const Badge = ({ status }) => {
-  const colors = {
-    'Processed': '#e7f4ee',
-    'Draft': '#fdf2df',
-    'Pending Approval': '#eceef1',
-    'Not Started': '#f3f4f6',
-    'Ready for Student Review': '#fdf2df',
-    'Reopened': '#fbecef',
-  };
-  const labels = {
-    'Ready for Student Review': 'Ready for Review',
-  };
-  return (
-    <span style={{
-      padding: '2px 8px',
-      borderRadius: '12px',
-      fontSize: '0.85rem',
-      color: '#252a31',
-      backgroundColor: colors[status] || '#f3f4f6',
-      border: '1px solid #d9dde2',
-      whiteSpace: 'nowrap',
-    }}>
-      {labels[status] || status}
-    </span>
-  );
+const STATUS_VARIANT = {
+  Processed: 'active',
+  Draft: 'upcoming',
+  'Pending Approval': 'upcoming',
+  'Ready for Student Review': 'submitted',
+  Reopened: 'elective',
 };
+
+const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
+function LastUpdated({ value }) {
+  const date = value && new Date(value);
+  if (!date || !Number.isFinite(date.getTime())) return 'Not updated';
+  return <time dateTime={date.toISOString()}>{dateTimeFormatter.format(date)}</time>;
+}
 
 export default function AdvisorStudents() {
   const [data, setData] = useState({ students: [], pagination: {} });
@@ -136,11 +129,6 @@ export default function AdvisorStudents() {
   return (
     <div className="page page-stack advisor-directory">
       <div className="page-filters-block advisor-directory-header">
-        {searchParams.get('openOnly') === 'true' && (
-          <Link to="/dashboard" className="page-back-link">
-            ← Back to dashboard
-          </Link>
-        )}
         <PageHero
           title="Advising Students"
         />
@@ -263,10 +251,10 @@ export default function AdvisorStudents() {
                       </td>
                       <td className="advisee-student-id">{student.studentId}</td>
                       <td>{student.advisor?.fullName || 'Unassigned'}</td>
-                      <td><Badge status={student.workflowStatus} /></td>
+                      <td><Badge variant={STATUS_VARIANT[student.workflowStatus]}>{student.workflowStatus || '—'}</Badge></td>
                       <td>{student.blockingStep}</td>
                       <td>
-                        {student.lastUpdatedAt ? new Date(student.lastUpdatedAt).toLocaleDateString('en-GB') : 'Not updated'}
+                        <LastUpdated value={student.lastUpdatedAt} />
                       </td>
                     </tr>
                   ))}

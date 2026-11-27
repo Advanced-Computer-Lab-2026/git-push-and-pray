@@ -154,6 +154,17 @@
   border-bottom: 1px solid var(--danger-border);
 }
 
+.notif-all-link {
+  display: block;
+  padding: .7rem 1rem;
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+.notif-all-link:hover { background: var(--bg-tint); }
+
 .notif-list-wrapper {
   max-height: 400px;
   overflow-y: auto;

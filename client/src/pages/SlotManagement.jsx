@@ -123,7 +123,7 @@ export default function SlotManagement() {
         eyebrow="Scheduling"
         iconPath="/slot-management/schedule"
         title="Manage Slots"
-        subtitle={draft ? `Draft schedule of ${draft.student.fullName}` : 'Assign, change or remove lecture, tutorial and lab slots.'}
+        subtitle={draft ? `Schedule for ${draft.student.fullName}` : 'Assign, change or remove lecture, tutorial and lab slots.'}
         actions={draft ? (
           <>
             <Link to={`/draft-courses/${studentId}${termSearch}`} className="btn-secondary">
@@ -136,11 +136,13 @@ export default function SlotManagement() {
         ) : null}
       />
 
-      {!editable && (
+      {!editable ? (
         <p role="status" className="slot-feedback">
-          This schedule is {draft.schedule.status.replace(/_/g, ' ')}, so its slots are read-only. Reopen it to make changes.
+          {draft.schedule.status === 'processed'
+            ? 'This schedule is processed. Open Validate & status and choose Reopen to edit its slots.'
+            : 'This schedule is ready for student review. Only draft schedules allow direct slot edits.'}
         </p>
-      )}
+      ) : null}
 
       {loading && <LoadingState as="p" compact label="Loading draft schedule" />}
       {error && <p role="alert" className="slot-feedback is-error">{error}</p>}

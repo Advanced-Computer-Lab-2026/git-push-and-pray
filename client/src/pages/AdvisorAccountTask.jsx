@@ -85,8 +85,7 @@ export default function AdvisorAccountTask({ task }) {
       const name = response?.data?.fullName || advisor.fullName;
       const warning = response?.data?.mailWarning || response?.mailWarning;
       const result = isRemoval ? 'removed' : response?.data?.action === 'reactivate' ? 'reactivated' : 'added';
-      const mailStatus = warning ? ' Their notification could not be sent.'
-        : isRemoval ? ' They were notified by mail.' : '';
+      const mailStatus = warning ? ' Their email could not be sent.' : ' They were notified by email.';
       changeEmail('');
       setSuccess(`${name} was ${result}.${mailStatus}`);
       if (isRemoval) {

@@ -94,6 +94,9 @@ describe('Admin course CSV import (Req 128)', () => {
     assert.equal(count, 3);
     const withPrereq = await Course.findOne({ codeKey: 'csen 901' }).lean();
     assert.deepEqual(withPrereq.prerequisites, ['CSEN 902']);
+    // The faculty/major column also sets the major used by draft-course eligibility.
+    assert.equal(withPrereq.major, 'CS');
+    assert.equal((await Course.findOne({ codeKey: 'huma 901' }).lean()).major, 'All');
   });
 
   it('updates an existing code without creating a duplicate', async () => {

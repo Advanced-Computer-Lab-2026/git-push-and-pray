@@ -27,3 +27,13 @@ export async function listStaffSlotChangeRequests() {
   const { data } = await apiClient.get('/slot-change-requests');
   return data;
 }
+
+export async function reviewStaffSlotChangeRequest(requestId) {
+  const { data } = await apiClient.get(`/slot-change-requests/${encodeURIComponent(requestId)}`);
+  return data;
+}
+
+export async function decideStaffSlotChangeRequest(requestId, decision) {
+  const { data } = await apiClient.post(`/slot-change-requests/${encodeURIComponent(requestId)}/decision`, decision);
+  return data;
+}

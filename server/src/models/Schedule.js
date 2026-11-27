@@ -24,6 +24,7 @@ const scheduleSchema = new mongoose.Schema({ student: { type: mongoose.Schema.Ty
      bachelorProjectAcademicYear: String,
      entries: [{ courseOffering: { type: mongoose.Schema.Types.ObjectId, ref: 'CourseOffering' },
          course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course' },
+         extraHoursRequest: { type: mongoose.Schema.Types.ObjectId, ref: 'ExtraHoursRequest' },
          isMandatory: { type: Boolean, default: false },
          assignedSlots: [mongoose.Schema.Types.ObjectId] }] }, { timestamps: true, optimisticConcurrency: true });
 scheduleSchema.index({ student: 1, term: 1 }, { unique: true });

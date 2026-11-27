@@ -3,8 +3,8 @@
    pills, gold-ink eyebrow, azure timeline spine with status dots,
    mono student IDs and event timestamps. */
 .ehsh-section {
-  margin-top: 2.25rem;
-  padding: 1.5rem;
+  margin-top: 1rem;
+  padding: 1rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
@@ -19,15 +19,6 @@
   flex-wrap: wrap;
 }
 
-.ehsh-eyebrow {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold-ink);
-  margin: 0 0 0.25rem;
-}
-
 .ehsh-header h2 {
   margin: 0;
   font-family: var(--font-display);
@@ -35,12 +26,6 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);
-}
-
-.ehsh-subtitle {
-  margin: 0.35rem 0 0;
-  font-size: 0.9rem;
-  color: var(--text-muted);
 }
 
 .ehsh-search-form {
@@ -51,6 +36,7 @@
 }
 
 .ehsh-search-btn {
+  min-height: var(--filter-control-height);
   padding: 0.48rem 0.85rem;
   font-size: 0.85rem;
 }

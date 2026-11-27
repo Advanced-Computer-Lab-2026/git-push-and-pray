@@ -9,12 +9,12 @@ export async function getScheduleValidation(studentId, termId) {
 }
 
 export async function markScheduleReady(studentId, termId) {
-  const { data } = await apiClient.post(`${base(studentId)}/ready`, null, { params: { termId } });
+  const { data } = await apiClient.post(`${base(studentId)}/ready`, {}, { params: { termId } });
   return data;
 }
 
 export async function processSchedule(studentId, termId) {
-  const { data } = await apiClient.post(`${base(studentId)}/process`, null, { params: { termId } });
+  const { data } = await apiClient.post(`${base(studentId)}/process`, {}, { params: { termId } });
   return data;
 }
 

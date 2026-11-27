@@ -1,8 +1,8 @@
 ﻿import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createTemplate, getTemplateOptions } from '../../services/scheduleTemplateService';
-import TemplateCourseSelector from './TemplateCourseSelector';
-import { allNumbers, buildTemplateCourses, commonNumbers, groupNumberOf, hasType } from './templateSlotGroups';
+import TemplateCourseSelector from '../Catalogue/TemplateCourseSelector';
+import { allNumbers, buildTemplateCourses, commonNumbers, groupNumberOf, hasType } from '../Catalogue/templateSlotGroups';
 import './ScheduleTemplates.css';
 import PageHero from '../../components/common/PageHero';
 import LoadingState from '../../components/common/LoadingState';

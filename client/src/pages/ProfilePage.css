@@ -1,460 +1,133 @@
-/* ============================================================
-   GUC Schedule Portal — Profile Page Styles
-   Unified single-card LinkedIn-style layout with cover banner,
-   overlapping avatar, headline, quick action pills, and record grid.
-   ============================================================ */
-
 .profile-container {
-  max-width: 920px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  animation: pageRise 0.25s var(--ease-out) both;
-}
-
-/* ============================================================
-   Unified LinkedIn-Style Profile Card
-   ============================================================ */
-.profile-linkedin-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
-  overflow: hidden;
-  position: relative;
-}
-
-/* 1. Cover Banner */
-.profile-cover-banner {
-  height: 190px;
-  background: #111418;
-  position: relative;
-  overflow: hidden;
-}
-
-.profile-cover-pattern {
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 20px 20px;
-  pointer-events: none;
-}
-
-.profile-cover-camera-btn {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(17, 20, 24, 0.55);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), transform var(--transition-fast);
-}
-
-.profile-cover-camera-btn:hover {
-  background: rgba(17, 20, 24, 0.85);
-  transform: scale(1.05);
-}
-
-/* 2. Card Body */
-.profile-card-body {
-  padding: 0 1.75rem 1.75rem;
-}
-
-.profile-avatar-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-top: -64px;
-  margin-bottom: 0.75rem;
-  position: relative;
-  z-index: 2;
-}
-
-.profile-avatar-circle {
-  width: 124px;
-  height: 124px;
-  border-radius: 50%;
-  border: 4px solid var(--bg-surface);
-  background: #111418;
-  color: #ffffff;
-  font-family: var(--font-display);
-  font-size: 2.4rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.profile-university-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  background: var(--bg-tint);
-  border: 1px solid var(--border-subtle);
-  padding: 0.4rem 0.85rem;
-  border-radius: var(--radius-sm);
-  margin-bottom: 0.25rem;
-}
-
-.guc-seal-icon {
-  color: var(--primary);
-  flex-shrink: 0;
-}
-
-/* 3. User Primary Identity */
-.profile-identity-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.profile-name {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-
-.profile-headline {
-  font-size: 0.96rem;
-  color: var(--text-body);
-  margin: 0;
-  line-height: 1.45;
-}
-
-.profile-location-contact {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-top: 0.2rem;
-}
-
-.profile-separator {
-  color: var(--text-muted);
-  font-weight: bold;
-}
-
-.profile-email-link {
-  color: var(--primary);
-  font-weight: 600;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  transition: color var(--transition-fast);
-}
-
-.profile-email-link:hover {
-  text-decoration: underline;
-  color: var(--primary-hover);
-}
-
-/* Badges Row */
-.profile-badges-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.5rem 0 0.85rem 0;
-}
-
-.role-badge {
-  font-size: 0.74rem;
-  font-weight: 600;
-  text-transform: capitalize;
-  letter-spacing: 0.02em;
-  padding: 3px 10px;
-  border-radius: var(--radius-xs);
-  background: var(--mist);
-  border: 1px solid var(--line);
-  color: var(--graphite);
-}
-
-.status-badge {
-  font-size: 0.74rem;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: var(--radius-xs);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.status-active {
-  background: var(--success-bg);
-  border: 1px solid var(--success-border);
-  color: var(--success);
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--success);
-}
-
-.standing-badge {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: var(--radius-xs);
-  font-size: 0.74rem;
-  font-weight: 600;
-}
-
-.standing-good {
-  background: var(--success-bg);
-  border: 1px solid var(--success-border);
-  color: var(--success);
-}
-
-.standing-probation {
-  background: var(--warning-bg);
-  border: 1px solid var(--warning-border);
-  color: var(--warning);
-}
-
-/* Action Pills */
-.profile-action-pills {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-}
-
-.profile-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 16px;
-  border-radius: 9999px;
-  font-size: 0.86rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all var(--transition-fast);
-}
-
-.profile-pill-primary {
-  background: var(--primary);
-  color: #ffffff;
-  border: 1px solid var(--primary);
-  box-shadow: var(--shadow-xs);
-}
-
-.profile-pill-primary:hover {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
-  color: #ffffff;
-}
-
-.profile-pill-primary:active {
-  transform: scale(0.98);
-}
-
-.profile-pill-secondary {
-  background: transparent;
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-}
-
-.profile-pill-secondary:hover {
-  background: var(--bg-tint);
-  border-color: var(--text-muted);
-  color: var(--text-primary);
-}
-
-.profile-pill-secondary:active {
-  transform: scale(0.98);
-}
-
-/* 4. Divider */
-.profile-card-divider {
-  height: 1px;
-  background: var(--border-subtle);
-  margin: 1.35rem 0;
-}
-
-/* 5. Academic Details Section */
-.profile-details-section {
-  display: flex;
-  flex-direction: column;
+  width: min(100%, 62rem);
+  margin-inline: auto;
+  display: grid;
+  justify-items: start;
   gap: 1rem;
 }
 
-.profile-section-heading {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
+.profile-identity {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: clamp(.75rem, 3vw, 1.4rem);
+  width: 100%;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, .08) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    linear-gradient(112deg, var(--ink) 55%, #292e35);
+  color: #fff;
 }
 
-.profile-section-heading svg {
-  color: var(--primary);
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: clamp(2.75rem, 11vw, 4.25rem);
+  aspect-ratio: 1;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .09);
+  color: var(--gold);
+  font: 700 clamp(1rem, 4vw, 1.5rem) / 1 var(--font-display);
+}
+
+.profile-identity-details { min-width: 0; }
+
+.profile-identity h1 {
+  margin: .12rem 0 .25rem;
+  color: inherit;
+  font: 700 clamp(1.45rem, 4vw, 2rem) / 1.1 var(--font-display);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+
+.profile-role {
+  color: #e0e4e9;
+  font-size: .78rem;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.profile-email-link {
+  color: #ffcf83;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+  text-underline-offset: .16em;
+}
+
+.profile-email-link:hover { color: #fff; }
+
+.profile-record {
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.profile-academics,
+.profile-calendar { padding: clamp(.9rem, 3vw, 1.45rem); }
+
+.profile-academics h2 {
+  margin: 0 0 .75rem;
+  font: 700 1.15rem / 1.25 var(--font-display);
+  color: var(--text-primary);
 }
 
 .profile-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 1rem;
+  margin: 0;
 }
 
-.profile-field-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+.profile-field {
+  min-width: 0;
+  padding: .55rem 0;
+  border-top: 1px solid var(--border-subtle);
 }
 
-.field-label {
-  font-size: 0.76rem;
+.profile-field dt {
   color: var(--text-muted);
-  font-weight: 500;
+  font-size: .8rem;
 }
 
-.field-value {
-  font-size: 0.95rem;
+.profile-field dd {
+  margin: .12rem 0 0;
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 
-.field-value-highlight {
-  color: var(--primary);
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
+.profile-advisor { grid-column: 1 / -1; }
 
-/* Advisor Box inside the card */
-.advisor-card-box {
-  grid-column: 1 / -1;
-  margin-top: 0.5rem;
-  padding: 1rem 1.25rem;
-  background: var(--mist);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--ink);
-  border-radius: var(--radius-sm);
+.profile-advisor dd {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: .2rem 1rem;
 }
 
-.advisor-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
+.profile-advisor a { color: var(--gold-ink); }
+
+.profile-calendar {
+  border-top: 1px solid var(--border-subtle);
+  scroll-margin-top: 80px;
 }
 
-.advisor-name {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
+.profile-error {
+  width: 100%;
+  padding: .65rem .85rem;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
-.advisor-email {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--gold-ink);
+@media (max-width: 42rem) {
+  .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.advisor-contact-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 1rem;
-  background: var(--primary);
-  color: #ffffff;
-  border-radius: var(--radius-xs);
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color var(--transition-fast);
-  box-shadow: var(--shadow-xs);
-}
-
-.advisor-contact-btn:hover {
-  background: var(--primary-hover);
-}
-
-.advisor-contact-btn:active {
-  transform: scale(0.97);
-}
-
-/* ============================================================
-   Responsive Adjustments
-   ============================================================ */
-@media (max-width: 640px) {
-  .profile-cover-banner {
-    height: 140px;
-  }
-
-  .profile-avatar-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin-top: -50px;
-  }
-
-  .profile-avatar-circle {
-    width: 96px;
-    height: 96px;
-    font-size: 1.8rem;
-  }
-
-  .profile-card-body {
-    padding: 0 1rem 1.25rem;
-  }
-
-  .profile-name {
-    font-size: 1.45rem;
-  }
-
-  .profile-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ============================================================
-   Calendar synchronization card (Req 116), under the profile card
-   ============================================================ */
-.profile-section-card {
-  margin-top: 1.25rem;
-  padding: 1.4rem 1.5rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
-  scroll-margin-top: 80px; /* the #calendar-sync anchor clears the sticky top bar */
-  animation: pageRise 0.35s var(--ease-out) 0.08s both;
-}
-
-@media (max-width: 640px) {
-  .profile-section-card {
-    padding: 1.1rem;
-  }
+@media (max-width: 25rem) {
+  .profile-grid { grid-template-columns: minmax(0, 1fr); }
 }

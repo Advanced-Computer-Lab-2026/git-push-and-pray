@@ -9,6 +9,7 @@ import { errorResponse, success } from '../utils/apiResponse.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
 import { ROLES } from '../constants/roles.js';
+import { decideSlotChange, reviewSlotChange } from '../services/staffSlotChangeService.js';
 
 const router = Router();
 
@@ -43,6 +44,14 @@ router.post('/me/:id/withdraw', allowRoles(ROLES.ADVISING_STUDENT), (req, res) =
 // Req 43: Advisor sees assigned advising students, Coordinator sees all.
 router.get('/', allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), (req, res) =>
   handle(res, listSlotChangeRequestsForStaff(req.user), 'Slot-change requests retrieved.', 'Failed to retrieve slot-change requests.'),
+);
+
+router.get('/:id', allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), (req, res) =>
+  handle(res, reviewSlotChange(req.user, req.params.id), 'Slot-change request retrieved.', 'Failed to open the request.'),
+);
+
+router.post('/:id/decision', allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), (req, res) =>
+  handle(res, decideSlotChange(req.user, req.params.id, req.body), 'Slot-change response recorded.', 'Failed to save the response.'),
 );
 
 export default router;

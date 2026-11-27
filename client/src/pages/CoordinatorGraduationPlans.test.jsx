@@ -68,7 +68,7 @@ afterEach(() => {
 });
 
 describe('CoordinatorGraduationPlans (Reqs 112-113)', () => {
-  it('lists submitted plans and provides a Dashboard link', async () => {
+  it('lists submitted plans and links to graduation history filters', async () => {
     listSubmittedGraduationPlans.mockResolvedValue({
       data: { plans: PLANS, total: PLANS.length },
     });
@@ -82,7 +82,7 @@ describe('CoordinatorGraduationPlans (Reqs 112-113)', () => {
     expect(screen.getAllByText('Submitted', { selector: '.cgp-submitted-badge' })[0])
       .toHaveClass('badge-submitted', 'cgp-submitted-badge');
     expect(listSubmittedGraduationPlans).toHaveBeenCalledWith('');
-    expect(screen.getByRole('link', { name: '← Back to Dashboard' })).toHaveAttribute('href', '/dashboard');
+    expect(screen.getByRole('link', { name: 'Filter plan history' })).toHaveAttribute('href', '/graduation');
   });
 
   it('uses the same Submitted badge style in the review dialog', async () => {

@@ -15,7 +15,7 @@ vi.mock('../services/courseService', () => ({
 }));
 
 vi.mock('../services/termService', () => ({
-  termService: { getTerms: vi.fn(), deleteTerm: vi.fn() },
+  termService: { getTerms: vi.fn(), updateTerm: vi.fn(), deleteTerm: vi.fn() },
 }));
 
 vi.mock('../services/offeringService', () => ({
@@ -66,5 +66,37 @@ describe('CataloguePage course offerings tab', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete term' }));
     expect(await screen.findByText('No academic terms created yet.')).toBeInTheDocument();
     expect(termService.deleteTerm).toHaveBeenCalledExactlyOnceWith('term-1');
+  });
+
+  it('completes an academic term and shows probation email delivery feedback', async () => {
+    courseService.getCourses.mockResolvedValue({ data: [] });
+    const term = {
+      _id: 'term-1',
+      season: 'Spring',
+      academicYear: '2026/2027',
+      status: 'Active',
+      dates: {
+        termStart: '2027-02-01',
+        termEnd: '2027-06-30',
+        teachingStart: '2027-02-08',
+        teachingEnd: '2027-06-10',
+        advisingDeadline: '2027-02-20',
+        normalSwapDeadline: '2027-02-21',
+      },
+    };
+    termService.getTerms.mockResolvedValue({ data: [term] });
+    termService.updateTerm.mockResolvedValue({ data: { ...term, status: 'Completed' }, mailWarning: true });
+
+    render(<CataloguePage />);
+    fireEvent.click(screen.getByRole('button', { name: /Academic Terms/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit Academic Term' });
+    fireEvent.change(within(dialog).getByLabelText('Status'), { target: { value: 'Completed' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Changes' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/term was saved.*some probation warning emails/i);
+    expect(termService.updateTerm).toHaveBeenCalledExactlyOnceWith('term-1', expect.objectContaining({
+      status: 'Completed',
+    }));
   });
 });

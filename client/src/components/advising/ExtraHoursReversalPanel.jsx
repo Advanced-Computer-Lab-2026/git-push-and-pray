@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   cancelUnpaidDeferredExtraHoursCharge,
-  createSampleReversibleCharges,
   getReversibleFinancialRecords,
   refundPaidExtraHoursCharge,
 } from '../../services/extraHoursReversalService';
 import LoadingState from '../common/LoadingState';
+import Modal from '../common/Modal';
 import ExtraHoursPagination from '../common/ExtraHoursPagination';
 import './ExtraHoursReversalPanel.css';
 
@@ -40,12 +40,12 @@ const STATUS_TONE = {
   Failed: 'danger',
 };
 
-export default function ExtraHoursReversalPanel({ onReversed }) {
+export default function ExtraHoursReversalPanel({ focusedRequestId, onReversed }) {
   const [records, setRecords] = useState([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
-  const [creatingSample, setCreatingSample] = useState(false);
+  const [selected, setSelected] = useState(null);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const bannerRef = useRef(null);
@@ -78,6 +78,8 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
     loadRecords();
   }, []);
 
+  useEffect(() => { setPage(1); }, [focusedRequestId]);
+
   const handleRefundPaid = async (record) => {
     setBusyId(record.id);
     setError('');
@@ -101,6 +103,7 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
       scrollToBanner();
     } finally {
       setBusyId(null);
+      setSelected(null);
     }
   };
 
@@ -127,33 +130,16 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
       scrollToBanner();
     } finally {
       setBusyId(null);
+      setSelected(null);
     }
   };
 
-  const handleCreateSample = async () => {
-    setCreatingSample(true);
-    setError('');
-    setSuccessMsg('');
-    try {
-      const updated = await createSampleReversibleCharges();
-      setRecords(updated || []);
-      setSuccessMsg(
-        'Created a sample Paid charge and a sample Unpaid Deferred charge ready for reversal testing.',
-      );
-      if (onReversed) onReversed();
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          'Could not create sample financial records.',
-      );
-    } finally {
-      setCreatingSample(false);
-    }
-  };
-
+  const orderedRecords = focusedRequestId
+    ? [...records].sort((a, b) => Number(b.requestId === focusedRequestId) - Number(a.requestId === focusedRequestId))
+    : records;
   const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pagedRecords = records.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pagedRecords = orderedRecords.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <section
@@ -163,8 +149,7 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
     >
       <header className="ehrp-header">
         <div>
-          <p className="ehrp-eyebrow">Financial Reversals</p>
-          <h2 id="ehrp-heading">Refund Paid Charges &amp; Cancel Unpaid Deferred Charges</h2>
+          <h2 id="ehrp-heading">Financial reversals</h2>
         </div>
       </header>
 
@@ -207,7 +192,8 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
                   .join(', ');
 
                 return (
-                  <tr key={`${rec.recordType}-${rec.id}`} data-testid={`ehrp-row-${rec.id}`}>
+                  <tr key={`${rec.recordType}-${rec.id}`} data-testid={`ehrp-row-${rec.id}`}
+                    className={rec.requestId === focusedRequestId ? 'ehrp-focused' : undefined}>
                     <td>
                       <div className="ehrp-student">
                         <strong>{rec.student?.fullName}</strong>
@@ -236,11 +222,17 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
                       </span>
                     </td>
                     <td>
+                      {rec.reversalRequest?.status === 'Pending' && (rec.canRefund || rec.canCancelDeferred) ? (
+                        <p className="ehrp-pending">
+                          <strong>Awaiting review</strong>
+                          <span>{rec.reversalRequest.reason}</span>
+                        </p>
+                      ) : null}
                       {rec.canRefund ? (
                         <button
                           type="button"
                           className="btn-primary btn-sm ehrp-action-btn"
-                          onClick={() => handleRefundPaid(rec)}
+                          onClick={() => setSelected(rec)}
                           disabled={busyId === rec.id}
                           data-testid={`ehrp-refund-btn-${rec.id}`}
                         >
@@ -250,7 +242,7 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
                         <button
                           type="button"
                           className="btn-primary btn-sm ehrp-action-btn"
-                          onClick={() => handleCancelDeferred(rec)}
+                          onClick={() => setSelected(rec)}
                           disabled={busyId === rec.id}
                           data-testid={`ehrp-cancel-btn-${rec.id}`}
                         >
@@ -308,6 +300,28 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
           <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
         </div>
       )}
+      <Modal
+        isOpen={Boolean(selected)}
+        onClose={() => !busyId && setSelected(null)}
+        title={selected?.canRefund ? 'Refund paid charge?' : 'Cancel deferred charge?'}
+        footer={selected ? (
+          <>
+            <button type="button" className="btn-secondary" onClick={() => setSelected(null)} disabled={Boolean(busyId)}>Back</button>
+            <button type="button" className="btn-danger" disabled={Boolean(busyId)}
+              onClick={() => selected.canRefund ? handleRefundPaid(selected) : handleCancelDeferred(selected)}>
+              {selected.canRefund ? 'Confirm refund' : 'Confirm cancellation'}
+            </button>
+          </>
+        ) : null}
+      >
+        {selected ? (
+          <p>
+            {selected.canRefund ? 'Refund' : 'Remove'} {money(selected.amount, selected.currency)}
+            {' '}{selected.canRefund ? 'to' : 'from'} {selected.student?.fullName}’s
+            {' '}{selected.canRefund ? 'wallet.' : 'next installment.'} The related extra-hour allowance will be revoked.
+          </p>
+        ) : null}
+      </Modal>
     </section>
   );
 }

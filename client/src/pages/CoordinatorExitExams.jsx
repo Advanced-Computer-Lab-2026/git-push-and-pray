@@ -5,6 +5,7 @@ import { approveExitExam, listAllExitExams, rejectExitExam } from '../services/g
 import './CoordinatorExitExams.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import useLinkedRequest from '../hooks/useLinkedRequest';
 
 // Requirement 109: the Coordinator approves or rejects exit-exam requests and
 // always provides a response note. Approval lets an Advisor represent the
@@ -63,6 +64,8 @@ export default function CoordinatorExitExams() {
     setError('');
     setNotice('');
   };
+
+  useLinkedRequest(requests, openReview);
 
   const decide = async (decision) => {
     if (!selected) return;

@@ -10,18 +10,6 @@
   animation: pageRise 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
-.notifications-back {
-  display: inline-block;
-  margin-bottom: 1rem;
-  color: #d9dde2;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.notifications-back:hover {
-  text-decoration: underline;
-}
-
 .notifications-page-header {
   display: flex;
   align-items: center;
@@ -110,8 +98,7 @@
 .notifications-mark-all:focus-visible,
 .notifications-toggle:focus-visible,
 .notifications-error button:focus-visible,
-.notifications-link:focus-visible,
-.notifications-back:focus-visible {
+.notifications-link:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }

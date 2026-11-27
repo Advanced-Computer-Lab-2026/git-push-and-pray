@@ -15,6 +15,7 @@ export default function ScheduleActivityHistoryPanel({ studentId }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError('');
     getStudentScheduleHistory(studentId)
       .then((result) => {
         // Tolerate an unexpected response shape instead of crashing the dialog.
@@ -35,7 +36,7 @@ export default function ScheduleActivityHistoryPanel({ studentId }) {
       {error && <p role="alert">{error}</p>}
       {loading ? (
         <LoadingState as="p" label="Loading schedule history" />
-      ) : activities.length === 0 ? (
+      ) : error ? null : activities.length === 0 ? (
         <p>No processing or reopening actions have been recorded.</p>
       ) : (
         <ol>
@@ -43,6 +44,7 @@ export default function ScheduleActivityHistoryPanel({ studentId }) {
             <li key={activity._id}>
               <strong>{activity.action} · Version {activity.scheduleVersion}</strong>
               <span>{formatTimestamp(activity.timestamp)} · {activity.staffFullName} ({activity.staffRole})</span>
+              <span>{activity.staffEmail}</span>
               {activity.action === 'Reopened' && <p>{activity.reopeningReason}</p>}
             </li>
           ))}

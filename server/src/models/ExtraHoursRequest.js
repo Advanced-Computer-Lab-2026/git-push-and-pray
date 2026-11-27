@@ -78,6 +78,16 @@ const reversalHistoryItemSchema = new mongoose.Schema(
   { _id: false },
 );
 
+const reversalRequestSchema = new mongoose.Schema(
+  {
+    status: { type: String, enum: ['Pending', 'Completed'], required: true },
+    reason: { type: String, required: true, trim: true, maxlength: 500 },
+    submittedAt: { type: Date, required: true },
+    completedAt: { type: Date, default: null },
+  },
+  { _id: false },
+);
+
 const extraHoursRequestSchema = new mongoose.Schema(
   {
     student: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -134,6 +144,7 @@ const extraHoursRequestSchema = new mongoose.Schema(
       enum: [...Object.values(SETTLEMENT_STATUSES), ...Object.values(REQ83_SETTLEMENT_STATUSES)],
       default: REQ83_SETTLEMENT_STATUSES.NOT_APPLICABLE,
     },
+    reversalRequest: { type: reversalRequestSchema, default: null },
     reversalHistory: { type: [reversalHistoryItemSchema], default: [] },
     submissionDate: { type: Date, default: Date.now },
   },

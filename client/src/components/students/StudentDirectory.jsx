@@ -154,7 +154,6 @@ export default function StudentDirectory({
 
   return (
     <section className="page students-page student-directory" aria-busy={loading}>
-      {openOnly && <Link to="/dashboard" className="page-back-link">← Back to dashboard</Link>}
       <PageHero
         iconPath="/students"
         title="Student Directory"

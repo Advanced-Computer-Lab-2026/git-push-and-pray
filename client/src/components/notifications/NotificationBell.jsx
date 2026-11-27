@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useNotifications } from '../../context/NotificationContext';
 import LoadingState from '../common/LoadingState';
 import './NotificationBell.css';
@@ -209,6 +209,9 @@ function NotificationBellInner() {
               </ul>
             )}
           </div>
+          <Link className="notif-all-link" to="/notifications" onClick={() => setIsOpen(false)}>
+            View all notifications
+          </Link>
         </div>
       )}
     </div>

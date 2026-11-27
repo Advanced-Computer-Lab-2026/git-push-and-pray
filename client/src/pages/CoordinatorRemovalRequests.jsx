@@ -12,6 +12,7 @@ import {
 import './CoordinatorRemovalRequests.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import useLinkedRequest from '../hooks/useLinkedRequest';
 
 // Reqs 65-69: Coordinator views, searches, filters, inspects, and approves/rejects
 // mandatory-course removal requests.
@@ -163,6 +164,8 @@ export default function CoordinatorRemovalRequests() {
     setNoteError('');
     setDetailError('');
   };
+
+  useLinkedRequest(requests, openDetails);
 
   const handleDecision = async (decision) => {
     if (!selectedRequest) return;

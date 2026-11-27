@@ -1,8 +1,6 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import AcademicTerm from '../models/AcademicTerm.js';
-import Course from '../models/Course.js';
-import CourseOffering from '../models/CourseOffering.js';
 import ExtraHoursDeferredCharge from '../models/ExtraHoursDeferredCharge.js';
 import ExtraHoursPayment from '../models/ExtraHoursPayment.js';
 import ExtraHoursRequest from '../models/ExtraHoursRequest.js';
@@ -21,6 +19,8 @@ import {
 import { CREDIT_LIMITS } from '../constants/scheduleStatus.js';
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
+import { computeScheduleSelectedHours } from '../utils/creditHours.js';
+import { COORDINATOR_REQUEST_EVENTS, notifyCoordinatorsOfRequest } from './coordinatorNotificationService.js';
 import { applyApprovedHoursAndCourses } from './extraHoursPaymentNowService.js';
 
 /**
@@ -50,88 +50,125 @@ function ensureStaffViewer(viewer) {
   return { viewerId, role };
 }
 
-/**
- * Revokes the extra credit hours on the student's profile and removes the request's
- * unapplied schedule course additions from both Schedule and StudentSchedule.
- */
-export async function revokeApprovedHoursAndScheduleAdditions(requestDoc) {
-  const rawCourses = requestDoc.courses?.length
-    ? requestDoc.courses
-    : requestDoc.requestedCourses || [];
+const reversalStatusForSettlement = {
+  [EXTRA_HOURS_STATUSES.PAID]: 'payment',
+  [EXTRA_HOURS_STATUSES.DEFERRED]: 'deferred_charge',
+};
+
+const hasCancellation = (request) =>
+  request?.reversalRequest?.status === 'Pending' || request?.status === EXTRA_HOURS_STATUSES.CANCELLED;
+
+export async function requestFinancialReversal(studentId, requestId, requestedReason) {
+  if (!mongoose.isValidObjectId(requestId)) throw new AppError('Invalid extra-hours request ID.', 400);
+  const reason = typeof requestedReason === 'string' ? requestedReason.trim() : '';
+  if (!reason || reason.length > 500) throw new AppError('Enter a reason of up to 500 characters.', 400);
+
+  const filter = { _id: requestId, student: studentId };
+  const request = await ExtraHoursRequest.findOne(filter).lean();
+  if (!request) throw new AppError('Extra-hours request not found.', 404);
+  const recordType = reversalStatusForSettlement[request.status];
+  if (!recordType) throw new AppError('Only a paid or unpaid deferred charge can be submitted for reversal.', 409);
+
+  const charge = recordType === 'payment'
+    ? await ExtraHoursPayment.exists({ request: requestId, student: studentId, status: 'paid' })
+    : await ExtraHoursDeferredCharge.exists({ request: requestId, student: studentId, status: 'outstanding' });
+  if (!charge) throw new AppError('No eligible charge was found for this request.', 409);
+
+  const reversalRequest = { status: 'Pending', reason, submittedAt: new Date() };
+  const updated = await ExtraHoursRequest.findOneAndUpdate(
+    { ...filter, status: request.status, reversalRequest: null },
+    { $set: { reversalRequest } },
+    { new: true, runValidators: true },
+  ).lean();
+  if (!updated) throw new AppError('A reversal request already exists or the charge status has changed.', 409);
+
+  let notificationWarning = null;
+  try {
+    await notifyCoordinatorsOfRequest({
+      eventType: COORDINATOR_REQUEST_EVENTS.FINANCIAL_REVERSAL_SUBMITTED,
+      title: 'Financial reversal requested',
+      requestType: 'Financial reversal request',
+      requestId,
+      studentProfileId: updated.studentProfile,
+      advisorId: updated.advisor || updated.requestingAdvisor,
+      link: '/extra-hours-hub?tab=reversals&requestId=' + encodeURIComponent(String(requestId)),
+    });
+  } catch (error) {
+    console.error('[Req 120] Could not notify Coordinators about a financial reversal:', error.message);
+    notificationWarning = 'Your request was queued, but Coordinator notifications could not be sent.';
+  }
+  return { reversalRequest: updated.reversalRequest, notificationWarning };
+}
+
+async function revokeApprovedHoursAndScheduleAdditions(requestDoc, session) {
+  const rawCourses = requestDoc.courses?.length ? requestDoc.courses : requestDoc.requestedCourses || [];
   const revokedHours = Number(requestDoc.totalHours ?? requestDoc.totalRequestedHours ?? 0);
-  const revokedCourseCodes = rawCourses
-    .map((c) => String(c.code || c.courseCode || '').trim())
-    .filter(Boolean);
-
-  const profile = await StudentProfile.findById(requestDoc.studentProfile).lean();
   const minBaseline = Number(requestDoc.standardAllowance) || CREDIT_LIMITS.max;
-  const currentLimit = Number(profile?.approvedCreditHourLimit) || minBaseline;
-  const updatedLimit = Math.max(minBaseline, currentLimit - revokedHours);
+  const profile = await StudentProfile.findByIdAndUpdate(
+    requestDoc.studentProfile,
+    [{ $set: { approvedCreditHourLimit: { $max: [
+      minBaseline,
+      { $subtract: [{ $ifNull: ['$approvedCreditHourLimit', minBaseline] }, revokedHours] },
+    ] } } }],
+    { session, new: true },
+  ).lean();
 
-  if (profile) {
-    await StudentProfile.updateOne(
-      { _id: profile._id },
-      { $set: { approvedCreditHourLimit: updatedLimit } },
-    );
-  }
+  const term = requestDoc.term;
+  const revokedCourses = new Set();
+  if (term) {
+    const owner = String(requestDoc._id);
+    const draft = await Schedule.findOne({ student: requestDoc.studentProfile, term, status: /^draft$/i })
+      .session(session).lean();
+    const mandatory = new Set((draft?.mandatoryCourses || []).map(String));
+    const removable = (entry) => String(entry.extraHoursRequest) === owner &&
+      !entry.isMandatory && !mandatory.has(String(entry.course)) && !entry.assignedSlots?.length;
+    const removed = (draft?.entries || []).filter(removable);
+    if (removed.length) {
+      const entries = draft.entries.filter((entry) => !removable(entry));
+      const selectedCreditHours = await computeScheduleSelectedHours({ ...draft, entries }, profile);
+      const result = await Schedule.updateOne(
+        { _id: draft._id, status: /^draft$/i, __v: draft.__v === undefined ? { $exists: false } : draft.__v },
+        { $set: { entries, selectedCreditHours }, $inc: { __v: 1 } },
+        { session },
+      );
+      if (!result.modifiedCount) throw new AppError('The draft schedule changed. Refresh and try the reversal again.', 409);
+      const courseIds = new Set(removed.map((entry) => String(entry.course)));
+      for (const course of rawCourses) {
+        const code = course.code || course.courseCode;
+        if (code && courseIds.has(String(course.course))) revokedCourses.add(code);
+      }
+    }
 
-  // Resolve all Course IDs (both direct refs and by course code) and their CourseOfferings
-  const directCourseIds = rawCourses.map((c) => c.course).filter(Boolean);
-  const codeDocs = revokedCourseCodes.length
-    ? await Course.find({ code: { $in: revokedCourseCodes } }).select('_id').lean()
-    : [];
-  const allCourseIds = [
-    ...directCourseIds,
-    ...codeDocs.map((d) => d._id),
-  ];
-
-  let offeringIds = [];
-  if (allCourseIds.length > 0) {
-    const offerings = await CourseOffering.find({
-      course: { $in: allCourseIds },
-    })
-      .select('_id')
-      .lean();
-    offeringIds = offerings.map((o) => o._id);
-  }
-
-  const draftSchedule = await Schedule.findOne({ student: requestDoc.studentProfile })
-    .sort({ updatedAt: -1 })
-    .select('_id')
-    .lean();
-  if (draftSchedule && (offeringIds.length > 0 || allCourseIds.length > 0)) {
-    const pullConditions = [];
-    if (offeringIds.length > 0) pullConditions.push({ courseOffering: { $in: offeringIds } });
-    if (allCourseIds.length > 0) pullConditions.push({ course: { $in: allCourseIds } });
-    await Schedule.updateOne(
-      { _id: draftSchedule._id },
-      { $pull: { entries: { $or: pullConditions } } },
-    );
-  }
-
-  // Remove related courses by courseCode from StudentSchedule if present.
-  const upperCodes = new Set(revokedCourseCodes.map((c) => c.toUpperCase()));
-  const studentSchedule = await StudentSchedule.findOne({
-    studentProfile: requestDoc.studentProfile,
-  })
-    .sort({ updatedAt: -1 })
-    .select('_id courses')
-    .lean();
-  if (studentSchedule && upperCodes.size > 0) {
-    const filteredCourses = (studentSchedule.courses || []).filter(
-      (c) => !upperCodes.has(String(c.courseCode).trim().toUpperCase()),
-    );
-    await StudentSchedule.updateOne(
-      { _id: studentSchedule._id },
-      { $set: { courses: filteredCourses } },
-    );
+    const pendingCourse = { extraHoursRequest: requestDoc._id, slots: { $size: 0 } };
+    const previousCopy = await StudentSchedule.findOneAndUpdate(
+      { studentProfile: requestDoc.studentProfile, termId: term, status: /^draft$/i, courses: { $elemMatch: pendingCourse } },
+      { $pull: { courses: pendingCourse } },
+      { session },
+    ).lean();
+    for (const course of previousCopy?.courses || []) {
+      if (String(course.extraHoursRequest) === owner && !course.slots?.length) revokedCourses.add(course.courseCode);
+    }
   }
 
   return {
     revokedHours,
-    revokedCourses: revokedCourseCodes,
-    approvedCreditHourLimitAfter: updatedLimit,
+    revokedCourses: [...revokedCourses],
+    approvedCreditHourLimitAfter: profile?.approvedCreditHourLimit ?? minBaseline,
   };
+}
+
+async function withReversalTransaction(work) {
+  const session = await mongoose.startSession();
+  try {
+    return await session.withTransaction(() => work(session));
+  } catch (error) {
+    if (error.code === 20 && /transaction numbers/i.test(error.message)) {
+      throw new AppError('Financial reversals are unavailable until the database supports transactions.', 503);
+    }
+    throw error;
+  } finally {
+    await session.endSession();
+  }
 }
 
 export async function listReversibleFinancialRecords(viewer) {
@@ -141,7 +178,7 @@ export async function listReversibleFinancialRecords(viewer) {
     ExtraHoursPayment.find({})
       .populate({
         path: 'request',
-        select: 'courses totalHours totalCost currency status settlementOption settlementStatus reversalHistory',
+        select: 'courses totalHours status settlementStatus reversalRequest reversalHistory',
         model: ExtraHoursRequest,
       })
       .populate({ path: 'student', select: 'fullName email', model: User })
@@ -151,7 +188,7 @@ export async function listReversibleFinancialRecords(viewer) {
     ExtraHoursDeferredCharge.find({})
       .populate({
         path: 'request',
-        select: 'courses totalHours totalCost currency status settlementOption settlementStatus reversalHistory',
+        select: 'courses totalHours status settlementStatus reversalRequest reversalHistory',
         model: ExtraHoursRequest,
       })
       .populate({ path: 'student', select: 'fullName email', model: User })
@@ -161,13 +198,16 @@ export async function listReversibleFinancialRecords(viewer) {
   ]);
 
   const paymentItems = payments.map((p) => {
-    const isPaid = p.status === 'paid' && p.request?.status !== EXTRA_HOURS_STATUSES.REFUNDED;
     const isRefunded = p.status === 'refunded' || p.request?.status === EXTRA_HOURS_STATUSES.REFUNDED;
+    const isPaid = p.status === 'paid' && !isRefunded;
+    const canRefund = isPaid && hasCancellation(p.request);
     let ineligibleReason = null;
     if (!isPaid) {
       ineligibleReason = isRefunded
         ? 'Paid charge has already been refunded to the student wallet and cannot be refunded twice.'
         : `Payment status is "${p.status}" — only a paid charge can be refunded.`;
+    } else if (!canRefund) {
+      ineligibleReason = 'No reversal request is pending.';
     }
 
     return {
@@ -193,9 +233,10 @@ export async function listReversibleFinancialRecords(viewer) {
       reference: p.transactionReference,
       status: isRefunded ? 'Refunded' : p.status === 'paid' ? 'Paid' : p.status === 'failed' ? 'Failed' : 'Cancelled',
       relevantDate: p.refundedAt || p.paidAt || p.createdAt,
-      canRefund: isPaid,
+      canRefund,
       canCancelDeferred: false,
       ineligibleReason,
+      reversalRequest: p.request?.reversalRequest || null,
       reversalHistory: p.request?.reversalHistory || [],
     };
   });
@@ -203,11 +244,14 @@ export async function listReversibleFinancialRecords(viewer) {
   const deferredItems = deferredCharges.map((d) => {
     const isOutstanding = d.status === 'outstanding';
     const isCancelled = d.status === 'cancelled';
+    const canCancelDeferred = isOutstanding && hasCancellation(d.request);
     let ineligibleReason = null;
     if (!isOutstanding) {
       ineligibleReason = isCancelled
         ? 'Unpaid deferred charge has already been cancelled and removed from the next installment.'
         : 'Deferred charge is already settled — only an unpaid deferred charge can be cancelled.';
+    } else if (!canCancelDeferred) {
+      ineligibleReason = 'No reversal request is pending.';
     }
 
     return {
@@ -234,15 +278,17 @@ export async function listReversibleFinancialRecords(viewer) {
       status: isCancelled ? 'Cancelled' : isOutstanding ? 'Deferred to Next Installment' : 'Settled',
       relevantDate: d.cancelledAt || d.confirmedAt || d.createdAt,
       canRefund: false,
-      canCancelDeferred: isOutstanding,
+      canCancelDeferred,
       ineligibleReason,
+      reversalRequest: d.request?.reversalRequest || null,
       reversalHistory: d.request?.reversalHistory || [],
     };
   });
 
-  return [...paymentItems, ...deferredItems].sort(
-    (a, b) => new Date(b.relevantDate || 0) - new Date(a.relevantDate || 0),
-  );
+  return [...paymentItems, ...deferredItems].sort((a, b) => {
+    const pendingFirst = Number(b.canRefund || b.canCancelDeferred) - Number(a.canRefund || a.canCancelDeferred);
+    return pendingFirst || new Date(b.relevantDate || 0) - new Date(a.relevantDate || 0);
+  });
 }
 
 export async function refundPaidExtraHoursCharge(viewer, targetId, payload = {}) {
@@ -287,100 +333,108 @@ export async function refundPaidExtraHoursCharge(viewer, targetId, payload = {})
   if (payment.status !== 'paid') {
     throw new AppError('Only a paid extra-hours charge can be refunded.', 409);
   }
+  if (!hasCancellation(requestDoc)) throw new AppError('A cancellation or pending reversal request is required.', 409);
 
-  const now = new Date();
-  const updatedPayment = await ExtraHoursPayment.findOneAndUpdate(
-    { _id: payment._id, status: 'paid' },
-    {
-      $set: {
-        status: 'refunded',
-        refundedAt: now,
-        refundedBy: viewerId,
-        refundReason: reason,
+  return withReversalTransaction(async (session) => {
+    const now = new Date();
+    const updatedPayment = await ExtraHoursPayment.findOneAndUpdate(
+      { _id: payment._id, status: 'paid' },
+      {
+        $set: {
+          status: 'refunded',
+          refundedAt: now,
+          refundedBy: viewerId,
+          refundReason: reason,
+        },
       },
-    },
-    { new: true },
-  ).lean();
+      { session, new: true },
+    ).lean();
 
-  if (!updatedPayment) {
-    throw new AppError(
-      'This paid extra-hours charge has already been refunded and cannot be refunded twice.',
-      409,
-    );
-  }
+    if (!updatedPayment) {
+      throw new AppError(
+        'This paid extra-hours charge has already been refunded and cannot be refunded twice.',
+        409,
+      );
+    }
 
-  const refundAmount = roundMoney(payment.amount);
+    const refundAmount = roundMoney(payment.amount);
 
-  // Credit the student's wallet
-  const updatedWallet = await Wallet.findOneAndUpdate(
-    { student: payment.student },
-    {
-      $inc: { balance: refundAmount },
-      $setOnInsert: { currency: payment.currency || EXTRA_HOURS_CURRENCY },
-    },
-    { new: true, upsert: true, setDefaultsOnInsert: true },
-  ).lean();
-
-  const resultingBalance = roundMoney(updatedWallet.balance);
-
-  const walletTx = await WalletTransaction.create({
-    wallet: updatedWallet._id,
-    student: payment.student,
-    type: 'refund_credit',
-    amount: refundAmount,
-    currency: payment.currency || EXTRA_HOURS_CURRENCY,
-    relatedRequest: String(requestDoc._id),
-    relatedPayment: payment.transactionReference,
-    resultingBalance,
-  });
-
-  // Revoke extra hours and unapplied schedule course additions
-  const revocation = await revokeApprovedHoursAndScheduleAdditions(requestDoc);
-
-  const reversalEntry = {
-    action: 'refund_paid_charge',
-    reference: payment.transactionReference,
-    amount: refundAmount,
-    currency: payment.currency || EXTRA_HOURS_CURRENCY,
-    walletCredited: true,
-    resultingWalletBalance: resultingBalance,
-    revokedHours: revocation.revokedHours,
-    revokedCourses: revocation.revokedCourses,
-    reason,
-    reversedBy: viewerId,
-    reversedByRole: role,
-    reversedAt: now,
-  };
-
-  await ExtraHoursRequest.updateOne(
-    { _id: requestDoc._id },
-    {
-      $set: {
-        status: EXTRA_HOURS_STATUSES.REFUNDED,
-        settlementStatus: SETTLEMENT_STATUSES.REFUNDED,
+    // Credit the student's wallet
+    const updatedWallet = await Wallet.findOneAndUpdate(
+      { student: payment.student },
+      {
+        $inc: { balance: refundAmount },
+        $setOnInsert: { currency: payment.currency || EXTRA_HOURS_CURRENCY },
       },
-      $push: { reversalHistory: reversalEntry },
-    },
-  );
+      { session, new: true, upsert: true, setDefaultsOnInsert: true },
+    ).lean();
 
-  return {
-    action: 'refund_paid_charge',
-    payment: {
-      id: String(updatedPayment._id),
-      transactionReference: updatedPayment.transactionReference,
-      amount: updatedPayment.amount,
-      currency: updatedPayment.currency,
-      status: 'Refunded',
-      refundedAt: updatedPayment.refundedAt,
-    },
-    walletCredit: {
-      transactionId: String(walletTx._id),
-      creditedAmount: refundAmount,
+    const resultingBalance = roundMoney(updatedWallet.balance);
+
+    const [walletTx] = await WalletTransaction.create([{
+      wallet: updatedWallet._id,
+      student: payment.student,
+      type: 'refund_credit',
+      amount: refundAmount,
+      currency: payment.currency || EXTRA_HOURS_CURRENCY,
+      relatedRequest: String(requestDoc._id),
+      relatedPayment: payment.transactionReference,
       resultingBalance,
-    },
-    revocation,
-    reversalEntry,
-  };
+    }], { session });
+
+    // Revoke extra hours and unapplied schedule course additions
+    const revocation = await revokeApprovedHoursAndScheduleAdditions(requestDoc, session);
+
+    const reversalEntry = {
+      action: 'refund_paid_charge',
+      reference: payment.transactionReference,
+      amount: refundAmount,
+      currency: payment.currency || EXTRA_HOURS_CURRENCY,
+      walletCredited: true,
+      resultingWalletBalance: resultingBalance,
+      revokedHours: revocation.revokedHours,
+      revokedCourses: revocation.revokedCourses,
+      reason,
+      reversedBy: viewerId,
+      reversedByRole: role,
+      reversedAt: now,
+    };
+
+    await ExtraHoursRequest.updateOne(
+      { _id: requestDoc._id },
+      {
+        $set: {
+          status: EXTRA_HOURS_STATUSES.REFUNDED,
+          settlementStatus: SETTLEMENT_STATUSES.REFUNDED,
+          ...(requestDoc.reversalRequest?.status === 'Pending' ? {
+            'reversalRequest.status': 'Completed',
+            'reversalRequest.completedAt': now,
+          } : {}),
+        },
+        $push: { reversalHistory: reversalEntry },
+      },
+      { session },
+    );
+
+    return {
+      action: 'refund_paid_charge',
+      payment: {
+        id: String(updatedPayment._id),
+        transactionReference: updatedPayment.transactionReference,
+        amount: updatedPayment.amount,
+        currency: updatedPayment.currency,
+        status: 'Refunded',
+        refundedAt: updatedPayment.refundedAt,
+      },
+      walletCredit: {
+        transactionId: String(walletTx._id),
+        creditedAmount: refundAmount,
+        resultingBalance,
+      },
+      revocation,
+      reversalEntry,
+    };
+  });
 }
 
 export async function cancelUnpaidDeferredExtraHoursCharge(viewer, targetId, payload = {}) {
@@ -410,7 +464,6 @@ export async function cancelUnpaidDeferredExtraHoursCharge(viewer, targetId, pay
 
   if (
     deferred.status === 'cancelled' ||
-    requestDoc.status === EXTRA_HOURS_STATUSES.CANCELLED ||
     requestDoc.settlementStatus === SETTLEMENT_STATUSES.CANCELLED
   ) {
     throw new AppError(
@@ -422,73 +475,81 @@ export async function cancelUnpaidDeferredExtraHoursCharge(viewer, targetId, pay
   if (deferred.status !== 'outstanding') {
     throw new AppError('Only an unpaid (outstanding) deferred charge can be cancelled.', 409);
   }
+  if (!hasCancellation(requestDoc)) throw new AppError('A cancellation or pending reversal request is required.', 409);
 
-  const now = new Date();
-  const updatedDeferred = await ExtraHoursDeferredCharge.findOneAndUpdate(
-    { _id: deferred._id, status: 'outstanding' },
-    {
-      $set: {
-        status: 'cancelled',
-        cancelledAt: now,
-        cancelledBy: viewerId,
-        cancelReason: reason,
+  return withReversalTransaction(async (session) => {
+    const now = new Date();
+    const updatedDeferred = await ExtraHoursDeferredCharge.findOneAndUpdate(
+      { _id: deferred._id, status: 'outstanding' },
+      {
+        $set: {
+          status: 'cancelled',
+          cancelledAt: now,
+          cancelledBy: viewerId,
+          cancelReason: reason,
+        },
       },
-    },
-    { new: true },
-  ).lean();
+      { session, new: true },
+    ).lean();
 
-  if (!updatedDeferred) {
-    throw new AppError(
-      'This unpaid deferred charge has already been cancelled and removed from the next installment.',
-      409,
+    if (!updatedDeferred) {
+      throw new AppError(
+        'This unpaid deferred charge has already been cancelled and removed from the next installment.',
+        409,
+      );
+    }
+
+    // Rule: An unpaid deferred charge is removed from the next installment WITHOUT crediting the wallet.
+    // Revoke extra hours and unapplied schedule course additions
+    const revocation = await revokeApprovedHoursAndScheduleAdditions(requestDoc, session);
+
+    const reversalEntry = {
+      action: 'cancel_deferred_charge',
+      reference: deferred.deferredChargeReference,
+      amount: roundMoney(deferred.amountDue),
+      currency: deferred.currency || EXTRA_HOURS_CURRENCY,
+      walletCredited: false,
+      resultingWalletBalance: null,
+      revokedHours: revocation.revokedHours,
+      revokedCourses: revocation.revokedCourses,
+      reason,
+      reversedBy: viewerId,
+      reversedByRole: role,
+      reversedAt: now,
+    };
+
+    await ExtraHoursRequest.updateOne(
+      { _id: requestDoc._id },
+      {
+        $set: {
+          status: EXTRA_HOURS_STATUSES.CANCELLED,
+          settlementStatus: SETTLEMENT_STATUSES.CANCELLED,
+          ...(requestDoc.reversalRequest?.status === 'Pending' ? {
+            'reversalRequest.status': 'Completed',
+            'reversalRequest.completedAt': now,
+          } : {}),
+        },
+        $push: { reversalHistory: reversalEntry },
+      },
+      { session },
     );
-  }
 
-  // Rule: An unpaid deferred charge is removed from the next installment WITHOUT crediting the wallet.
-  // Revoke extra hours and unapplied schedule course additions
-  const revocation = await revokeApprovedHoursAndScheduleAdditions(requestDoc);
-
-  const reversalEntry = {
-    action: 'cancel_deferred_charge',
-    reference: deferred.deferredChargeReference,
-    amount: roundMoney(deferred.amountDue),
-    currency: deferred.currency || EXTRA_HOURS_CURRENCY,
-    walletCredited: false,
-    resultingWalletBalance: null,
-    revokedHours: revocation.revokedHours,
-    revokedCourses: revocation.revokedCourses,
-    reason,
-    reversedBy: viewerId,
-    reversedByRole: role,
-    reversedAt: now,
-  };
-
-  await ExtraHoursRequest.updateOne(
-    { _id: requestDoc._id },
-    {
-      $set: {
-        status: EXTRA_HOURS_STATUSES.CANCELLED,
-        settlementStatus: SETTLEMENT_STATUSES.CANCELLED,
+    return {
+      action: 'cancel_deferred_charge',
+      deferredCharge: {
+        id: String(updatedDeferred._id),
+        deferredChargeReference: updatedDeferred.deferredChargeReference,
+        installmentLabel: updatedDeferred.installmentLabel,
+        amountDue: updatedDeferred.amountDue,
+        currency: updatedDeferred.currency,
+        status: 'Cancelled',
+        cancelledAt: updatedDeferred.cancelledAt,
       },
-      $push: { reversalHistory: reversalEntry },
-    },
-  );
-
-  return {
-    action: 'cancel_deferred_charge',
-    deferredCharge: {
-      id: String(updatedDeferred._id),
-      deferredChargeReference: updatedDeferred.deferredChargeReference,
-      installmentLabel: updatedDeferred.installmentLabel,
-      amountDue: updatedDeferred.amountDue,
-      currency: updatedDeferred.currency,
-      status: 'Cancelled',
-      cancelledAt: updatedDeferred.cancelledAt,
-    },
-    walletCredit: null,
-    revocation,
-    reversalEntry,
-  };
+      walletCredit: null,
+      revocation,
+      reversalEntry,
+    };
+  });
 }
 
 export async function createSampleReversibleCharges(viewer) {

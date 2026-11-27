@@ -1,5 +1,4 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { listMyExitExamRequests } from '../services/exitExamService';
 import './MyExitExamRequests.css';
 import PageHero from '../components/common/PageHero';
@@ -112,7 +111,6 @@ export default function MyExitExamRequests() {
 
   return (
     <section className="meer-page">
-      <Link to="/dashboard" className="page-back-link">← Back to Dashboard</Link>
       <PageHero
         title="My Exit-Exam Requests"
         subtitle="View the status of exit-exam requests submitted for you and any Coordinator response."

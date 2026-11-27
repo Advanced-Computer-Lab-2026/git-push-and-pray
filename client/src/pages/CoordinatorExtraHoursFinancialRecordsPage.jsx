@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   downloadExtraHoursFinancialRecords,
   getExtraHoursFinancialRecords,
@@ -104,12 +103,6 @@ export default function CoordinatorExtraHoursFinancialRecordsPage({ embedded = f
 
   return (
     <section className="ehr-export-page">
-      {!embedded && <div className="ehr-export-topbar">
-        <Link to="/dashboard" className="records-back-link">
-          ← Back to Dashboard
-        </Link>
-      </div>}
-
       {embedded ? <div className="hub-export-action">{exportButton}</div> : (
         <PageHero title="Extra-Hours Financial Records" actions={exportButton} />
       )}

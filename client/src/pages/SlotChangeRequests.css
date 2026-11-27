@@ -11,6 +11,114 @@
   margin-bottom: 0;
 }
 
+.sc-filters {
+  display: grid;
+  gap: .8rem;
+  padding: clamp(.8rem, 2cqi, 1.25rem);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.sc-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .65rem;
+}
+
+.sc-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .65rem;
+}
+
+.sc-review {
+  display: grid;
+  gap: .85rem;
+}
+
+.sc-review-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: .75rem;
+}
+
+.sc-review :is(h3, p, dl, dd) {
+  margin: 0;
+}
+
+.sc-review-heading p,
+.sc-review-fields dt {
+  color: var(--text-muted);
+  font-size: .85rem;
+}
+
+.sc-review-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .65rem 1rem;
+  padding-block: .65rem;
+  border-block: 1px solid var(--border-subtle);
+  overflow-wrap: anywhere;
+}
+
+.sc-review-fields dd {
+  margin-top: .15rem;
+  font-size: .9rem;
+}
+
+.sc-replacements {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.sc-replacements legend {
+  margin-bottom: .25rem;
+  font-weight: 650;
+}
+
+.sc-replacement {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .65rem;
+  min-height: 44px;
+  padding: .55rem .2rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.sc-replacement input[type="radio"] {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-top: .15rem;
+  accent-color: var(--accent);
+}
+
+.sc-replacement:has(:checked) {
+  background: var(--bg-tint);
+}
+
+.sc-seat-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-slot-clash {
+  color: var(--danger);
+}
+
+.sc-review-error {
+  display: grid;
+  justify-items: start;
+  gap: .65rem;
+}
+
 .sc-list {
   min-width: 0;
   background: var(--bg-surface);
@@ -116,6 +224,15 @@
 
 .sc-table tbody tr:last-child td {
   border-bottom: 0;
+}
+
+.sc-table .sc-linked-request {
+  background: var(--bg-tint);
+  scroll-margin-top: 5rem;
+}
+
+.sc-table .sc-linked-request:focus-visible {
+  outline-offset: -2px;
 }
 
 .sc-table td strong {

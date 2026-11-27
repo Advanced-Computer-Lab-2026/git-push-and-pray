@@ -65,7 +65,7 @@
 .am-assignment-fields { display: grid; gap: .65rem; }
 .am-task-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-.advisor-management :is(input:not([type='checkbox']), select):not(.search-input, .filter-select) {
+.advisor-management :is(input:not([type='checkbox']), select):not(.search-input, .filter-select, .filter-search-input) {
   min-width: 0;
   width: 100%;
   min-height: 42px;
@@ -79,7 +79,7 @@
 }
 
 .advisor-management [aria-invalid='true'] { border-color: var(--am-error); }
-.advisor-management :is(button, a, input, select):not(.search-input, .filter-select):focus-visible { outline: 2px solid #ad6908; outline-offset: 2px; }
+.advisor-management :is(button, a, input, select):not(.search-input, .filter-select, .filter-search-input, .filter-search-clear):focus-visible { outline: 2px solid #ad6908; outline-offset: 2px; }
 .advisor-management :is(select, input[role=combobox]):disabled { background-color: var(--bg-tint); color: var(--am-muted); }
 
 .advisor-management .am-button {
@@ -147,7 +147,7 @@
   font-variant-numeric: tabular-nums;
 }
 .am-directory-controls { display: flex; align-items: stretch; flex-wrap: wrap; gap: .4rem; flex: 0 1 auto; }
-.advisor-management .am-directory-controls input { flex: 1 1 11rem; width: auto; }
+.advisor-management .am-directory-controls .filter-field { flex: 1 1 11rem; min-width: 11rem; }
 .advisor-management .am-directory-controls .am-status-filter { width: auto; }
 
 

@@ -7,6 +7,7 @@ import {
   createSampleReversibleCharges,
   listReversibleFinancialRecords,
   refundPaidExtraHoursCharge,
+  requestFinancialReversal,
 } from '../services/extraHoursReversalService.js';
 import { success } from '../utils/apiResponse.js';
 
@@ -36,6 +37,15 @@ export async function getReversibleFinancialRecords(req, res, next) {
   try {
     const records = await listReversibleFinancialRecords(req.user);
     return success(res, { records }, 'Extra-hours financial records retrieved.');
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function submitReversalRequest(req, res, next) {
+  try {
+    const result = await requestFinancialReversal(req.user._id, req.params.id, req.body?.reason);
+    return success(res, result, 'Financial reversal request submitted.', 201);
   } catch (error) {
     return next(error);
   }

@@ -7,6 +7,11 @@ export const getReversibleFinancialRecords = async () => {
   return data.data.records;
 };
 
+export const requestFinancialReversal = async (id, reason) => {
+  const { data } = await apiClient.post(`/extra-hours-requests/reversals/requests/${encodeURIComponent(id)}`, { reason });
+  return data.data;
+};
+
 export const refundPaidExtraHoursCharge = async (id, reason = '') => {
   const { data } = await apiClient.post(
     `/extra-hours-requests/reversals/payments/${id}/refund`,

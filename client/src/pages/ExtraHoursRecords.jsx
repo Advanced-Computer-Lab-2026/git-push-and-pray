@@ -7,6 +7,7 @@ import './ExtraHoursRecords.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
 import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
+import SearchField from '../components/common/SearchField';
 
 const PAGE_SIZE = 5;
 
@@ -184,33 +185,18 @@ export default function ExtraHoursRecords({ embedded = false }) {
       {!embedded && <PageHero eyebrow="Finance" title="Extra-Hours Financial Records" />}
 
       <div className="filters-bar extra-hours-records-filter-card">
-        <div className="extra-hours-records-search-row">
-          <label className="student-directory-filter" htmlFor="extra-hours-record-search">
-            <span>Search records</span>
-            <input
-              id="extra-hours-record-search"
-              className="search-input"
-              type="search"
-              placeholder="Search by student ID, request ID, transaction or deferred-charge reference"
-              value={searchText}
-              onChange={(event) => setSearchText(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  submitSearch();
-                }
-              }}
-            />
-          </label>
+        <form className="extra-hours-records-search-row" role="search" aria-label="Search financial records" onSubmit={(event) => {
+          event.preventDefault();
+          submitSearch();
+        }}>
+          <SearchField id="extra-hours-record-search" label="Search records" value={searchText}
+            onChange={setSearchText} onClear={clearSearch} placeholder="Student ID, request ID, or reference…" />
           <div className="extra-hours-records-search-actions">
-            <button type="button" className="btn-primary btn-sm" onClick={submitSearch}>
+            <button type="submit" className="btn-primary btn-sm">
               Search
             </button>
-            <button type="button" className="btn-secondary btn-sm" onClick={clearSearch}>
-              Clear
-            </button>
           </div>
-        </div>
+        </form>
         <div className="extra-hours-records-filter-row">
           <label className="student-directory-filter">
             <span>From</span>
@@ -268,7 +254,6 @@ export default function ExtraHoursRecords({ embedded = false }) {
         <div className="extra-hours-records-results-header">
           <div>
             <h2>Records</h2>
-            <p>Review and open a request to see its payment history.</p>
           </div>
           <div className="extra-hours-records-results-actions">
             {!loading && !error && (

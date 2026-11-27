@@ -1,5 +1,7 @@
 ﻿.filter-field { display: grid; align-content: start; gap: .35rem; min-width: 0; }
 
+.filter-label-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .filter-field > :is(label, span) {
   color: var(--text-body);
   font-size: .8125rem;

@@ -101,8 +101,6 @@
 }
 
 .dcs-preferences ul { padding-inline-start: 1.15rem; }
-.dcs-preferences--empty { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .55rem; }
-
 .dcs-nav-links,
 .dcs-toolbar,
 .dcs-badges,

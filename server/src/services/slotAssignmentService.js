@@ -24,7 +24,7 @@ const toMinutes = (time) => {
   return Number(match[1]) * 60 + Number(match[2]);
 };
 
-const slotsOverlap = (a, b) => {
+export const slotsOverlap = (a, b) => {
   if (a.day !== b.day) return false;
   const [aStart, aEnd, bStart, bEnd] = [a.startTime, a.endTime, b.startTime, b.endTime].map(toMinutes);
   if ([aStart, aEnd, bStart, bEnd].some(Number.isNaN)) {

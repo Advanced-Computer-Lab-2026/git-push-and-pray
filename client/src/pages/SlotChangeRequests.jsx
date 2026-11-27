@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import PageHero from '../components/common/PageHero';
@@ -27,6 +28,9 @@ const ASSIGNED_COLUMNS = ['Course', 'Assigned slot', 'Instructor', 'Action'];
 const REQUEST_COLUMNS = ['Course', 'Current slot', 'Status', 'Submitted', 'Preference note', 'Response', 'Action'];
 
 export default function SlotChangeRequests() {
+  const [searchParams] = useSearchParams();
+  const linkedId = searchParams.get('requestId');
+  const linkedRow = useRef(null);
   const [weekly, setWeekly] = useState(null);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,6 +41,11 @@ export default function SlotChangeRequests() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmWithdraw, setConfirmWithdraw] = useState(null);
   const [working, setWorking] = useState(false);
+  const hasLinkedRequest = requests.some((request) => request.id === linkedId);
+
+  useEffect(() => {
+    if (hasLinkedRequest) linkedRow.current?.focus();
+  }, [linkedId, hasLinkedRequest]);
 
   const refreshRequests = useCallback(
     () =>
@@ -204,7 +213,9 @@ export default function SlotChangeRequests() {
         ) : (
           <SlotChangeTable labelledBy="sc-requests-title" columns={REQUEST_COLUMNS}>
             {requests.map((request) => (
-              <tr key={request.id} role="row">
+              <tr key={request.id} role="row" ref={request.id === linkedId ? linkedRow : null}
+                tabIndex={request.id === linkedId ? -1 : undefined}
+                className={request.id === linkedId ? 'sc-linked-request' : undefined}>
                 <SlotChangeCell label="Course">
                   <strong>{request.courseCode}</strong>
                   <span className="sc-cell-sub">{request.courseName}</span>

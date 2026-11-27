@@ -94,21 +94,14 @@ export default function ScheduleValidation() {
   const validation = view?.validation;
   const requests = view?.requests;
 
-  const readyHint =
-    status !== 'draft'
-      ? 'Only a draft schedule can be marked ready.'
-      : !validation.valid
-        ? 'Fix the blocking issues below first.'
-        : '';
-  const processHint =
-    status !== 'ready_for_student_review'
-      ? 'Only a schedule that is ready for student review can be processed.'
-      : !validation.valid
-        ? 'Fix the blocking issues below first.'
-        : requests.blocked
-          ? 'Resolve the pending requests below first.'
-          : '';
-  const reopenHint = status !== 'processed' ? 'Only a processed schedule can be reopened.' : '';
+  const isDraft = status === 'draft';
+  const isReady = status === 'ready_for_student_review';
+  const isProcessed = status === 'processed';
+  const actionHint = (isDraft || isReady) && !validation.valid
+    ? 'Fix the blocking issues below first.'
+    : isReady && requests.blocked
+      ? 'Resolve the pending requests below first.'
+      : '';
 
   return (
     <div className="validation-page">
@@ -120,7 +113,7 @@ export default function ScheduleValidation() {
         eyebrow="Scheduling"
         iconPath="/schedule-validation"
         title="Schedule Validation"
-        subtitle={view ? `Draft schedule of ${view.student.fullName}` : 'Check a draft schedule and move it through its statuses.'}
+        subtitle={view ? `Schedule for ${view.student.fullName}` : 'Check a draft schedule and move it through its statuses.'}
         actions={view ? (
           <>
             <Link to={`/draft-courses/${studentId}${termSearch}`} className="btn-secondary">
@@ -149,31 +142,31 @@ export default function ScheduleValidation() {
                 <span>Reopened: {view.schedule.reopenReason}</span>
               )}
               <span className="slot-muted">
-                {validation.totalCreditHours} credit hours (allowed {validation.creditLimits.min}–{validation.creditLimits.max})
+                {validation.totalCreditHours} credit hours · Maximum {validation.creditLimits.max}
               </span>
             </div>
 
             <div className="validation-actions">
-              <button
+              {isDraft ? <button
                 type="button"
                 className="btn-primary"
-                disabled={busy || Boolean(readyHint)}
+                disabled={busy || loading || Boolean(actionHint)}
                 onClick={() => run(() => markScheduleReady(studentId, ...termArgs), 'Schedule marked ready for student review.')}
               >
                 Mark Ready for Student Review
-              </button>
-              <button
+              </button> : null}
+              {isReady ? <button
                 type="button"
                 className="btn-primary"
-                disabled={busy || Boolean(processHint)}
+                disabled={busy || loading || Boolean(actionHint)}
                 onClick={() => setDialog('process')}
               >
                 Process
-              </button>
-              <button
+              </button> : null}
+              {isProcessed ? <button
                 type="button"
                 className="btn-danger"
-                disabled={busy || Boolean(reopenHint)}
+                disabled={busy || loading}
                 onClick={() => {
                   setReason('');
                   setReasonError('');
@@ -181,18 +174,12 @@ export default function ScheduleValidation() {
                 }}
               >
                 Reopen
-              </button>
-              <button type="button" className="btn-secondary" disabled={busy} onClick={load}>
+              </button> : null}
+              <button type="button" className="btn-secondary" disabled={busy || loading} onClick={load}>
                 Re-validate
               </button>
             </div>
-            {(readyHint || processHint || reopenHint) && (
-              <p className="validation-hint">
-                {status === 'draft' && readyHint}
-                {status === 'ready_for_student_review' && processHint}
-                {status === 'processed' && reopenHint}
-              </p>
-            )}
+            {actionHint ? <p className="validation-hint">{actionHint}</p> : null}
           </section>
 
           <section className="slot-panel" aria-labelledby="validation-issues-title">

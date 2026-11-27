@@ -115,7 +115,6 @@ const renderAt = (entry) =>
       <Routes>
         <Route path="/draft-courses" element={<DraftCourseSelection />} />
         <Route path="/draft-courses/:studentId" element={<DraftCourseSelection />} />
-        <Route path="/advisors/courses" element={<p>Mandatory candidates hub</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -218,7 +217,7 @@ describe('DraftCourseSelection (Req 63)', () => {
     });
   });
 
-  it('shows clear API error feedback when loading fails and offers reversible back link', async () => {
+  it('shows clear API error feedback and keeps student search available', async () => {
     getDraftCourseSelection.mockRejectedValue({
       response: { data: { message: 'Advising student not found.' } },
     });
@@ -226,7 +225,18 @@ describe('DraftCourseSelection (Req 63)', () => {
     renderAt('/draft-courses/59-99999');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Advising student not found.');
-    fireEvent.click(screen.getByRole('link', { name: '← Back to Mandatory Courses' }));
-    expect(await screen.findByText('Mandatory candidates hub')).toBeInTheDocument();
+    expect(screen.getByLabelText('Advising Student ID')).toHaveValue('59-99999');
+    expect(screen.queryByRole('link', { name: /back to mandatory courses/i })).not.toBeInTheDocument();
+  });
+
+  it('displays the public student ID when the route contains an internal record ID', async () => {
+    const recordId = '6acb504a5100b45f8351a6bf';
+    getDraftCourseSelection.mockResolvedValue({ data: BASE_PAYLOAD });
+    renderAt(`/draft-courses/${recordId}`);
+
+    expect(screen.getByLabelText('Advising Student ID')).toHaveValue('');
+    expect(await screen.findByText(/Layla Amr \(59-10003\)/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Advising Student ID')).toHaveValue('59-10003');
+    expect(getDraftCourseSelection).toHaveBeenCalledWith(recordId);
   });
 });

@@ -32,6 +32,7 @@ const C = {
   math101: course('MATH 101', 6, { prerequisites: ['CSEN 100'] }),
   phys101: course('PHYS 101', 6),
   hist101: course('HIST 101', 6),
+  elec101: course('ELEC 101', 6),
   mand: course('MAND 101', 6),
 };
 const S = {
@@ -43,8 +44,9 @@ const S = {
   physLec: slot('lecture', 'Sunday', '08:30', '10:00'),
   physClash: slot('lecture', 'Monday', '09:00', '10:30', 5, 6), // clashes with S.lec and is over capacity
   hist: slot('lecture', 'Sunday', '12:00', '13:30'),
+  elec: slot('lecture', 'Tuesday', '14:00', '15:30'),
 };
-const O = { csen: oid(), math: oid(), phys: oid(), physB: oid(), hist: oid(), unpub: oid() };
+const O = { csen: oid(), math: oid(), phys: oid(), physB: oid(), hist: oid(), elec: oid(), unpub: oid() };
 
 const students = {};
 async function makeStudent(name, entries, profileExtra = {}) {
@@ -75,6 +77,10 @@ before(async () => {
   await mongoose.connect(env.mongoUri, { dbName: env.mongoDbName, serverSelectionTimeoutMS: 15000 });
   await mongoose.connection.dropDatabase();
   const db = mongoose.connection.db;
+  // The x-role test identity acts as the staff member recorded in the Req 123 activity history.
+  await db.collection('users').insertOne({
+    _id: new mongoose.Types.ObjectId('64f000000000000000000001'), fullName: 'Test Staff', email: 'staff@guc.edu.eg', role: 'coordinator',
+  });
   await db.collection('academicterms').insertOne({ _id: termId, academicYear: '2026/2027', season: 'Spring' });
   await db.collection('courses').insertMany(Object.values(C));
   await db.collection('courseofferings').insertMany([
@@ -83,6 +89,7 @@ before(async () => {
     { _id: O.phys, course: C.phys101._id, term: termId, published: true, slots: [S.physLec] },
     { _id: O.physB, course: C.phys101._id, term: otherTermId, published: true, slots: [S.physClash] },
     { _id: O.hist, course: C.hist101._id, term: termId, published: true, slots: [S.hist] },
+    { _id: O.elec, course: C.elec101._id, term: termId, published: true, slots: [S.elec] },
     { _id: O.unpub, course: C.hist101._id, term: otherTermId, published: false, slots: [S.hist] },
   ]);
   // Mandatory course: failed in an earlier attempt (Req 70 data).
@@ -115,8 +122,8 @@ test('Req 79: lists every issue type, grouped, with course/slot, explanation and
     [O.csen, S.lec], // missing tutorial + lab
     [O.math, S.mathLec, S.mathTut], // prerequisite CSEN 100 not passed
     [O.physB, S.physClash], // clashes with CSEN lecture, over capacity
-    [O.unpub, S.hist], // unpublished offering; credits 24 > 18
-  ]);
+    [O.unpub, S.hist], // unpublished offering; credits 24 > 18 (semester 8 allowance 24, reduced by 25% for GPA 3.8)
+  ], { currentSemester: 8, gpa: 3.8 });
   await mongoose.connection.db.collection('courserecords').updateMany({ course: C.mand._id }, { $set: { student: bad.profile } });
   const res = await as('coordinator')(request(app).get(url('bad', 'validation')));
   assert.equal(res.status, 200, res.text);
@@ -135,6 +142,17 @@ test('Req 79: lists every issue type, grouped, with course/slot, explanation and
   assert.match(group('capacity')[0].message, /over capacity \(6\/5\)/);
   assert.match(group('credit_hours')[0].message, /exceed/);
   assert.ok(validation.groups.every((g) => g.issues.every((i) => i.blocking === true && i.message)));
+});
+
+test('Req 79: the credit-hour maximum is the student\'s own allowance, not a flat limit', async () => {
+  // Semester 5 allows 30 hours, so a 24-hour draft is valid and can be marked ready.
+  await makeStudent('roomy', [[O.csen, S.lec, S.tut, S.lab], [O.phys, S.physLec], [O.hist, S.hist], [O.elec, S.elec]]);
+  const res = await as('advisor')(request(app).get(url('roomy', 'validation')));
+  assert.equal(res.status, 200, res.text);
+  const { validation } = res.body.data;
+  assert.equal(validation.totalCreditHours, 24);
+  assert.equal(validation.creditLimits.max, 30);
+  assert.equal(validation.valid, true, JSON.stringify(validation.groups));
 });
 
 test('Req 79: a credit-hours shortfall is only a non-blocking warning', async () => {

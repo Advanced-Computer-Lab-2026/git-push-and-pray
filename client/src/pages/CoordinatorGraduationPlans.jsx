@@ -10,6 +10,8 @@ import {
 import './CoordinatorGraduationPlans.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import SearchField from '../components/common/SearchField';
+import useLinkedRequest from '../hooks/useLinkedRequest';
 
 const RESPONSE_NOTE_MAX = 1000;
 
@@ -92,6 +94,8 @@ export default function CoordinatorGraduationPlans() {
     setDecisionError('');
   };
 
+  useLinkedRequest(plans, openReview, 'planId');
+
   const handleDecision = async (decision) => {
     if (!selectedPlan) return;
 
@@ -140,44 +144,29 @@ export default function CoordinatorGraduationPlans() {
 
   return (
     <section className="page cgp-page">
-      <div className="cgp-topbar">
-        <Link to="/dashboard" className="records-back-link">
-          ← Back to Dashboard
-        </Link>
-        <button type="button" className="btn-secondary btn-sm" onClick={fetchPlans} disabled={loading}>
-          Refresh
-        </button>
-      </div>
-
       <PageHero
         title="Graduation Plans"
-        subtitle="Search by student ID, advisor name or email."
+        actions={<>
+          <Link to="/graduation" className="btn-secondary">Filter plan history</Link>
+          <button type="button" className="btn-secondary" onClick={fetchPlans} disabled={loading}>Refresh</button>
+        </>}
       />
 
       <form className="cgp-search-panel" role="search" aria-label="Search submitted graduation plans" onSubmit={submitSearch}>
         <div className="cgp-search-field">
-          <label htmlFor="cgp-search">Search submitted plans</label>
-          <input
+          <SearchField
             id="cgp-search"
-            className="filter-control"
-            type="search"
+            label="Search submitted plans"
             value={searchInput}
             maxLength={120}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Student ID, Advisor name, or GUC email"
+            onChange={setSearchInput}
+            onClear={clearSearch}
+            placeholder="Student ID, advisor name, or GUC email…"
           />
         </div>
         <div className="cgp-search-actions">
           <button type="submit" className="btn-primary btn-sm" disabled={loading}>
             Search
-          </button>
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={clearSearch}
-            disabled={loading || (!searchInput && !searchTerm)}
-          >
-            Clear
           </button>
         </div>
       </form>

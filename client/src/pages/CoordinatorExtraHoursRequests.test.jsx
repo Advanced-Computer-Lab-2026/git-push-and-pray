@@ -175,7 +175,7 @@ describe('CoordinatorExtraHoursRequests (Reqs 84, 85, 86, 87)', () => {
       </MemoryRouter>,
     );
 
-    const searchInput = await screen.findByTestId('student-id-search-input');
+    const searchInput = await screen.findByLabelText('Search by student ID');
     fireEvent.change(searchInput, { target: { value: '60-10001' } });
     fireEvent.click(screen.getByTestId('search-submit-btn'));
 

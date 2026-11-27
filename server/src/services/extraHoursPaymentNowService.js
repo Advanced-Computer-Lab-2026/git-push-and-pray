@@ -124,34 +124,19 @@ export async function applyApprovedHoursAndCourses(request, profile) {
   let draftSchedule = requestTermId
     ? await Schedule.findOne({ student: request.studentProfile, term: requestTermId }).sort({ updatedAt: -1 })
     : null;
-  if (!draftSchedule) {
+  if (!requestTermId) {
     draftSchedule = await Schedule.findOne({ student: request.studentProfile }).sort({ updatedAt: -1 });
   }
 
   const courseIds = normalizedCourses.map((c) => c.course).filter(Boolean);
   const targetOfferingTerm = draftSchedule?.term || requestTermId;
-  let offerings = courseIds.length
+  const offerings = courseIds.length
     ? await CourseOffering.find({
         course: { $in: courseIds },
         ...(targetOfferingTerm ? { term: targetOfferingTerm } : {}),
         published: true,
       }).lean()
     : [];
-  if (courseIds.length > 0 && offerings.length < courseIds.length) {
-    const fallbackOfferings = await CourseOffering.find({
-      course: { $in: courseIds },
-      published: true,
-    })
-      .sort({ updatedAt: -1 })
-      .lean();
-    const seen = new Set(offerings.map((o) => String(o.course)));
-    for (const off of fallbackOfferings) {
-      if (!seen.has(String(off.course))) {
-        offerings.push(off);
-        seen.add(String(off.course));
-      }
-    }
-  }
   const offeringByCourseId = new Map(offerings.map((o) => [String(o.course), o]));
 
   if (draftSchedule) {
@@ -160,7 +145,12 @@ export async function applyApprovedHoursAndCourses(request, profile) {
     for (const item of normalizedCourses) {
       const offering = item.course ? offeringByCourseId.get(String(item.course)) : null;
       if (offering && !existingOfferingIds.has(String(offering._id))) {
-        draftSchedule.entries.push({ courseOffering: offering._id, course: item.course, assignedSlots: [] });
+        draftSchedule.entries.push({
+          courseOffering: offering._id,
+          course: item.course,
+          extraHoursRequest: request._id,
+          assignedSlots: [],
+        });
         existingOfferingIds.add(String(offering._id));
         addedToSchedule = true;
       }
@@ -179,7 +169,7 @@ export async function applyApprovedHoursAndCourses(request, profile) {
           termId: requestTermId,
         }).sort({ updatedAt: -1 })
       : null;
-    if (!studentSchedule) {
+    if (!requestTermId) {
       studentSchedule = await StudentSchedule.findOne({
         studentProfile: request.studentProfile,
       }).sort({ updatedAt: -1 });
@@ -195,6 +185,7 @@ export async function applyApprovedHoursAndCourses(request, profile) {
           courseCode: item.code,
           courseName: item.name,
           creditHours: item.creditHours,
+          extraHoursRequest: request._id,
           slots: [],
         });
         existingCodes.add(codeKey);

@@ -6,6 +6,7 @@ import {
 import './ScheduleActivityHistory.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import SearchField from '../components/common/SearchField';
 
 const EMPTY_FILTERS = { actionType: '', startDate: '', endDate: '', search: '' };
 const ACTION_LABELS = {
@@ -163,7 +164,6 @@ export default function ScheduleActivityHistory() {
     <section className="page sah-page" aria-busy={loading || exporting}>
       <PageHero
         title="Schedule Activity History"
-        subtitle="Review schedule processing and reopening events across students."
         actions={(
           <div className="sah-topbar-actions">
             <button
@@ -192,23 +192,15 @@ export default function ScheduleActivityHistory() {
         aria-label="Filter schedule activity history"
         onSubmit={submitFilters}
       >
-        <div className="sah-filter-heading">
-          <div>
-            <h2>Filter activity</h2>
-            <p>Narrow results by action, date, or student and staff details.</p>
-          </div>
-        </div>
         <div className="sah-filter-grid">
           <div className="sah-filter-field sah-search-field">
-            <label htmlFor="sah-search">Student or staff search</label>
-            <input
+            <SearchField
               id="sah-search"
-              className="filter-control"
-              type="search"
+              label="Student or staff search"
               maxLength={120}
               value={draftFilters.search}
-              onChange={(event) => updateDraftFilter('search', event.target.value)}
-              placeholder="Student ID, name, or GUC email"
+              onChange={(search) => updateDraftFilter('search', search)}
+              placeholder="Student ID, name, or GUC email…"
             />
           </div>
           <div className="sah-filter-field">

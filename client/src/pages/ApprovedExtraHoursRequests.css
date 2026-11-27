@@ -305,3 +305,10 @@
     grid-template-columns: 1fr;
   }
 }
+.ehr-reversal-request,
+.ehr-reversal-status {
+  padding-top: .85rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ehr-reversal-status { color: var(--text-muted); }

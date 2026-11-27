@@ -27,6 +27,7 @@ export const scheduledCourseSchema = new mongoose.Schema(
     courseCode: { type: String, required: true, trim: true },
     courseName: { type: String, required: true, trim: true },
     creditHours: { type: Number, required: true, min: 0 },
+    extraHoursRequest: { type: mongoose.Schema.Types.ObjectId, ref: 'ExtraHoursRequest' },
     slots: { type: [slotSchema], default: [] },
   },
   { _id: false },

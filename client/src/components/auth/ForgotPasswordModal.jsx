@@ -68,7 +68,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
     setLoading(true);
     try {
       const response = await authService.forgotPassword(trimmed);
-      setSuccessMsg(response.message || 'OTP dispatched to your inbox.');
+      setSuccessMsg(response.message || 'Check your GUC email for the reset code.');
       setStep(2);
       setTimerSeconds(600);
       setResendCooldown(30);
@@ -145,8 +145,8 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
     setError('');
     setLoading(true);
     try {
-      await authService.forgotPassword(email.trim().toLowerCase());
-      setSuccessMsg('A new OTP has been dispatched to your inbox.');
+      const response = await authService.forgotPassword(email.trim().toLowerCase());
+      setSuccessMsg(response.message || 'Check your GUC email for the new reset code.');
       setTimerSeconds(600);
       setResendCooldown(45);
     } catch (err) {
@@ -220,7 +220,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
             <div className="modal-header">
               <h2 className="modal-title">Verify OTP Code</h2>
               <p className="modal-subtitle">
-                Enter the 6-digit code sent to <strong style={{ color: '#FFFFFF' }}>{email}</strong>
+                Enter the 6-digit code for <strong>{email}</strong>.
               </p>
             </div>
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
 import LoadingState from '../components/common/LoadingState';
 import PageHero from '../components/common/PageHero';
+import SearchField from '../components/common/SearchField';
 import './AdvisorManagement.css';
 
 const tasks = [
@@ -47,8 +48,8 @@ export function Directory({ title, entries, searchLabel, placeholder, matches, e
         </div>
         <div className="am-directory-controls">
           {searchLabel && (
-            <input type="search" className="search-input" aria-label={searchLabel} placeholder={placeholder} value={query}
-              onChange={event => { setQuery(event.target.value); setPage(1); }} />
+            <SearchField id="advisor-directory-search" label={searchLabel} placeholder={placeholder} value={query} compact
+              onChange={value => { setQuery(value); setPage(1); }} />
           )}
           {statusFilter && (
             <select className="am-status-filter filter-select" aria-label="Assignment status" value={statusFilter.value}

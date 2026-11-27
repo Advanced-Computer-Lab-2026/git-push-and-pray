@@ -41,7 +41,7 @@ async function notifyAdvisorSafely(details) {
   }
 }
 
-const present = (request) => ({
+export const presentSlotChangeRequest = (request) => ({
   id: String(request._id),
   status: request.status,
   courseCode: request.courseCode,
@@ -173,7 +173,7 @@ export async function createSlotChangeRequest(studentId, payload) {
 
   await notifyAdvisorSafely({ studentProfileId: profile._id, requestId: created._id, action: 'submitted' });
 
-  return present(created.toObject());
+  return presentSlotChangeRequest(created.toObject());
 }
 
 /** Req 41 - the advising student's own slot-change requests, statuses and responses. */
@@ -182,7 +182,7 @@ export async function listMySlotChangeRequests(studentId) {
     .sort({ createdAt: -1 })
     .populate('response.respondedBy', 'fullName role')
     .lean();
-  return requests.map((request) => present(request));
+  return requests.map(presentSlotChangeRequest);
 }
 
 /** Req 42 - withdraw an own Pending request; Approved/Rejected/Withdrawn stay final. */
@@ -222,7 +222,7 @@ export async function withdrawSlotChangeRequest(studentId, requestId) {
     action: 'withdrawn',
   });
 
-  return present(updated);
+  return presentSlotChangeRequest(updated);
 }
 
 /**
@@ -246,7 +246,7 @@ export async function listSlotChangeRequestsForStaff(viewer) {
     .lean();
 
   return requests.map((request) => ({
-    ...present(request),
+    ...presentSlotChangeRequest(request),
     student: {
       id: String(request.student?._id ?? request.student ?? ''),
       fullName: request.student?.fullName ?? null,

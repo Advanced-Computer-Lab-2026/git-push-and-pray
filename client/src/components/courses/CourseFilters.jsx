@@ -1,12 +1,12 @@
+import SearchField from '../common/SearchField';
+
 export default function CourseFilters({ filters, onFilterChange, onReset }) {
   return (
-    <div className="filters-bar">
-      <input
-        type="search" aria-label="Search courses"
-        className="search-input"
-        placeholder="Search course code, title, or description..."
+    <div className="filters-bar catalogue-filters">
+      <SearchField id="catalogue-search" label="Search courses"
+        placeholder="Course code, title, or description…"
         value={filters.search || ''}
-        onChange={(e) => onFilterChange('search', e.target.value)}
+        onChange={(value) => onFilterChange('search', value)}
       />
 
       <select

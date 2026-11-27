@@ -63,38 +63,25 @@ function warningEmailBody(fullName) {
 }
 
 async function evaluateStudent(profile, user, term, orderedTerms) {
-  if (profile.gpa === null || profile.gpa === undefined || !Number.isFinite(Number(profile.gpa))) {
-    return { skipped: true, warnings: [] };
-  }
-
-  const gpa = Number(profile.gpa);
   const existingTermRecord = (profile.probationSemesterHistory || []).some(
     (record) => String(record.term) === String(term._id),
   );
-  const termRecord = {
-    term: term._id,
-    termEnd: term.dates.termEnd,
-    gpa,
-    onProbation: gpa >= 3.7,
-    evaluatedAt: new Date(),
-  };
+  if (!existingTermRecord) {
+    if (profile.gpa === null || profile.gpa === undefined || !Number.isFinite(Number(profile.gpa))) {
+      return { skipped: true, warnings: [] };
+    }
 
-  if (existingTermRecord) {
-    await StudentProfile.updateOne(
-      { _id: profile._id, 'probationSemesterHistory.term': term._id },
-      {
-        $set: {
-          'probationSemesterHistory.$.termEnd': termRecord.termEnd,
-          'probationSemesterHistory.$.gpa': termRecord.gpa,
-          'probationSemesterHistory.$.onProbation': termRecord.onProbation,
-          'probationSemesterHistory.$.evaluatedAt': termRecord.evaluatedAt,
-        },
-      },
-    );
-  } else {
+    // Re-evaluation can retry delivery, but a subsequent GPA belongs to a later term.
+    const gpa = Number(profile.gpa);
     await StudentProfile.updateOne(
       { _id: profile._id, 'probationSemesterHistory.term': { $ne: term._id } },
-      { $push: { probationSemesterHistory: termRecord } },
+      { $push: { probationSemesterHistory: {
+        term: term._id,
+        termEnd: term.dates.termEnd,
+        gpa,
+        onProbation: gpa >= 3.7,
+        evaluatedAt: new Date(),
+      } } },
     );
   }
 
@@ -147,10 +134,15 @@ async function evaluateStudent(profile, user, term, orderedTerms) {
         deliverExternally: true,
       });
 
+      if (!mail.emailDeliveredAt) {
+        warnings.push({ userId: String(user._id), reason: 'SMTP is required to deliver the warning email.' });
+        continue;
+      }
+
       if (nextStreakStart === String(streak.startTerm)) {
         await StudentProfile.updateOne(
           { _id: profile._id },
-          { $set: { probationWarningSentAt: mail.sentAt || new Date() } },
+          { $set: { probationWarningSentAt: mail.emailDeliveredAt } },
         );
       }
       warnings.push({ userId: String(user._id), sent: true });

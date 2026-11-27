@@ -1,11 +1,9 @@
 /* Req 102: Coordinator / Administrator refunds paid charges or cancels unpaid deferred charges */
 .ehrp-panel {
-  margin-bottom: 2rem;
-  padding: 1.5rem;
+  padding: clamp(.9rem, 2vw, 1.25rem);
   background: var(--bg-surface, #ffffff);
   border: 1px solid var(--border-color, #eceef1);
   border-radius: var(--radius-lg, 14px);
-  box-shadow: 0 6px 20px rgba(0, 56, 147, 0.06);
 }
 
 .ehrp-header {
@@ -14,16 +12,7 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.ehrp-eyebrow {
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #111418;
-  margin: 0 0 0.25rem;
+  margin-bottom: .85rem;
 }
 
 .ehrp-header h2 {
@@ -31,19 +20,6 @@
   font-weight: 800;
   color: var(--text-primary, #111418);
   margin: 0 0 0.35rem;
-}
-
-.ehrp-subtitle {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-muted, #3a4048);
-  max-width: 75ch;
-}
-
-.ehrp-sample-btn {
-  padding: 0.48rem 0.85rem;
-  font-size: 0.85rem;
-  white-space: nowrap;
 }
 
 .ehrp-alert {
@@ -55,23 +31,23 @@
 }
 
 .ehrp-alert--error {
-  background: #fbecef;
-  color: #a8273f;
-  border: 1px solid #f1c3cc;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
 }
 
 .ehrp-alert--success {
-  background: #e7f4ee;
-  color: #0f8a5f;
-  border: 1px solid #b7dfcc;
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
 }
 
 .ehrp-empty {
   padding: 1.25rem;
   text-align: center;
   color: var(--text-muted, #5a616b);
-  background: #f7f8f9;
-  border: 1px dashed #d9dde2;
+  background: var(--bg-tint);
+  border: 1px dashed var(--border-subtle);
   border-radius: 10px;
 }
 
@@ -96,13 +72,26 @@
 }
 
 .ehrp-table th {
-  background: #f7f8f9;
+  background: var(--bg-tint);
   font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #3a4048;
+  color: var(--text-muted);
 }
+
+.ehrp-focused > td { background: var(--warning-bg); }
+
+.ehrp-pending {
+  display: grid;
+  gap: .15rem;
+  margin: 0 0 .5rem;
+  max-width: 30rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ehrp-pending strong { color: var(--text-primary); }
 
 .ehrp-student,
 .ehrp-courses,
@@ -115,13 +104,13 @@
 .ehrp-student span,
 .ehrp-ref span {
   font-size: 0.79rem;
-  color: #5a616b;
+  color: var(--text-muted);
 }
 
 .ehrp-hours {
   font-size: 0.79rem;
   font-weight: 600;
-  color: #111418;
+  color: var(--text-primary);
 }
 
 .ehrp-code {
@@ -129,16 +118,16 @@
   width: fit-content;
   padding: 0.15rem 0.45rem;
   border-radius: 6px;
-  background: #f3f4f6;
+  background: var(--bg-tint);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.79rem;
   font-weight: 700;
-  color: #111418;
+  color: var(--text-primary);
 }
 
 .ehrp-amount {
   font-weight: 800;
-  color: #111418;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 

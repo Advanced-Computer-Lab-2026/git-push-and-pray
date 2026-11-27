@@ -116,14 +116,13 @@ export default function GraduationPlansPage() {
       <PageHero
         eyebrow="Graduation"
         title={isCoordinator ? 'Submitted Graduation Plans' : 'My Graduation Plans'}
-        subtitle={isCoordinator
-          ? 'All submitted plans awaiting or holding a decision. Private Advisor drafts are never listed here.'
-          : 'Drafts stay private to you until submitted; submitted plans are read-only and awaiting the Coordinator.'}
-        actions={!isCoordinator ? (
+        actions={isCoordinator ? (
+          <Link className="btn-secondary" to="/graduation-plans">Review submitted plans</Link>
+        ) : (
           <Link className="btn-primary" to="/graduation/new">
             + New graduation plan
           </Link>
-        ) : null}
+        )}
       />
 
       {isCoordinator && (

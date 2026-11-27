@@ -1,597 +1,241 @@
-<p align="center"><img src="client/public/favicon.svg" width="72" alt="Nazamly monogram" /></p>
+﻿# Nazamly (نظّملي)
 
-# Nazamly (نظّملي) — Your schedule, sorted.
+University Schedule Management System for the German University in Cairo (GUC). Nazamly brings course scheduling, academic advising, registration requests, and schedule history into a role-based web application.
 
-> **Team:** `git-push-and-pray` · **Course:** Advanced Computer Lab (CSEN 704 / DMET 706), Winter 2026 · German University in Cairo
+Team **git-push-and-pray** · Advanced Computer Lab (CSEN 704 / DMET 706) · Winter 2026
 
-Nazamly is Egyptian Arabic for "organize it for me". It is a web platform that moves the GUC advising and scheduling process off paper. Students see their weekly timetable, swap groups and records; advisors build and validate advising students' draft schedules; coordinators review requests and run the term; administrators manage the catalogue and student accounts. It is built on the MERN stack.
-
-## Table of Contents
-
-1. [Motivation](#motivation)
-2. [Build Status](#build-status)
-3. [Code Style](#code-style)
-4. [Screenshots](#screenshots)
-5. [Tech / Framework Used](#tech--framework-used)
-6. [Features](#features)
-7. [Code Examples](#code-examples)
-8. [Installation](#installation)
-9. [API References](#api-references)
-10. [Tests](#tests)
-11. [How to Use](#how-to-use)
-12. [Contribute](#contribute)
-13. [Credits](#credits)
-14. [License](#license)
-
----
+[Set up locally](#installation) · [Demo accounts](#demo-accounts) · [Role workflows](#features-and-role-workflows) · [API reference](#api-reference) · [Tests](#tests)
 
 ## Motivation
 
-Advising at the GUC is mostly paper and email. Advising students wait for an advisor to hand-build a schedule. Advisors check clashes, credit-hour limits and prerequisites by hand. Coordinators approve removal, extra-hours and graduation-plan requests across many students without one place to see what is pending.
+Advisors need to reconcile prerequisites, credit limits, and available sections before a student can use a schedule. A shared timetable and request history give students and staff a single place to see what is ready, what needs action, and why. Coordinators can review exceptions and trace schedule changes, while administrators maintain the common catalogue and academic terms.
 
-Nazamly puts that whole loop in one system:
+## Build status
 
-- one source of truth for terms, course offerings and time slots;
-- schedules that are validated before they move from **Draft → Ready for Student Review → Processed**;
-- requests that move through clear states, with notifications, history and CSV exports;
-- a role-specific workspace for each of the five user types.
+Build the production client from the repository root with `npm run build --workspace=@guc-schedule/client`. Run the two test suites before evaluating a change. [Tests](#tests)
 
-## Build Status
+| Area | Current limitation or setup dependency |
+| --- | --- |
+| Development data | Use a dedicated MongoDB database. Calendar, deadline, swap, and review scenarios need a matching term, student, and schedule. Seed dates are fixed test fixtures. |
+| Google Calendar, req. 116 | Configure Google OAuth and use a processed schedule in the active teaching period. The supported provider is Google Calendar. |
+| Email delivery, reqs. 2, 13, and 118 | Configure SMTP and use a test mailbox or mail sink to verify institutional delivery. For a local-only password reset demonstration, `PASSWORD_RESET_LOG_OTP=true` prints the code to the development API terminal when SMTP is absent. |
+| Financial notifications, req. 120 | The finance hub can execute eligible reversals. A separate user-submitted reversal request and Coordinator notification remain a gap. |
+| Payments | Extra-hours checkout uses a sandbox gateway. Use test card values and seeded balances. |
+| Bundle size | Vite can warn that the main JavaScript bundle exceeds 500 KB. |
+| Evaluation coverage | Automated tests cover selected behaviors. End-to-end sign-off for all 128 workbook requirements requires role-specific fixtures, real browser runs, and configured integrations. |
 
-The project builds and runs on the `main` branch, and the client test suite passes (38 files, 145 tests). It is not finished. These are the issues we know about:
+## Code style
 
-- **Running the server tests needs a MongoDB connection.** Each test file creates and drops its own isolated `guc_test_*` database. On Windows, with VS Code's debugger "auto attach" turned on, some server test files have hung instead of finishing; run `npm test` from a plain terminal.
-- **Swap groups are view-only.** Normal students can see eligible swap groups, but requesting or performing a swap is not implemented.
-- **Slot-change decisions (Req 48) are not implemented.** Students can submit and withdraw requests, but Req 117 decision notifications need the missing Advisor/Coordinator decision workflow.
-- **Probation warning emails (Req 118) need SMTP settings.** Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and either `SMTP_FROM` or `SMTP_USER` in `server/.env`; set `SMTP_PASSWORD` when the provider requires authentication. Warnings are also kept in the in-app mailbox.
-- **Calendar sync (Req 116) needs Google OAuth credentials.** Configure the Google client ID, secret and callback URI in `server/.env` before using "Connect".
-- **Extra-hours payments use a sandbox gateway.** No real money moves, and card details are never stored.
-- **Some placeholder endpoints return `501 Not Implemented`** instead of pretending a write succeeded.
-- **Three of the login page's "Quick test accounts" buttons** (Advisor, Student / Alice, Normal Student) fill in email addresses that the seed scripts do not create. Use the accounts listed under [Installation](#installation) instead.
-- **Some pages crash to a blank screen if the API returns data in an unexpected shape.** Only dialogs have an error boundary; pages do not yet.
-- **The Profile page shows a fixed location** ("Cairo, Egypt") rather than a stored value.
-- **The client is shipped as a single JavaScript bundle (over 500 kB).** Vite warns about it; routes are not code-split yet.
-
-## Code Style
-
-- **Formatting:** [Prettier](https://prettier.io/) with the repository's `.prettierrc.json`: single quotes, semicolons, trailing commas, 100-character lines.
-- **Linting:** ESLint 9 (`eslint:recommended`) in both workspaces. Unused variables are errors, except names starting with a capital letter (React components). Run `npm run lint` from the root.
-- **Modules:** ES modules everywhere (`"type": "module"` on the server, Vite on the client).
-- **Naming:**
-  - React components and pages: `PascalCase.jsx` (e.g. `WeeklySchedulePage.jsx`).
-  - Functions, hooks and services: `camelCase` (e.g. `getMyWeeklySchedule`, `useMinuteClock`).
-  - Server files by layer: `routes/*Routes.js`, `controllers/*Controller.js`, `services/*Service.js`, `models/PascalCase.js`.
-  - Tests are named after the requirement they cover, e.g. `scheduleWorkflow.req79-82.test.js`, with titles like `Req 80: ready is refused …`.
-  - A few older files use `snake_case` (e.g. `view_advisor_wallet_bal_trans.jsx`). They are kept so existing imports do not break.
-- **React:** function components and hooks only. Server calls go through `client/src/services/*` (never `axios` directly in components).
-- **CSS:** one stylesheet per component or page with a short class prefix (`dash-`, `ls-`, `page-hero-`, `cehr-`). Shared colours, spacing, radii and easing curves live in `client/src/styles/variables.css`. Animations use only `transform` and `opacity` and respect `prefers-reduced-motion`.
-- **API responses:** `{ success, message, data }`, produced by `server/src/utils/apiResponse.js`.
-- **Git:** one branch per feature (`feature/…`, `bugfix/…`), merged through pull requests. See `Ground_Rules!!!.md`.
+- Name React components and model files with `PascalCase`. Use `camelCase` for functions, variables, and hooks.
+- Use ECMAScript modules and keep HTTP calls in client service modules. Place server routing, request handling, and domain rules in their respective route, controller, and service modules.
+- Format changes with the repository’s Prettier settings. These use single quotes, trailing commas, semicolons, and a 100-character print width. Run ESLint in both workspaces.
+- Use the shared color, spacing, and typography variables in `client/src/styles`. Use real labels on form fields and keyboard-accessible controls.
+- Name regression tests after the behavior they cover. Include the workbook requirement number when it clarifies the purpose.
 
 ## Screenshots
 
-Captured from the running client with sample data.
+These repository captures use demonstration data. The current local build is the reference for the latest layout.
 
-| | |
+| Student workflows | Staff workflows |
 | --- | --- |
-| ![Login page with the animated clock dial](docs/screenshots/01-login.png) | ![Student dashboard with the interactive day arc](docs/screenshots/02-student-dashboard.png) |
-| **Login** | **Student dashboard** |
-| ![Coordinator dashboard with the radar scene](docs/screenshots/03-coordinator-dashboard.png) | ![Weekly schedule with print and PDF download](docs/screenshots/04-weekly-schedule.png) |
-| **Coordinator dashboard** | **Weekly schedule** |
-| ![Eligible swap groups](docs/screenshots/05-swap-groups.png) | ![Student Directory details dialog](docs/screenshots/06-student-details.png) |
-| **Swap groups** | **Student details (Coordinator)** |
-| ![Coordinator extra-hours requests](docs/screenshots/07-extra-hours-requests.png) | ![Profile page with calendar synchronization](docs/screenshots/08-profile-calendar.png) |
-| **Extra-hours requests** | **Profile and calendar sync** |
-| ![Advisor dashboard with the advisee constellation](docs/screenshots/09-advisor-dashboard.png) | |
-| **Advisor dashboard** | |
+| ![Sign-in screen with the weekly schedule preview](docs/screenshots/01-login.png) **Sign in** | ![Advisor dashboard and role navigation](docs/screenshots/09-advisor-dashboard.png) **Advisor dashboard** |
+| ![Student dashboard with schedule and quick actions](docs/screenshots/02-student-dashboard.png) **Student dashboard** | ![Coordinator dashboard with operations links](docs/screenshots/03-coordinator-dashboard.png) **Coordinator dashboard** |
+| ![Weekly timetable showing class slots and days off](docs/screenshots/04-weekly-schedule.png) **Weekly timetable** | ![Student directory detail view](docs/screenshots/06-student-details.png) **Student directory** |
+| ![Eligible destination groups and schedule comparison](docs/screenshots/05-swap-groups.png) **Group swaps** | ![Coordinator queue for extra-hours requests](docs/screenshots/07-extra-hours-requests.png) **Extra-hours review** |
 
-## Tech / Framework Used
-
-**MERN stack**
+## Technology and frameworks
 
 | Layer | Technology |
 | --- | --- |
-| Database | **MongoDB** (local or MongoDB Atlas) with **Mongoose 8** |
-| Back end | **Node.js** + **Express 5** (REST API under `/api`) |
-| Front end | **React 18** + **React Router 7**, built with **Vite 6** |
+| Web client | React 18, React Router 7, Vite 6, and Axios |
+| Service | Node.js and Express 5 |
+| Database | MongoDB with Mongoose 8 |
+| Authentication | JSON Web Tokens (JWTs) and bcrypt password hashing |
+| Documents and import | PDFKit for PDFs, Multer and csv-parse for course CSVs |
+| External services | Google Calendar through OAuth 2.0 and email through Nodemailer |
+| Quality | Vitest, React Testing Library, jsdom, Node’s test runner, Supertest, ESLint, and Prettier |
 
-**Other libraries and tools**
+The client and server are npm workspaces. Shared timetable helpers keep the weekly schedule and its printable export aligned.
 
-| Purpose | Library / tool |
+## Features and role workflows
+
+| Role | Features and where to begin |
 | --- | --- |
-| Authentication | `jsonwebtoken` (JWT in a Bearer header or an httpOnly cookie), `bcryptjs` (password hashing), OTP-based password reset |
-| HTTP client | `axios` |
-| File handling | `multer` (uploads), `csv-parse` (course CSV import), `pdfkit` (schedule and transcript PDFs) |
-| Calendar sync | Google Calendar API (OAuth 2.0); tokens are encrypted before they are stored |
-| Testing | Node's built-in test runner + `supertest` (server); **Vitest** + **React Testing Library** + `jsdom` (client) |
-| Quality | ESLint 9, Prettier 3 |
-| Workspace | npm workspaces (`client`, `server`) |
+| All accounts | Sign in with a GUC account, request a password reset, view your own profile, and sign out. Open the notification bell from an authenticated page to see and mark notifications as read. |
+| Normal Student | Open **Schedule → My Schedule** to view the weekly timetable, class details, and print or download the processed schedule. Use **Swap Groups** and **Swap Requests** to compare eligible groups, submit or withdraw a request, and complete an eligible exchange. Use **View Profile → Calendar synchronization** to connect Google Calendar. |
+| Advising Student | Open **Schedule → My Schedule** to review a schedule that is ready for review or processed. Use **Preferences** and **Slot Changes** before the deadline. **Advising** shows the assigned Advisor, accepted graduation plan, and exit-exam requests. **Records** contains academic history and transcript. **Finance** contains wallet transactions, payment choices, gateway retry, receipts, and extra-hours history. |
+| Advisor | Open **Students → Advisees** to search and filter, review academic records and preferences, and open the schedule builder. **Mandatory Courses** shows failed and unattended course candidates and supports removal requests. Select courses, manage draft slots, validate and mark ready, process, or reopen a processed schedule. **Graduation Plans** supports private drafts and exit-exam requests. **Finance → Extra Hours** supports requesting or withdrawing additional credit hours and reviewing decisions. |
+| Coordinator | Use **People → Students** and **Advisor Management** to review records and add, remove, assign, or reassign Advisors. **Scheduling → Schedule Templates** manages standard schedules and group assignment. **Requests** contains Pending Work and removal, slot change, graduation, and exit-exam queues. **Finance → Extra Hours** contains decisions, settlements, reversals, and exports. **Scheduling → Activity History** shows processing and reopening events. |
+| Administrator | Use **Scheduling → Students** to find and activate or deactivate accounts. **Catalogue & Terms** manages terms, courses, and offerings, including copying past offerings. **Import Courses** validates and imports catalogue CSVs. **Activity History** and **Finance → Extra Hours** provide audit records and CSV export. |
 
-## Features
+The advising schedule lifecycle is **Draft → Ready for Student Review → Processed**. Resolve validation issues and pending decisions before processing. **Reopen** returns a processed schedule to Draft and records the staff member’s reason.
 
-### Everyone
+## Code examples
 
-- Log in with a GUC email (`@guc.edu.eg` or `@student.guc.edu.eg`), with live domain checking.
-- Reset a forgotten password with a one-time code (OTP); log out.
-- A **role-specific dashboard** with an interactive animated scene, live unread counts and quick links.
-- **Notifications** (bell and inbox, mark one or all as read) and an in-app **Mails** inbox.
-- A **profile** page with role details.
-- A sidebar grouped by section, and a consistent page header on every page; works on phones.
-
-### Normal student
-
-- Weekly schedule as a timetable, with **Print** and **Download PDF**.
-- Registered courses and course details (rooms, instructors, slots).
-- **Eligible swap groups**, compared day by day.
-- Processed schedule as a print-ready page.
-- **Calendar sync** of the processed schedule to Google Calendar.
-
-### Advising student
-
-- Review the draft schedule once it is *Ready for Student Review*, then see the processed schedule.
-- Submit **scheduling preferences** as priority cards for the next term.
-- See the assigned advisor, the accepted **graduation plan** and **exit-exam request** results.
-- **Academic history** and **transcript** (with PDF).
-- **Wallet** balance and transactions.
-- **Extra hours:** view approved requests, choose to pay now (wallet or sandbox gateway) or defer to the next installment, retry a failed payment, view receipts and the full status and payment history.
-
-### Advisor
-
-- **Advisees** list with search and combinable filters, and each student's details and records.
-- Look up an advising student's **scheduling preferences**.
-- **Mandatory courses:** failed and unattended course candidates, draft course selection within the credit-hour allowance, and **removal requests** to the coordinator.
-- **Slot management:** assign, change or remove lecture, tutorial and lab slots with capacity and clash checks.
-- **Schedule validation** and workflow: *Ready for review*, *Process*, *Reopen* (with a reason).
-- **Graduation plans:** build a private draft, then submit it, with validation of course coverage, offering seasons, prerequisites and credit limits. Raise **exit-exam requests**.
-- Raise and withdraw **extra-hours requests**.
-- Notifications when a student is assigned, plus advising-deadline reminders.
-
-### Coordinator
-
-- **Student Directory** with search, eight filters and a details dialog (advising overview, schedule history, record links).
-- **Advisor management:** add, remove, assign and reassign advisors, with history.
-- **Schedule templates:** create, edit and publish standard group schedules, and assign normal students to them.
-- **Catalogue, terms and course offerings** with slots.
-- Review **mandatory-course removal requests**, **graduation plans** and **exit-exam requests** (accept or reject with a note).
-- Review and decide **extra-hours requests**; view and export **financial records** (CSV).
-- **Schedule activity history** with filters and search, plus a CSV export.
-- A **Pending Work** dashboard and advising-deadline reminders.
-
-### Administrator
-
-- Student Directory with **account activation and deactivation**.
-- **Catalogue and terms**, **bulk course import from CSV** (all-or-nothing, with row-level errors) and **offering duplication** from a past term.
-- Extra-hours hub and records: **refund** payments and **cancel** deferred charges.
-- Schedule activity history.
-
-## Code Examples
-
-**1. Role guard used on every protected route** — `server/src/middleware/roleMiddleware.js`
+**1. Match a swap group’s course set.** The caller normalizes and sorts the course codes before comparing the groups. [Swap groups controller](server/src/controllers/swapGroupsController.js)
 
 ```js
-export const allowRoles =
-  (...roles) =>
-  (req, res, next) => {
-    if (!req.user) {
-      return next(new AppError('Authentication is required.', 401));
-    }
-
-    if (!roles.includes(req.user.role)) {
-      return next(new AppError('Forbidden: insufficient permissions.', 403));
-    }
-
-    // Req 11/12: an advisor who was removed from (or not yet added to) the advising
-    // system keeps their account but loses access to advisor-only features.
-    if (
-      req.user.role === ROLES.ADVISOR &&
-      req.user.advisingStatus &&
-      req.user.advisingStatus !== 'active'
-    ) {
-      return next(new AppError('You are not an active member of the advising system.', 403));
-    }
-
-    return next();
-  };
-```
-
-**2. Declaring routes with authentication and role guards** — `server/src/routes/students.js`
-
-```js
-const coordinatorOrAdmin = [requireAuth, allowRoles(ROLES.COORDINATOR, ROLES.ADMINISTRATOR)];
-const administratorOnly = [requireAuth, allowRoles(ROLES.ADMINISTRATOR)];
-const coordinatorOnly = [requireAuth, allowRoles(ROLES.COORDINATOR)];
-
-router.get('/me/advisor', requireAuth, allowRoles(ROLES.ADVISING_STUDENT), getMyAdvisor);
-router.get('/', ...coordinatorOrAdmin, listStudents);
-router.patch('/:id/account-status', ...administratorOnly, updateStudentAccountStatus);
-router.put('/:id/advisor', ...coordinatorOnly, assignAdvisorToStudent);
-```
-
-**3. Swap-group eligibility: a group qualifies only if it has exactly the same courses** — `server/src/controllers/swapGroupsController.js`
-
-```js
-const normalizeCourseCodes = (courses) =>
-  [...new Set(
-    (Array.isArray(courses) ? courses : [])
-      .map((course) => String(course.courseCode ?? '').trim().toUpperCase())
-      .filter(Boolean),
-  )].sort();
-
 const haveSameCourseCodes = (left, right) =>
   left.length === right.length && left.every((code, index) => code === right[index]);
 ```
 
-**4. Recording an immutable schedule-history entry (Req 123)** — `server/src/services/scheduleActivityHistoryService.js`
+**2. Detect an open interval during a teaching day.** The timetable distinguishes an empty slot from a full day off. [Shared timetable](shared/scheduleTimetable.mjs)
 
 ```js
-export async function recordScheduleActivity({ target, schedule, action, actorId, reopeningReason = null }) {
-  if (!ACTIONS.includes(action)) throw new AppError('Schedule activity action is invalid.', 400);
-  if (action === 'Reopened' && !String(reopeningReason || '').trim()) {
-    throw new AppError('A reopening reason is required in schedule history.', 400);
-  }
-  if (!mongoose.isValidObjectId(actorId)) throw new AppError('Authenticated staff member is missing.', 401);
-
-  const staff = await User.findById(actorId).select('fullName email role').lean();
-  if (!staff || ![ROLES.ADVISOR, ROLES.COORDINATOR].includes(staff.role)) {
-    throw new AppError('The schedule action must be recorded with an Advisor or Coordinator account.', 400);
-  }
-
-  return ScheduleActivityHistory.create({
-    schedule: schedule._id,
-    term: schedule.term,
-    student: target.profile._id,
-    studentId: target.profile.studentId,
-    studentName: target.user.fullName,
-    action,
-    scheduleVersion: schedule.activityVersion,
-    staffMember: staff._id,
-    staffFullName: staff.fullName,
-    staffEmail: staff.email,
-    staffRole: staff.role === ROLES.ADVISOR ? 'Advisor' : 'Coordinator',
-    timestamp: new Date(),
-    reopeningReason: action === 'Reopened' ? String(reopeningReason).trim() : null,
-  });
+export function isFreeSlot(slot, sessions) {
+  return sessions.length > 0 && sessions.every(session =>
+    session.endTime <= slot.startTime || session.startTime >= slot.endTime);
 }
 ```
 
-**5. One API client that attaches the session token to every request** — `client/src/services/apiClient.js`
+**3. Move a draft to student review.** The client posts an empty JSON object and passes the selected term. [Schedule workflow client](client/src/services/scheduleWorkflowService.js)
 
 ```js
-export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-  headers: { 'Content-Type': 'application/json' },
-  withCredentials: true,
-});
-
-apiClient.interceptors.request.use((config) => {
-  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
-    delete config.headers['Content-Type'];
-  }
-
-  const token = typeof window !== 'undefined' ? window.localStorage.getItem('token') : null;
-  if (token) {
-    config.headers.set('Authorization', `Bearer ${token}`);
-  }
-
-  return config;
-});
-```
-
-**6. Downloading the processed schedule as a PDF** — `client/src/services/scheduleService.js`
-
-```js
-export async function downloadProcessedSchedulePdf() {
-  let response;
-  try {
-    response = await apiClient.get('/schedules/me/processed?format=pdf', {
-      responseType: 'blob',
-    });
-  } catch (error) {
-    // (reads the server's JSON error message out of the blob, then rethrows)
-  }
-
-  const url = URL.createObjectURL(response.data);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'processed-schedule.pdf';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+export async function markScheduleReady(studentId, termId) {
+  const { data } = await apiClient.post(`${base(studentId)}/ready`, {}, { params: { termId } });
+  return data;
 }
 ```
 
-**7. Finding which sidebar section a page belongs to (used by every page header)** — `client/src/components/layout/navigation.js`
+**4. Escape spreadsheet cells.** The export neutralizes formula-like values and doubles embedded quotation marks. [Activity history export](server/src/services/scheduleActivityHistoryService.js)
 
 ```js
-export const findNavContext = (role, pathname) => {
-  const roles = role && ROLE_LINKS[role] ? [role, ...Object.keys(ROLE_LINKS)] : Object.keys(ROLE_LINKS);
-  for (const candidate of roles) {
-    const link = (ROLE_LINKS[candidate] || []).find((item) => isNavLinkActive(pathname, item));
-    if (link) return { group: link.group || null, link };
-  }
-  return { group: null, link: null };
-};
+function csvCell(value) {
+  const text = value === undefined || value === null ? '' : String(value);
+  const spreadsheetSafeText = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${spreadsheetSafeText.replace(/"/g, '""')}"`;
+}
+```
+
+**5. Return a consistent API result.** Controllers use the helper to send the status code and response body. [API response helpers](server/src/utils/apiResponse.js)
+
+```js
+export const success = (res, data, message = 'OK', statusCode = 200) =>
+  res.status(statusCode).json({ success: true, message, data });
 ```
 
 ## Installation
 
-### Prerequisites
+Use Node.js **24.15 or later in the 24.x line**, npm, Git, and a dedicated MongoDB instance or Atlas database. The locked browser-test dependencies support 24.15+. An Atlas cluster or local replica set enables transactional workflows.
 
-- **Node.js 20 or later** (developed on Node 24) and **npm**.
-- **MongoDB**: a local server, or a MongoDB Atlas connection string.
-- **Git**.
-
-### Steps
+### Install and configure
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/Advanced-Computer-Lab-2026/git-push-and-pray.git
 cd git-push-and-pray
-
-# 2. Install all dependencies (root, client and server workspaces)
-npm install
-
-# 3. Create the server's environment file from the template
-cp .env.example server/.env        # Windows PowerShell: Copy-Item .env.example server/.env
+npm ci
 ```
 
-Then edit `server/.env`:
+Use [the environment template](.env.example) to configure the API. If your checkout already has `server/.env`, preserve your local settings and review the values before running any seed or tests. Use local environment variables for secrets or a private, untracked environment file.
 
-| Variable | Required | Meaning |
-| --- | --- | --- |
-| `MONGODB_URI` | yes | MongoDB connection string (local or Atlas) |
-| `JWT_SECRET` | yes | Any long random string used to sign session tokens |
-| `PORT` | no | API port (default `5000`) |
-| `VITE_PORT` | no | Web app port (default `5173`) |
-| `CLIENT_URL` | no | Front-end origin allowed by CORS (default `http://localhost:5173`) |
-| `MONGODB_DNS_SERVERS` | no | DNS servers for Atlas SRV lookups, if your network blocks them |
-| `CALENDAR_TOKEN_ENCRYPTION_KEY` | only for calendar sync | Base64-encoded 32-byte key used to encrypt saved tokens; generate with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` |
-| `GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`, `GOOGLE_CALENDAR_REDIRECT_URI` | only for calendar sync | Google OAuth web application credentials; register the redirect URI exactly in Google Cloud |
+| Variable | Configuration |
+| --- | --- |
+| `MONGODB_URI`, `MONGODB_DB_NAME` | Point both to your development database. The name is explicit because the API can override the database in the connection URI. |
+| `JWT_SECRET` | Set a private random secret. Production requires it. |
+| `PORT`, `CLIENT_URL` | API port defaults to `5000`, and the local browser origin defaults to `http://localhost:5173`. |
+| `CALENDAR_TOKEN_ENCRYPTION_KEY` | Set a base64-encoded 32-byte key for Google Calendar token storage. |
+| `GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`, `GOOGLE_CALENDAR_REDIRECT_URI` | Enable the Google Calendar API, add your test users to the consent screen, and register the exact callback URI. The default local callback is `http://localhost:5173/api/calendar-integrations/providers/google/callback`. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM` | Supply the test email transport and sender. Set `SMTP_USER` and `SMTP_PASSWORD` if the transport requires authentication. |
+| `PASSWORD_RESET_LOG_OTP` | Optional local-only fallback. Enable with `true` on a private development instance without SMTP. |
 
-During development, Vite proxies `/api` and `/health` requests to the API's `PORT` (default `5000`), so the browser uses the web app's port for both. Set `VITE_API_URL` only when the production client should call a different API URL.
+Generate a local random key with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`.
 
-To enable Google Calendar, enable the Google Calendar API in your Google Cloud project, configure the OAuth consent screen (add your Google account as a test user if the app is in testing), and create an OAuth client ID of type **Web application**. Add this authorized redirect URI:
-
-```text
-http://localhost:5173/api/calendar-integrations/providers/google/callback
-```
-
-Put the Google client ID, client secret, redirect URI, and generated token-encryption key in `server/.env`, then restart the server. If you change `VITE_PORT`, set `CLIENT_URL` to `http://localhost:<VITE_PORT>`, use that port in `GOOGLE_CALENDAR_REDIRECT_URI`, and add the matching redirect URI in Google Cloud. Do not commit `server/.env`.
+### Seed and start
 
 ```bash
-# 4. Seed a development database with users, terms, courses and schedules
 npm run seed:dev --workspace=@guc-schedule/server
-
-# 5. Start the API and the web app together
 npm run dev
 ```
 
-- Web app and API: <http://localhost:5173> (`/api` and `/health` are proxied to the API on port `5000`)
+Open [the local web app](http://localhost:5173). Vite proxies `/api` and `/health` to port 5000 during development. `npm run client` and `npm run server` start the workspaces separately.
 
-To run them separately: `npm run server` and `npm run client`.
+If you allocate different ports, export `PORT`, `VITE_PORT`, and `CLIENT_URL` in the shell before starting both workspaces. Update the Google OAuth redirect URI to match the web port. A production client served separately from the API can set `VITE_API_URL` at build time.
 
-If multiple teammates are running the app on the **same computer**, assign each a unique API port and web port. The web server proxies API requests to the API port. For example, in separate PowerShell terminals:
+### Demo accounts
 
-```powershell
-# Teammate 1
-$env:PORT = "5001"
-$env:VITE_PORT = "5174"
-$env:CLIENT_URL = "http://localhost:5174"
-npm run dev
-```
+`seed:dev` gives these accounts the development password `password123`. Use the seeded accounts only on the local test database.
 
-```powershell
-# Teammate 2
-$env:PORT = "5002"
-$env:VITE_PORT = "5175"
-$env:CLIENT_URL = "http://localhost:5175"
-npm run dev
-```
+| Role or fixture | GUC email | Student ID |
+| --- | --- | --- |
+| Administrator | `seed.admin@guc.edu.eg` | |
+| Coordinator | `seed.coordinator@guc.edu.eg` | |
+| Advisor | `seed.advisor1@guc.edu.eg` | |
+| Second Advisor | `seed.advisor2@guc.edu.eg` | |
+| Advising Student, draft | `ahmed.hassan@student.guc.edu.eg` | `52-10001` |
+| Advising Student, review | `salma.youssef@student.guc.edu.eg` | `52-10002` |
+| Advising Student, processed | `youssef.ali@student.guc.edu.eg` | `49-10005` |
+| Normal Student | `seif.ashraf@student.guc.edu.eg` | `58-20001` |
 
-Choose different unused port pairs for additional teammates. If each teammate runs the app on their own computer, the default ports do not conflict.
+Run fixtures with `npm run <script> --workspace=@guc-schedule/server`. **seed:records** supplies academic histories. **seed:notifications** provides sample notifications. **seed:removal-requests** sets up the Coordinator queue. **seed:schedules** supplies weekly schedule examples, and **seed:validation-scenarios** sets up the 79–82 workflow. The two schedule scripts preview changes by default. Review the dry run and append `-- --apply` on a disposable database when you want to write their data.
 
-For Google OAuth on a non-default web port, also set `GOOGLE_CALENDAR_REDIRECT_URI` to `http://localhost:<VITE_PORT>/api/calendar-integrations/providers/google/callback` and register that exact URI in Google Cloud.
+## API reference
 
-### Seeded accounts
+The API base path is `/api`. Get a session from `POST /api/auth/login` using a GUC email and password. The browser can use the session cookie. For a test client, send the returned token as `Authorization: Bearer your_access_token_here`.
 
-Every account created by `seed:dev` uses the password **`password123`**.
+| Method | Path under `/api` | Access and purpose |
+| --- | --- | --- |
+| `POST` | `/auth/login` | Verify existing GUC credentials and start a session. |
+| `GET` | `/users/profile/me` | Return profile information for the current account. |
+| `GET` | `/weekly-schedules/me` | Show the current student’s visible weekly schedule. |
+| `GET` | `/schedules/me/processed?format=pdf` | Download a student’s processed schedule. |
+| `GET`, `POST` | `/schedules/me/swap-requests` | A Normal Student lists and submits their whole-schedule swap requests. |
+| `GET` | `/advisor/students` | An Advisor searches and filters the advisee directory. |
+| `PUT` | `/students/:id/advisor` | A Coordinator assigns or reassigns an Advisor. |
+| `GET` | `/schedule-workflow/students/:studentId/validation` | An Advisor or Coordinator sees validation issues for the selected draft. |
+| `POST` | `/schedule-workflow/students/:studentId/ready` | An Advisor or Coordinator marks a valid draft ready for student review. |
+| `POST` | `/schedule-workflow/students/:studentId/reopen` | An Advisor or Coordinator reopens a processed schedule with a reason. |
+| `GET` | `/schedule-activity-history/export` | A Coordinator or Administrator downloads the filtered activity CSV. |
+| `POST` | `/admin/courses/import/validate` | An Administrator checks a CSV in multipart form field `file`. |
+| `POST` | `/admin/courses/import` | An Administrator imports a CSV in multipart form field `file`. |
+| `POST` | `/calendar-integrations/providers/google/sync` | A connected student synchronizes their current processed schedule. |
 
-| Email | Role |
-| --- | --- |
-| `seed.admin@guc.edu.eg` | Administrator |
-| `seed.coordinator@guc.edu.eg` | Coordinator |
-| `seed.advisor1@guc.edu.eg` … `seed.advisor5@guc.edu.eg` | Advisors |
-| `ahmed.hassan@student.guc.edu.eg` (`52-10001`) | Advising student, schedule in *Draft* |
-| `salma.youssef@student.guc.edu.eg` (`52-10002`) | Advising student, *Ready for Student Review* |
-| `youssef.ali@student.guc.edu.eg` (`49-10005`) | Advising student, *Processed* |
-| `nour.ibrahim@student.guc.edu.eg` (`58-10004`) | Advising student with no advisor |
-| `seif.ashraf@student.guc.edu.eg` (`58-20001`) | Normal student |
-
-### More test-data scripts
-
-Run from the repository root. Each script is safe to re-run (no duplicates) and only deletes data where noted.
-
-| Script | Purpose |
-| --- | --- |
-| `npm run seed:records --workspace=@guc-schedule/server` | Reqs 54-56: academic history and transcripts (with First/Second Makeup results). |
-| `npm run seed:notifications --workspace=@guc-schedule/server` | Req 5: sample notifications per role. Add `-- --reset` to restore read states or `-- --remove` to delete them. |
-| `npm run seed:schedules --workspace=@guc-schedule/server` | Req 31: assigns seeded normal students to published group schedules and seeds one advising student per schedule state. Dry run unless `-- --apply`. |
-| `npm run seed:advising-drafts --workspace=@guc-schedule/server` | Draft schedules for advising students. |
-| `npm run seed:validation-scenarios --workspace=@guc-schedule/server` | Draft schedules that trigger each validation issue (Reqs 79-82). |
-| `npm run seed:removal-requests --workspace=@guc-schedule/server` | Sample mandatory-course removal requests. |
-| `npm run cleanup:normal-advisors --workspace=@guc-schedule/server` | Lists normal students wrongly linked to an advisor. Dry run unless `-- --apply`. |
-
-## API References
-
-- **Base URL:** `http://localhost:5000/api`
-- **Authentication:** call `POST /auth/login`, then send `Authorization: Bearer <token>` (the browser also receives an httpOnly `token` cookie).
-- **Response format:** `{ "success": true, "message": "…", "data": … }`; errors are `{ "success": false, "message": "…" }` with the matching HTTP status (`400`, `401`, `403`, `404`, `409`, `422`, `501`).
-
-**Example: log in**
-
-```http
-POST /api/auth/login
-Content-Type: application/json
-
-{ "email": "seed.coordinator@guc.edu.eg", "password": "password123" }
-```
-
-```json
-{
-  "success": true,
-  "message": "Login successful.",
-  "token": "<JWT>",
-  "user": { "id": "…", "fullName": "Seed Coordinator", "email": "seed.coordinator@guc.edu.eg", "role": "coordinator", "accountStatus": "active" }
-}
-```
-
-### Main endpoints
-
-| Method | Route | Who | Description |
-| --- | --- | --- | --- |
-| `POST` | `/auth/login` | Public | Log in with a GUC email and password |
-| `GET` | `/auth/me` | Logged in | Current user |
-| `POST` | `/auth/forgot-password` → `/auth/verify-otp` → `/auth/reset-password` | Public | OTP password reset |
-| `POST` | `/auth/logout` | Logged in | End the session |
-| `GET` | `/users/profile/me` | Logged in | Profile with role-specific details |
-| `GET` | `/notifications` · `PATCH /notifications/:id/read` · `PATCH /notifications/mark-all-read` | Logged in | Notification inbox |
-| `GET` | `/mails` · `GET /mails/unread-count` · `PATCH /mails/:id/read` | Logged in | In-app mail |
-| `GET` | `/weekly-schedules/me` | Students | Own weekly schedule (Req 31) |
-| `GET` | `/weekly-schedules/students/:id` | Staff | A student's weekly schedule |
-| `GET` | `/schedules/me/processed` (add `?format=pdf` for a PDF) | Students | Processed schedule (Req 49) |
-| `GET` | `/schedules/me/swap-groups` | Normal student | Eligible swap groups (Req 34) |
-| `GET` | `/students` · `GET /students/:id` | Coordinator, Administrator | Student directory and details |
-| `PATCH` | `/students/:id/account-status` | Administrator | Activate or deactivate an account |
-| `PUT` | `/students/:id/advisor` | Coordinator | Assign or reassign an advisor (Req 14) |
-| `GET` | `/students/me/advisor` | Advising student | Own advisor (Req 15) |
-| `GET` | `/advisor/students` · `/advisor/students/filter-options` | Advisor | Advisees with search and filters |
-| `GET` / `POST` / `PUT` / `DELETE` | `/slot-management/students/:studentId/offerings/:offeringId/slots[/:slotId]` | Advisor, Coordinator | Manage draft schedule slots (Reqs 75-78) |
-| `GET` | `/schedule-workflow/students/:studentId/validation` | Advisor, Coordinator | Validate a draft (Req 79) |
-| `POST` | `/schedule-workflow/students/:studentId/ready` · `/process` · `/reopen` | Advisor, Coordinator | Move a schedule through its statuses (Reqs 80-82) |
-| `GET` | `/schedule-templates` · `POST /schedule-templates` · `POST /schedule-templates/:id/assign` | Coordinator | Standard group schedules and student assignment (Req 30) |
-| `GET` / `POST` / `PUT` / `DELETE` | `/courses[/:id]` | Read: logged in · Write: Administrator | Course catalogue |
-| `POST` | `/offerings/duplicate` | Administrator | Copy a past term's offerings (Req 24) |
-| `GET` | `/schedule-activity-history` · `/schedule-activity-history/export` | Coordinator, Administrator | Filter, search and export activity as CSV (Reqs 124-126) |
-| `GET` | `/schedule-history/student/:studentId` · `/schedule-history` | Coordinator, Administrator | Recorded schedule history (Req 123) |
-| `GET` | `/extra-hours-requests/approved` · `PATCH …/approved/:id/payment-choice` · `POST …/approved/:id/pay-now` | Advising student | Approved extra hours and payment (Reqs 88-91) |
-| `GET` | `/calendar-integrations/me` · `/calendar-integrations/providers/google/connect` | Students | Google Calendar connection status and OAuth sign-in link (Req 116) |
-| `POST` | `/calendar-integrations/providers/google/sync` | Students | Sync the processed schedule to Google Calendar (Req 116) |
-
-### Graduation plans and exit exams (prefix `/api/graduation`)
-
-| Req | Endpoint | Role | Behaviour |
-| --- | --- | --- | --- |
-| 103 | `GET /students/:studentId/remaining` | Advisor | Remaining courses with offering seasons and failed flags, upcoming terms and per-term credit-hour limits. |
-| 103/106 | `POST /plans` | Advisor | Creates a plan that always starts as a private `Draft`. |
-| 104 | `PUT /plans/:id` | Creator | Updates a draft (`403` for other advisors, `409` once submitted). |
-| 105 | `DELETE /plans/:id` | Creator | Deletes a draft only (`409` after submission). |
-| 107 | `POST /plans/:id/submit` | Creator | Validates course coverage, offering seasons, prerequisite order and credit limits; `422` returns `data.errors = [{ field, message }]`. |
-| 108 | `POST /students/:studentId/exit-exam-requests` | Advisor | Allowed only when exactly one failed course remains. |
-| 109 | `GET /exit-exam-requests`, `POST /exit-exam-requests/:id/approve` or `/reject` | Coordinator | Decisions require a `responseNote`. |
-| 110/111 | `GET /plans?status=&advisorId=&submittedFrom=&submittedTo=`, `GET /plans/:id` | Advisor / Coordinator | Advisors see their own plans; the coordinator sees every non-draft plan, with filters. |
+Resource endpoints generally return `{ success, message, data }`. Login also returns session and user information. File endpoints return their binary or CSV payload.
 
 ## Tests
 
+Run these commands from the repository root. Client tests use mocked services. For server integration tests, use a dedicated test MongoDB instance and leave `MONGODB_DB_NAME` unset so the test configuration can select its isolated `guc_test_*` databases.
+
 ```bash
-npm test                                   # both workspaces
-npm test --workspace=@guc-schedule/client  # Vitest (no database needed)
-npm test --workspace=@guc-schedule/server  # node:test + supertest (needs MONGODB_URI)
+npm test --workspace=@guc-schedule/client
+npm test --workspace=@guc-schedule/server
+npm run lint
+npm run build --workspace=@guc-schedule/client
 ```
 
-- **Client:** 38 test files and 145 tests with **Vitest** and **React Testing Library**. They render pages and components with mocked services and check what the user sees and can do.
-- **Server:** 66 test files with Node's built-in runner and **supertest**, calling the real Express app. Each file runs in its own `guc_test_<file>` database and refuses to run against any other database, so development data is never touched.
-
-### Examples of automated tests
-
-| # | Test (file) | What it checks |
+| Requirement | Automated check | Test file |
 | --- | --- | --- |
-| 1 | `Req 14: assigning an advisor to a NORMAL student is rejected with 400 and nothing is saved` (`server/tests/assignAdvisor.req14.test.js`) | Advisors can only be assigned to advising students. |
-| 2 | `Req 80: ready is refused with the issues while blocking issues exist; DB unchanged` (`server/tests/scheduleWorkflow.req79-82.test.js`) | A draft with blocking issues cannot move to *Ready*. |
-| 3 | `Req 31: an advising student never sees an incomplete draft, only Ready for Student Review or Processed` (`server/tests/weeklySchedule.req31.test.js`) | Students only see schedules they are allowed to see. |
-| 4 | `Req 116: token envelopes encrypt OAuth credentials and detect tampering or the wrong key` (`server/tests/calendarIntegration.req116.test.js`) | Calendar tokens are encrypted and tamper-proof. |
-| 5 | `Req 126: exports the matching displayed history as a spreadsheet-safe CSV` (`server/tests/activityExport.req126.test.js`) | The CSV export matches the filters and neutralises formula injection. |
-| 6 | `Password Reset - OTP Generation produces valid 6-digit numeric strings` (`server/tests/passwordReset.test.js`) | OTP format for password reset. |
-| 7 | `marks one notification as read and updates the page count and the bell badge together` (`client/src/pages/NotificationsPage.test.jsx`) | The inbox and the header bell stay in sync. |
-| 8 | `lists connected calendar status and syncs a processed schedule` (`client/src/components/calendar/CalendarIntegrationPanel.test.jsx`) | The calendar panel shows the connection state and syncs. |
+| 14 | Reassignment saves the new Advisor and retains the previous assignment history. | [Advisor assignment](server/tests/assignAdvisor.req14.test.js) |
+| 31 | The timetable aligns standard and custom times with the right day and slot. | [Weekly schedule UI](client/src/pages/WeeklySchedulePage.test.jsx) |
+| 66–69 | Search and combine filters in the removal queue, then validate the required decision note. | [Removal queue UI](client/src/pages/CoordinatorRemovalRequests.test.jsx) |
+| 80–82 | Blocking issues prevent a status transition. The lifecycle test checks database state and student visibility. | [Schedule workflow API](server/tests/scheduleWorkflow.req79-82.test.js) |
+| 116 | Repeated sync inputs retain stable event identifiers and schedules stay within teaching dates. | [Google Calendar integration](server/tests/calendarIntegration.req116.test.js) |
+| 126 | A spreadsheet-safe export contains the rows matching the activity filters. | [Activity history export](server/tests/activityExport.req126.test.js) |
+| 128 | A CSV with one invalid course imports zero rows, and a valid re-import avoids duplicates. | [Course import](server/tests/courseImport.test.js) |
 
-### Manual (Postman) checks for Requirements 14 and 15
-
-Log in first with `POST /auth/login` and send the returned token as `Authorization: Bearer <token>`.
-
-**Req 14 — `PUT /students/:id/advisor` (Coordinator only).** `:id` is a student-profile id, user id or student ID (e.g. `58-10004`). Body: `{ "advisorEmail": "seed.advisor1@guc.edu.eg" }` or `{ "advisorId": "<advisor user id>" }`.
-
-| # | As | Request | Expected |
-| --- | --- | --- | --- |
-| 1 | Coordinator | `PUT /students/58-10004/advisor` with an active advisor | `200`, "Advisor assigned successfully.", `data.advisor` set |
-| 2 | Coordinator | `PUT /students/52-10001/advisor` with a different active advisor | `200`, "Advisor reassigned successfully."; the previous advisor stays in `advisorHistory` |
-| 3 | Coordinator | `PUT /students/58-20001/advisor` (normal student) | `400`, "Advisors can only be assigned to advising students." |
-| 4 | Coordinator | `PUT /students/99-99999/advisor` (unknown) | `404`, "Advising student not found." |
-| 5 | Coordinator | body with a removed advisor's email | `400`, "This advisor has been removed from advising." |
-| 6 | Administrator / Advisor / student | any of the above | `403` |
-| 7 | no token | any of the above | `401` |
-
-**Req 15 — `GET /students/me/advisor` (Advising students only).**
-
-| # | As | Expected |
-| --- | --- | --- |
-| 1 | `ahmed.hassan@student.guc.edu.eg` | `200`, `{ "advisor": { "fullName": "Mona Adel", "email": "seed.advisor1@guc.edu.eg" } }` |
-| 2 | `nour.ibrahim@student.guc.edu.eg` | `200`, `{ "advisor": null }`, "No advisor has been assigned to you yet." |
-| 3 | `seif.ashraf@student.guc.edu.eg` (normal student) | `403` |
-| 4 | Advisor / Coordinator / Administrator | `403` |
-| 5 | no token | `401` |
-
-## How to Use
-
-1. Start the app (see [Installation](#installation)) and open <http://localhost:5173>.
-2. Sign in with one of the [seeded accounts](#seeded-accounts). The sidebar and dashboard adapt to your role.
-3. Some typical journeys:
-   - **Advisor:** *Advisees* → open a student → *Draft courses* → *Manage slots* → *Validate schedule* → *Ready for review*.
-   - **Advising student:** *My Schedule* to review the draft; *Preferences* to submit priorities; *Extra Hours* to pay or defer an approved request.
-   - **Coordinator:** *Pending Work* or the dashboard's latest updates → review removal, graduation-plan, exit-exam or extra-hours requests → *Process* advising schedules; export history as CSV.
-   - **Normal student:** *My Schedule* → *Print* or *Download PDF*; *Swap Groups* to compare groups; *Profile* → *Calendar synchronization* to add the schedule to Google Calendar.
-   - **Administrator:** *Import Courses* to upload a catalogue CSV; *Students* to activate or deactivate accounts.
+To verify the full scheduling flow in the browser, keep separate Advisor and Advising Student sessions. Save a draft, confirm the student cannot see it, validate and mark it ready, then check student visibility again. Process the schedule and open the student PDF. Reopen it with a reason and confirm the Coordinator sees the entry in **Activity History**.
 
 ## Contribute
 
-Contributions are welcome, and the [Build Status](#build-status) list is a good place to start. Good first contributions:
-
-- implement swap requests and slot-change requests (Reqs 40/42);
-- add an app-wide error boundary and code-split the routes;
-- configure SMTP delivery for probation warning emails;
-- add more end-to-end tests.
-
-To contribute:
-
-1. Read `Ground_Rules!!!.md` (one feature per branch, focused pull requests, no secrets in commits).
-2. Branch from an up-to-date `main`: `git checkout -b feature/<short-name>`.
-3. Keep `npm run lint` and `npm test` passing, and add a test named after the requirement you touch.
-4. Open a pull request that explains what changed, which requirement it covers, and anything reviewers should know. Another team member reviews before merging.
+Branch from an up-to-date `main` and follow the repository’s [ground rules](Ground_Rules!!!.md). Keep each pull request focused and include the applicable workbook requirement, test coverage, and any screenshots that help reviewers. Verify affected role workflows before submitting. Improvements to fixture coverage, accessibility, and bundle size are welcome.
 
 ## Credits
 
-- **Course staff:** Assoc. Prof. Mervat Abuelkheir and the Advanced Computer Lab teaching assistants, for the requirements and guidance.
-- **Documentation we relied on:** [React](https://react.dev/), [React Router](https://reactrouter.com/), [Vite](https://vite.dev/), [Express](https://expressjs.com/), [Mongoose](https://mongoosejs.com/docs/), [MongoDB](https://www.mongodb.com/docs/), [Node.js test runner](https://nodejs.org/api/test.html), [Vitest](https://vitest.dev/), [Testing Library](https://testing-library.com/docs/react-testing-library/intro/), [MDN Web Docs](https://developer.mozilla.org/), [PDFKit](https://pdfkit.org/), [Google Calendar API](https://developers.google.com/calendar/api).
-- **Icons:** interface icons follow the [Lucide](https://lucide.dev/) icon set (ISC licence).
-- **Fonts:** [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans), [Inter](https://fonts.google.com/specimen/Inter) and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) via Google Fonts (SIL Open Font License).
-- **AI assistance:** generative AI assistants were used for parts of the implementation and UI work. The chat logs are submitted with the project, as the course requires.
-<!-- Team: add any YouTube videos, tutorials or articles you used below, one per line, e.g.
-- [Video title](https://www.youtube.com/watch?v=...) — what it helped with
--->
+Course requirements and guidance come from Assoc. Prof. Mervat Abuelkheir and the GUC Advanced Computer Lab teaching team.
+
+Project references include the [React documentation](https://react.dev/), [React Router documentation](https://reactrouter.com/), [Vite documentation](https://vite.dev/), [Express documentation](https://expressjs.com/), [Mongoose documentation](https://mongoosejs.com/docs/), [MongoDB documentation](https://www.mongodb.com/docs/), [Testing Library documentation](https://testing-library.com/docs/react-testing-library/intro/), [PDFKit documentation](https://pdfkit.org/), and [Google Calendar API documentation](https://developers.google.com/workspace/calendar/api/guides/overview).
+
+Visual references include [Lucide](https://lucide.dev/) and the Google Fonts families Space Grotesk, Plus Jakarta Sans, Inter, and JetBrains Mono. The team used generative AI for development and kept chat logs for the course submission.
 
 ## License
 
-This project is released under the **MIT License**. Copyright © 2026 the `git-push-and-pray` team.
+The repository does not currently include a standalone project license. Confirm redistribution terms with the authors.
 
-It uses third-party open-source software under these licences:
-
-| Package(s) | Licence |
+| Third-party dependency | License |
 | --- | --- |
-| `mongodb` (MongoDB Node.js driver) | **Apache License 2.0** |
-| `react`, `react-dom`, `react-router-dom`, `axios`, `vite`, `@vitejs/plugin-react`, `express`, `mongoose`, `jsonwebtoken`, `cors`, `multer`, `csv-parse`, `pdfkit`, `vitest`, `@testing-library/react`, `jsdom`, `jest`, `supertest`, `eslint`, `prettier` | MIT |
-| `bcryptjs` | BSD-3-Clause |
-| `dotenv` | BSD-2-Clause |
-| Lucide icons | ISC |
-| Space Grotesk, Plus Jakarta Sans, Inter, JetBrains Mono | SIL Open Font License 1.1 |
-
-No paid payment provider (such as Stripe) is used: extra-hours payments go through a sandbox gateway.
+| MongoDB Node.js driver | Apache-2.0 |
+| React, React Router, Vite, Axios, Express, Mongoose, Multer, csv-parse, PDFKit, Vitest, and Supertest | MIT |
+| Nodemailer | MIT-0 |
+| bcryptjs | BSD-3-Clause |
+| dotenv | BSD-2-Clause |
+| Lucide | ISC |
+| Google Fonts families listed above | SIL Open Font License 1.1 |

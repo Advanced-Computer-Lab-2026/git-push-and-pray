@@ -12,7 +12,6 @@ vi.mock('../../services/extraHoursReversalService', () => ({
   getReversibleFinancialRecords: vi.fn(),
   refundPaidExtraHoursCharge: vi.fn(),
   cancelUnpaidDeferredExtraHoursCharge: vi.fn(),
-  createSampleReversibleCharges: vi.fn(),
 }));
 
 afterEach(() => {
@@ -34,6 +33,7 @@ const SAMPLE_RECORDS = [
     settlementOptionLabel: 'Pay Now (Wallet)',
     reference: 'WLT-PAID-100',
     status: 'Paid',
+    reversalRequest: { status: 'Pending', reason: 'Course dropped before registration closed.' },
     canRefund: true,
     canCancelDeferred: false,
     ineligibleReason: null,
@@ -94,7 +94,9 @@ describe('ExtraHoursReversalPanel (Req 102)', () => {
     render(<ExtraHoursReversalPanel />);
 
     const refundBtn = await screen.findByTestId('ehrp-refund-btn-pay-1');
+    expect(screen.getByText('Course dropped before registration closed.')).toBeInTheDocument();
     fireEvent.click(refundBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm refund' }));
 
     await waitFor(() => {
       expect(refundPaidExtraHoursCharge).toHaveBeenCalledWith(
@@ -144,6 +146,7 @@ describe('ExtraHoursReversalPanel (Req 102)', () => {
 
     const cancelBtn = await screen.findByTestId('ehrp-cancel-btn-def-1');
     fireEvent.click(cancelBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm cancellation' }));
 
     await waitFor(() => {
       expect(cancelUnpaidDeferredExtraHoursCharge).toHaveBeenCalledWith(

@@ -89,6 +89,9 @@ test('valid first makeup request is saved as Pending with all fields', async () 
   assert.equal(doc.reason, 'Eligible for the makeup exam');
   assert.equal(doc.status, 'Pending');
   assert.ok(doc.createdAt instanceof Date);
+  // Req 52: the student now shows up under the "Mandatory Course Removal" pending-request filter.
+  const profile = await mongoose.connection.db.collection('studentprofiles').findOne({ _id: students.oneFailed.profile });
+  assert.deepEqual(profile.pendingRequestTypes, ['Mandatory Course Removal']);
 });
 
 test('duplicate Pending request for the same student + course is rejected; the list shows Pending', async () => {

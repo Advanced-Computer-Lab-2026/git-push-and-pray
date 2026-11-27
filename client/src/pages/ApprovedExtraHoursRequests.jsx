@@ -7,9 +7,11 @@ import ExtraHoursReceiptConfirmationPanel from '../components/advising/ExtraHour
 import ExtraHoursFinancialHistorySection from '../components/advising/ExtraHoursFinancialHistorySection';
 import ExtraHoursStatusHistorySection from '../components/advising/ExtraHoursStatusHistorySection';
 import { getApprovedExtraHoursRequest, getApprovedExtraHoursRequests } from '../services/extraHoursRequestService';
+import { requestFinancialReversal } from '../services/extraHoursReversalService';
 import './ApprovedExtraHoursRequests.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import Modal from '../components/common/Modal';
 import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
 
 const PAGE_SIZE = 5;
@@ -35,6 +37,68 @@ const STATUS_TONE = {
 
 function StatusBadge({ status }) {
   return <span className={`ehr-badge ehr-badge--${STATUS_TONE[status] || 'muted'}`}>{status}</span>;
+}
+
+function ReversalRequest({ request, onRequestUpdated }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [warning, setWarning] = useState('');
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const { reversalRequest, notificationWarning } = await requestFinancialReversal(request.id, reason.trim());
+      onRequestUpdated({ ...request, reversalRequest });
+      setWarning(notificationWarning || '');
+      setOpen(false);
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Could not submit the reversal request.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (request.reversalRequest) {
+    return (
+      <p className="ehr-reversal-status" role="status">
+        {request.reversalRequest.status === 'Pending' ? 'Reversal request awaiting review.' : 'Reversal completed.'}
+        {warning ? ` ${warning}` : ''}
+      </p>
+    );
+  }
+  if (request.status !== 'Paid' && request.status !== 'Deferred to Next Installment') return null;
+
+  return (
+    <div className="ehr-reversal-request">
+      <button type="button" className="btn-secondary btn-sm" onClick={() => { setError(''); setOpen(true); }}>
+        Request reversal
+      </button>
+      <Modal
+        isOpen={open}
+        onClose={() => !busy && setOpen(false)}
+        title="Request payment reversal"
+        footer={(
+          <>
+            <button type="button" className="btn-secondary" disabled={busy} onClick={() => setOpen(false)}>Cancel</button>
+            <button type="submit" className="btn-primary" form="ehr-reversal-form" disabled={busy || !reason.trim()}>
+              {busy ? 'Submitting…' : 'Submit request'}
+            </button>
+          </>
+        )}
+      >
+        <form id="ehr-reversal-form" className="filter-field" onSubmit={submit}>
+          <label htmlFor="ehr-reversal-reason">Reason</label>
+          <textarea id="ehr-reversal-reason" className="form-control" rows={3} required maxLength={500}
+            value={reason} disabled={busy} onChange={(event) => setReason(event.target.value)} />
+          {error ? <p role="alert" className="ehr-error">{error}</p> : null}
+        </form>
+      </Modal>
+    </div>
+  );
 }
 
 function RequestDetails({ request, onRequestUpdated }) {
@@ -156,6 +220,7 @@ function RequestDetails({ request, onRequestUpdated }) {
       <ExtraHoursDeferredInstallmentConfirm request={request} onRequestUpdated={onRequestUpdated} />
       <ExtraHoursGatewayRetryPanel request={request} onRequestUpdated={onRequestUpdated} />
       <ExtraHoursReceiptConfirmationPanel request={request} />
+      <ReversalRequest key={request.id} request={request} onRequestUpdated={onRequestUpdated} />
     </article>
   );
 }

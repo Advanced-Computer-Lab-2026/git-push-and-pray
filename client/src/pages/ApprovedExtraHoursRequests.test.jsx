@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import '@testing-library/jest-dom/vitest';
 import ApprovedExtraHoursRequests from './ApprovedExtraHoursRequests';
 import { getApprovedExtraHoursRequest, getApprovedExtraHoursRequests } from '../services/extraHoursRequestService';
+import { requestFinancialReversal } from '../services/extraHoursReversalService';
 
 vi.mock('../services/extraHoursRequestService', () => ({
   getApprovedExtraHoursRequests: vi.fn(),
@@ -15,6 +16,13 @@ vi.mock('../services/extraHoursFinancialHistoryService', () => ({
 
 vi.mock('../services/extraHoursStatusHistoryService', () => ({
   getExtraHoursStatusHistory: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock('../services/extraHoursReversalService', () => ({ requestFinancialReversal: vi.fn() }));
+
+vi.mock('../services/extraHoursReceiptConfirmationService', () => ({
+  getExtraHoursReceiptConfirmation: vi.fn().mockResolvedValue(null),
+  downloadExtraHoursReceiptConfirmationPdf: vi.fn(),
 }));
 
 afterEach(() => {
@@ -72,6 +80,21 @@ describe('ApprovedExtraHoursRequests (Req 88)', () => {
     getApprovedExtraHoursRequests.mockResolvedValue([]);
     render(<ApprovedExtraHoursRequests />);
     expect(await screen.findByText('No approved extra-hours requests')).toBeInTheDocument();
+  });
+
+  it('submits the reason for a settled charge and shows a pending reversal', async () => {
+    getApprovedExtraHoursRequests.mockResolvedValue([request('r-paid', { status: 'Paid' })]);
+    requestFinancialReversal.mockResolvedValue({ reversalRequest: { status: 'Pending', reason: 'The course was dropped.' } });
+    render(<ApprovedExtraHoursRequests />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Request reversal' }));
+    expect(screen.getByRole('button', { name: 'Submit request' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'The course was dropped.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit request' }));
+
+    expect(await screen.findByText('Reversal request awaiting review.')).toBeInTheDocument();
+    expect(requestFinancialReversal).toHaveBeenCalledWith('r-paid', 'The course was dropped.');
+    expect(screen.queryByRole('button', { name: 'Request reversal' })).not.toBeInTheDocument();
   });
 
   it('shows an error when loading fails', async () => {

@@ -108,7 +108,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
     ['teachingEnd', 'Teaching End Date'],
   ];
   const deadlines = [
-    ['advisingDeadline', 'Advising Season Deadline', 'Advising schedule actions close after this date.'],
+    ['advisingDeadline', 'Advising Season Deadline', 'Students can submit scheduling preferences and slot-change requests until this deadline.'],
     ['normalSwapDeadline', 'Normal Student Swap Deadline', 'Whole-schedule swaps close after this date.'],
   ];
 
@@ -189,7 +189,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
             >
               <option value="Active">Active</option>
               <option value="Upcoming">Upcoming</option>
-              <option value="Archived">Archived</option>
+              <option value="Completed">Completed</option>
             </select>
           </div>
         </div>

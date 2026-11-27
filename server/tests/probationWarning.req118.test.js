@@ -55,6 +55,7 @@ test('Req 118: warns once after two consecutive probation terms and resets for a
   };
   const mailRecords = new Map();
   let userFilter;
+  let smtpAvailable = false;
 
   await withMocks([
     [AcademicTerm, {
@@ -81,21 +82,7 @@ test('Req 118: warns once after two consecutive probation terms and resets for a
           }
           profile.probationSemesterHistory.push(entry);
         }
-        if (update.$set) {
-          if (update.$set['probationSemesterHistory.$.termEnd']) {
-            const record = profile.probationSemesterHistory.find(
-              (item) => String(item.term) === String(filter['probationSemesterHistory.term']),
-            );
-            Object.assign(record, {
-              termEnd: update.$set['probationSemesterHistory.$.termEnd'],
-              gpa: update.$set['probationSemesterHistory.$.gpa'],
-              onProbation: update.$set['probationSemesterHistory.$.onProbation'],
-              evaluatedAt: update.$set['probationSemesterHistory.$.evaluatedAt'],
-            });
-          } else {
-            Object.assign(profile, update.$set);
-          }
-        }
+        if (update.$set) Object.assign(profile, update.$set);
         return { modifiedCount: 1 };
       },
       findById: () => query(profile),
@@ -104,13 +91,13 @@ test('Req 118: warns once after two consecutive probation terms and resets for a
       sendMail: async (document) => {
         assert.equal(document.deliverExternally, true);
         const existing = mailRecords.get(document.idempotencyKey);
-        if (existing) return existing;
-        const saved = {
+        const saved = existing || {
           ...document,
           _id: new mongoose.Types.ObjectId(),
           sentAt: document.sentAt || new Date(),
-          emailDeliveredAt: new Date(),
+          emailDeliveredAt: null,
         };
+        if (smtpAvailable && !saved.emailDeliveredAt) saved.emailDeliveredAt = new Date();
         mailRecords.set(document.idempotencyKey, saved);
         return saved;
       },
@@ -121,15 +108,20 @@ test('Req 118: warns once after two consecutive probation terms and resets for a
     assert.equal(mailRecords.size, 0);
 
     terms[1].status = 'Completed';
-    await processCompletedTermProbationWarnings(terms[1]._id);
+    const firstAttempt = await processCompletedTermProbationWarnings(terms[1]._id);
     assert.equal(profile.consecutiveProbationSemesters, 2);
     assert.equal(mailRecords.size, 1);
+    assert.equal(profile.probationWarningSentAt, null);
+    assert.match(firstAttempt.warnings[0].reason, /SMTP/);
 
+    smtpAvailable = true;
+    profile.gpa = 3.69;
     await processCompletedTermProbationWarnings(terms[1]._id);
     assert.equal(profile.probationSemesterHistory.length, 2);
+    assert.equal(profile.consecutiveProbationSemesters, 2);
     assert.equal(mailRecords.size, 1);
+    assert.ok(profile.probationWarningSentAt instanceof Date);
 
-    profile.gpa = 3.69;
     terms[2].status = 'Completed';
     await processCompletedTermProbationWarnings(terms[2]._id);
     assert.equal(profile.consecutiveProbationSemesters, 0);
