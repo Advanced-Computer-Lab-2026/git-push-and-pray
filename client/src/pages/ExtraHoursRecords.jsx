@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { getExtraHoursRecords } from '../services/extraHoursRecordService';
 import '../components/students/studentDirectory.css';
 import './ExtraHoursRecords.css';
-import PageHero from '../components/common/PageHero';
-import LoadingState from '../components/common/LoadingState';
 
 const STATUSES = [
   'Awaiting Payment Choice',
@@ -37,15 +35,7 @@ function formatAmount(amount, currency) {
   return new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(amount ?? 0);
 }
 
-function getStatusClass(status) {
-  if (status === 'Paid') return 'is-paid';
-  if (status === 'Rejected') return 'is-rejected';
-  if (status === 'Deferred to Next Installment') return 'is-deferred';
-  if (status === 'Pending Approval' || status === 'Awaiting Payment Choice') return 'is-pending';
-  return 'is-neutral';
-}
-
-export default function ExtraHoursRecords({ embedded = false }) {
+export default function ExtraHoursRecords() {
   const navigate = useNavigate();
   const [records, setRecords] = useState([]);
   const [searchText, setSearchText] = useState('');
@@ -119,7 +109,14 @@ export default function ExtraHoursRecords({ embedded = false }) {
 
   return (
     <section className="page students-page">
-      {!embedded && <PageHero eyebrow="Finance" title="Extra-Hours Financial Records" />}
+      <header className="page-header-container">
+        <div className="page-title-group">
+          <h1>Extra-Hours Financial Records</h1>
+          <p className="page-subtitle">
+            Extra-hours requests, payments and deferred charges.
+          </p>
+        </div>
+      </header>
 
       <div className="filters-bar extra-hours-records-filter-card">
         <div className="extra-hours-records-search-row">
@@ -202,89 +199,71 @@ export default function ExtraHoursRecords({ embedded = false }) {
         </div>
       </div>
 
-      <section className="extra-hours-records-results-card" aria-label="Extra-hours financial records">
-        <div className="extra-hours-records-results-header">
-          <div>
-            <h2>Records</h2>
-            <p>Review and open a request to see its payment history.</p>
-          </div>
-          {!loading && !error && (
-            <span className="extra-hours-records-count">
-              {records.length} {records.length === 1 ? 'record' : 'records'}
-            </span>
-          )}
-        </div>
-
-        {error ? (
-          <p className="student-directory-message" role="alert">{error}</p>
-        ) : loading ? (
-          <LoadingState as="p" className="student-directory-message" label="Loading records" />
-        ) : records.length === 0 ? (
-          <p className="student-directory-message">
-            {Object.values(appliedFilters).some(Boolean)
-              ? 'No records match these filters.'
-              : submittedSearch
-                ? 'No records match your search.'
-                : 'No extra-hours financial records yet.'}
-          </p>
-        ) : (
-          <div className="student-directory-table-wrap extra-hours-records-table-wrap">
-            <table className="student-directory-table">
-              <thead>
-                <tr>
-                  <th scope="col">Student</th>
-                  <th scope="col">Request</th>
-                  <th scope="col">Amount</th>
-                  <th scope="col">Settlement</th>
-                  <th scope="col">Reference</th>
-                  <th scope="col">Date</th>
-                  <th scope="col">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((record) => (
-                  <tr
-                    key={record.request}
-                    className="extra-hours-record-row"
-                    onClick={() =>
-                      navigate(`/finance/extra-hours-records/${encodeURIComponent(record.request)}`)
+      {error ? (
+        <p className="student-directory-message" role="alert">{error}</p>
+      ) : loading ? (
+        <p className="student-directory-message" role="status">Loading records…</p>
+      ) : records.length === 0 ? (
+        <p className="student-directory-message">
+          {Object.values(appliedFilters).some(Boolean)
+            ? 'No records match these filters.'
+            : submittedSearch
+              ? 'No records match your search.'
+              : 'No extra-hours financial records yet.'}
+        </p>
+      ) : (
+        <div className="student-directory-table-wrap">
+          <table className="student-directory-table">
+            <thead>
+              <tr>
+                <th scope="col">Student</th>
+                <th scope="col">Request</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Settlement</th>
+                <th scope="col">Reference</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {records.map((record) => (
+                <tr
+                  key={record.request}
+                  className="extra-hours-record-row"
+                  onClick={() =>
+                    navigate(`/finance/extra-hours-records/${encodeURIComponent(record.request)}`)
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      navigate(`/finance/extra-hours-records/${encodeURIComponent(record.request)}`);
                     }
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        navigate(`/finance/extra-hours-records/${encodeURIComponent(record.request)}`);
-                      }
-                    }}
-                    role="link"
-                    tabIndex={0}
-                  >
-                    <td>
-                      <div className="extra-hours-record-student-name">{record.student?.fullName || '—'}</div>
-                      <div className="extra-hours-record-student-id">{record.student?.studentId || '—'}</div>
-                    </td>
-                    <td>{record.request}</td>
-                    <td>{formatAmount(record.amount, record.currency)}</td>
-                    <td>
-                      {record.settlementOption === 'pay_now'
-                        ? 'Pay now'
-                        : record.settlementOption === 'next_installment'
-                          ? 'Next installment'
-                          : '—'}
-                    </td>
-                    <td>{record.reference || '—'}</td>
-                    <td>{formatDate(record.date)}</td>
-                    <td>
-                      <span className={`extra-hours-record-status ${getStatusClass(record.status)}`}>
-                        {record.status || '—'}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                  }}
+                  role="link"
+                  tabIndex={0}
+                >
+                  <td>
+                    <div>{record.student?.fullName || '—'}</div>
+                    <div>{record.student?.studentId || '—'}</div>
+                  </td>
+                  <td>{record.request}</td>
+                  <td>{formatAmount(record.amount, record.currency)}</td>
+                  <td>
+                    {record.settlementOption === 'pay_now'
+                      ? 'Pay now'
+                      : record.settlementOption === 'next_installment'
+                        ? 'Next installment'
+                        : '—'}
+                  </td>
+                  <td>{record.reference || '—'}</td>
+                  <td>{formatDate(record.date)}</td>
+                  <td>{record.status || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

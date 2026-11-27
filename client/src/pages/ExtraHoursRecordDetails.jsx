@@ -3,8 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import { getExtraHoursRecordDetails } from '../services/extraHoursRecordService';
 import '../components/students/studentDirectory.css';
 import './ExtraHoursRecordDetails.css';
-import PageHero from '../components/common/PageHero';
-import LoadingState from '../components/common/LoadingState';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -140,16 +138,17 @@ export default function ExtraHoursRecordDetails() {
 
   return (
     <section className="page students-page">
-      <Link to="/finance/extra-hours-records" className="page-back-link">← Back to records</Link>
-      <PageHero
-        eyebrow="Finance"
-        title="Extra-Hours Record Details"
-      />
+      <header className="page-header-container">
+        <div className="page-title-group">
+          <h1>Extra-Hours Record Details</h1>
+          <Link to="/finance/extra-hours-records">Back to records</Link>
+        </div>
+      </header>
 
       {error ? (
         <p className="student-directory-message" role="alert">{error}</p>
       ) : loading ? (
-        <LoadingState as="p" className="student-directory-message" label="Loading record" />
+        <p className="student-directory-message" role="status">Loading record…</p>
       ) : request ? (
         <section className="card extra-hours-record-details-card">
           <section className="extra-hours-record-details-section" aria-labelledby="record-student-heading">
