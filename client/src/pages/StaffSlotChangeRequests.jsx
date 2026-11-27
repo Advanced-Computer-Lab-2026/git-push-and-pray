@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import SearchField from '../components/common/SearchField';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import { listStaffSlotChangeRequests } from '../services/slotChangeService';
@@ -77,45 +78,28 @@ export default function StaffSlotChangeRequests() {
       />
 
       <form
-        className="sc-card"
+        className="sc-card sc-filters"
+        aria-label="Search and filter slot-change requests"
         onSubmit={(event) => {
           event.preventDefault();
           setSubmittedSearch(draftSearch.trim());
         }}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 1fr) auto', gap: '0.75rem', alignItems: 'end' }}>
-          <label className="sc-status-filter" htmlFor="slot-change-search">
-            Search requests
-            <div className="sc-search-frame">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="6.5" />
-                <path d="m16 16 4 4" strokeLinecap="round" />
-              </svg>
-              <input
-                id="slot-change-search"
-                type="search"
-                className="sc-search-input"
-                placeholder="Search by student ID, student name or course code"
-                value={draftSearch}
-                onChange={(event) => setDraftSearch(event.target.value)}
-              />
-            </div>
-          </label>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <button type="submit" className="btn-primary btn-sm">Search</button>
-            <button
-              type="button"
-              className="btn-secondary btn-sm"
-              onClick={() => { setDraftSearch(''); setSubmittedSearch(''); }}
-            >
-              Clear
-            </button>
-          </div>
+        <div className="sc-search-row">
+          <SearchField
+            id="slot-change-search"
+            label="Search requests"
+            value={draftSearch}
+            onChange={setDraftSearch}
+            onClear={() => { setDraftSearch(''); setSubmittedSearch(''); }}
+            placeholder="Search by student ID, student name or course code"
+          />
+          <button type="submit" className="btn-primary sc-filter-button">Search</button>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: isCoordinator ? 'repeat(6, minmax(110px, 1fr)) auto auto' : 'repeat(5, minmax(110px, 1fr)) auto auto', gap: '0.75rem', alignItems: 'end', marginTop: '0.75rem' }}>
-          <label className="sc-status-filter" htmlFor="slot-change-status">
-            Status
+        <div className="sc-filter-grid">
+          <div className="filter-field">
+            <label htmlFor="slot-change-status">Status</label>
             <select id="slot-change-status" className="filter-select" value={draftFilters.status} onChange={(event) => setDraftFilters((current) => ({ ...current, status: event.target.value }))}>
               <option value="">All</option>
               <option value="Pending">Pending</option>
@@ -123,44 +107,46 @@ export default function StaffSlotChangeRequests() {
               <option value="Rejected">Rejected</option>
               <option value="Withdrawn">Withdrawn</option>
             </select>
-          </label>
+          </div>
 
           {isCoordinator && (
-            <label className="sc-status-filter" htmlFor="slot-change-advisor">
-              Advisor
+            <div className="filter-field">
+              <label htmlFor="slot-change-advisor">Advisor</label>
               <select id="slot-change-advisor" className="filter-select" value={draftFilters.advisorId} onChange={(event) => setDraftFilters((current) => ({ ...current, advisorId: event.target.value }))}>
                 <option value="">All</option>
                 {advisors.map((advisor) => <option key={advisor.id} value={advisor.id}>{advisor.fullName}</option>)}
               </select>
-            </label>
+            </div>
           )}
 
-          <label className="sc-status-filter" htmlFor="slot-change-course">
-            Course code
+          <div className="filter-field">
+            <label htmlFor="slot-change-course">Course code</label>
             <select id="slot-change-course" className="filter-select" value={draftFilters.courseCode} onChange={(event) => setDraftFilters((current) => ({ ...current, courseCode: event.target.value }))}>
               <option value="">All</option>
               {courseCodes.map((courseCode) => <option key={courseCode} value={courseCode}>{courseCode}</option>)}
             </select>
-          </label>
+          </div>
 
-          <label className="sc-status-filter" htmlFor="slot-change-from">
-            From
-            <input id="slot-change-from" type="date" className="filter-select" value={draftFilters.from} onChange={(event) => setDraftFilters((current) => ({ ...current, from: event.target.value }))} />
-          </label>
+          <div className="filter-field">
+            <label htmlFor="slot-change-from">From</label>
+            <input id="slot-change-from" type="date" className="filter-control" value={draftFilters.from} onChange={(event) => setDraftFilters((current) => ({ ...current, from: event.target.value }))} />
+          </div>
 
-          <label className="sc-status-filter" htmlFor="slot-change-to">
-            To
-            <input id="slot-change-to" type="date" className="filter-select" value={draftFilters.to} onChange={(event) => setDraftFilters((current) => ({ ...current, to: event.target.value }))} />
-          </label>
+          <div className="filter-field">
+            <label htmlFor="slot-change-to">To</label>
+            <input id="slot-change-to" type="date" className="filter-control" value={draftFilters.to} onChange={(event) => setDraftFilters((current) => ({ ...current, to: event.target.value }))} />
+          </div>
+        </div>
 
-          <button type="button" className="btn-primary btn-sm" onClick={() => setAppliedFilters(draftFilters)}>Apply</button>
+        <div className="sc-filter-actions">
           <button
             type="button"
-            className="btn-secondary btn-sm"
+            className="btn-secondary sc-filter-button"
             onClick={() => { setDraftFilters(EMPTY_FILTERS); setAppliedFilters(EMPTY_FILTERS); setDraftSearch(''); setSubmittedSearch(''); }}
           >
             Reset
           </button>
+          <button type="button" className="btn-primary sc-filter-button" onClick={() => setAppliedFilters(draftFilters)}>Apply filters</button>
         </div>
       </form>
 
