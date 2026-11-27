@@ -43,7 +43,7 @@ export default function ScheduleActivityHistoryPage() {
       <PageHero
         eyebrow="Coordinator / Administrator"
         iconPath="/schedule-activity-history"
-        title="Schedule Activity History"
+        title="Schedule Processing History"
         actions={<button type="button" onClick={loadHistory} disabled={loading}>Refresh</button>}
       />
 
