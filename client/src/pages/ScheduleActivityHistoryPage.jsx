@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getScheduleActivityHistory } from '../services/scheduleHistoryService';
 import './ScheduleActivityHistoryPage.css';
@@ -50,7 +50,7 @@ export default function ScheduleActivityHistoryPage() {
       <form className="schedule-history-filters" onSubmit={(event) => event.preventDefault()}>
         <label>
           Action
-          <select name="action" value={filters.action} onChange={updateFilter}>
+          <select className="filter-control" name="action" value={filters.action} onChange={updateFilter}>
             <option value="">All actions</option>
             <option value="Processed">Processed</option>
             <option value="Reopened">Reopened</option>
@@ -58,17 +58,17 @@ export default function ScheduleActivityHistoryPage() {
         </label>
         <label>
           Start date
-          <input type="date" name="startDate" value={filters.startDate} onChange={updateFilter} />
+          <input className="filter-control" type="date" name="startDate" value={filters.startDate} onChange={updateFilter} />
         </label>
         <label>
           End date
-          <input type="date" name="endDate" value={filters.endDate} onChange={updateFilter} />
+          <input className="filter-control" type="date" name="endDate" value={filters.endDate} onChange={updateFilter} />
         </label>
         <label>
           Search student or staff
           <input
             type="search"
-            name="search"
+            className="filter-control" name="search"
             value={filters.search}
             onChange={updateFilter}
             placeholder="Name, student ID, or email"

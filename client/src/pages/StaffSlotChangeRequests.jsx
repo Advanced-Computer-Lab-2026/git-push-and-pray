@@ -5,37 +5,21 @@ import LoadingState from '../components/common/LoadingState';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import { listStaffSlotChangeRequests } from '../services/slotChangeService';
+import {
+  STATUS_BADGE, TYPE_LABEL, SlotChangeCell, SlotChangeNote, SlotChangeResponse, SlotChangeTable, formatDateTime, slotText,
+} from './SlotChangeTable';
 import './SlotChangeRequests.css';
 
 // Requirement 43: Advisors see slot-change requests from their assigned advising
 // students; the Coordinator sees every advising-student request. Searching and
 // filtering (Reqs 44-45) and the decision flow (Req 48) build on this listing.
 
-const STATUS_BADGE = {
-  Pending: 'upcoming',
-  Approved: 'active',
-  Rejected: 'elective',
-  Withdrawn: 'core',
-};
-
-const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-const formatDateTime = (value) => {
-  if (!value) return '—';
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? '—' : dateTimeFormatter.format(d);
-};
-
 const apiErrorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
 
-const slotText = (slot) =>
-  slot ? `${slot.day} ${slot.startTime}–${slot.endTime}${slot.room ? ` · ${slot.room}` : ''}` : '—';
+const COMMON_COLUMNS = ['Course', 'Current slot', 'Status', 'Submitted', 'Preference note', 'Response'];
+const ADVISOR_COLUMNS = ['Student', ...COMMON_COLUMNS];
+const COORDINATOR_COLUMNS = ['Student', 'Advisor', ...COMMON_COLUMNS];
 
 export default function StaffSlotChangeRequests() {
   const { user } = useAuth();
@@ -110,66 +94,45 @@ export default function StaffSlotChangeRequests() {
             : 'No requests match the selected status.'}
         </div>
       ) : (
-        <div className="sc-table-wrap">
-          <table className="sc-table">
-            <thead>
-              <tr>
-                <th>Student</th>
-                {isCoordinator && <th>Advisor</th>}
-                <th>Course</th>
-                <th>Component</th>
-                <th>Current slot</th>
-                <th>Preference note</th>
-                <th>Submitted</th>
-                <th>Status</th>
-                <th>Response</th>
+        <section className="sc-list" aria-labelledby="sc-staff-requests-title">
+          <div className="sc-list-head">
+            <h2 id="sc-staff-requests-title">Requests</h2>
+            <span className="sc-cell-sub">{visible.length} {visible.length === 1 ? 'request' : 'requests'}</span>
+          </div>
+          <SlotChangeTable labelledBy="sc-staff-requests-title" columns={isCoordinator ? COORDINATOR_COLUMNS : ADVISOR_COLUMNS}>
+            {visible.map((request) => (
+              <tr key={request.id} role="row">
+                <SlotChangeCell label="Student">
+                  <strong>{request.student?.fullName || '—'}</strong>
+                  <span className="sc-cell-sub">
+                    {[request.student?.studentId, request.student?.major].filter(Boolean).join(' · ')}
+                  </span>
+                </SlotChangeCell>
+                {isCoordinator && <SlotChangeCell label="Advisor">{request.student?.advisorName || '—'}</SlotChangeCell>}
+                <SlotChangeCell label="Course">
+                  <strong>{request.courseCode}</strong>
+                  <span className="sc-cell-sub">{request.courseName}</span>
+                </SlotChangeCell>
+                <SlotChangeCell label="Current slot">
+                  <strong>{TYPE_LABEL[request.componentType] ?? request.componentType}</strong>
+                  <span className="sc-cell-sub">{slotText(request.currentSlot)}</span>
+                </SlotChangeCell>
+                <SlotChangeCell label="Status">
+                  <Badge variant={STATUS_BADGE[request.status] || 'core'}>{request.status}</Badge>
+                </SlotChangeCell>
+                <SlotChangeCell label="Submitted" className="sc-time-cell">
+                  {formatDateTime(request.submittedAt)}
+                </SlotChangeCell>
+                <SlotChangeCell label="Preference note" className={request.preferenceNote ? 'sc-detail-cell' : 'sc-empty-cell'}>
+                  <SlotChangeNote note={request.preferenceNote} />
+                </SlotChangeCell>
+                <SlotChangeCell label="Response" className={request.response ? 'sc-detail-cell' : 'sc-empty-cell'}>
+                  <SlotChangeResponse response={request.response} />
+                </SlotChangeCell>
               </tr>
-            </thead>
-            <tbody>
-              {visible.map((request) => (
-                <tr key={request.id}>
-                  <td>
-                    <strong>{request.student?.fullName || '—'}</strong>
-                    <span className="sc-cell-sub">
-                      {request.student?.studentId}
-                      {request.student?.major ? ` · ${request.student.major}` : ''}
-                    </span>
-                  </td>
-                  {isCoordinator && <td>{request.student?.advisorName || '—'}</td>}
-                  <td>
-                    <strong>{request.courseCode}</strong>
-                    <span className="sc-cell-sub">{request.courseName}</span>
-                  </td>
-                  <td className="sc-capitalize">{request.componentType}</td>
-                  <td>{slotText(request.currentSlot)}</td>
-                  <td className="sc-note-cell">{request.preferenceNote || '—'}</td>
-                  <td>{formatDateTime(request.submittedAt)}</td>
-                  <td>
-                    <Badge variant={STATUS_BADGE[request.status] || 'core'}>{request.status}</Badge>
-                  </td>
-                  <td className="sc-note-cell">
-                    {request.response ? (
-                      <>
-                        {request.response.approvedSlot && (
-                          <span>
-                            New slot: <strong>{slotText(request.response.approvedSlot)}</strong>
-                          </span>
-                        )}
-                        {request.response.note && <span>{request.response.note}</span>}
-                        <span className="sc-cell-sub">
-                          {request.response.respondedBy?.fullName || 'Staff'} ·{' '}
-                          {formatDateTime(request.response.respondedAt)}
-                        </span>
-                      </>
-                    ) : (
-                      '—'
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </SlotChangeTable>
+        </section>
       )}
     </main>
   );

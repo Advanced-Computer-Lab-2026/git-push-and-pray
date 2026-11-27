@@ -96,7 +96,7 @@ afterEach(() => {
 });
 
 describe('CoordinatorRemovalRequests (Reqs 65-69)', () => {
-  it('Req 65: lists all removal requests and supports returning to dashboard', async () => {
+  it('Req 65: lists all removal requests and places Refresh in the page header', async () => {
     listAllRemovalRequests.mockResolvedValue({
       data: { requests: REQUESTS, total: 2, filterOptions: { advisors: ADVISORS } },
     });
@@ -108,7 +108,8 @@ describe('CoordinatorRemovalRequests (Reqs 65-69)', () => {
     expect(screen.getByText('Youssef Karim')).toBeInTheDocument();
     expect(screen.getByText('MATH 203')).toBeInTheDocument();
     expect(screen.getByText('58-20202')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '← Back to Dashboard' })).toHaveAttribute('href', '/dashboard');
+    expect(screen.queryByRole('link', { name: /Back to Dashboard/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refresh' }).closest('header')).toHaveClass('page-hero');
   });
 
   it('Reqs 66-67: searches by text and filters by advisor, status, and date range', async () => {

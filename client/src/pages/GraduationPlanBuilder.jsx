@@ -365,7 +365,7 @@ export default function GraduationPlanBuilder() {
               <input
                 id="gb-student"
                 type="search"
-                className="form-control"
+                className="filter-control"
                 placeholder="e.g. 64-12345, Alice Smith, or Farida Nasser…"
                 value={studentSearch}
                 disabled={readOnly}

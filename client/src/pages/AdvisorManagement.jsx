@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
 import LoadingState from '../components/common/LoadingState';
@@ -47,11 +47,11 @@ export function Directory({ title, entries, searchLabel, placeholder, matches, e
         </div>
         <div className="am-directory-controls">
           {searchLabel && (
-            <input type="search" aria-label={searchLabel} placeholder={placeholder} value={query}
+            <input type="search" className="search-input" aria-label={searchLabel} placeholder={placeholder} value={query}
               onChange={event => { setQuery(event.target.value); setPage(1); }} />
           )}
           {statusFilter && (
-            <select className="am-status-filter" aria-label="Assignment status" value={statusFilter.value}
+            <select className="am-status-filter filter-select" aria-label="Assignment status" value={statusFilter.value}
               onChange={event => { statusFilter.onChange(event.target.value); setPage(1); }}>
               {statusFilter.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
