@@ -5,6 +5,8 @@ import { authenticate } from '../middleware/authMiddleware.js';
 import { allowRoles } from '../middleware/roleMiddleware.js';
 import StudentProfile from '../models/StudentProfile.js';
 import User from '../models/User.js';
+import CourseOffering from '../models/CourseOffering.js';
+import StudentSchedule from '../models/StudentSchedule.js';
 import { AppError } from '../utils/AppError.js';
 import { success } from '../utils/apiResponse.js';
 
@@ -98,6 +100,37 @@ async function presentRequest(document) {
     createdAt: document.createdAt || null,
     respondedAt: document.respondedAt || null,
   };
+}
+
+function toMinutes(value) {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(value || '').trim());
+  return match ? (Number(match[1]) * 60) + Number(match[2]) : null;
+}
+
+function slotsOverlap(first, second) {
+  if (!first?.day || first.day !== second?.day) return false;
+  const firstStart = toMinutes(first.startTime);
+  const firstEnd = toMinutes(first.endTime);
+  const secondStart = toMinutes(second.startTime);
+  const secondEnd = toMinutes(second.endTime);
+  if ([firstStart, firstEnd, secondStart, secondEnd].some((value) => value === null)) return false;
+  return firstStart < secondEnd && secondStart < firstEnd;
+}
+
+function sameSlot(first, second) {
+  if (!first || !second) return false;
+  return String(first.groupNumber || '') === String(second.groupNumber || '') &&
+    first.day === second.day &&
+    first.startTime === second.startTime &&
+    first.endTime === second.endTime;
+}
+
+function seatsRemaining(slot) {
+  if (slot.capacity == null) return 'Unlimited';
+  const capacity = Number(slot.capacity);
+  const assigned = Number(slot.assignedStudentsCount ?? 0);
+  if (!Number.isFinite(capacity)) return 'Unlimited';
+  return Math.max(0, capacity - (Number.isFinite(assigned) ? assigned : 0));
 }
 
 router.get('/', authenticate, allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), async (req, res, next) => {
@@ -197,6 +230,110 @@ router.get('/:requestId', authenticate, allowRoles(ROLES.ADVISOR, ROLES.COORDINA
 
     const request = await presentRequest(document);
     return success(res, { request }, 'Slot-change request retrieved successfully.');
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get('/:requestId/alternatives', authenticate, allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), async (req, res, next) => {
+  try {
+    if (!mongoose.isObjectIdOrHexString(String(req.params.requestId))) {
+      throw new AppError('Invalid slot-change request ID.', 400);
+    }
+
+    const requestId = new mongoose.Types.ObjectId(String(req.params.requestId));
+    const document = await mongoose.connection.db.collection('slotchangerequests').findOne({ _id: requestId });
+    if (!document) throw new AppError('Slot-change request not found.', 404);
+
+    const profiles = await getScopedProfiles(req);
+    const profileIds = new Set(profiles.map((profile) => String(profile._id)));
+    const userIds = new Set(profiles.map((profile) => String(profile.user)).filter(Boolean));
+    const belongsToScope =
+      (document.studentProfile && profileIds.has(String(document.studentProfile))) ||
+      (document.student && userIds.has(String(document.student)));
+    if (!belongsToScope) throw new AppError('Slot-change request not found.', 404);
+
+    const courseCode = document.course?.courseCode || document.courseCode;
+    const componentType = document.componentType;
+    const current = document.currentSlot || null;
+
+    let offering = null;
+    if (courseCode && mongoose.isObjectIdOrHexString(String(document.term))) {
+      const courseOfferings = await CourseOffering.find({
+        term: new mongoose.Types.ObjectId(String(document.term)),
+        published: true,
+      }).populate('course', 'code name').lean();
+      offering = courseOfferings.find((entry) => String(entry.course?.code || '') === String(courseCode)) || null;
+    }
+
+    let schedule = null;
+    if (document.studentProfile) {
+      schedule = await StudentSchedule.findOne({
+        studentProfile: document.studentProfile,
+        status: 'Processed',
+        ...(mongoose.isObjectIdOrHexString(String(document.term)) ? { termId: document.term } : {}),
+      }).lean();
+    }
+    if (!schedule && document.student) {
+      schedule = await StudentSchedule.findOne({
+        student: document.student,
+        status: 'Processed',
+        ...(mongoose.isObjectIdOrHexString(String(document.term)) ? { termId: document.term } : {}),
+      }).lean();
+    }
+
+    const scheduleSlots = (schedule?.courses || []).flatMap((course) =>
+      (course.slots || []).map((slot) => ({
+        type: slot.type,
+        groupNumber: slot.groupNumber,
+        day: slot.day,
+        startTime: slot.startTime,
+        endTime: slot.endTime,
+        room: slot.room,
+      })),
+    );
+
+    const offeringSlots = offering?.slots || [];
+    const currentOfferingSlot = current
+      ? offeringSlots.find((slot) =>
+          slot.componentType === componentType &&
+          String(slot.groupNumber) === String(current.groupNumber) &&
+          slot.day === current.day &&
+          slot.startTime === current.startTime &&
+          slot.endTime === current.endTime,
+        )
+      : null;
+
+    const alternatives = offeringSlots
+      .filter((slot) => slot.componentType === componentType)
+      .filter((slot) => !sameSlot(slot, current))
+      .map((slot) => {
+        const clash = scheduleSlots
+          .filter((scheduledSlot) => !sameSlot(scheduledSlot, current))
+          .some((scheduledSlot) => slotsOverlap(slot, scheduledSlot));
+        return {
+          id: String(slot._id),
+          groupNumber: slot.groupNumber,
+          day: slot.day,
+          startTime: slot.startTime,
+          endTime: slot.endTime,
+          location: slot.location,
+          seatsRemaining: seatsRemaining(slot),
+          clash,
+        };
+      });
+
+    return success(res, {
+      current: current ? {
+        groupNumber: current.groupNumber,
+        day: current.day,
+        startTime: current.startTime,
+        endTime: current.endTime,
+        room: current.room,
+        seatsRemaining: currentOfferingSlot ? seatsRemaining(currentOfferingSlot) : null,
+      } : null,
+      alternatives,
+    }, 'Slot-change alternatives retrieved successfully.');
   } catch (error) {
     return next(error);
   }
