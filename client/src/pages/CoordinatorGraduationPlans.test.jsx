@@ -79,8 +79,23 @@ describe('CoordinatorGraduationPlans (Reqs 112-113)', () => {
     expect(screen.getByText('Youssef Karim')).toBeInTheDocument();
     expect(screen.getByText('58-20202')).toBeInTheDocument();
     expect(screen.getByText('Dr. Nadia Mansour')).toBeInTheDocument();
+    expect(screen.getAllByText('Submitted', { selector: '.cgp-submitted-badge' })[0])
+      .toHaveClass('badge-submitted', 'cgp-submitted-badge');
     expect(listSubmittedGraduationPlans).toHaveBeenCalledWith('');
     expect(screen.getByRole('link', { name: '← Back to Dashboard' })).toHaveAttribute('href', '/dashboard');
+  });
+
+  it('uses the same Submitted badge style in the review dialog', async () => {
+    listSubmittedGraduationPlans.mockResolvedValue({
+      data: { plans: [PLANS[0]], total: 1 },
+    });
+
+    renderPage();
+    await screen.findByText('58-10101');
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Submitted')).toHaveClass('badge-submitted', 'cgp-submitted-badge');
   });
 
   it('searches by the entered student ID, Advisor name, or email text', async () => {

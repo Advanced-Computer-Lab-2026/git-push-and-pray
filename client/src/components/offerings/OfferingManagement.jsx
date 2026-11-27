@@ -671,7 +671,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
                     </td>
                     <td>{offering.slots?.length || 0}</td>
                     <td>
-                      <Badge variant={offering.published ? 'active' : 'upcoming'}>
+                      <Badge variant={offering.published ? 'published' : 'draft'}>
                         {offering.published ? 'Published' : 'Draft'}
                       </Badge>
                     </td>
@@ -766,7 +766,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
                 <div>
                   <dt>Publication</dt>
                   <dd>
-                    <Badge variant={selectedOffering.published ? 'active' : 'upcoming'}>
+                    <Badge variant={selectedOffering.published ? 'published' : 'draft'}>
                       {selectedOffering.published ? 'Published' : 'Draft'}
                     </Badge>
                   </dd>
@@ -964,6 +964,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
           if (!saving) setEditingOffering(null);
         }}
         title="Update course offering"
+        className="offering-edit-modal"
       >
         {editingOffering && (
           <OfferingForm
