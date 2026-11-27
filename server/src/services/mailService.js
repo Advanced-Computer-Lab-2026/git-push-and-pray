@@ -119,6 +119,8 @@ export async function sendMail(
       console.log(`\n================== [GUC DISPATCH: ${String(type || 'MAIL').toUpperCase()}] ==================`);
       console.log(`To:      ${recipientEmail}`);
       console.log(`Subject: ${subject}`);
+      console.log('------------------------------------------------------------------------');
+      console.log(String(body ?? ''));
       console.log('========================================================================\n');
       mail.emailDeliveredAt = new Date();
       await mail.save();
