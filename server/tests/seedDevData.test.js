@@ -87,9 +87,9 @@ describe('Dev seed script', () => {
     assert.equal(await User.countDocuments({ role: ROLES.COORDINATOR }), 1);
     assert.equal(await User.countDocuments({ role: ROLES.ADVISOR }), 5);
     assert.equal(await StudentProfile.countDocuments({ studentType: 'Advising Student' }), 14);
-    assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student' }), 736);
+    assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student' }), 743);
     assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student', major: 'CS', currentSemester: 1 }), 90);
-    assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student', major: 'CS', currentSemester: 5 }), 158);
+    assert.equal(await StudentProfile.countDocuments({ studentType: 'Normal Student', major: 'CS', currentSemester: 5 }), 165);
     assert.ok((await Course.countDocuments({ courseType: 'elective' })) >= 10);
     assert.ok(await AcademicTerm.exists({ academicYear: '2026/2027', season: 'Spring' }));
     // 40 cohort offerings + 4 CS semester-10 offerings (HUMA 1001, CSEN 1001-1003)
