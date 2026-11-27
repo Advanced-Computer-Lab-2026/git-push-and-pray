@@ -6,6 +6,7 @@ import ExitExamRequest from '../models/ExitExamRequest.js';
 import StudentProfile from '../models/StudentProfile.js';
 import User from '../models/User.js';
 import { ROLES } from '../constants/roles.js';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
 import { AppError } from '../utils/AppError.js';
 import {
   EXIT_EXAM_STATUSES,
@@ -15,6 +16,7 @@ import {
 } from '../constants/graduation.js';
 import { computeGraduationStatus } from './graduationRulesService.js';
 import { findAdvisingStudent } from './graduationPlanService.js';
+import { safeDispatchNotification } from './notificationService.js';
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 
@@ -158,15 +160,25 @@ async function review(requestId, coordinatorId, decision, body) {
   if (!doc) throw new AppError('Exit-exam request not found.', 404);
   if (doc.status !== 'Pending') throw new AppError('This exit-exam request was already decided.', 409);
 
-  await ExitExamRequest.updateOne(
-    { _id: requestId },
+  // Compare-and-set so two Coordinators deciding at once cannot both succeed (or both notify).
+  const decided = await ExitExamRequest.updateOne(
+    { _id: requestId, status: 'Pending' },
     { $set: { status: decision, responseNote: note, reviewedBy: coordinatorId, reviewedAt: new Date() } },
   );
+  if (decided.modifiedCount === 0) throw new AppError('This exit-exam request was already decided.', 409);
   await StudentProfile.updateOne(
     { _id: doc.student },
     { $pull: { pendingRequestTypes: PENDING_TYPE_EXIT_EXAM } },
   );
   const updated = await populateRequest(ExitExamRequest.findById(requestId)).lean();
+  await safeDispatchNotification({
+    eventType:
+      decision === 'Approved'
+        ? NOTIFICATION_EVENT_TYPES.EXIT_EXAM_APPROVED
+        : NOTIFICATION_EVENT_TYPES.EXIT_EXAM_REJECTED,
+    recipientId: updated.student?.user?._id,
+    resourceId: updated._id,
+  });
   return { request: present(updated) };
 }
 

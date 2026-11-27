@@ -1,5 +1,32 @@
 import crypto from 'node:crypto';
+import nodemailer from 'nodemailer';
 import Mail from '../models/Mail.js';
+import { env } from '../config/env.js';
+
+let smtpTransport;
+
+function createSmtpTransport() {
+  const { host, port, secure, user, password, from } = env.smtp;
+  if (!host || !Number.isInteger(port) || port < 1 || port > 65535 || (!from && !user)) {
+    throw new Error('SMTP is not configured. Set SMTP_HOST, SMTP_PORT, and SMTP_FROM (or SMTP_USER).');
+  }
+  if (Boolean(user) !== Boolean(password)) {
+    throw new Error('SMTP authentication requires both SMTP_USER and SMTP_PASSWORD.');
+  }
+
+  if (!smtpTransport) {
+    smtpTransport = nodemailer.createTransport({
+      host,
+      port,
+      secure,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
+      ...(user ? { auth: { user, pass: password } } : {}),
+    });
+  }
+  return smtpTransport;
+}
 
 /**
  * Single place mail is sent and persisted to the database (Requirement 13).
@@ -13,57 +40,75 @@ import Mail from '../models/Mail.js';
  * @param {Object} options.triggeredBy - { user?, fullName }
  * @param {Date} [options.sentAt]
  * @param {string} [options.idempotencyKey] - Prevents duplicate system-generated mail records.
+ * @param {boolean} [options.deliverExternally] - Send through the configured SMTP provider.
  * @returns {Promise<import('mongoose').Document>}
  */
-export async function sendMail({
-  recipient,
-  sender = 'GUC Advising System',
-  subject,
-  body,
-  type,
-  triggeredBy,
-  sentAt = new Date(),
-  idempotencyKey,
-}) {
+export async function sendMail(
+  {
+    recipient,
+    sender = 'GUC Advising System',
+    subject,
+    body,
+    type,
+    triggeredBy,
+    sentAt = new Date(),
+    idempotencyKey,
+    deliverExternally = false,
+  },
+  { createTransport = createSmtpTransport } = {},
+) {
   const recipientUser = recipient?.user || recipient?._id || recipient?.id;
   const recipientEmail = recipient?.email ? String(recipient.email).trim().toLowerCase() : '';
 
   const triggeredByUser = triggeredBy?.user || triggeredBy?._id || triggeredBy?.id;
   const triggeredByName = triggeredBy?.fullName || triggeredBy?.name || 'Coordinator';
+  const transport = deliverExternally ? createTransport() : null;
 
   let mail;
-  try {
-    mail = await Mail.create({
-      recipient: {
-        user: recipientUser,
-        email: recipientEmail,
-      },
-      sender: sender || 'GUC Advising System',
-      subject,
-      body,
-      type,
-      idempotencyKey,
-      triggeredBy: {
-        user: triggeredByUser,
-        fullName: triggeredByName,
-        name: triggeredByName,
-      },
-      sentAt,
-      read: false,
-      readAt: null,
-    });
-  } catch (error) {
-    if (!idempotencyKey || error?.code !== 11000) throw error;
+  if (idempotencyKey) {
     mail = await Mail.findOne({ idempotencyKey });
-    if (!mail) throw error;
-    return mail;
+  }
+  if (!mail) {
+    try {
+      mail = await Mail.create({
+        recipient: {
+          user: recipientUser,
+          email: recipientEmail,
+        },
+        sender: sender || 'GUC Advising System',
+        subject,
+        body,
+        type,
+        idempotencyKey,
+        triggeredBy: {
+          user: triggeredByUser,
+          fullName: triggeredByName,
+          name: triggeredByName,
+        },
+        sentAt,
+        emailDeliveredAt: null,
+        read: false,
+        readAt: null,
+      });
+    } catch (error) {
+      if (!idempotencyKey || error?.code !== 11000) throw error;
+      mail = await Mail.findOne({ idempotencyKey });
+      if (!mail) throw error;
+    }
   }
 
-  // No SMTP provider yet: the delivered mail is also printed to the server console.
-  console.log(`\n================== [GUC DISPATCH: ${String(type).toUpperCase()}] ==================`);
-  console.log(`✉️  Recipient: ${recipientEmail}`);
-  console.log(`📌  Subject:   ${subject}`);
-  console.log(`${body}\n`);
+  if (transport && !mail.emailDeliveredAt) {
+    await transport.sendMail({
+      from: env.smtp.from || env.smtp.user || sender,
+      to: recipientEmail,
+      subject,
+      text: body,
+    });
+    mail.emailDeliveredAt = new Date();
+    await mail.save();
+  }
+
+  console.log(`[mail] ${deliverExternally ? 'Sent' : 'Stored'} ${String(type)} message for ${recipientEmail}.`);
 
   return mail;
 }

@@ -12,7 +12,7 @@ import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
 import { validateSchedule } from './scheduleValidationService.js';
 import { recordWorkflowAction } from './workflowStatusService.js';
 import { recordScheduleActivity } from './scheduleActivityHistoryService.js';
-import { dispatchStudentNotification } from './notificationService.js';
+import { safeDispatchNotification } from './notificationService.js';
 
 // Reqs 79-82: validation view and the draft -> ready -> processed -> (reopen) draft lifecycle.
 
@@ -203,7 +203,7 @@ async function recordWorkflow(profile, schedule, actions, actorId) {
 
 async function notifyAdvisingStudent(target, eventType, scheduleId) {
   if (target.user.role !== ROLES.ADVISING_STUDENT) return;
-  await dispatchStudentNotification({
+  await safeDispatchNotification({
     eventType,
     recipientId: target.user._id,
     resourceId: scheduleId,

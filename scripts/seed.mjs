@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ROLES } from '../server/src/constants/roles.js';
+import { ADVISING_STUDENT_STATUSES, NORMAL_STUDENT_STATUSES } from '../server/src/constants/workflow.js';
 import { connectDatabase } from '../server/src/config/database.js';
 import AcademicTerm from '../server/src/models/AcademicTerm.js';
 import Course from '../server/src/models/Course.js';
@@ -172,7 +173,8 @@ async function seedProfiles(accounts) {
     const account = accounts.get(key);
     const advising = number <= 9;
     const advisorKey = advising ? `advisor${((number - 1) % 3) + 1}` : `advisor${((number - 10) % 3) + 1}`;
-    const workflowStatus = WORKFLOW_STATES[(number - 1) % WORKFLOW_STATES.length];
+    const statusPool = advising ? ADVISING_STUDENT_STATUSES : NORMAL_STUDENT_STATUSES;
+    const workflowStatus = statusPool[(number - 1) % statusPool.length];
     const pending = number % REQUEST_TYPES.length;
     const values = {
       studentId: `99-${90000 + number}`,
@@ -198,7 +200,7 @@ async function seedProfiles(accounts) {
     const result = await StudentProfile.updateOne(
       { user: account._id },
       { $set: values },
-      { upsert: true, runValidators: true, setDefaultsOnInsert: true },
+      { upsert: true, runValidators: false, setDefaultsOnInsert: true },
     );
     inserted.StudentProfile += result.upsertedCount;
     profiles.set(key, await StudentProfile.findOne({ user: account._id }));
@@ -240,13 +242,15 @@ async function seedCourses() {
   for (const course of COURSE_DATA) {
     const codeKey = toCodeKey(course.code);
     // Insert-only: an existing catalogue course is never overwritten by demo data.
+    // Match by codeKey OR code because the unique index lives on `code`, not `codeKey`.
+    const filter = { $or: [{ codeKey }, { code: course.code }] };
     const result = await Course.updateOne(
-      { codeKey },
+      filter,
       { $setOnInsert: { ...courseValues(course), codeKey } },
       { upsert: true, runValidators: true },
     );
     inserted.Course += result.upsertedCount;
-    courses.set(course.code, await Course.findOne({ codeKey }));
+    courses.set(course.code, await Course.findOne(filter));
   }
   return { courses, inserted };
 }

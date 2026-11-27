@@ -21,7 +21,7 @@ import WalletTransaction from '../models/WalletTransaction.js';
 import { AppError } from '../utils/AppError.js';
 import { presentApprovedRequest } from './extraHoursRequestService.js';
 import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
-import { dispatchStudentNotification } from './notificationService.js';
+import { safeDispatchNotification } from './notificationService.js';
 
 /**
  * Req 91: An Advising Student chooses their wallet or a third-party payment gateway
@@ -267,7 +267,7 @@ export async function payApprovedExtraHoursNow(userId, requestId, payload = {}) 
     const wallet = await Wallet.findOne({ student: userId }).lean();
     const currentBalance = roundMoney(wallet?.balance ?? 0);
     if (!wallet || currentBalance < amountDue) {
-      await dispatchStudentNotification({
+      await safeDispatchNotification({
         eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_FAILED,
         recipientId: userId,
         resourceId: request._id,
@@ -286,7 +286,7 @@ export async function payApprovedExtraHoursNow(userId, requestId, payload = {}) 
     ).lean();
 
     if (!updatedWallet) {
-      await dispatchStudentNotification({
+      await safeDispatchNotification({
         eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_FAILED,
         recipientId: userId,
         resourceId: request._id,
@@ -331,7 +331,7 @@ export async function payApprovedExtraHoursNow(userId, requestId, payload = {}) 
 
   const profile = await StudentProfile.findById(request.studentProfile).lean();
   const activation = await applyApprovedHoursAndCourses(request, profile);
-  await dispatchStudentNotification({
+  await safeDispatchNotification({
     eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_SUCCEEDED,
     recipientId: userId,
     resourceId: request._id,

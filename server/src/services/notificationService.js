@@ -127,3 +127,16 @@ async function dispatchTypedNotification({ eventType, recipientId, resourceId })
 
 export const dispatchStudentNotification = dispatchTypedNotification;
 export const dispatchAdvisorNotification = dispatchTypedNotification;
+
+/**
+ * Same checks as dispatchTypedNotification, but a failure is logged and returns null so a
+ * notification problem can never fail or undo the decision, payment or request that caused it.
+ */
+export async function safeDispatchNotification(payload) {
+  try {
+    return await dispatchTypedNotification(payload);
+  } catch (error) {
+    console.error(`[notifications] Could not send "${payload?.eventType}":`, error.message);
+    return null;
+  }
+}
