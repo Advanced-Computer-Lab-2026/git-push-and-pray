@@ -32,6 +32,18 @@ const ICONS = {
       <path d="M4 17h16" />
     </>
   ),
+  swapPeople: (
+    <>
+      <circle cx="6" cy="6" r="2.5" />
+      <path d="M2 14c0-2.2 1.8-4 4-4s4 1.8 4 4" />
+      <circle cx="18" cy="6" r="2.5" />
+      <path d="M14 14c0-2.2 1.8-4 4-4s4 1.8 4 4" />
+      <path d="M5 17h14" />
+      <path d="m17 15 2 2-2 2" />
+      <path d="M19 21H5" />
+      <path d="m7 19-2 2 2 2" />
+    </>
+  ),
   book: (
     <>
       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -153,6 +165,7 @@ const RULES = [
   [(p) => p.includes('template'), 'template'],
   [(p) => p.includes('import'), 'upload'],
   [(p) => p.includes('pending-work'), 'listCheck'],
+  [(p) => p.includes('swap-request'), 'swapPeople'],
   [(p) => p.includes('swap'), 'swap'],
   [(p) => p.includes('slot-change'), 'swap'],
   [(p) => p.includes('schedule'), 'calendar'],

@@ -1,0 +1,8 @@
+.group-timetable .weekly-toolbar,
+.group-timetable.is-grid-only .weekly-course-list {
+  display: none;
+}
+
+.group-timetable .weekly-schedule {
+  gap: 1rem;
+}

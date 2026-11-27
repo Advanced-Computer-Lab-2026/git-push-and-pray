@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import GroupTimetable from '../components/schedules/GroupTimetable';
 import {
   completeSwapRequest,
   listMySwapRequests,
@@ -14,12 +16,6 @@ import './SwapRequests.css';
 // Requirements 36-39: whole-schedule swap requests for Normal Students.
 //   Open Swaps  - anonymous open requests the student may complete (Req 36/37)
 //   My Requests - own requests with statuses (Req 38) and withdrawal (Req 39)
-
-const SESSION_TYPES = [
-  { key: 'lecture', label: 'Lecture' },
-  { key: 'tutorial', label: 'Tutorial' },
-  { key: 'lab', label: 'Lab' },
-];
 
 const STATUS_BADGE = {
   Open: 'core',
@@ -46,53 +42,12 @@ const apiErrorMessage = (error, fallback) =>
 
 const termLabel = (term) => (term ? `${term.season ?? ''} ${term.academicYear ?? ''}`.trim() : '—');
 
-function CourseScheduleTable({ course }) {
-  const slots = Array.isArray(course.slots) ? course.slots : [];
-  const rows = SESSION_TYPES.flatMap(({ key, label }) => {
-    const matching = slots.filter((slot) => String(slot.type ?? '').toLowerCase() === key);
-    return matching.length > 0 ? matching.map((slot) => ({ label, slot })) : [{ label, slot: null }];
-  });
-
-  return (
-    <div className="sw-course">
-      <h4>
-        {course.courseCode} <span className="sw-course-name">{course.courseName}</span>
-      </h4>
-      <div className="sw-table-wrap">
-        <table className="sw-table">
-          <thead>
-            <tr>
-              {['Session', 'Day', 'Start', 'End', 'Room', 'Instructor'].map((heading) => (
-                <th key={heading}>{heading}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ label, slot }, index) => (
-              <tr key={`${label}-${index}`}>
-                <td className="sw-session-label">{label}</td>
-                <td>{slot?.day || '—'}</td>
-                <td>{slot?.startTime || '—'}</td>
-                <td>{slot?.endTime || '—'}</td>
-                <td>{slot?.room || '—'}</td>
-                <td>{slot?.instructor || '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 function GroupSchedule({ courses }) {
   const list = Array.isArray(courses) ? courses : [];
   if (list.length === 0) return <p className="muted">No schedule details available.</p>;
   return (
     <div className="sw-group-schedule">
-      {list.map((course) => (
-        <CourseScheduleTable key={course.courseCode} course={course} />
-      ))}
+      <GroupTimetable courses={list} />
     </div>
   );
 }
@@ -256,15 +211,17 @@ function MyRequestsTab({ requests, loading, onWithdraw }) {
                     <span className="sw-cell-sub">moved to group {request.movedToGroup}</span>
                   )}
                 </td>
-                <td className="sw-actions-cell">
-                  <button type="button" className="btn-sm btn-secondary" onClick={() => setDetail(request)}>
-                    View
-                  </button>
-                  {request.role === 'requester' && request.status === 'Open' && (
-                    <button type="button" className="btn-sm btn-danger" onClick={() => onWithdraw(request)}>
-                      Withdraw
+                <td>
+                  <div className="sw-actions">
+                    <button type="button" className="btn-sm btn-secondary" onClick={() => setDetail(request)}>
+                      View
                     </button>
-                  )}
+                    {request.role === 'requester' && request.status === 'Open' && (
+                      <button type="button" className="btn-sm btn-danger" onClick={() => onWithdraw(request)}>
+                        Withdraw
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -275,6 +232,7 @@ function MyRequestsTab({ requests, loading, onWithdraw }) {
       <Modal
         isOpen={Boolean(detail)}
         onClose={() => setDetail(null)}
+        className="sw-wide-modal"
         title={detail?.role === 'completer' ? 'Swap you completed' : `Swap request · Group ${detail?.currentGroupNumber ?? ''}`}
       >
         {detail && (
@@ -335,7 +293,8 @@ function MyRequestsTab({ requests, loading, onWithdraw }) {
 }
 
 export default function SwapRequests() {
-  const [tab, setTab] = useState('open');
+  const location = useLocation();
+  const [tab, setTab] = useState(location.state?.tab === 'mine' ? 'mine' : 'open');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [myRequests, setMyRequests] = useState([]);
@@ -387,7 +346,6 @@ export default function SwapRequests() {
   return (
     <main className="page sw-page">
       <PageHero
-        iconPath="/swap-groups"
         title="Swap Requests"
         subtitle="Complete an open whole-schedule swap that matches your group and courses, or follow your own requests."
       />
