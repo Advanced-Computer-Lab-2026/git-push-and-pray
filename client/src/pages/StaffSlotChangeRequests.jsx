@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
@@ -38,6 +39,8 @@ const slotText = (slot) =>
   slot ? `${slot.day} ${slot.startTime}–${slot.endTime}${slot.room ? ` · ${slot.room}` : ''}` : '—';
 
 export default function StaffSlotChangeRequests() {
+  const navigate = useNavigate();
+  const openRequest = (requestId) => navigate(`/slot-change-requests/${requestId}`);
   const { user } = useAuth();
   const isCoordinator = String(user?.role || '').toLowerCase() === ROLES.COORDINATOR;
 
@@ -127,7 +130,14 @@ export default function StaffSlotChangeRequests() {
             </thead>
             <tbody>
               {visible.map((request) => (
-                <tr key={request.id}>
+                <tr
+                  key={request.id}
+                  role="link"
+                  tabIndex={0}
+                  className="sc-table-row"
+                  onClick={() => openRequest(request.id)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') openRequest(request.id); }}
+                >
                   <td>
                     <strong>{request.student?.fullName || '—'}</strong>
                     <span className="sc-cell-sub">
