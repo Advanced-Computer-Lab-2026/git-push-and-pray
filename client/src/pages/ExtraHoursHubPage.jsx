@@ -7,6 +7,7 @@ import ExtraHoursWithdrawPanel from '../components/advising/ExtraHoursWithdrawPa
 import ExtraHoursRecords from './ExtraHoursRecords';
 import './ExtraHoursHubPage.css';
 import PageHero from '../components/common/PageHero';
+import ExtraHoursReversalPanel from '../components/advising/ExtraHoursReversalPanel';
 
 /**
  * Unified Extra credit hours
@@ -24,7 +25,7 @@ export default function ExtraHoursHubPage() {
 
   // Determine initial tab from query param or role default
   const requestedTab = searchParams.get('tab');
-  const validTabs = ['status', 'records'];
+  const validTabs = ['status', 'records', 'reversals'];
   const defaultTab = isAdmin ? 'records' : 'status';
   const currentTab = validTabs.includes(requestedTab) ? requestedTab : defaultTab;
 
@@ -77,19 +78,33 @@ export default function ExtraHoursHubPage() {
           </svg>
           <span>Financial Records</span>
         </button>
+
+        {(isCoordinator || isAdmin) && (
+          <button
+            type="button"
+            className={`hub-category-btn ${activeTab === 'reversals' ? 'active' : ''}`}
+            aria-pressed={activeTab === 'reversals'}
+            onClick={() => handleTabChange('reversals')}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <polyline points="3 3 3 8 8 8" />
+            </svg>
+            <span>Financial Reversals</span>
+          </button>
+        )}
+
+        {isCoordinator && (
+          <Link to="/coordinator/extra-hours" className="btn-primary hub-review-action">
+            Review extra-hours requests
+          </Link>
+        )}
       </nav>
 
       {/* Tab Panels */}
       <div className="hub-content-container">
         {activeTab === 'status' && (
           <div className="hub-panel">
-            {isCoordinator && (
-              <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'flex-end' }}>
-                <Link to="/coordinator/extra-hours" className="btn-primary" style={{ textDecoration: 'none' }}>
-                  Review extra-hours requests
-                </Link>
-              </div>
-            )}
             {isAdvisor && (
               <ExtraHoursWithdrawPanel onWithdrawn={() => setHistoryRefresh((n) => n + 1)} />
             )}
@@ -106,6 +121,14 @@ export default function ExtraHoursHubPage() {
               embedded
               key={historyRefresh}
             />
+          </div>
+        )}
+
+        {activeTab === 'reversals' && (
+          <div className="hub-panel">
+            {(isCoordinator || isAdmin) && (
+              <ExtraHoursReversalPanel onReversed={() => setHistoryRefresh((n) => n + 1)} />
+            )}
           </div>
         )}
       </div>

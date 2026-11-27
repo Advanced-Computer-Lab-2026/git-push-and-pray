@@ -39,7 +39,7 @@
 }
 
 .sidebar-toggle-btn {
-  display: none;
+  display: flex;
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
@@ -369,6 +369,7 @@
   height: calc(100vh - 60px);
   overflow: hidden;
   z-index: 50;
+  transition: width 180ms var(--ease-out);
 }
 
 .sidebar-nav {
@@ -662,7 +663,40 @@
 }
 
 /* ============================================================
-   5. Mobile Off-Canvas Sidebar (<= 768px)
+   5. Desktop Collapsible Sidebar
+   ============================================================ */
+@media (min-width: 769px) {
+  .app-shell.is-sidebar-collapsed .app-sidebar {
+    width: 72px;
+  }
+
+  .app-shell.is-sidebar-collapsed .sidebar-nav {
+    align-items: center;
+  }
+
+  .app-shell.is-sidebar-collapsed .sidebar-section-toggle,
+  .app-shell.is-sidebar-collapsed .sidebar-section-label,
+  .app-shell.is-sidebar-collapsed .sidebar-section-count,
+  .app-shell.is-sidebar-collapsed .sidebar-section-chevron,
+  .app-shell.is-sidebar-collapsed .sidebar-section-body,
+  .app-shell.is-sidebar-collapsed .sidebar-footer,
+  .app-shell.is-sidebar-collapsed .sidebar-link-label {
+    display: none;
+  }
+
+  .app-shell.is-sidebar-collapsed .sidebar-nav-link {
+    width: 44px;
+    padding-inline: 7px;
+    justify-content: center;
+  }
+
+  .app-shell.is-sidebar-collapsed .sidebar-link-icon {
+    width: 30px;
+  }
+}
+
+/* ============================================================
+   6. Mobile Off-Canvas Sidebar (<= 768px)
    ============================================================ */
 @media (max-width: 768px) {
   .sidebar-toggle-btn {
