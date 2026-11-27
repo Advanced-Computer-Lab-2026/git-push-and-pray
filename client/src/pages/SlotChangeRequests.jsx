@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import PageHero from '../components/common/PageHero';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
@@ -43,6 +44,7 @@ export default function SlotChangeRequests() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filterError, setFilterError] = useState('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
@@ -173,7 +175,19 @@ export default function SlotChangeRequests() {
               </thead>
               <tbody>
                 {requests.map((request) => (
-                  <tr key={request.id}>
+                  <tr
+                    key={request.id}
+                    className="slot-change-row"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => navigate(`/advising/slot-change-requests/${request.id}`)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        navigate(`/advising/slot-change-requests/${request.id}`);
+                      }
+                    }}
+                  >
                     <td>{request.fullName || '—'}</td>
                     <td>{request.studentId || '—'}</td>
                     <td>{request.course?.courseCode ? `${request.course.courseCode}${request.course.courseName ? ` — ${request.course.courseName}` : ''}` : '—'}</td>

@@ -9,3 +9,8 @@ export async function getSlotChangeRequests(filters = {}) {
   const { data } = await apiClient.get('/slot-change-requests', { params });
   return data;
 }
+
+export async function getSlotChangeRequestDetails(requestId) {
+  const { data } = await apiClient.get(`/slot-change-requests/${encodeURIComponent(requestId)}`);
+  return data;
+}
