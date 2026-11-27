@@ -45,12 +45,14 @@ import extraHoursRecordsRoutes from './extraHoursRecordsRoutes.js';
 import extraHoursReversalRoutes from './extraHoursReversalRoutes.js';
 import coordinatorPendingWorkRoutes from './coordinatorPendingWorkRoutes.js';
 import advisingDeadlineReminderRoutes from './advisingDeadlineReminderRoutes.js';
+import slotChangeRequestRoutes from './slotChangeRequestRoutes.js';
 
 const router = Router();
 
 router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
+router.use('/slot-change-requests', slotChangeRequestRoutes);
 // Requirement 123: recorded schedule history (per student and global)
 router.use('/schedule-history', scheduleHistoryRoutes);
 router.use('/calendar-integrations', calendarIntegrationRoutes);
