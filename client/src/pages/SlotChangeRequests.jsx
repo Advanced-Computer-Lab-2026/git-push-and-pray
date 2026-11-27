@@ -10,6 +10,9 @@ import {
   withdrawSlotChangeRequest,
 } from '../services/slotChangeService';
 import { SLOT_CHANGE_NOTE_MAX_LENGTH } from '../constants/slotChange';
+import {
+  STATUS_BADGE, TYPE_LABEL, SlotChangeCell, SlotChangeNote, SlotChangeResponse, SlotChangeTable, formatDateTime, slotText,
+} from './SlotChangeTable';
 import './SlotChangeRequests.css';
 
 // Requirements 40-42 (advising students): request a change to one assigned
@@ -17,33 +20,11 @@ import './SlotChangeRequests.css';
 // and before the advising deadline, follow the request's status and the
 // Advisor/Coordinator response, and withdraw pending requests.
 
-const STATUS_BADGE = {
-  Pending: 'upcoming',
-  Approved: 'active',
-  Rejected: 'elective',
-  Withdrawn: 'core',
-};
-
-const TYPE_LABEL = { lecture: 'Lecture', tutorial: 'Tutorial', lab: 'Lab' };
-
-const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-const formatDateTime = (value) => {
-  if (!value) return '—';
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? '—' : dateTimeFormatter.format(d);
-};
-
 const apiErrorMessage = (error, fallback) =>
   error?.response?.data?.message || error?.message || fallback;
 
-const slotText = (slot) =>
-  slot ? `${slot.day} ${slot.startTime}–${slot.endTime}${slot.room ? ` · ${slot.room}` : ''}` : '—';
+const ASSIGNED_COLUMNS = ['Course', 'Assigned slot', 'Instructor', 'Action'];
+const REQUEST_COLUMNS = ['Course', 'Current slot', 'Status', 'Submitted', 'Preference note', 'Response', 'Action'];
 
 export default function SlotChangeRequests() {
   const [weekly, setWeekly] = useState(null);
@@ -161,11 +142,11 @@ export default function SlotChangeRequests() {
     <main className="page sc-page">
       <PageHero
         title="Slot-Change Requests"
-        subtitle="Ask your Advisor or the Coordinator to change one assigned lecture, tutorial or lab slot. You cannot move the slot yourself."
+        subtitle="Request a change to an assigned lecture, tutorial or lab."
       />
 
-      {notice && <div className="sc-notice sc-notice-ok">{notice}</div>}
-      {error && (
+      {notice && <div className="sc-notice sc-notice-ok" role="status">{notice}</div>}
+      {error && !target && !confirmWithdraw && (
         <div className="sc-notice sc-notice-error" role="alert">
           {error}
         </div>
@@ -173,122 +154,95 @@ export default function SlotChangeRequests() {
 
       {!canRequest && (
         <div className="sc-notice sc-notice-info">
-          Slot changes can only be requested while your completed schedule is{' '}
-          <strong>Ready for Student Review</strong> and before the advising deadline. Current status:{' '}
-          <strong>{weekly?.schedule?.status ?? 'No schedule yet'}</strong>.
+          <strong>{weekly?.schedule?.status ?? 'No schedule yet'}</strong>
+          <span>You can request a change while your schedule is Ready for Student Review and before the advising deadline.</span>
         </div>
       )}
 
       {canRequest && (
-        <section className="sc-card">
-          <div className="sc-card-head">
-            <div>
-              <p className="eyebrow">Your assigned slots</p>
-              <h2>Request a change</h2>
-            </div>
+        <section className="sc-list" aria-labelledby="sc-assigned-title">
+          <div className="sc-list-head">
+            <h2 id="sc-assigned-title">Request a change</h2>
             <Badge variant="upcoming">Open for requests</Badge>
           </div>
           {assignedSlots.length === 0 ? (
-            <p className="muted">No sessions found in your schedule.</p>
+            <p className="sc-empty">No sessions found in your schedule.</p>
           ) : (
-            <div className="sc-slot-grid">
+            <SlotChangeTable labelledBy="sc-assigned-title" columns={ASSIGNED_COLUMNS}>
               {assignedSlots.map((slot) => (
-                <article key={slot.key} className="sc-slot">
-                  <header>
+                <tr key={slot.key} role="row">
+                  <SlotChangeCell label="Course">
                     <strong>{slot.courseCode}</strong>
-                    <span className="sc-slot-type">{TYPE_LABEL[slot.type] ?? slot.type}</span>
-                  </header>
-                  <p className="sc-slot-when">{slotText(slot)}</p>
-                  <p className="muted sc-slot-meta">
+                    <span className="sc-cell-sub">{slot.courseName}</span>
+                  </SlotChangeCell>
+                  <SlotChangeCell label="Assigned slot">
+                    <strong>{TYPE_LABEL[slot.type] ?? slot.type}</strong>
+                    <span className="sc-cell-sub">{slotText(slot)}</span>
+                  </SlotChangeCell>
+                  <SlotChangeCell label="Instructor">
                     {slot.instructor || 'Instructor TBA'}
-                    {slot.groupNumber ? ` · Group ${slot.groupNumber}` : ''}
-                  </p>
-                  <button type="button" className="btn-sm btn-secondary" onClick={() => openRequestModal(slot)}>
-                    Request change
-                  </button>
-                </article>
+                    {slot.groupNumber && <span className="sc-cell-sub">Group {slot.groupNumber}</span>}
+                  </SlotChangeCell>
+                  <SlotChangeCell className="sc-action-cell">
+                    <button type="button" className="btn-sm btn-secondary" onClick={() => openRequestModal(slot)}>
+                      Request change
+                    </button>
+                  </SlotChangeCell>
+                </tr>
               ))}
-            </div>
+            </SlotChangeTable>
           )}
         </section>
       )}
 
-      <section className="sc-card">
-        <div className="sc-card-head">
-          <div>
-            <p className="eyebrow">Status and responses</p>
-            <h2>My requests</h2>
-          </div>
+      <section className="sc-list" aria-labelledby="sc-requests-title">
+        <div className="sc-list-head">
+          <h2 id="sc-requests-title">My requests</h2>
         </div>
         {requests.length === 0 ? (
-          <p className="muted">You have not submitted any slot-change request yet.</p>
+          <p className="sc-empty">You haven’t submitted any slot-change requests yet.</p>
         ) : (
-          <div className="sc-table-wrap">
-            <table className="sc-table">
-              <thead>
-                <tr>
-                  <th>Submitted</th>
-                  <th>Course</th>
-                  <th>Component</th>
-                  <th>Current slot</th>
-                  <th>Preference note</th>
-                  <th>Status</th>
-                  <th>Response</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {requests.map((request) => (
-                  <tr key={request.id}>
-                    <td>{formatDateTime(request.submittedAt)}</td>
-                    <td>
-                      <strong>{request.courseCode}</strong>
-                      <span className="sc-cell-sub">{request.courseName}</span>
-                    </td>
-                    <td className="sc-capitalize">{request.componentType}</td>
-                    <td>{slotText(request.currentSlot)}</td>
-                    <td className="sc-note-cell">{request.preferenceNote || '—'}</td>
-                    <td>
-                      <Badge variant={STATUS_BADGE[request.status] || 'core'}>{request.status}</Badge>
-                    </td>
-                    <td className="sc-note-cell">
-                      {request.response ? (
-                        <>
-                          {request.response.approvedSlot && (
-                            <span>
-                              New slot: <strong>{slotText(request.response.approvedSlot)}</strong>
-                            </span>
-                          )}
-                          {request.response.note && <span>{request.response.note}</span>}
-                          <span className="sc-cell-sub">
-                            {request.response.respondedBy?.fullName || 'Staff'} ·{' '}
-                            {formatDateTime(request.response.respondedAt)}
-                          </span>
-                        </>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                    <td className="sc-actions-cell">
-                      {request.status === 'Pending' && (
-                        <button
-                          type="button"
-                          className="btn-sm btn-danger"
-                          onClick={() => {
-                            setError('');
-                            setNotice('');
-                            setConfirmWithdraw(request);
-                          }}
-                        >
-                          Withdraw
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <SlotChangeTable labelledBy="sc-requests-title" columns={REQUEST_COLUMNS}>
+            {requests.map((request) => (
+              <tr key={request.id} role="row">
+                <SlotChangeCell label="Course">
+                  <strong>{request.courseCode}</strong>
+                  <span className="sc-cell-sub">{request.courseName}</span>
+                </SlotChangeCell>
+                <SlotChangeCell label="Current slot">
+                  <strong>{TYPE_LABEL[request.componentType] ?? request.componentType}</strong>
+                  <span className="sc-cell-sub">{slotText(request.currentSlot)}</span>
+                </SlotChangeCell>
+                <SlotChangeCell label="Status">
+                  <Badge variant={STATUS_BADGE[request.status] || 'core'}>{request.status}</Badge>
+                </SlotChangeCell>
+                <SlotChangeCell label="Submitted" className="sc-time-cell">
+                  {formatDateTime(request.submittedAt)}
+                </SlotChangeCell>
+                <SlotChangeCell label="Preference note" className={request.preferenceNote ? 'sc-detail-cell' : 'sc-empty-cell'}>
+                  <SlotChangeNote note={request.preferenceNote} />
+                </SlotChangeCell>
+                <SlotChangeCell label="Response" className={request.response ? 'sc-detail-cell' : 'sc-empty-cell'}>
+                  <SlotChangeResponse response={request.response} />
+                </SlotChangeCell>
+                <SlotChangeCell className="sc-action-cell">
+                  {request.status === 'Pending' && (
+                    <button
+                      type="button"
+                      className="btn-sm btn-danger"
+                      onClick={() => {
+                        setError('');
+                        setNotice('');
+                        setConfirmWithdraw(request);
+                      }}
+                    >
+                      Withdraw
+                    </button>
+                  )}
+                </SlotChangeCell>
+              </tr>
+            ))}
+          </SlotChangeTable>
         )}
       </section>
 
@@ -301,19 +255,22 @@ export default function SlotChangeRequests() {
             <button type="button" className="btn-secondary" onClick={() => setTarget(null)}>
               Cancel
             </button>
-            <button type="button" className="btn-primary" disabled={submitting} onClick={handleCreate}>
+            <button type="submit" className="btn-primary" form="sc-request-form" disabled={submitting}>
               {submitting ? 'Submitting…' : 'Submit request'}
             </button>
           </>
         }
       >
         {target && (
-          <div className="sc-modal-body">
-            <p className="muted">
-              Your current slot — <strong>{target.day} {target.startTime}–{target.endTime}</strong>
-              {target.room ? ` · ${target.room}` : ''}. The schedule itself stays unchanged until your
-              Advisor or the Coordinator answers.
-            </p>
+          <form id="sc-request-form" className="sc-modal-body" onSubmit={(event) => {
+            event.preventDefault();
+            if (!submitting) handleCreate();
+          }}>
+            <div className="sc-current-slot">
+              <span className="sc-cell-sub">Current slot</span>
+              <strong>{slotText(target)}</strong>
+            </div>
+            {error && <div className="sc-notice sc-notice-error" role="alert">{error}</div>}
             <div className="form-group">
               <label htmlFor="sc-note">Preference note (optional)</label>
               <textarea
@@ -321,15 +278,14 @@ export default function SlotChangeRequests() {
                 className="form-control"
                 rows={3}
                 maxLength={SLOT_CHANGE_NOTE_MAX_LENGTH}
-                placeholder="e.g. preferred group 4, or avoid Thursdays"
+                placeholder="For example, prefer group 4 or avoid Thursdays"
+                aria-describedby="sc-note-length"
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
               />
-              <small className="muted">
-                {note.length}/{SLOT_CHANGE_NOTE_MAX_LENGTH} — you may mention a preferred group or day.
-              </small>
+              <small className="sc-note-length" id="sc-note-length">{note.length}/{SLOT_CHANGE_NOTE_MAX_LENGTH}</small>
             </div>
-          </div>
+          </form>
         )}
       </Modal>
 
@@ -348,11 +304,12 @@ export default function SlotChangeRequests() {
           </>
         }
       >
-        <p>
-          Only pending requests can be withdrawn. This one ({confirmWithdraw?.courseCode} ·{' '}
-          {confirmWithdraw?.componentType}) will be marked <strong>Withdrawn</strong> and can no longer be
-          answered.
-        </p>
+        <div className="sc-modal-body">
+          <p>Withdraw the change request for <strong>{confirmWithdraw?.courseCode}</strong>{' '}
+            ({TYPE_LABEL[confirmWithdraw?.componentType] ?? confirmWithdraw?.componentType})? Staff will no longer be able to respond.
+          </p>
+          {error && <div className="sc-notice sc-notice-error" role="alert">{error}</div>}
+        </div>
       </Modal>
     </main>
   );

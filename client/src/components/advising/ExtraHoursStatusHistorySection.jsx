@@ -123,7 +123,7 @@ export default function ExtraHoursStatusHistorySection({
               placeholder="Filter by Student ID (e.g. 49-10010)"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="ehsh-search-input"
+              className="search-input"
               aria-label="Filter by Student ID"
             />
             <button type="submit" className="btn-secondary ehsh-search-btn">

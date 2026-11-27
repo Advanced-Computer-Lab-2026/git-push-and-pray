@@ -164,21 +164,7 @@
   position: relative;
 }
 
-.cehr-input {
-  flex: 1;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border-color, #d9dde2);
-  border-radius: 6px;
-  font-size: 0.9375rem;
-  color: var(--text-color, #111418);
-  background: #ffffff;
-}
-
-.cehr-input:focus {
-  outline: none;
-  border-color: var(--primary-color, #111418);
-  box-shadow: 0 0 0 2px rgba(17, 20, 24, 0.15);
-}
+.cehr-input { flex: 1; }
 
 .cehr-search-btn {
   background: var(--primary-color, #111418);
@@ -220,20 +206,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-}
-
-.cehr-select {
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--border-color, #d9dde2);
-  border-radius: 6px;
-  font-size: 0.875rem;
-  background: #ffffff;
-  color: var(--text-color, #111418);
-}
-
-.cehr-select:focus {
-  outline: none;
-  border-color: var(--primary-color, #111418);
 }
 
 .cehr-filter-reset-wrap {
@@ -444,25 +416,12 @@
 }
 
 /* Modal Styles */
-.cehr-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(17, 20, 24, 0.6);
-  backdrop-filter: blur(2px);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  overflow-y: auto;
-}
-
 .cehr-modal-content {
-  background: var(--surface-color, #ffffff);
+  background: var(--bg-surface);
   border-radius: 12px;
   max-width: 860px;
   width: 100%;
-  max-height: 90vh;
+  max-height: min(100%, calc(100dvh - 0.5rem));
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
@@ -470,12 +429,13 @@
 }
 
 .cehr-modal-header {
-  padding: 1.25rem 1.5rem;
+  flex-shrink: 0;
+  padding: 0.65rem clamp(0.85rem, 2.7vw, 1.35rem);
   border-bottom: 1px solid var(--border-color, #d9dde2);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
+  gap: 0.55rem;
 }
 
 .cehr-modal-kicker {
@@ -497,7 +457,7 @@
 .cehr-modal-header-actions {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.45rem;
 }
 
 .cehr-modal-close {
@@ -516,16 +476,18 @@
 }
 
 .cehr-modal-body {
-  padding: 1.5rem;
+  min-height: 0;
+  padding: 0.85rem clamp(0.85rem, 2.7vw, 1.35rem);
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 0.85rem;
 }
 
 .cehr-modal-section {
-  border-bottom: 1px solid var(--border-color, #f3f4f6);
-  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.75rem;
 }
 
 .cehr-modal-section:last-of-type {
@@ -536,14 +498,15 @@
   font-size: 0.9375rem;
   font-weight: 700;
   color: var(--text-color, #111418);
-  margin: 0 0 0.875rem;
+  margin: 0 0 0.55rem;
   letter-spacing: -0.01em;
 }
 
 .cehr-grid-meta {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 0.55rem 0.85rem;
+  overflow-wrap: anywhere;
 }
 
 .cehr-meta-label {
@@ -749,7 +712,8 @@
 }
 
 .cehr-modal-footer {
-  padding: 1rem 1.5rem;
+  flex-shrink: 0;
+  padding: 0.65rem clamp(0.85rem, 2.7vw, 1.35rem);
   border-top: 1px solid var(--border-color, #d9dde2);
   background: var(--bg-muted, #f7f8f9);
   display: flex;

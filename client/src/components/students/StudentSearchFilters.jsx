@@ -1,4 +1,5 @@
-import { Children, useRef, useState } from 'react';
+﻿import { Children, useRef, useState } from 'react';
+import SearchField from '../common/SearchField';
 import './StudentSearchFilters.css';
 
 export default function StudentSearchFilters({ id, value, onChange, onReset, activeCount, balanced, children }) {
@@ -11,20 +12,8 @@ export default function StudentSearchFilters({ id, value, onChange, onReset, act
   return (
     <section className="student-search-filters" aria-label="Search and filter students">
       <div className="advisee-search-row">
-        <div className="advisee-field">
-          <label htmlFor={id}>Search students</label>
-          <div className="advisee-search">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" strokeLinecap="round" />
-            </svg>
-            <input ref={input} id={id} className="advisee-search-input" type="search"
-              placeholder="Name, student ID or email" value={value} onChange={event => onChange(event.target.value)} />
-            {value && <button type="button" className="search-clear" aria-label="Clear search" onClick={() => {
-              input.current?.focus();
-              onChange('');
-            }}>&times;</button>}
-          </div>
-        </div>
+        <SearchField id={id} label="Search students" value={value} onChange={onChange}
+          placeholder="Name, student ID or email" inputRef={input} />
         {(activeCount > 0 || value) && (
           <button type="button" className="page-nav-control filter-reset" onClick={() => {
             input.current?.focus();

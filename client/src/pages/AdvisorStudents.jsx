@@ -147,10 +147,11 @@ export default function AdvisorStudents() {
 
         <StudentSearchFilters id="search-students" value={searchQuery} onChange={setSearchQuery}
           onReset={clearAllFilters} activeCount={activeFilterCount}>
-            <div className="advisee-field">
+            <div className="filter-field">
               <label htmlFor="filter-advisor">Advisor</label>
               <select
                 id="filter-advisor"
+                className="filter-control"
                 value={searchParams.get('advisorId') || 'All'}
                 onChange={(e) => handleFilterChange('advisorId', e.target.value)}
               >
@@ -164,10 +165,11 @@ export default function AdvisorStudents() {
             </div>
 
             {/* Major Filter */}
-            <div className="advisee-field">
+            <div className="filter-field">
               <label htmlFor="filter-major">Major</label>
               <select
                 id="filter-major"
+                className="filter-control"
                 value={searchParams.get('major') || 'All'}
                 onChange={(e) => handleFilterChange('major', e.target.value)}
               >
@@ -177,10 +179,11 @@ export default function AdvisorStudents() {
             </div>
 
             {/* Advising Reason Filter */}
-            <div className="advisee-field">
+            <div className="filter-field">
               <label htmlFor="filter-reason">Advising Reason</label>
               <select
                 id="filter-reason"
+                className="filter-control"
                 value={searchParams.get('advisingReason') || 'All'}
                 onChange={(e) => handleFilterChange('advisingReason', e.target.value)}
               >
@@ -190,10 +193,11 @@ export default function AdvisorStudents() {
             </div>
 
             {/* Schedule Status Filter */}
-            <div className="advisee-field">
+            <div className="filter-field">
               <label htmlFor="filter-status">Schedule Status</label>
               <select
                 id="filter-status"
+                className="filter-control"
                 value={searchParams.get('scheduleStatus') || 'All'}
                 onChange={(e) => handleFilterChange('scheduleStatus', e.target.value)}
               >
@@ -203,10 +207,11 @@ export default function AdvisorStudents() {
             </div>
 
             {/* Pending Request Type Filter */}
-            <div className="advisee-field">
+            <div className="filter-field">
               <label htmlFor="filter-request">Pending Request Type</label>
               <select
                 id="filter-request"
+                className="filter-control"
                 value={searchParams.get('pendingRequestType') || 'All'}
                 onChange={(e) => handleFilterChange('pendingRequestType', e.target.value)}
               >

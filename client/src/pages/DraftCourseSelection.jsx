@@ -14,6 +14,7 @@ import { termService } from '../services/termService';
 import './DraftCourseSelection.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import SuccessToast from '../components/common/SuccessToast';
 
 // Req 63: Advisor / Coordinator selects mandatory courses (and checks credit-hour allowance)
 // for an advising student's draft schedule.
@@ -218,71 +219,63 @@ export default function DraftCourseSelection() {
 
   return (
     <section className="page dcs-page">
-      <div className="dcs-topbar">
-        <Link to={backTarget} className="records-back-link">
-          {backLabel}
-        </Link>
-        {data?.student?.userId && (
-          <div className="dcs-nav-links">
-            <Link to={`/slot-management/${data.student.userId}${data.term ? "?termId=" + data.term.id : ""}`} className="btn-secondary btn-sm">
-              Manage slots
-            </Link>
-            <Link to={`/schedule-validation/${data.student.userId}${data.term ? "?termId=" + data.term.id : ""}`} className="btn-secondary btn-sm">
-              Validate &amp; status
-            </Link>
-          </div>
-        )}
-      </div>
-
       <PageHero
         title="Draft Course Selection"
-        subtitle="Add mandatory courses first and stay within the student’s credit-hour allowance."
+        subtitle="Build a draft within the student’s credit-hour allowance."
+        actions={<Link to={backTarget}>{backLabel}</Link>}
       />
 
-      <section className="dcs-lookup-card" aria-label="Load advising student draft">
-        <form className="dcs-lookup-form" onSubmit={handleLookupSubmit}>
-          <div className="dcs-lookup-field">
-            <label htmlFor="dcs-student-lookup">Advising Student ID</label>
-            <input
-              id="dcs-student-lookup"
-              type="text"
-              className="form-control"
-              value={lookupInput}
-              onChange={(e) => setLookupInput(e.target.value)}
-              placeholder="Enter GUC student ID, e.g. 64-12345"
-            />
-          </div>
-          <button type="submit" className="btn-secondary" disabled={loading || Boolean(busyAction)}>
-            {studentId ? 'Switch student' : 'Load student draft'}
-          </button>
-        </form>
-      </section>
-
-      {notice && (
-        <div className="dcs-feedback dcs-feedback--success" role="status">
-          <span>{notice}</span>
-          <button type="button" className="btn-sm" onClick={() => setNotice('')}>
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {error && (
-        <div className="dcs-feedback dcs-feedback--error" role="alert">
-          <span>{error}</span>
-          {studentId && (
-            <button type="button" className="btn-secondary btn-sm" onClick={loadSelection}>
-              Retry
+      <section className="dcs-workspace" aria-label="Advising student draft">
+        <div className="dcs-workspace-controls">
+          <form className="dcs-lookup-form" onSubmit={handleLookupSubmit}>
+            <div className="dcs-lookup-field">
+              <label htmlFor="dcs-student-lookup">Advising Student ID</label>
+              <input
+                id="dcs-student-lookup"
+                type="text"
+                className="form-control"
+                value={lookupInput}
+                onChange={(e) => setLookupInput(e.target.value)}
+                placeholder="e.g. 64-12345"
+              />
+            </div>
+            <button type="submit" className="btn-primary" disabled={loading || Boolean(busyAction)}>
+              {studentId ? 'Switch student' : 'Load student draft'}
             </button>
+          </form>
+          {!loading && data && terms.length > 0 && (
+            <div className="dcs-lookup-field dcs-term-field">
+              <label htmlFor="draft-term">Academic term</label>
+              <select id="draft-term" className="form-control" value={data.term?.id || ''}
+                disabled={Boolean(busyAction)}
+                onChange={(event) => {
+                  setNotice('');
+                  setParams({ termId: event.target.value });
+                }}
+              >
+                {terms.map((term) => (
+                  <option key={term._id} value={term._id}>{term.season} {term.academicYear}</option>
+                ))}
+              </select>
+            </div>
           )}
         </div>
-      )}
 
-      {loading && <LoadingState as="p" compact label="Loading draft course selection" />}
+        {error && (
+          <div className="dcs-feedback dcs-feedback--error" role="alert">
+            <span>{error}</span>
+            {studentId && (
+              <button type="button" className="btn-secondary btn-sm" onClick={loadSelection}>
+                Retry
+              </button>
+            )}
+          </div>
+        )}
 
-      {!loading && data && (
-        <>
-          <section className="dcs-panel" aria-labelledby="dcs-student-summary-title">
+        {loading && <LoadingState as="p" compact label="Loading draft course selection" />}
+
+        {!loading && data && (
+          <section className="dcs-summary" aria-labelledby="dcs-student-summary-title">
             <div className="dcs-summary-header">
               <div>
                 <h2 id="dcs-student-summary-title">
@@ -292,7 +285,7 @@ export default function DraftCourseSelection() {
                   {data.student.major || 'Undecided'} · Semester {data.student.currentSemester ?? '—'} ·{' '}
                   {data.student.academicStanding}
                   {data.student.gpa !== null && data.student.gpa !== undefined ? ` (GPA ${data.student.gpa})` : ''}
-                  {data.term ? ` · Term: ${data.term.label}` : ''}
+                  {data.term && terms.length === 0 ? ` · ${data.term.label}` : ''}
                 </p>
               </div>
               <div className="dcs-badges">
@@ -302,30 +295,11 @@ export default function DraftCourseSelection() {
                 {allowance.isProbationReduced && (
                   <Badge variant="upcoming">Probation: 25% reduced (rounded up)</Badge>
                 )}
-                {allowance.approvedExtraHours > 0 && (
-                  <Badge variant="active">+{allowance.approvedExtraHours} approved extra hrs</Badge>
-                )}
               </div>
             </div>
 
-            {terms.length > 0 && (
-              <div className="dcs-lookup-field">
-                <label htmlFor="draft-term">Academic term</label>
-                <select id="draft-term" className="form-control" value={data.term?.id || ''}
-                  disabled={Boolean(busyAction)}
-                  onChange={(event) => {
-                    setNotice('');
-                    setParams({ termId: event.target.value });
-                  }}>
-                  {terms.map((term) => (
-                    <option key={term._id} value={term._id}>{term.season} {term.academicYear}</option>
-                  ))}
-                </select>
-              </div>
-            )}
-
             {data.schedulingPreferences && (
-              <div>
+              <div className={data.schedulingPreferences.preferences.length ? 'dcs-preferences' : 'dcs-preferences dcs-preferences--empty'}>
                 <h3>Scheduling preferences</h3>
                 {data.schedulingPreferences.lastUpdatedAt && (
                   <p>Updated {new Date(data.schedulingPreferences.lastUpdatedAt).toLocaleString()}</p>
@@ -355,13 +329,6 @@ export default function DraftCourseSelection() {
               </div>
             )}
 
-            {!data.schedule.id && (
-              <button type="button" className="btn-primary" disabled={!data.term || Boolean(busyAction)}
-                onClick={handleOpenDraft}>
-                {busyAction === 'open-draft' ? 'Opening…' : 'Create draft schedule'}
-              </button>
-            )}
-
             {!editable && (
               <div className="dcs-feedback dcs-feedback--warning" role="status">
                 <span>
@@ -370,41 +337,68 @@ export default function DraftCourseSelection() {
               </div>
             )}
 
-            <div className="dcs-metrics">
+            <dl className="dcs-metrics" aria-label="Credit-hour allowance">
               <div className="dcs-metric">
-                <span className="dcs-metric-label">Standard Allowance</span>
-                <span className="dcs-metric-value">{allowance.standardAllowance} hrs</span>
+                <dt className="dcs-metric-label">Standard Allowance</dt>
+                <dd className="dcs-metric-value">{allowance.standardAllowance} hrs</dd>
               </div>
               <div className="dcs-metric">
-                  <span className="dcs-metric-label">Approved Extra Hours</span>
-                  <span className="dcs-metric-value">+{allowance.approvedExtraHours} hrs</span>
-                </div>
+                <dt className="dcs-metric-label">Approved Extra Hours</dt>
+                <dd className="dcs-metric-value">+{allowance.approvedExtraHours} hrs</dd>
+              </div>
               {(data.bachelorProject || allowance.bachelorProjectHours > 0) && (
                 <div className="dcs-metric">
-                  <span className="dcs-metric-label">Bachelor Project</span>
-                  <span className="dcs-metric-value">
+                  <dt className="dcs-metric-label">Bachelor Project</dt>
+                  <dd className="dcs-metric-value">
                     {data.bachelorProject?.creditHours ?? allowance.bachelorProjectHours} hrs
                     {data.bachelorProject?.code ? ` (${data.bachelorProject.code})` : ''}
-                  </span>
+                  </dd>
                 </div>
               )}
               <div className="dcs-metric">
-                <span className="dcs-metric-label">Max Allowed</span>
-                <span className="dcs-metric-value">{allowance.maxAllowedHours} hrs</span>
+                <dt className="dcs-metric-label">Max Allowed</dt>
+                <dd className="dcs-metric-value">{allowance.maxAllowedHours} hrs</dd>
               </div>
               <div className="dcs-metric">
-                <span className="dcs-metric-label">Selected</span>
-                <span className={`dcs-metric-value${previewExceedsLimit ? ' is-over' : ''}`}>
+                <dt className="dcs-metric-label">Selected</dt>
+                <dd className={`dcs-metric-value${previewExceedsLimit ? ' is-over' : ''}`}>
                   {previewTotalHours} hrs
-                </span>
+                </dd>
               </div>
               <div className="dcs-metric">
-                <span className="dcs-metric-label">Remaining</span>
-                <span className="dcs-metric-value">{Math.max(0, allowance.maxAllowedHours - previewTotalHours)} hrs</span>
+                <dt className="dcs-metric-label">Remaining</dt>
+                <dd className="dcs-metric-value">{Math.max(0, allowance.maxAllowedHours - previewTotalHours)} hrs</dd>
               </div>
-            </div>
-          </section>
+            </dl>
 
+            {(!data.schedule.id || data.student.userId) && (
+              <div className="dcs-nav-links">
+                {!data.schedule.id && (
+                  <button type="button" className="btn-primary btn-sm" disabled={!data.term || Boolean(busyAction)}
+                    onClick={handleOpenDraft}>
+                    {busyAction === 'open-draft' ? 'Opening…' : 'Create draft schedule'}
+                  </button>
+                )}
+                {data.student.userId && (
+                  <>
+                    <Link to={`/slot-management/${data.student.userId}${data.term ? "?termId=" + data.term.id : ""}`} className="dcs-nav-link btn-sm">
+                      Manage slots
+                    </Link>
+                    <Link to={`/schedule-validation/${data.student.userId}${data.term ? "?termId=" + data.term.id : ""}`} className="dcs-nav-link btn-sm">
+                      Validate &amp; status
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+      </section>
+
+      <SuccessToast message={notice} onDismiss={() => setNotice('')} />
+
+      {!loading && data && (
+        <div className="dcs-course-workspace">
           {data.bachelorPlanning && data.term && data.schedule.id && (
             <BachelorProjectPanel key={data.schedule.id} studentId={studentId} term={data.term}
               planning={data.bachelorPlanning} editable={editable && !busyAction} onUpdate={applyServerState} />
@@ -414,7 +408,7 @@ export default function DraftCourseSelection() {
               <div>
                 <h2 id="dcs-mandatory-title">1. Mandatory Course Candidates ({mandatoryCandidates.length})</h2>
                 <p className="dcs-panel-subtitle">
-                  Failed and unattended courses must be selected before non-mandatory courses. Courses with approved removal requests are excluded automatically.
+                  Select failed and unattended courses first. Approved removals are excluded.
                 </p>
               </div>
               <div className="dcs-toolbar">
@@ -581,14 +575,13 @@ export default function DraftCourseSelection() {
                   Total saved credit hours: {allowance.totalSelectedHours} / {allowance.maxAllowedHours} hrs
                 </p>
               </div>
+              {editable && data.schedule.id && (
+                <button type="button" className="btn-primary" disabled={Boolean(busyAction) || previewExceedsLimit}
+                  onClick={handleSaveDraft}>
+                  {busyAction === 'save-draft' ? 'Saving…' : 'Save draft'}
+                </button>
+              )}
             </div>
-
-            {editable && data.schedule.id && (
-              <button type="button" className="btn-primary" disabled={Boolean(busyAction) || previewExceedsLimit}
-                onClick={handleSaveDraft}>
-                {busyAction === 'save-draft' ? 'Saving…' : 'Save draft'}
-              </button>
-            )}
 
             {selectedCourses.length === 0 ? (
               <div className="dcs-empty-box">No courses are currently saved in this draft schedule.</div>
@@ -622,7 +615,7 @@ export default function DraftCourseSelection() {
               </div>
             )}
           </section>
-        </>
+        </div>
       )}
     </section>
   );

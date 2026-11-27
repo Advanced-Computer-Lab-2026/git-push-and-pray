@@ -1,0 +1,62 @@
+﻿.delete-confirm-overlay.modal-overlay[open] {
+  align-items: center;
+  padding: .75rem;
+}
+
+.modal-content.delete-confirmation {
+  max-width: 430px;
+  border-radius: var(--radius-lg);
+}
+
+.delete-confirm-content {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .7rem;
+  padding: 1rem;
+}
+
+.delete-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--danger-border);
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: #a8273f;
+}
+
+.delete-confirm-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.delete-confirm-copy h2 {
+  margin: 0 0 .25rem;
+  font-size: 1.08rem;
+  line-height: 1.3;
+}
+
+.delete-confirm-copy p { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--text-body); }
+.delete-confirm-copy .delete-confirm-detail { margin-top: .35rem; color: var(--text-muted); }
+.delete-confirm-copy .delete-confirm-error {
+  margin-top: .65rem;
+  padding: .45rem .55rem;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: #a8273f;
+}
+
+.delete-confirmation > .delete-confirm-actions {
+  padding: .65rem 1rem;
+  background: var(--bg-tint);
+}
+
+.delete-confirm-actions :is(.btn-secondary, .btn-danger) {
+  min-height: 42px;
+  padding: .4rem .85rem;
+  font-size: .85rem;
+}
+
+.delete-confirm-actions .btn-danger:disabled { opacity: .58; cursor: not-allowed; }

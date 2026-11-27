@@ -630,9 +630,7 @@ input[type="password"]::-ms-clear {
   .login-footnote { display: none; }
 }
 
-.login-split-layout .login-auth-panel *,
-.login-split-layout .modal-overlay,
-.login-split-layout .modal-overlay * {
+.login-split-layout .login-auth-panel * {
   animation: none;
   transition: none;
 }
