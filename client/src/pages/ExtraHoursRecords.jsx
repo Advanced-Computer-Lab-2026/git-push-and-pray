@@ -49,6 +49,13 @@ function getStatusClass(status) {
   return 'is-neutral';
 }
 
+function getStatusLabel(status) {
+  if (status === 'Awaiting Payment Choice') return 'Awaiting';
+  if (status === 'Deferred to Next Installment') return 'Deferred';
+  if (status === 'Pending Approval') return 'Pending';
+  return status || '—';
+}
+
 export default function ExtraHoursRecords({ embedded = false }) {
   const navigate = useNavigate();
   const [records, setRecords] = useState([]);
@@ -153,7 +160,7 @@ export default function ExtraHoursRecords({ embedded = false }) {
   const pagedRecords = records.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
-    <section className="page students-page">
+    <section className="page students-page extra-hours-records-page">
       {!embedded && <PageHero eyebrow="Finance" title="Extra-Hours Financial Records" />}
 
       <div className="filters-bar extra-hours-records-filter-card">
@@ -280,62 +287,67 @@ export default function ExtraHoursRecords({ embedded = false }) {
                 : 'No extra-hours financial records yet.'}
           </p>
         ) : (
-          <div className="student-directory-table-wrap extra-hours-records-table-wrap">
-            <table className="student-directory-table">
-              <thead>
-                <tr>
-                  <th scope="col">Student</th>
-                  <th scope="col">Request</th>
-                  <th scope="col">Amount</th>
-                  <th scope="col">Settlement</th>
-                  <th scope="col">Reference</th>
-                  <th scope="col">Date</th>
-                  <th scope="col">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pagedRecords.map((record) => (
-                  <tr
-                    key={record.request}
-                    className="extra-hours-record-row"
-                    onClick={() =>
-                      navigate(`/finance/extra-hours-records/${encodeURIComponent(record.request)}`)
-                    }
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        navigate(`/finance/extra-hours-records/${encodeURIComponent(record.request)}`);
-                      }
-                    }}
-                    role="link"
-                    tabIndex={0}
-                  >
-                    <td>
-                      <div className="extra-hours-record-student-name">{record.student?.fullName || '—'}</div>
-                      <div className="extra-hours-record-student-id">{record.student?.studentId || '—'}</div>
-                    </td>
-                    <td>{record.request}</td>
-                    <td>{formatAmount(record.amount, record.currency)}</td>
-                    <td>
-                      {record.settlementOption === 'pay_now'
-                        ? 'Pay now'
-                        : record.settlementOption === 'next_installment'
-                          ? 'Next installment'
-                          : '—'}
-                    </td>
-                    <td>{record.reference || '—'}</td>
-                    <td>{formatDate(record.date)}</td>
-                    <td>
-                      <span className={`extra-hours-record-status ${getStatusClass(record.status)}`}>
-                        {record.status || '—'}
-                      </span>
-                    </td>
+          <>
+            <div className="student-directory-table-wrap extra-hours-records-table-wrap">
+              <table className="student-directory-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Student</th>
+                    <th scope="col">Request</th>
+                    <th scope="col">Amount</th>
+                    <th scope="col">Settlement</th>
+                    <th scope="col">Reference</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {pagedRecords.map((record) => (
+                    <tr
+                      key={record.request}
+                      className="extra-hours-record-row"
+                      onClick={() =>
+                        navigate(`/finance/extra-hours-records/${encodeURIComponent(record.request)}`)
+                      }
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          navigate(`/finance/extra-hours-records/${encodeURIComponent(record.request)}`);
+                        }
+                      }}
+                      role="link"
+                      tabIndex={0}
+                    >
+                      <td>
+                        <div className="extra-hours-record-student-name">{record.student?.fullName || '—'}</div>
+                        <div className="extra-hours-record-student-id">{record.student?.studentId || '—'}</div>
+                      </td>
+                      <td>{record.request}</td>
+                      <td>{formatAmount(record.amount, record.currency)}</td>
+                      <td>
+                        {record.settlementOption === 'pay_now'
+                          ? 'Pay now'
+                          : record.settlementOption === 'next_installment'
+                            ? 'Next installment'
+                            : '—'}
+                      </td>
+                      <td>{record.reference || '—'}</td>
+                      <td>{formatDate(record.date)}</td>
+                      <td>
+                        <span
+                          className={`extra-hours-record-status ${getStatusClass(record.status)}`}
+                          title={record.status || '—'}
+                        >
+                          {getStatusLabel(record.status)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
-          </div>
+          </>
         )}
       </section>
     </section>
