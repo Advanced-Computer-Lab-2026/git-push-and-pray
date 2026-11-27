@@ -18,16 +18,6 @@ function formatDateTime(value) {
   return Number.isNaN(date.getTime()) ? '—' : dateTimeFormatter.format(date);
 }
 
-function formatSlot(slot) {
-  if (!slot) return '—';
-  const parts = [
-    slot.groupNumber ? `Group ${slot.groupNumber}` : '',
-    slot.day,
-    slot.startTime && slot.endTime ? `${slot.startTime}-${slot.endTime}` : '',
-    slot.room,
-  ].filter(Boolean);
-  return parts.length ? parts.join(' · ') : '—';
-}
 
 export default function SlotChangeRequestDetails() {
   const { requestId } = useParams();
@@ -36,6 +26,7 @@ export default function SlotChangeRequestDetails() {
   const [currentAlternative, setCurrentAlternative] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [decisionError, setDecisionError] = useState('');
   const [responseNote, setResponseNote] = useState('');
   const [selectedAlternativeId, setSelectedAlternativeId] = useState('');
   const [deciding, setDeciding] = useState(false);
@@ -44,7 +35,7 @@ export default function SlotChangeRequestDetails() {
   useEffect(() => {
     let active = true;
 
-    async function loadRequest() {
+    async function run() {
       setLoading(true);
       setError('');
       try {
@@ -69,17 +60,18 @@ export default function SlotChangeRequestDetails() {
       }
     }
 
-    loadRequest();
+    run();
     return () => { active = false; };
   }, [requestId]);
 
   const submitDecision = async (decision) => {
+    setDecisionError('');
+    if (decision === 'approve' && !selectedAlternativeId) {
+      setDecisionError('Select a replacement slot from the Alternatives table first.');
+      return;
+    }
     setDeciding(true);
-    setError('');
     try {
-      if (decision === 'approve' && !selectedAlternativeId) {
-        throw new Error('Choose a replacement slot before approving.');
-      }
       await decideSlotChangeRequest(
         requestId,
         decision,
@@ -95,8 +87,9 @@ export default function SlotChangeRequestDetails() {
       setAlternatives(Array.isArray(alternativesResponse?.data?.alternatives)
         ? alternativesResponse.data.alternatives
         : []);
-    } catch (decisionError) {
-      setError(decisionError?.response?.data?.message || decisionError?.message || 'Unable to save the decision.');
+      setDecisionError('');
+    } catch (err) {
+      setDecisionError(err?.response?.data?.message || err?.message || 'Unable to save the decision.');
     } finally {
       setDeciding(false);
     }
@@ -110,7 +103,7 @@ export default function SlotChangeRequestDetails() {
 
   return (
     <section className="page slot-change-page">
-      <Link to="/advising/slot-change-requests" className="page-back-link">← Back</Link>
+      <Link to="/slot-change-requests" className="page-back-link">← Back</Link>
       <PageHero
         iconPath="/slot-change-requests"
         title="Slot-Change Request"
@@ -220,8 +213,11 @@ export default function SlotChangeRequestDetails() {
                 <label htmlFor="responseNote">Response note (optional)</label>
                 <textarea id="responseNote" value={responseNote} onChange={(event) => setResponseNote(event.target.value)} disabled={deciding} />
               </div>
+              {decisionError && (
+                <p className="slot-change-decision-error" role="alert">{decisionError}</p>
+              )}
               <div className="slot-change-decision-actions">
-                <button type="button" className="btn btn-primary" onClick={() => submitDecision('approve')} disabled={deciding || !selectedAlternativeId}>
+                <button type="button" className="btn btn-primary" onClick={() => submitDecision('approve')} disabled={deciding}>
                   {deciding ? 'Approving…' : 'Approve'}
                 </button>
                 <button type="button" className="btn btn-danger" onClick={() => submitDecision('reject')} disabled={deciding}>
