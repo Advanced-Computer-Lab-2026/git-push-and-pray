@@ -43,7 +43,7 @@ The project builds and runs on the `main` branch, and the client test suite pass
 - **Running the server tests needs a MongoDB connection.** Each test file creates and drops its own isolated `guc_test_*` database. On Windows, with VS Code's debugger "auto attach" turned on, some server test files have hung instead of finishing; run `npm test` from a plain terminal.
 - **Some server tests fail.** For example, the five "Advisor Students API" tests in `server/tests/advisor.test.js` fail, and several older requirement tests no longer match the current response shapes.
 - **`npm run lint` reports four errors** (unused sample-data helpers in `ExtraHoursReversalPanel.jsx` and `ExtraHoursWithdrawPanel.jsx`).
-- **Emails are printed, not sent, unless SMTP is configured.** Password-reset codes (Req 2), the advisor added/removed emails (Req 13) and probation warnings (Req 118) are printed in full in the server console. To send real email, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and either `SMTP_FROM` or `SMTP_USER` in `server/.env`, plus `SMTP_PASSWORD` when the provider requires authentication.
+- **Emails are only delivered when SMTP is configured.** Without SMTP settings, password-reset codes (Req 2), the advisor added/removed emails (Req 13) and probation warnings (Req 118) are printed in the server console instead of being emailed. To send real email, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and either `SMTP_FROM` or `SMTP_USER` in `server/.env`, plus `SMTP_PASSWORD` when the provider requires authentication.
 - **The Processing History page (Req 123) is empty until a schedule is processed or reopened.** Seed data alone does not create entries.
 - **Calendar sync (Req 116) needs Google OAuth credentials.** Configure the Google client ID, secret and callback URI in `server/.env` before using "Connect".
 - **Extra-hours payments use a sandbox gateway.** No real money moves, and card details are never stored.
@@ -119,7 +119,7 @@ Captured from the running client with sample data.
 - Reset a forgotten password with a one-time code (OTP); log out.
 - A **role-specific dashboard** with an interactive animated scene, live unread counts and quick links.
 - **Notifications** (bell and inbox, mark one or all as read).
-- A **Mails** inbox: official emails (added to or removed from advising, probation warnings) arrive here, and users can compose to and reply to any registered user, with Inbox, Sent, Unread and Alerts folders.
+- **Emails to the user's GUC address:** the password reset code (Req 2), the advisor added/removed emails (Req 13) and academic probation warnings (Req 118).
 - A **profile** page with role details.
 - A sidebar grouped by section, and a consistent page header on every page; works on phones.
 
@@ -469,8 +469,7 @@ Content-Type: application/json
 | `POST` | `/auth/logout` | Logged in | End the session |
 | `GET` | `/users/profile/me` | Logged in | Profile with role-specific details |
 | `GET` | `/notifications` · `PATCH /notifications/:id/read` · `PATCH /notifications/mark-all-read` | Logged in | Notification inbox |
-| `GET` | `/mails` · `GET /mails/unread-count` · `PATCH /mails/:id/read` · `PATCH /mails/mark-all-read` | Logged in | Own inbox and sent mail |
-| `GET` / `POST` | `/mails/recipients?q=` · `/mails` | Logged in | Find a registered user and send or reply to a mail |
+| `GET` | `/mails` · `GET /mails/unread-count` · `PATCH /mails/:id/read` | Logged in | Stored copies of the official emails sent to you (API only) |
 | `GET` | `/weekly-schedules/me` | Students | Own weekly schedule (Req 31) |
 | `GET` | `/weekly-schedules/students/:id` | Staff | A student's weekly schedule |
 | `GET` | `/schedules/me/processed` (add `?format=pdf` for a PDF) | Students | Processed schedule (Req 49) |
@@ -585,7 +584,7 @@ Contributions are welcome, and the [Build Status](#build-status) list is a good 
 - fix the failing server tests and the four lint errors listed under Build Status;
 - make Pending Work and the Academic History table fit phone screens;
 - add an app-wide error boundary and code-split the routes;
-- configure SMTP so emails are delivered to real inboxes, not only the in-app Mails page;
+- set up a shared team SMTP account so every teammate's server delivers real email;
 - add more end-to-end tests.
 
 To contribute:
