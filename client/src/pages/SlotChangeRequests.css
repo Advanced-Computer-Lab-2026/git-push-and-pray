@@ -107,3 +107,66 @@
   color: var(--danger);
   border-color: var(--danger-border);
 }
+
+.slot-change-row {
+  cursor: pointer;
+}
+
+.slot-change-row:hover td {
+  background: var(--bg-tint);
+}
+
+.slot-change-details {
+  display: grid;
+  gap: 1rem;
+}
+
+.slot-change-details-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+}
+
+.slot-change-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.slot-change-details-grid div {
+  min-width: 0;
+}
+
+.slot-change-details-grid dt {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.slot-change-details-grid dd {
+  margin: 0.25rem 0 0;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.slot-change-details-card h2 {
+  margin: 0 0 0.9rem;
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+.slot-change-notes {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.slot-change-note {
+  margin: 0;
+  color: var(--text-body);
+  white-space: pre-wrap;
+}
