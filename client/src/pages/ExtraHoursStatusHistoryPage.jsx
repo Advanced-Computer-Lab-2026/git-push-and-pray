@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ExtraHoursStatusHistorySection from '../components/advising/ExtraHoursStatusHistorySection';
 import ExtraHoursWithdrawPanel from '../components/advising/ExtraHoursWithdrawPanel';
-import ExtraHoursReversalPanel from '../components/advising/ExtraHoursReversalPanel';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import './ApprovedExtraHoursRequests.css';
@@ -46,15 +45,10 @@ export default function ExtraHoursStatusHistoryPage() {
         </div>
       )}
 
-      {(isCoordinator || isAdmin) && (
-        <ExtraHoursReversalPanel onReversed={() => setHistoryRefresh((n) => n + 1)} />
-      )}
-
       {!isAdmin && (
         <ExtraHoursStatusHistorySection
           showStudentSearch={isStaff}
           refreshTrigger={historyRefresh}
-          hideEmbeddedReversal
         />
       )}
     </section>

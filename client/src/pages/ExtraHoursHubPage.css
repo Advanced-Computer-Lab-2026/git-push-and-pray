@@ -6,7 +6,7 @@
 .extra-hours-hub-page {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
   animation: pageRise 0.25s var(--ease-out) both;
 }
 
@@ -62,7 +62,7 @@
 .hub-panel {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .hub-export-action { display: flex; justify-content: flex-end; margin-block-end: 1rem; }
@@ -70,4 +70,25 @@
 .extra-hours-hub-page > .page-hero { margin-bottom: 0; }
 @media (max-width: 540px) {
   .hub-category-btn { flex: 1; justify-content: center; gap: .35rem; padding: .55rem .3rem; }
+}
+
+.hub-review-action {
+  margin-left: auto;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .hub-category-bar {
+    flex-wrap: wrap;
+  }
+
+  .hub-review-action {
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
 }
