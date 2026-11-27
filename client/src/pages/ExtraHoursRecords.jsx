@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getExtraHoursRecords } from '../services/extraHoursRecordService';
 import { downloadExtraHoursFinancialRecords } from '../services/extraHoursFinancialRecordsService';
@@ -79,6 +79,8 @@ export default function ExtraHoursRecords({ embedded = false }) {
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
   const [exportNotice, setExportNotice] = useState('');
+  const exportToastTimer = useRef(null);
+  const exportNoticeTimer = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -88,7 +90,10 @@ export default function ExtraHoursRecords({ embedded = false }) {
     getExtraHoursRecords({ q: submittedSearch, ...appliedFilters })
       .then((data) => {
         if (active) {
-          setRecords(data);
+          const uniqueRecords = Array.from(
+            new Map(data.map((record) => [String(record.request), record])).values(),
+          );
+          setRecords(uniqueRecords);
           setPage(1);
         }
       })
@@ -146,6 +151,8 @@ export default function ExtraHoursRecords({ embedded = false }) {
         ...appliedFilters,
       });
       setExportNotice(`Financial records exported as ${filename}.`);
+      if (exportNoticeTimer.current) window.clearTimeout(exportNoticeTimer.current);
+      exportNoticeTimer.current = window.setTimeout(() => setExportNotice(''), 3500);
     } catch (requestError) {
       setExportError(
         requestError.message || 'Could not export extra-hours financial records.',
@@ -154,6 +161,19 @@ export default function ExtraHoursRecords({ embedded = false }) {
       setExporting(false);
     }
   };
+
+  useEffect(() => {
+    if (exportNotice) {
+      clearTimeout(exportToastTimer.current);
+      exportToastTimer.current = setTimeout(() => {
+        setExportNotice('');
+      }, 5000);
+    }
+  }, [exportNotice]);
+
+  useEffect(() => () => {
+    if (exportNoticeTimer.current) window.clearTimeout(exportNoticeTimer.current);
+  }, []);
 
   const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -271,7 +291,7 @@ export default function ExtraHoursRecords({ embedded = false }) {
           <p className="student-directory-message" role="alert">{exportError}</p>
         )}
         {exportNotice && (
-          <p className="student-directory-message" role="status">{exportNotice}</p>
+          <div className="extra-hours-export-toast" role="status">{exportNotice}</div>
         )}
 
         {error ? (
@@ -347,6 +367,11 @@ export default function ExtraHoursRecords({ embedded = false }) {
               </table>
             </div>
             <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
+            <div className="extra-hours-records-range">
+              {records.length === 0
+                ? '0 records'
+                : `Showing ${(safePage - 1) * PAGE_SIZE + 1}–${Math.min(safePage * PAGE_SIZE, records.length)} of ${records.length}`}
+            </div>
           </>
         )}
       </section>

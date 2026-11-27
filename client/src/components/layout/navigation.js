@@ -28,7 +28,7 @@ export const ROLE_LINKS = {
     { to: '/slot-change-requests', label: 'Slot Changes', group: 'Students' },
     { to: '/advisors/courses', label: 'Mandatory Courses', group: 'Scheduling', match: ['/advisors/courses', '/draft-courses'] },
     { to: '/graduation', label: 'Graduation Plans', group: 'Plans & Requests', match: ['/graduation'] },
-    { to: '/extra-hours-history', label: 'Extra Hours', group: 'Plans & Requests' },
+    { to: '/extra-hours-history', label: 'Extra Hours', group: 'Finance' },
   ],
   [ROLES.COORDINATOR]: [
     { to: '/students', label: 'Students', group: 'People', match: ['/students', '/academic-history', '/transcript'] },
@@ -54,7 +54,7 @@ export const ROLE_LINKS = {
     {
       to: '/extra-hours-hub',
       label: 'Extra Hours',
-      group: 'Requests',
+      group: 'Finance',
       match: [
         '/extra-hours-hub',
         '/coordinator/extra-hours',

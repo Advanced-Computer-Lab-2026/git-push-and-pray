@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import ExtraHoursStatusHistorySection from '../components/advising/ExtraHoursStatusHistorySection';
 import ExtraHoursWithdrawPanel from '../components/advising/ExtraHoursWithdrawPanel';
-import ExtraHoursReversalPanel from '../components/advising/ExtraHoursReversalPanel';
 import ExtraHoursRecords from './ExtraHoursRecords';
 import './ExtraHoursHubPage.css';
 import PageHero from '../components/common/PageHero';
@@ -62,7 +61,7 @@ export default function ExtraHoursHubPage() {
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 14 14" />
             </svg>
-            <span>Decisions</span>
+            <span>Decision History</span>
           </button>
         )}
 
@@ -76,7 +75,7 @@ export default function ExtraHoursHubPage() {
             <rect width="20" height="14" x="2" y="5" rx="2" />
             <line x1="2" x2="22" y1="10" y2="10" />
           </svg>
-          <span>Records</span>
+          <span>Financial Records</span>
         </button>
       </nav>
 
@@ -107,9 +106,6 @@ export default function ExtraHoursHubPage() {
               embedded
               key={historyRefresh}
             />
-            {(isCoordinator || isAdmin) && (
-              <ExtraHoursReversalPanel onReversed={() => setHistoryRefresh((n) => n + 1)} />
-            )}
           </div>
         )}
       </div>
