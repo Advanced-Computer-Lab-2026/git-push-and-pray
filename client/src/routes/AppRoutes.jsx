@@ -5,6 +5,7 @@ import Dashboard from '../pages/Dashboard';
 import LoginPage from '../pages/LoginPage';
 import NotificationsPage from '../pages/NotificationsPage';
 import ProfilePage from '../pages/ProfilePage';
+import MailsPage from '../pages/MailsPage';
 import CataloguePage from '../pages/CataloguePage';
 import CreateCourseOffering from '../pages/Catalogue/CreateCourseOffering';
 import CreateStudentTemplatePage from '../pages/catalogue/CreateStudentTemplatePage';
@@ -71,6 +72,7 @@ export default function AppRoutes() {
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/mails" element={<MailsPage />} />
 
           {/* Requirements 33, 49: student schedule pages */}
           <Route element={<RoleRoute allowedRoles={[ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT]} />}>

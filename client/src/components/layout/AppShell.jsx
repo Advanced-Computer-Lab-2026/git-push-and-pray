@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { distinctRoleLabel } from '../../constants/roles';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
+import { MailProvider, useMail } from '../../context/MailContext';
 import NotificationBell from '../notifications/NotificationBell';
 import { getNavigationSections } from './navigation';
 import { getNavLinkIcon } from './navIcons';
@@ -34,6 +35,18 @@ const ChevronIcon = () => (
     <polyline points="6 9 12 15 18 9" />
   </svg>
 );
+
+function MailsBadge() {
+  const { unreadCount } = useMail();
+  return unreadCount > 0
+    ? <span className="profile-dropdown-badge" aria-label={`${unreadCount} unread`}>{unreadCount}</span>
+    : null;
+}
+
+function MailsDot() {
+  const { unreadCount } = useMail();
+  return unreadCount > 0 ? <span className="topbar-avatar-dot" aria-hidden="true" /> : null;
+}
 
 function renderFieldPopup(field, popup) {
   const dialog = field.closest('dialog.modal-overlay[open]');
@@ -441,7 +454,8 @@ export default function AppShell() {
 
   return (
     <NotificationProvider>
-      <div className={`app-shell${isDesktopSidebarCollapsed && !compact ? ' is-sidebar-collapsed' : ''}`}>
+      <MailProvider>
+        <div className={`app-shell${isDesktopSidebarCollapsed && !compact ? ' is-sidebar-collapsed' : ''}`}>
           <a className="shell-skip" href="#workspace-content">Skip to content</a>
           {/* Topbar: University Branding on Left, Notifications & Profile as Top-Right Icons */}
           <header className="app-topbar">
@@ -468,11 +482,28 @@ export default function AppShell() {
               </Link>
             </div>
 
-            {/* Top-Right Icons: Notifications & Profile Dropdown (LinkedIn Pattern) */}
+            {/* Top-Right Icons: Mails, Notifications & Profile Dropdown (LinkedIn Pattern) */}
             <div className="topbar-right">
-              {!onDashboard && <div className="topbar-action-item">
-                <NotificationBell />
-              </div>}
+              <div className="topbar-action-item">
+                <Link
+                  to="/mails"
+                  className="notification-bell-btn"
+                  aria-label="Open Mails Inbox"
+                  title="Mails Inbox"
+                  style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+                >
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                  <MailsBadge />
+                </Link>
+              </div>
+              {!onDashboard && (
+                <div className="topbar-action-item">
+                  <NotificationBell />
+                </div>
+              )}
 
               {user && (
                 <div className="topbar-profile-container" ref={profileMenuRef}>
@@ -488,6 +519,7 @@ export default function AppShell() {
                   >
                     <span className="topbar-avatar" aria-hidden="true">
                       {initialsOf(user.fullName, user.email)}
+                      <MailsDot />
                     </span>
                     <div className="topbar-user-text">
                       <span className="topbar-user-name">{user.fullName || user.email}</span>
@@ -544,6 +576,17 @@ export default function AppShell() {
                             <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
                           </svg>
                           <span>Workspace Dashboard</span>
+                        </Link>
+                        <Link
+                          to="/mails"
+                          className="profile-dropdown-item"
+                          onClick={() => setIsProfileMenuOpen(false)}
+                        >
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                          </svg>
+                          <span>Mails Inbox</span>
+                          <MailsBadge />
                         </Link>
                       </div>
 
@@ -645,7 +688,8 @@ export default function AppShell() {
           </div>
           <GlobalSelectDropdown />
           <GlobalDateDropdown />
-      </div>
+        </div>
+      </MailProvider>
     </NotificationProvider>
   );
 }

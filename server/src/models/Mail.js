@@ -1,10 +1,11 @@
 import mongoose from 'mongoose';
 
 /**
- * Mail Model (Requirement 13)
+ * Mail Model (Requirements 13 & 118 + User-to-User Institutional Email)
  *
  * Represents an in-app institutional mail / dispatch delivered to a user's mailbox.
- * Provides immutable recipient and actor snapshots alongside user references.
+ * Supports system dispatches (Req 13 advisor_added / advisor_removed, Req 118 probation_warning,
+ * Req 2 password_reset_otp) as well as direct user-to-user emails across all database accounts.
  */
 const mailSchema = new mongoose.Schema(
   {
@@ -20,11 +21,44 @@ const mailSchema = new mongoose.Schema(
         trim: true,
         lowercase: true,
       },
+      fullName: {
+        type: String,
+        trim: true,
+        default: '',
+      },
+      role: {
+        type: String,
+        trim: true,
+        default: '',
+      },
     },
     sender: {
       type: String,
       default: 'GUC Advising System',
       trim: true,
+    },
+    senderUser: {
+      user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null,
+      },
+      fullName: {
+        type: String,
+        trim: true,
+        default: '',
+      },
+      email: {
+        type: String,
+        trim: true,
+        lowercase: true,
+        default: '',
+      },
+      role: {
+        type: String,
+        trim: true,
+        default: '',
+      },
     },
     subject: {
       type: String,
@@ -38,8 +72,21 @@ const mailSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['advisor_added', 'advisor_removed', 'probation_warning'],
+      enum: [
+        'advisor_added',
+        'advisor_removed',
+        'probation_warning',
+        'direct_message',
+        'password_reset_otp',
+        'system',
+      ],
+      default: 'direct_message',
       required: true,
+    },
+    parentMail: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Mail',
+      default: null,
     },
     idempotencyKey: {
       type: String,
@@ -57,6 +104,7 @@ const mailSchema = new mongoose.Schema(
         type: String,
         required: true,
         trim: true,
+        default: 'GUC Advising System',
       },
       name: {
         type: String,
@@ -109,10 +157,12 @@ mailSchema.pre('save', function (next) {
   next();
 });
 
-// Indexes for fast lookup by recipient user/email, ordered newest first, and unread counts
+// Indexes for fast lookup by recipient user/email, sender user/email, ordered newest first, and unread counts
 mailSchema.index({ 'recipient.user': 1, sentAt: -1 });
 mailSchema.index({ 'recipient.email': 1, sentAt: -1 });
 mailSchema.index({ 'recipient.user': 1, read: 1 });
+mailSchema.index({ 'senderUser.user': 1, sentAt: -1 });
+mailSchema.index({ 'senderUser.email': 1, sentAt: -1 });
 mailSchema.index(
   { idempotencyKey: 1 },
   { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } },
