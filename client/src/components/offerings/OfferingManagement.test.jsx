@@ -106,6 +106,24 @@ afterEach(() => {
 });
 
 describe('OfferingManagement create and delete actions', () => {
+  it('uses distinct theme status colors and a compact offering edit dialog', async () => {
+    offeringService.getOfferings.mockResolvedValue([
+      offering,
+      { ...offering, _id: 'offering-2', published: true },
+    ]);
+
+    render(<OfferingManagement terms={terms} termsLoading={false} />);
+
+    const draftBadge = await screen.findByText('Draft');
+    const publishedBadge = screen.getByText('Published');
+    expect(draftBadge).toHaveClass('badge-draft');
+    expect(publishedBadge).toHaveClass('badge-published');
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    expect(await screen.findByRole('dialog', { name: 'Update course offering' }))
+      .toHaveClass('offering-edit-modal');
+  });
+
   it('creates an offering from the Course Offerings tab', async () => {
     render(<OfferingManagement terms={terms} termsLoading={false} />);
 

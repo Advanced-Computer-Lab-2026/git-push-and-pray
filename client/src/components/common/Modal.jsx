@@ -31,7 +31,7 @@ class DialogErrorBoundary extends Component {
   clipping, and a `position: fixed` element inside a transformed ancestor would be
   positioned and clipped relative to that ancestor instead of the viewport.
 */
-export default function Modal({ isOpen, onClose, title, children, footer, className }) {
+export default function Modal({ isOpen, onClose, title, children, footer, className = '' }) {
   const titleId = useId();
 
   useEffect(() => {

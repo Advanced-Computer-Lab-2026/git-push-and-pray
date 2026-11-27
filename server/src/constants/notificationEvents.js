@@ -18,6 +18,7 @@ export const NOTIFICATION_EVENT_TYPES = Object.freeze({
   EXTRA_HOURS_CANCELLED: 'extra_hours_cancelled',
   GRADUATION_PLAN_ACCEPTED: 'graduation_plan_accepted',
   GRADUATION_PLAN_REJECTED: 'graduation_plan_rejected',
+  ADVISOR_GRADUATION_PLAN_REJECTED: 'advisor_graduation_plan_rejected',
   EXIT_EXAM_APPROVED: 'exit_exam_approved',
   EXIT_EXAM_REJECTED: 'exit_exam_rejected',
   ADVISING_DEADLINE_REMINDER: 'advising_deadline_reminder',
@@ -184,6 +185,15 @@ export const NOTIFICATION_EVENT_DEFINITIONS = Object.freeze({
     route: '/my-graduation-plan',
     queryParam: 'planId',
     resourceScope: 'graduation-plan',
+  },
+  [NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED]: {
+    recipientRole: ROLES.ADVISOR,
+    category: 'academic',
+    title: 'Graduation plan needs revision',
+    message: 'The Coordinator rejected this graduation plan and returned it to your drafts.',
+    route: '/graduation',
+    queryParam: 'planId',
+    resourceScope: 'advisor-graduation-plan',
   },
   [NOTIFICATION_EVENT_TYPES.EXIT_EXAM_APPROVED]: {
     recipientRole: ROLES.ADVISING_STUDENT,

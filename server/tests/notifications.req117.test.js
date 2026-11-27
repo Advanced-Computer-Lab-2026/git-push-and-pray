@@ -3,12 +3,16 @@ import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import Notification from '../src/models/Notification.js';
 import ExtraHoursRequest from '../src/models/ExtraHoursRequest.js';
+import GraduationPlan from '../src/models/GraduationPlan.js';
 import Schedule from '../src/models/Schedule.js';
 import StudentProfile from '../src/models/StudentProfile.js';
 import StudentSchedule from '../src/models/StudentSchedule.js';
 import User from '../src/models/User.js';
 import { NOTIFICATION_EVENT_TYPES } from '../src/constants/notificationEvents.js';
-import { dispatchStudentNotification } from '../src/services/notificationService.js';
+import {
+  dispatchAdvisorNotification,
+  dispatchStudentNotification,
+} from '../src/services/notificationService.js';
 
 const STUDENT_ID = '64f000000000000000000001';
 const RESOURCE_ID = '64f000000000000000000002';
@@ -75,6 +79,32 @@ test('Req 117: dispatches typed schedule notifications only to the owning advisi
       recipientId: STUDENT_ID,
       resourceId: RESOURCE_ID,
     });
+  });
+
+  test('Req 117: dispatches rejected graduation-plan notifications to the owning Advisor', async () => {
+    let planFilter;
+    let saved;
+    await withMocks([
+      [User, { findById: () => query({ role: 'advisor' }) }],
+      [GraduationPlan, {
+        exists: async (filter) => {
+          planFilter = filter;
+          return { _id: RESOURCE_ID };
+        },
+      }],
+      [Notification, { create: async (document) => { saved = document; return document; } }],
+    ], async () => {
+      await dispatchAdvisorNotification({
+        eventType: NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED,
+        recipientId: STUDENT_ID,
+        resourceId: RESOURCE_ID,
+      });
+    });
+
+    assert.deepEqual(planFilter, { _id: RESOURCE_ID, advisor: STUDENT_ID });
+    assert.equal(saved.recipient, STUDENT_ID);
+    assert.equal(saved.eventType, NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED);
+    assert.equal(saved.link, `/graduation?planId=${RESOURCE_ID}`);
   });
 
   assert.deepEqual(scheduleFilter, {
