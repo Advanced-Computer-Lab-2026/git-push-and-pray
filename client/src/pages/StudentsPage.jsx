@@ -8,6 +8,7 @@ export function DirectoryStudentProfile() {
   const { user } = useAuth();
   return <AdvisorStudentDetails directory
     canViewRecords={user?.role === ROLES.COORDINATOR}
+    canViewScheduleHistory={user?.role === ROLES.COORDINATOR || user?.role === ROLES.ADMINISTRATOR}
     canChangeAccountStatus={user?.role === ROLES.ADMINISTRATOR} />;
 }
 

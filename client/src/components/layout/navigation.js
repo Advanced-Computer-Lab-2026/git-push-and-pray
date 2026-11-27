@@ -6,11 +6,13 @@ import { ROLES } from '../../constants/roles';
 export const ROLE_LINKS = {
   [ROLES.NORMAL_STUDENT]: [
     { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
+    { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
     { to: '/swap-groups', label: 'Swap Groups', group: 'Schedule' },
     { to: '/swap-requests', label: 'Swap Requests', group: 'Schedule' },
   ],
   [ROLES.ADVISING_STUDENT]: [
     { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
+    { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
     { to: '/advising', label: 'Advising', group: 'Advising' },
     { to: '/preferences', label: 'Preferences', group: 'Schedule' },
     { to: '/slot-changes', label: 'Slot Changes', group: 'Schedule' },
@@ -28,6 +30,7 @@ export const ROLE_LINKS = {
     { to: '/slot-change-requests', label: 'Slot Changes', group: 'Students' },
     { to: '/advisors/courses', label: 'Mandatory Courses', group: 'Scheduling', match: ['/advisors/courses', '/draft-courses'] },
     { to: '/graduation', label: 'Graduation Plans', group: 'Plans & Requests', match: ['/graduation'] },
+    { to: '/extra-hours/request', label: 'Request Extra Hours', group: 'Finance', match: ['/extra-hours/request'] },
     { to: '/extra-hours-history', label: 'Extra Hours', group: 'Finance' },
   ],
   [ROLES.COORDINATOR]: [
