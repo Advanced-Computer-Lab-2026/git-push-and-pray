@@ -51,6 +51,7 @@ import MyExitExamRequests from '../pages/MyExitExamRequests';
 import ScheduleActivityHistory from '../pages/ScheduleActivityHistory';
 import ExtraHoursHubPage from '../pages/ExtraHoursHubPage';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
+import SlotChangeRequests from '../pages/SlotChangeRequests';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -110,6 +111,7 @@ export default function AppRoutes() {
           </Route>
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR]} />}>
             <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
+            <Route path="/advising/slot-change-requests" element={<SlotChangeRequests />} />
           </Route>
 
           <Route path="/catalogue/*" element={<CataloguePage />} />
