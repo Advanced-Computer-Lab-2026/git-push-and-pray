@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getStudents, setStudentAccountStatus } from '../../services/studentService';
 import StudentDetailsModal from './StudentDetailsModal';
 import './studentDirectory.css';
@@ -63,6 +63,7 @@ export default function StudentDirectory({
     [key, searchParams.get(key) || ''],
   )));
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -132,6 +133,14 @@ export default function StudentDirectory({
     if (value) returnParams.set(key, value);
   }
   const profileSearch = returnParams.size ? '?' + returnParams.toString() : '';
+  const openStudent = (event, student) => {
+    if (event.target.closest('a, button')) return;
+    if (hasAdvisorField(student)) {
+      navigate(`/students/${encodeURIComponent(student.id || student.studentId)}${profileSearch}`);
+    } else {
+      setSelectedStudent(student);
+    }
+  };
 
   const updateFilter = (key, value) => {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -206,7 +215,7 @@ export default function StudentDirectory({
             </thead>
             <tbody>
               {pagedStudents.map((student) => (
-                <tr key={student.id}>
+                <tr key={student.id} className="student-directory-row" onClick={(event) => openStudent(event, student)}>
                   <td>
                     {hasAdvisorField(student) ? (
                       <Link className="student-directory-name"

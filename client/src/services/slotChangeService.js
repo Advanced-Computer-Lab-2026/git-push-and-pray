@@ -1,4 +1,5 @@
 import { apiClient } from './apiClient';
+import { getSlotChangeRequests } from './slotChangeRequestService';
 
 // Requirements 40-43: advising-student slot-change requests.
 
@@ -23,7 +24,27 @@ export async function withdrawSlotChangeRequest(requestId) {
 }
 
 // Req 43: Advisor / Coordinator listing of advising-student requests.
-export async function listStaffSlotChangeRequests() {
-  const response = await apiClient.get('/slot-change-requests');
-  return response.data.data?.requests ?? [];
+const toStaffRow = (request) => ({
+  ...request,
+  student: {
+    fullName: request.fullName ?? null,
+    studentId: request.studentId ?? null,
+    advisorName: request.advisorName ?? null,
+  },
+  submittedAt: request.createdAt ?? null,
+  preferenceNote: request.studentNote ?? null,
+  response: request.respondedAt
+    ? {
+        note: request.responseNote ?? null,
+        approvedSlot: request.replacementSlot ?? null,
+        respondedBy: null,
+        respondedAt: request.respondedAt,
+      }
+    : null,
+});
+
+export async function listStaffSlotChangeRequests(filters = {}) {
+  const body = await getSlotChangeRequests(filters);
+  const requests = Array.isArray(body?.data?.requests) ? body.data.requests.map(toStaffRow) : [];
+  return { ...body, data: { ...body?.data, requests } };
 }

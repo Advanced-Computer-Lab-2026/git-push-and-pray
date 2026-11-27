@@ -1,54 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getProcessedSchedule, getSwapGroups } from '../services/scheduleService';
-import { submitSwapRequest } from '../services/swapService';
+import { listMySwapRequests, submitSwapRequest } from '../services/swapService';
 import './SwapGroups.css';
 import './SwapRequests.css';
 import PageHero from '../components/common/PageHero';
 import Modal from '../components/common/Modal';
-
-const SESSION_TYPES = [
-  { key: 'lecture', label: 'Lecture' },
-  { key: 'tutorial', label: 'Tutorial' },
-  { key: 'lab', label: 'Lab' },
-];
-
-const WEEK_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+import GroupTimetable, { weekFromCourses } from '../components/schedules/GroupTimetable';
 
 const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || 'Unable to load eligible swap groups.';
 
 const SUCCESS_MESSAGE = 'Eligible swap groups retrieved.';
 
-// "Saturday", "sat" and "SAT" all map to "Saturday"; anything else is kept as written.
-const normalizeDay = (day) => {
-  const value = String(day ?? '').trim();
-  if (!value) return '';
-  return WEEK_DAYS.find((name) => name.slice(0, 3).toLowerCase() === value.slice(0, 3).toLowerCase()) || value;
-};
-
 const coursesOf = (group) => (Array.isArray(group?.courses) ? group.courses : []);
-const slotsOf = (course) => (Array.isArray(course?.slots) ? course.slots : []);
 
 function groupSummary(group) {
-  const sessions = coursesOf(group).flatMap((course) =>
-    slotsOf(course).map((slot) => ({ ...slot, day: normalizeDay(slot.day), courseCode: course.courseCode })),
-  );
-  const usedDays = new Set(sessions.map((session) => session.day).filter(Boolean));
-  const extraDays = [...usedDays].filter((day) => !WEEK_DAYS.includes(day));
-  // Friday is shown only when the group actually meets on Friday.
-  const days = [...WEEK_DAYS.filter((day) => day !== 'Friday' || usedDays.has('Friday')), ...extraDays];
-  const byDay = days.map((day) => ({
-    day,
-    sessions: sessions
-      .filter((session) => session.day === day)
-      .sort((left, right) => String(left.startTime ?? '').localeCompare(String(right.startTime ?? ''))),
-  }));
-  const credits = coursesOf(group).reduce((total, course) => total + (Number(course.creditHours) || 0), 0);
+  const week = weekFromCourses(coursesOf(group));
   return {
-    byDay,
-    sessionCount: sessions.length,
-    teachingDays: byDay.filter((entry) => entry.sessions.length > 0).map((entry) => entry.day),
-    credits,
+    sessionCount: week.reduce((total, day) => total + day.sessions.length, 0),
+    teachingDays: week.filter((day) => day.sessions.length > 0).map((day) => day.day),
+    credits: coursesOf(group).reduce((total, course) => total + (Number(course.creditHours) || 0), 0),
   };
 }
 
@@ -57,80 +29,6 @@ const SwapIcon = () => (
     <path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" />
   </svg>
 );
-
-function WeekOverview({ byDay }) {
-  return (
-    <div className="swap-week" aria-label="Week overview">
-      {byDay.map(({ day, sessions }) => (
-        <div key={day} className={`swap-week-day ${sessions.length === 0 ? 'is-free' : ''}`}>
-          <div className="swap-week-day-name">
-            <span className="swap-week-day-short" aria-hidden="true">{day.slice(0, 3)}</span>
-            <span className="swap-week-day-full">{day}</span>
-          </div>
-          <div className="swap-week-sessions">
-            {sessions.length === 0 && <span className="swap-week-free">Free</span>}
-            {sessions.map((session, index) => (
-              <span
-                key={`${session.courseCode}-${session.type}-${session.startTime}-${index}`}
-                className={`swap-week-session ${String(session.type ?? '').toLowerCase()}`}
-              >
-                <span className="swap-week-code">{session.courseCode}</span>
-                <span className="swap-week-time">{session.startTime || '-'}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function CourseScheduleTable({ course }) {
-  const slots = slotsOf(course);
-  const rows = SESSION_TYPES.flatMap(({ key, label }) => {
-    const matchingSlots = slots.filter((slot) => String(slot.type ?? '').toLowerCase() === key);
-    return matchingSlots.length > 0
-      ? matchingSlots.map((slot) => ({ key, label, slot }))
-      : [{ key, label, slot: null }];
-  });
-
-  return (
-    <section className="swap-course">
-      <header className="swap-course-header">
-        <h3>
-          <span className="swap-course-code">{course.courseCode}</span>
-          <span className="swap-course-name">{course.courseName}</span>
-        </h3>
-        {course.creditHours != null && (
-          <span className="swap-course-credits">{course.creditHours} CH</span>
-        )}
-      </header>
-      <div className="swap-table-wrap">
-        <table className="swap-table">
-          <thead>
-            <tr>
-              {['Session', 'Day', 'Start time', 'End time', 'Room', 'Instructor'].map((heading) => (
-                <th key={heading} scope="col">{heading}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ key, label, slot }, index) => (
-              <tr key={`${label}-${slot?.day ?? 'empty'}-${slot?.startTime ?? ''}-${index}`} className={slot ? '' : 'is-empty'}>
-                <td data-label="Session"><span className={`swap-type-pill ${key}`}>{label}</span></td>
-                <td data-label="Day">{slot?.day || '-'}</td>
-                <td data-label="Start time" className="is-mono">{slot?.startTime || '-'}</td>
-                <td data-label="End time" className="is-mono">{slot?.endTime || '-'}</td>
-                <td data-label="Room" className="is-mono">{slot?.room || '-'}</td>
-                <td data-label="Instructor">{slot?.instructor || '-'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
 
 export default function SwapGroups() {
   const [result, setResult] = useState(null);
@@ -145,6 +43,23 @@ export default function SwapGroups() {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
   const [submitError, setSubmitError] = useState('');
+  const [requestedGroups, setRequestedGroups] = useState([]);
+
+  const refreshRequestedGroups = useCallback(
+    () =>
+      listMySwapRequests()
+        .then((response) => {
+          if (!response?.success) return;
+          const open = (response.data || []).filter((request) => request.role === 'requester' && request.status === 'Open');
+          setRequestedGroups(open.flatMap((request) => (request.desiredGroups || []).map((group) => String(group.groupNumber))));
+        })
+        .catch(() => setRequestedGroups([])),
+    [],
+  );
+
+  useEffect(() => {
+    refreshRequestedGroups();
+  }, [refreshRequestedGroups]);
 
   useEffect(() => {
     let cancelled = false;
@@ -176,6 +91,7 @@ export default function SwapGroups() {
       if (!response?.success) throw new Error(response?.message || 'Failed to submit the swap request.');
       setNotice(`Swap request submitted for group${desired.length > 1 ? 's' : ''} ${desired.join(', ')}. Eligible students can now see it.`);
       setDesired([]);
+      refreshRequestedGroups();
     } catch (requestError) {
       setSubmitError(requestError.response?.data?.message || requestError.message || 'Failed to submit the swap request.');
     } finally {
@@ -213,6 +129,7 @@ export default function SwapGroups() {
   const safeIndex = Math.min(selectedIndex, Math.max(groups.length - 1, 0));
   const selected = groups[safeIndex];
   const summary = selected ? groupSummary(selected) : null;
+  const alreadyRequested = selected ? requestedGroups.includes(String(selected.groupNumber)) : false;
 
   // Roving focus between group tabs (arrow keys, Home, End).
   const handleTabKeyDown = (event) => {
@@ -290,6 +207,7 @@ export default function SwapGroups() {
                       {coursesOf(group).length} courses · {info.teachingDays.length} days
                     </span>
                     {desired.includes(group.groupNumber) && <span className="sw-desired-tag">Desired</span>}
+                    {requestedGroups.includes(String(group.groupNumber)) && <span className="sw-desired-tag">Requested</span>}
                   </span>
                 </button>
               );
@@ -304,33 +222,38 @@ export default function SwapGroups() {
             aria-labelledby={`swap-tab-${safeIndex}`}
           >
             <header className="swap-panel-header">
-              <h2>Group {selected.groupNumber}</h2>
-              <dl className="swap-stats">
-                <div><dt>Courses</dt><dd>{coursesOf(selected).length}</dd></div>
-                <div><dt>Sessions</dt><dd>{summary.sessionCount}</dd></div>
-                <div><dt>Campus days</dt><dd>{summary.teachingDays.length}</dd></div>
-                {summary.credits > 0 && <div><dt>Credit hours</dt><dd>{summary.credits}</dd></div>}
-              </dl>
+              <div className="swap-panel-title">
+                <h2>Group {selected.groupNumber}</h2>
+                <ul className="swap-summary" aria-label={`Group ${selected.groupNumber} summary`}>
+                  <li><strong>{coursesOf(selected).length}</strong> courses</li>
+                  <li><strong>{summary.sessionCount}</strong> sessions</li>
+                  <li><strong>{summary.teachingDays.length}</strong> campus days</li>
+                  {summary.credits > 0 && <li><strong>{summary.credits}</strong> credit hours</li>}
+                </ul>
+              </div>
               <button
                 type="button"
                 className={desired.includes(selected.groupNumber) ? 'btn-sm btn-secondary' : 'btn-sm btn-primary'}
                 aria-pressed={desired.includes(selected.groupNumber)}
+                disabled={alreadyRequested}
                 onClick={() => toggleDesired(selected.groupNumber)}
               >
-                {desired.includes(selected.groupNumber) ? 'Remove from my request' : 'Add to my swap request'}
+                {alreadyRequested
+                  ? 'Already requested'
+                  : desired.includes(selected.groupNumber) ? 'Remove from my request' : 'Add to my swap request'}
               </button>
             </header>
 
-            <WeekOverview byDay={summary.byDay} />
+            {alreadyRequested && (
+              <div className="sw-notice sw-notice-info sw-already-requested" role="status">
+                <span>You already submitted a swap request to group {selected.groupNumber}.</span>
+                <Link to="/swap-requests" state={{ tab: 'mine' }} className="btn-sm btn-secondary">
+                  Manage my requests
+                </Link>
+              </div>
+            )}
 
-            <div className="swap-courses">
-              {coursesOf(selected).map((course) => (
-                <CourseScheduleTable
-                  key={`${selected.groupNumber}-${course.courseCode}`}
-                  course={course}
-                />
-              ))}
-            </div>
+            <GroupTimetable courses={coursesOf(selected)} showCourses />
           </section>
         </div>
       )}
@@ -347,7 +270,7 @@ export default function SwapGroups() {
           <button
             type="button"
             className="btn-primary"
-            disabled={desired.length === 0 || submitting}
+            disabled={desired.length === 0 || submitting || alreadyRequested}
             onClick={() => setConfirming(true)}
           >
             Submit swap request
@@ -358,6 +281,7 @@ export default function SwapGroups() {
       <Modal
         isOpen={confirming}
         onClose={() => setConfirming(false)}
+        className="sw-wide-modal"
         title="Submit whole-schedule swap request?"
         footer={
           <>
@@ -376,25 +300,7 @@ export default function SwapGroups() {
             attached automatically from your processed schedule and cannot be edited.
           </p>
           {Array.isArray(current?.week) && current.week.some((day) => day.sessions?.length) && (
-            <div className="sw-week">
-              {current.week.filter((day) => day.sessions?.length).map((day) => (
-                <div key={day.day} className="sw-week-day">
-                  <h4>{day.day}</h4>
-                  <ul>
-                    {day.sessions.map((session, index) => (
-                      <li key={`${session.courseCode}-${index}`}>
-                        <strong>{session.courseCode}</strong>
-                        <span className="sw-session-type">{session.type}</span>
-                        <span>
-                          {session.startTime}–{session.endTime}
-                        </span>
-                        <span className="muted">{session.room}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+            <GroupTimetable week={current.week} />
           )}
           <p>
             Desired groups: <strong>{desired.join(', ')}</strong>

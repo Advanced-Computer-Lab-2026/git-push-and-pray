@@ -63,6 +63,16 @@ const NORMAL_STUDENTS = [
   { fullName: 'Sara Lotfy', studentId: '55-20016', major: 'DMET', currentSemester: 7, gpa: 2.6 },
 ];
 
+const TEAM_STUDENTS = [
+  { fullName: 'Omar Hamed Aly', email: 'omar.hamedaly@student.guc.edu.eg', studentId: '58-90001', major: 'CS', currentSemester: 5, gpa: 2.0 },
+  { fullName: 'Ahmed Mounir Mohamed', email: 'ahmed.mounirmohamed@student.guc.edu.eg', studentId: '58-90002', major: 'CS', currentSemester: 5, gpa: 2.0 },
+  { fullName: 'Ziad Eid', email: 'ziad.eid@student.guc.edu.eg', studentId: '58-90003', major: 'CS', currentSemester: 5, gpa: 2.0 },
+  { fullName: 'Rana Moharam', email: 'rana.moharam@student.guc.edu.eg', studentId: '58-90004', major: 'CS', currentSemester: 5, gpa: 2.0 },
+  { fullName: 'Jana Abdelaleem', email: 'jana.abdelaleem@student.guc.edu.eg', studentId: '58-90005', major: 'CS', currentSemester: 5, gpa: 2.0 },
+  { fullName: 'Haya Abdelrazek', email: 'haya.abdelrazek@student.guc.edu.eg', studentId: '58-90006', major: 'CS', currentSemester: 5, gpa: 2.0 },
+  { fullName: 'Nada Elbeheiry', email: 'nada.elbeheiry@student.guc.edu.eg', studentId: '58-90007', major: 'CS', currentSemester: 5, gpa: 2.0 },
+];
+
 const ELECTIVES = [
   { code: 'CSEN 1061', name: 'Machine Learning', major: 'CS' },
   { code: 'CSEN 1062', name: 'Natural Language Processing', major: 'CS' },
@@ -198,7 +208,7 @@ async function seedStudent(student, studentType, role, advisors, passwordHash) {
   // Reqs 4, 14, 15: only advising students ever get an advisor.
   const advisor = role === ROLES.ADVISING_STUDENT && student.advisor ? advisors[student.advisor - 1] : null;
   const user = await seedUser(
-    { fullName: student.fullName, email: emailFor(student.fullName), role, inactive: student.inactive, advisor },
+    { fullName: student.fullName, email: student.email || emailFor(student.fullName), role, inactive: student.inactive, advisor },
     passwordHash,
   );
   const profile = {
@@ -439,6 +449,12 @@ async function seedDevData() {
     );
   }
   for (const student of NORMAL_STUDENTS) {
+    await attempt(`student ${student.studentId}`, () =>
+      seedStudent(student, 'Normal Student', ROLES.NORMAL_STUDENT, advisors, passwordHash),
+    );
+  }
+
+  for (const student of TEAM_STUDENTS) {
     await attempt(`student ${student.studentId}`, () =>
       seedStudent(student, 'Normal Student', ROLES.NORMAL_STUDENT, advisors, passwordHash),
     );

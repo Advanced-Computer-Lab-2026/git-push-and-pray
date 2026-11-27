@@ -41,6 +41,33 @@ async function notifyAdvisorSafely(details) {
   }
 }
 
+const responseOf = (request) => {
+  if (request.response?.respondedAt) return request.response;
+  if (!request.respondedAt) return null;
+  return {
+    note: request.responseNote,
+    approvedSlot: request.replacementSlot,
+    respondedAt: request.respondedAt,
+    respondedBy: request.responder,
+  };
+};
+
+const presentResponse = (response) =>
+  response
+    ? {
+        note: response.note ?? null,
+        approvedSlot: response.approvedSlot ?? null,
+        respondedAt: response.respondedAt,
+        respondedBy: response.respondedBy
+          ? {
+              id: String(response.respondedBy._id ?? response.respondedBy),
+              fullName: response.respondedBy.fullName ?? null,
+              role: response.respondedBy.role ?? null,
+            }
+          : null,
+      }
+    : null;
+
 const present = (request) => ({
   id: String(request._id),
   status: request.status,
@@ -51,20 +78,7 @@ const present = (request) => ({
   preferenceNote: request.preferenceNote ?? null,
   submittedAt: request.createdAt,
   withdrawnAt: request.withdrawnAt ?? null,
-  response: request.response?.respondedAt
-    ? {
-        note: request.response.note ?? null,
-        approvedSlot: request.response.approvedSlot ?? null,
-        respondedAt: request.response.respondedAt,
-        respondedBy: request.response.respondedBy
-          ? {
-              id: String(request.response.respondedBy._id ?? request.response.respondedBy),
-              fullName: request.response.respondedBy.fullName ?? null,
-              role: request.response.respondedBy.role ?? null,
-            }
-          : null,
-      }
-    : null,
+  response: presentResponse(responseOf(request)),
 });
 
 /** The advising student's student-facing copy of the schedule that is Ready for Student Review. */
@@ -181,6 +195,7 @@ export async function listMySlotChangeRequests(studentId) {
   const requests = await SlotChangeRequest.find({ student: studentId })
     .sort({ createdAt: -1 })
     .populate('response.respondedBy', 'fullName role')
+    .populate('responder', 'fullName role')
     .lean();
   return requests.map((request) => present(request));
 }
@@ -243,6 +258,7 @@ export async function listSlotChangeRequestsForStaff(viewer) {
     .populate('student', 'fullName email')
     .populate({ path: 'studentProfile', select: 'studentId major advisor', populate: { path: 'advisor', select: 'fullName' } })
     .populate('response.respondedBy', 'fullName role')
+    .populate('responder', 'fullName role')
     .lean();
 
   return requests.map((request) => ({
