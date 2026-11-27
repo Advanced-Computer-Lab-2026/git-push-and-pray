@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PageHero from '../components/common/PageHero';
-import { getSlotChangeRequestDetails } from '../services/slotChangeRequestService';
+import { getSlotChangeRequestDetails, getSlotAlternatives } from '../services/slotChangeRequestService';
 import './SlotChangeRequests.css';
 
 const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -32,6 +32,8 @@ function formatSlot(slot) {
 export default function SlotChangeRequestDetails() {
   const { requestId } = useParams();
   const [request, setRequest] = useState(null);
+  const [alternatives, setAlternatives] = useState([]);
+  const [currentAlternative, setCurrentAlternative] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -42,9 +44,18 @@ export default function SlotChangeRequestDetails() {
       setLoading(true);
       setError('');
       try {
-        const response = await getSlotChangeRequestDetails(requestId);
-        if (!response?.data?.request) throw new Error('The server returned an invalid slot-change request.');
-        if (active) setRequest(response.data.request);
+        const [detailsResponse, alternativesResponse] = await Promise.all([
+          getSlotChangeRequestDetails(requestId),
+          getSlotAlternatives(requestId),
+        ]);
+        if (!detailsResponse?.data?.request) throw new Error('The server returned an invalid slot-change request.');
+        if (active) {
+          setRequest(detailsResponse.data.request);
+          setCurrentAlternative(alternativesResponse?.data?.current || null);
+          setAlternatives(Array.isArray(alternativesResponse?.data?.alternatives)
+            ? alternativesResponse.data.alternatives
+            : []);
+        }
       } catch (loadError) {
         if (active) {
           setError(loadError?.response?.data?.message || loadError?.message || 'Unable to load slot-change request.');
@@ -108,6 +119,45 @@ export default function SlotChangeRequestDetails() {
               <div><dt>Student note</dt><p className="slot-change-note">{request.studentNote || '—'}</p></div>
               <div><dt>Response note</dt><p className="slot-change-note">{request.responseNote || '—'}</p></div>
             </div>
+          </section>
+
+          <section className="slot-change-details-card">
+            <h2>Alternatives</h2>
+            {currentAlternative && (
+              <p className="slot-change-note">
+                Current slot seats remaining: {currentAlternative.seatsRemaining === 'Unlimited' ? 'Unlimited' : currentAlternative.seatsRemaining ?? '—'}
+              </p>
+            )}
+            {alternatives.length === 0 ? (
+              <p className="slot-change-empty">No other slots of this type are published.</p>
+            ) : (
+              <div className="slot-change-results-card">
+                <table className="slot-change-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Group</th>
+                      <th scope="col">Day</th>
+                      <th scope="col">Time</th>
+                      <th scope="col">Room</th>
+                      <th scope="col">Seats remaining</th>
+                      <th scope="col">Clash</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {alternatives.map((slot) => (
+                      <tr key={slot.id} className={slot.clash ? 'slot-change-clash-row' : undefined}>
+                        <td>{slot.groupNumber || '—'}</td>
+                        <td>{slot.day || '—'}</td>
+                        <td>{slot.startTime && slot.endTime ? `${slot.startTime}-${slot.endTime}` : '—'}</td>
+                        <td>{slot.location || '—'}</td>
+                        <td>{slot.seatsRemaining === 'Unlimited' ? 'Unlimited' : slot.seatsRemaining ?? '—'}</td>
+                        <td>{slot.clash ? 'Yes' : 'No'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
         </div>
       )}

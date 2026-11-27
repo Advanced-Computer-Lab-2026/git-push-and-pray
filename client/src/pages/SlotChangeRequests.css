@@ -170,3 +170,8 @@
   color: var(--text-body);
   white-space: pre-wrap;
 }
+
+.slot-change-clash-row td {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
