@@ -7,6 +7,7 @@ import { ROLES } from '../constants/roles';
 import { getGraduationPlan, deleteGraduationPlan, listGraduationPlans } from '../services/graduationService';
 import './GraduationPlansPage.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 // Requirements 110/111: Advisors see their own plans (private drafts included);
 // Coordinators see all submitted plans and can filter by status, Advisor and
@@ -170,7 +171,7 @@ export default function GraduationPlansPage() {
       {error && <div className="gp-feedback gp-feedback-error">{error}</div>}
 
       {loading ? (
-        <div className="gp-loading">Loading graduation plans…</div>
+        <LoadingState className="gp-loading" label="Loading graduation plans" />
       ) : plans.length === 0 ? (
         <div className="gp-empty">
           No graduation plans match this view.
@@ -288,7 +289,7 @@ export default function GraduationPlansPage() {
                 ))}
               </div>
             ) : detail.loading ? (
-              <p className="muted">Loading term details…</p>
+              <LoadingState as="p" compact className="muted" label="Loading term details" />
             ) : null}
             {detail.plan.responseNote ? (
               <p className="gp-response-note">

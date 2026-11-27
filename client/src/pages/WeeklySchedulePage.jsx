@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { getMyWeeklySchedule, getStudentWeeklySchedule, searchStudentsForSchedule } from '../services/weeklyScheduleService';
 import './catalogue/ScheduleTemplates.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const errorText = (error, fallback) => error.response?.data?.message || fallback;
 
@@ -156,7 +157,7 @@ export default function WeeklySchedulePage() {
       )}
 
       {error && <p className="alert error">{error}</p>}
-      {loading && <p className="hint">Loading schedule…</p>}
+      {loading && <LoadingState as="p" compact className="hint" label="Loading schedule" />}
 
       {!loading && data && (
         <>

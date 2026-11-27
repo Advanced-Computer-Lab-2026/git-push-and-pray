@@ -6,6 +6,7 @@ import {
   saveMySchedulingPreferences,
 } from '../services/studentSchedulingPreferenceService';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'];
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
@@ -325,7 +326,7 @@ export default function StudentSchedulingPreferencesPage() {
           <strong>Important rule:</strong> Preferences are not guaranteed and cannot override mandatory courses, prerequisites, published offerings, capacity, timetable-clash rules, credit-hour limits, or approved extra-hour rules.
         </div>
 
-        {loading && <p style={{ margin: 0, color: '#3a4048' }}>Loading saved preferences…</p>}
+        {loading && <LoadingState as="p" compact label="Loading saved preferences" />}
         {error && <p role="alert" style={{ margin: 0, color: '#c22f4a', fontWeight: 600 }}>{error}</p>}
         {message && <p role="status" style={{ margin: 0, color: '#0f8a5f', fontWeight: 600 }}>{message}</p>}
 

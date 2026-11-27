@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+﻿import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import {
   isGucEmail,
@@ -7,6 +7,7 @@ import {
   listAdvisors,
 } from '../services/advisorService';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const apiMessage = (error, fallback) => error.response?.data?.message || fallback;
 
@@ -133,28 +134,16 @@ export default function RemoveAdvisor() {
   return (
     <section className="page" style={{ padding: '2rem', maxWidth: 840, margin: '0 auto' }}>
       {/* Top Navigation & Back Button */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
         <button
           type="button"
           onClick={() => navigate(-1)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            padding: '0.45rem 0.85rem',
-            borderRadius: 6,
-            border: '1px solid #d9dde2',
-            background: '#ffffff',
-            color: '#3a4048',
-            fontSize: '0.9rem',
-            fontWeight: 500,
-            cursor: 'pointer',
-          }}
+          className="page-nav-control"
         >
           ← Back
         </button>
 
-        <nav style={{ display: 'flex', gap: '0.5rem' }}>
+        <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
           <NavLink
             to="/add-advisor"
             style={({ isActive }) => ({
@@ -241,7 +230,7 @@ export default function RemoveAdvisor() {
 
         {lookupState === 'loading' && (
           <p className="muted" style={{ margin: 0, color: '#5a616b', fontSize: '0.9rem' }}>
-            Looking up account…
+            <LoadingState as="span" compact label="Looking up account" />
           </p>
         )}
 
@@ -324,7 +313,7 @@ export default function RemoveAdvisor() {
 
       {/* Active Advisor List (Updates automatically without manual refresh) */}
       <section style={{ marginTop: '2.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#111418' }}>
             Active advisors ({advisors.length})
           </h2>
@@ -342,12 +331,12 @@ export default function RemoveAdvisor() {
               cursor: 'pointer',
             }}
           >
-            {loadingAdvisors ? 'Refreshing…' : 'Sync list'}
+            {loadingAdvisors ? <LoadingState as="span" compact label="Refreshing advisor list" /> : 'Sync list'}
           </button>
         </div>
 
         {loadingAdvisors && advisors.length === 0 ? (
-          <p style={{ color: '#5a616b', fontSize: '0.9rem' }}>Loading active advisors…</p>
+          <LoadingState as="p" label="Loading active advisors" />
         ) : advisors.length === 0 ? (
           <p style={{ color: '#5a616b', fontSize: '0.9rem' }}>No active advisors currently found.</p>
         ) : (

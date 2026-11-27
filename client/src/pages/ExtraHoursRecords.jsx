@@ -4,6 +4,7 @@ import { getExtraHoursRecords } from '../services/extraHoursRecordService';
 import '../components/students/studentDirectory.css';
 import './ExtraHoursRecords.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const STATUSES = [
   'Awaiting Payment Choice',
@@ -44,7 +45,7 @@ function getStatusClass(status) {
   return 'is-neutral';
 }
 
-export default function ExtraHoursRecords() {
+export default function ExtraHoursRecords({ embedded = false }) {
   const navigate = useNavigate();
   const [records, setRecords] = useState([]);
   const [searchText, setSearchText] = useState('');
@@ -118,10 +119,7 @@ export default function ExtraHoursRecords() {
 
   return (
     <section className="page students-page">
-      <PageHero
-        eyebrow="Finance"
-        title="Extra-Hours Financial Records"
-      />
+      {!embedded && <PageHero eyebrow="Finance" title="Extra-Hours Financial Records" />}
 
       <div className="filters-bar extra-hours-records-filter-card">
         <div className="extra-hours-records-search-row">
@@ -220,7 +218,7 @@ export default function ExtraHoursRecords() {
         {error ? (
           <p className="student-directory-message" role="alert">{error}</p>
         ) : loading ? (
-          <p className="student-directory-message" role="status">Loading records…</p>
+          <LoadingState as="p" className="student-directory-message" label="Loading records" />
         ) : records.length === 0 ? (
           <p className="student-directory-message">
             {Object.values(appliedFilters).some(Boolean)

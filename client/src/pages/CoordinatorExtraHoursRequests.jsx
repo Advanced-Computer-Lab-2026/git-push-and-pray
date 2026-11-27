@@ -7,6 +7,7 @@ import {
 } from '../services/extraHoursRequestService';
 import './CoordinatorExtraHoursRequests.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const money = (value, currency = 'EGP') =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value ?? 0);
@@ -209,7 +210,7 @@ export default function CoordinatorExtraHoursRequests() {
     <div className="cehr-container" data-testid="coordinator-extra-hours-page">
       {/* Page Header */}
       <div className="cehr-breadcrumbs">
-        <Link to="/dashboard" className="cehr-back-link">
+        <Link to="/dashboard" className="cehr-back-link page-nav-control">
           ← Back to Dashboard
         </Link>
         <span className="cehr-breadcrumb-separator">/</span>
@@ -223,7 +224,7 @@ export default function CoordinatorExtraHoursRequests() {
               View Decision History →
             </Link>
             <button type="button" className="cehr-primary-btn" onClick={fetchRequests} disabled={loading}>
-              {loading ? 'Refreshing…' : '↻ Refresh Requests'}
+              {loading ? <LoadingState as="span" compact label="Refreshing requests" /> : '↻ Refresh Requests'}
             </button>
           </>
         )}
@@ -398,7 +399,7 @@ export default function CoordinatorExtraHoursRequests() {
 
         {loading ? (
           <div className="cehr-loading-box">
-            <p>Loading extra-hours requests…</p>
+            <LoadingState as="p" label="Loading extra-hours requests" />
           </div>
         ) : requests.length === 0 ? (
           <div className="cehr-empty-box" data-testid="no-requests-msg">
@@ -527,7 +528,7 @@ export default function CoordinatorExtraHoursRequests() {
             </header>
 
             {modalLoading ? (
-              <div className="cehr-modal-loading">Loading request details…</div>
+              <LoadingState compact className="cehr-modal-loading" label="Loading request details" />
             ) : (
               <div className="cehr-modal-body">
                 {/* 1. Student Details (Req 84) */}

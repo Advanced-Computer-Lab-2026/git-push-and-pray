@@ -9,6 +9,7 @@ import {
 } from '../services/graduationPlanService';
 import './CoordinatorGraduationPlans.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const RESPONSE_NOTE_MAX = 1000;
 
@@ -202,7 +203,7 @@ export default function CoordinatorGraduationPlans() {
       <div className="cgp-summary" aria-live="polite">
         <span>
           {loading
-            ? 'Loading submitted graduation plans…'
+            ? <LoadingState as="span" compact label="Loading submitted graduation plans" />
             : `${total} ${total === 1 ? 'submitted plan' : 'submitted plans'} found`}
         </span>
       </div>
@@ -248,7 +249,9 @@ export default function CoordinatorGraduationPlans() {
                     </td>
                     <td>{formatDateTime(plan.submittedAt)}</td>
                     <td>
-                      <Badge variant="upcoming">{plan.status || 'Submitted'}</Badge>
+                      <Badge variant="submitted" className="cgp-submitted-badge">
+                        {plan.status || 'Submitted'}
+                      </Badge>
                     </td>
                     <td>
                       <button type="button" className="btn-secondary btn-sm" onClick={() => openReview(plan)}>
@@ -306,7 +309,9 @@ export default function CoordinatorGraduationPlans() {
             )}
 
             <div className="cgp-review-summary">
-              <Badge variant="upcoming">{selectedPlan.status || 'Submitted'}</Badge>
+              <Badge variant="submitted" className="cgp-submitted-badge">
+                {selectedPlan.status || 'Submitted'}
+              </Badge>
               <span>Submitted {formatDateTime(selectedPlan.submittedAt)}</span>
             </div>
 

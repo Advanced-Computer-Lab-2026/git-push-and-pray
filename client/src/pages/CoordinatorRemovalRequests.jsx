@@ -10,6 +10,7 @@ import {
 } from '../services/mandatoryRemovalService';
 import './CoordinatorRemovalRequests.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 // Reqs 65-69: Coordinator views, searches, filters, inspects, and approves/rejects
 // mandatory-course removal requests.
@@ -334,7 +335,7 @@ export default function CoordinatorRemovalRequests() {
       <div className="crr-summary" aria-live="polite">
         <span>
           {loading
-            ? 'Loading removal requests…'
+            ? <LoadingState as="span" compact label="Loading removal requests" />
             : `${requests.length} ${requests.length === 1 ? 'request' : 'requests'} found`}
         </span>
       </div>
@@ -457,7 +458,7 @@ export default function CoordinatorRemovalRequests() {
       >
         {selectedRequest && (
           <div>
-            {detailLoading && <p role="status">Refreshing request details…</p>}
+            {detailLoading && <LoadingState as="p" compact label="Refreshing request details" />}
             {detailError && (
               <p role="alert" className="crr-feedback crr-feedback--error" style={{ marginBottom: '1rem' }}>
                 {detailError}

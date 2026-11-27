@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getScheduleActivityHistory } from '../services/scheduleHistoryService';
 import './ScheduleActivityHistoryPage.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const EMPTY_FILTERS = { action: '', startDate: '', endDate: '', search: '' };
 const formatTimestamp = (value) => {
@@ -38,7 +39,7 @@ export default function ScheduleActivityHistoryPage() {
 
   return (
     <main className="schedule-history-page">
-      <Link to="/dashboard" className="schedule-history-back">← Back to dashboard</Link>
+      <Link to="/dashboard" className="schedule-history-back page-nav-control">← Back to dashboard</Link>
       <PageHero
         eyebrow="Coordinator / Administrator"
         iconPath="/schedule-activity-history"
@@ -78,7 +79,7 @@ export default function ScheduleActivityHistoryPage() {
 
       {error && <p className="schedule-history-error" role="alert">{error}</p>}
       {loading ? (
-        <p role="status">Loading schedule activity history…</p>
+        <LoadingState as="p" label="Loading schedule activity history" />
       ) : (
         <div className="schedule-history-table-wrap">
           <table className="schedule-history-table">

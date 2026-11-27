@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getTemplate, getTemplateOptions, updateTemplate } from '../../services/scheduleTemplateService';
 import TemplateCourseSelector from './TemplateCourseSelector';
 import { allNumbers, buildTemplateCourses, commonNumbers, groupNumberOf, hasType, readTemplateSelection } from './templateSlotGroups';
 import './ScheduleTemplates.css';
 import PageHero from '../../components/common/PageHero';
+import LoadingState from '../../components/common/LoadingState';
 
 export default function EditStudentTemplatePage() {
   const { id } = useParams();
@@ -94,12 +95,12 @@ export default function EditStudentTemplatePage() {
   }
 
   if (loading) {
-    return <section className="page template-page"><p className="hint">Loading template…</p></section>;
+    return <section className="page template-page"><LoadingState as="p" className="hint" label="Loading template" /></section>;
   }
 
   return (
     <section className="page template-page">
-      <Link to="/catalogue/templates" className="back-link">← Back to templates</Link>
+      <Link to="/catalogue/templates" className="back-link page-nav-control">← Back to templates</Link>
       <PageHero
         title="Edit schedule template"
         subtitle="Update this group's courses and slots, then save or publish."

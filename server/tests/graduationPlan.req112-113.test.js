@@ -6,6 +6,8 @@ import request from 'supertest';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
 import GraduationPlan from '../src/models/GraduationPlan.js';
+import Notification from '../src/models/Notification.js';
+import { NOTIFICATION_EVENT_TYPES } from '../src/constants/notificationEvents.js';
 
 const oid = () => new mongoose.Types.ObjectId();
 const BASE = '/api/graduation-plans';
@@ -185,6 +187,10 @@ test('Req 113: Coordinator acceptance confirms the plan and records the response
   assert.equal(saved.responseNote, 'The remaining requirements can be completed within one year.');
   assert.equal(String(saved.reviewedBy), COORDINATOR_ID);
   assert.ok(saved.reviewedAt instanceof Date);
+  assert.ok(await Notification.exists({
+    recipient: students.alpha.userId,
+    eventType: NOTIFICATION_EVENT_TYPES.GRADUATION_PLAN_ACCEPTED,
+  }));
 });
 
 test('Req 113: Coordinator rejection returns the plan to a private draft with the response note', async () => {
@@ -202,6 +208,20 @@ test('Req 113: Coordinator rejection returns the plan to a private draft with th
   assert.equal(saved.status, 'Draft');
   assert.equal(saved.lastDecision, 'Rejected');
   assert.equal(saved.responseNote, 'Please revise the proposed course placement.');
+
+  const advisorNotification = await Notification.findOne({
+    recipient: advisors.nadia._id,
+    eventType: NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED,
+  }).lean();
+  assert.ok(advisorNotification);
+  assert.equal(advisorNotification.link, `/graduation?planId=${planIds.submittedBeta}`);
+  assert.equal(
+    await Notification.exists({
+      recipient: students.beta.userId,
+      eventType: NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED,
+    }),
+    null,
+  );
 
   const visiblePlans = await asCoordinator(request(app).get(BASE));
   assert.equal(visiblePlans.status, 200, visiblePlans.text);

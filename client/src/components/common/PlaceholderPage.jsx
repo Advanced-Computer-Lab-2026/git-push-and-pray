@@ -1,3 +1,14 @@
-export default function PlaceholderPage({ title, description, areas = [] }) {
-  return <section className="page"><h1>{title}</h1><p>{description}</p>{areas.length > 0 && <ul>{areas.map((area) => <li key={area}>{area}</li>)}</ul>}</section>;
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+
+export default function PlaceholderPage({ title, description }) {
+  const { isAuthenticated } = useAuth();
+  return (
+    <main className="route-message">
+      {isAuthenticated && <Link className="page-back-link" to="/dashboard">← Back to dashboard</Link>}
+      <h1>{title}</h1>
+      <p>{description}</p>
+      {!isAuthenticated && <Link className="btn-primary" to="/login">Sign in</Link>}
+    </main>
+  );
 }

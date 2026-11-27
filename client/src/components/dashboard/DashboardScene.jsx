@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { sessionKey, toMinutes } from './time';
+import { getNavLinkIcon } from '../layout/navIcons';
 import './DashboardScene.css';
 
 /*
@@ -364,19 +366,15 @@ function ConstellationScene({ reduce }) {
 
 /* --------------------------------------------------------------- radar */
 
-const BLIPS = [
-  { angle: 38, radius: 92, tone: 'amber' },
-  { angle: 112, radius: 58, tone: 'blue' },
-  { angle: 168, radius: 100, tone: 'green' },
-  { angle: 236, radius: 74, tone: 'amber' },
-  { angle: 300, radius: 104, tone: 'rose' },
-  { angle: 332, radius: 44, tone: 'blue' },
+const RADAR_ACTIONS = [
+  { angle: 0, radius: 92, x: 50, y: 14, tone: 'amber', position: 'top' },
+  { angle: 90, radius: 92, x: 70, y: 50, tone: 'blue', position: 'right' },
+  { angle: 180, radius: 92, x: 50, y: 86, tone: 'green', position: 'bottom' },
+  { angle: 270, radius: 92, x: 30, y: 50, tone: 'rose', position: 'left' },
 ];
 const SWEEP_SECONDS = 8;
 
-function RadarScene() {
-  const svgRef = useRef(null);
-  const [pings, addPing, removePing] = useBursts(5);
+function RadarScene({ actions = [] }) {
   const cx = W / 2;
   const cy = 125;
   const polar = (radius, degrees) => {
@@ -385,59 +383,70 @@ function RadarScene() {
   };
   const edge = polar(116, -50);
 
-  const handleClick = (event) => {
-    const point = toSvgPoint(svgRef.current, event);
-    if (!point) return;
-    // Only inside the scope.
-    if (Math.hypot(point.x - cx, point.y - cy) <= 118) addPing({ x: point.x, y: point.y });
-  };
-
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="ds-svg is-radar" onClick={handleClick}>
-      <defs>
-        <linearGradient id="dsRadarSweep" gradientUnits="userSpaceOnUse" x1={cx} y1={cy - 116} x2={edge.x} y2={edge.y + 30}>
-          <stop offset="0%" stopColor="#d9dde2" stopOpacity="0.32" />
-          <stop offset="100%" stopColor="#d9dde2" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <Stars />
-      <circle cx={cx} cy={cy} r="118" className="ds-radar-scope" />
-      {[38, 76, 116].map((radius) => (
-        <circle key={radius} cx={cx} cy={cy} r={radius} className="ds-radar-ring" />
-      ))}
-      <line x1={cx - 122} y1={cy} x2={cx + 122} y2={cy} className="ds-radar-axis" />
-      <line x1={cx} y1={cy - 122} x2={cx} y2={cy + 122} className="ds-radar-axis" />
-      <g className="ds-spin ds-spin-ticks">
-        {Array.from({ length: 48 }, (_, index) => {
-          const a = polar(116, index * 7.5);
-          const b = polar(index % 4 === 0 ? 106 : 111, index * 7.5);
-          return <line key={index} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="ds-radar-tick" />;
-        })}
-      </g>
-      <g className="ds-spin ds-spin-sweep" style={{ animationDuration: `${SWEEP_SECONDS}s` }}>
-        <path d={`M${cx} ${cy} L${cx} ${cy - 116} A116 116 0 0 0 ${edge.x.toFixed(1)} ${edge.y.toFixed(1)} Z`} fill="url(#dsRadarSweep)" />
-        <line x1={cx} y1={cy} x2={cx} y2={cy - 116} className="ds-radar-beam" />
-      </g>
-      {BLIPS.map((blip) => {
-        const position = polar(blip.radius, blip.angle);
-        const delay = `${(blip.angle / 360) * SWEEP_SECONDS}s`;
-        return (
-          <g key={`${blip.angle}-${blip.radius}`} transform={`translate(${position.x.toFixed(1)} ${position.y.toFixed(1)})`} className={`ds-blip is-${blip.tone}`}>
-            <circle r="14" className="ds-blip-hover" />
-            <circle r="13" className="ds-blip-ring" style={{ animationDelay: delay, animationDuration: `${SWEEP_SECONDS}s` }} />
-            <circle r="4.5" className="ds-blip-core" style={{ animationDelay: delay, animationDuration: `${SWEEP_SECONDS}s` }} />
-          </g>
-        );
-      })}
-      {pings.map((ping) => (
-        <g key={ping.id} transform={`translate(${ping.x.toFixed(1)} ${ping.y.toFixed(1)})`} className="ds-ping">
-          <circle r="22" className="ds-ping-wave" onAnimationEnd={() => removePing(ping.id)} />
-          <circle r="22" className="ds-ping-wave is-late" />
-          <circle r="3.5" className="ds-ping-dot" />
+    <>
+      <svg viewBox={`0 0 ${W} ${H}`} className="ds-svg is-radar" aria-hidden="true">
+        <defs>
+          <linearGradient id="dsRadarSweep" gradientUnits="userSpaceOnUse" x1={cx} y1={cy - 116} x2={edge.x} y2={edge.y + 30}>
+            <stop offset="0%" stopColor="#d9dde2" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#d9dde2" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <Stars />
+        <circle cx={cx} cy={cy} r="118" className="ds-radar-scope" />
+        {[38, 76, 116].map((radius) => (
+          <circle key={radius} cx={cx} cy={cy} r={radius} className="ds-radar-ring" />
+        ))}
+        <g className="ds-spin ds-spin-ticks">
+          {Array.from({ length: 48 }, (_, index) => {
+            const a = polar(116, index * 7.5);
+            const b = polar(index % 4 === 0 ? 106 : 111, index * 7.5);
+            return <line key={index} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="ds-radar-tick" />;
+          })}
         </g>
-      ))}
-      <circle cx={cx} cy={cy} r="6" className="ds-radar-hub" />
-    </svg>
+        <g className="ds-spin ds-spin-sweep" style={{ animationDuration: `${SWEEP_SECONDS}s` }}>
+          <path d={`M${cx} ${cy} L${cx} ${cy - 116} A116 116 0 0 0 ${edge.x.toFixed(1)} ${edge.y.toFixed(1)} Z`} fill="url(#dsRadarSweep)" />
+          <line x1={cx} y1={cy} x2={cx} y2={cy - 116} className="ds-radar-beam" />
+        </g>
+        {RADAR_ACTIONS.map((node, index) => {
+          const position = polar(node.radius, node.angle);
+          const delay = `${(node.angle / 360) * SWEEP_SECONDS}s`;
+          return (
+            <g key={node.angle} transform={`translate(${position.x.toFixed(1)} ${position.y.toFixed(1)})`} className={`ds-blip is-${node.tone}`}>
+              <circle r="13" className="ds-blip-ring" style={{ animationDelay: delay, animationDuration: `${SWEEP_SECONDS}s` }} />
+              <circle r="4.5" className="ds-blip-core" style={{ animationDelay: delay, animationDuration: `${SWEEP_SECONDS}s` }} />
+              <circle r="2" className="ds-radar-action-center" style={{ animationDelay: `${-index * 0.7}s` }} />
+            </g>
+          );
+        })}
+        <circle cx={cx} cy={cy} r="6" className="ds-radar-hub" />
+      </svg>
+      {actions.length > 0 && (
+        <nav className="ds-radar-actions" aria-label="Coordinator review actions">
+          {actions.map((action, index) => {
+            const node = RADAR_ACTIONS[index];
+            if (!node) return null;
+            return (
+              <Link
+                key={action.to}
+                to={action.to}
+                className="ds-radar-action"
+                aria-label={action.label}
+                data-position={node.position}
+                style={{
+                  '--action-x': `${node.x}%`,
+                  '--action-y': `${node.y}%`,
+                  animationDelay: `${70 + index * 65}ms`,
+                }}
+              >
+                <span className="ds-radar-action-icon" aria-hidden="true">{getNavLinkIcon(action.to, action.label)}</span>
+                <span className="ds-radar-action-label" aria-hidden="true">{action.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+    </>
   );
 }
 
@@ -518,15 +527,15 @@ function PulseScene() {
   );
 }
 
-export default function DashboardScene({ variant = 'day', sessions, now, activeKey, onActiveChange }) {
+export default function DashboardScene({ variant = 'day', sessions, now, activeKey, onActiveChange, actions = [] }) {
   const reduce = usePrefersReducedMotion();
   return (
-    <div className={`ds-stage is-${variant}`} aria-hidden="true">
+    <div className={`ds-stage is-${variant}`} aria-hidden={variant !== 'radar' || actions.length === 0}>
       {variant === 'day' && (
         <DayScene sessions={sessions} now={now || new Date()} activeKey={activeKey} onActiveChange={onActiveChange} />
       )}
       {variant === 'constellation' && <ConstellationScene reduce={reduce} />}
-      {variant === 'radar' && <RadarScene />}
+      {variant === 'radar' && <RadarScene actions={actions} />}
       {variant === 'pulse' && <PulseScene />}
     </div>
   );

@@ -17,9 +17,20 @@ test('student directory search filters and reads the search profile collection',
   const oldScheduleFind = Schedule.find;
   const oldStudentScheduleFind = StudentSchedule.find;
   // listStudents also reads the students' schedules for "last updated".
-  const noSchedules = () => ({ sort() { return this; }, lean: async () => [] });
+  const scheduleProjections = [];
+  const noSchedules = () => ({
+    select(fields) {
+      scheduleProjections.push(fields);
+      return this;
+    },
+    lean: async () => [],
+  });
   const oldDistinct = StudentProfile.distinct;
-  StudentProfile.distinct = async () => [];
+  let workflowRefreshQuery;
+  StudentProfile.distinct = async (_field, query) => {
+    workflowRefreshQuery = query;
+    return [];
+  };
   Schedule.find = noSchedules;
   StudentSchedule.find = noSchedules;
   const studentUser = {
@@ -80,6 +91,8 @@ test('student directory search filters and reads the search profile collection',
     assert.equal(response.statusCode, 200);
     assert.equal(profileQuery.major instanceof RegExp, true);
     assert.equal(profileQuery.$and[0].$or[0].studentId instanceof RegExp, true);
+    assert.equal(workflowRefreshQuery.workflowStatus, 'Swap Request Open');
+    assert.deepEqual(scheduleProjections, ['student updatedAt', 'studentProfile updatedAt']);
     assert.equal(response.body.data[0].studentId, 'ST123');
   } finally {
     User.find = oldUserFind;
