@@ -1,12 +1,12 @@
 .schedule-history-page {
   display: grid;
   gap: 1.1rem;
-  color: #f3f4f6;
+  color: var(--text-body);
 }
 
 .schedule-history-back {
   width: fit-content;
-  color: #d9dde2;
+  color: var(--text-muted);
   font-weight: 600;
   text-decoration: none;
 }
@@ -43,13 +43,23 @@
   color: #d9dde2;
 }
 
-.schedule-history-header button,
-.schedule-history-filters button {
+.schedule-history-header button {
   border: 1px solid #3a4048;
   border-radius: 8px;
   padding: 0.55rem 0.8rem;
   color: #f3f4f6;
   background: rgba(33, 150, 243, 0.16);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.schedule-history-filters button {
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+  color: var(--text-primary);
+  background: var(--bg-surface);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -61,23 +71,23 @@
   align-items: flex-end;
   gap: 0.8rem;
   padding: 1rem;
-  background: #111418;
-  border: 1px solid #111418;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
 }
 
 .schedule-history-filters label {
   display: grid;
   gap: 0.3rem;
-  color: #d9dde2;
+  color: var(--text-muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .schedule-history-table-wrap {
   overflow-x: auto;
-  background: #111418;
-  border: 1px solid #111418;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
 }
 
@@ -91,17 +101,18 @@
 .schedule-history-table th,
 .schedule-history-table td {
   padding: 0.75rem;
-  border-bottom: 1px solid rgba(144, 202, 249, 0.18);
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: top;
 }
 
 .schedule-history-table th {
-  color: #d9dde2;
+  color: var(--text-muted);
+  background: var(--bg-tint);
   font-size: 0.78rem;
 }
 
 .schedule-history-table td {
-  color: #f3f4f6;
+  color: var(--text-body);
   font-size: 0.84rem;
 }
 
@@ -113,17 +124,17 @@
 }
 
 .schedule-history-action.processed {
-  color: #b7dfcc;
-  background: rgba(34, 197, 94, 0.15);
+  color: var(--success);
+  background: var(--success-bg);
 }
 
 .schedule-history-action.reopened {
-  color: #f3cf92;
-  background: rgba(242, 169, 59, 0.15);
+  color: var(--warning);
+  background: var(--warning-bg);
 }
 
 .schedule-history-error {
-  color: #f1c3cc;
+  color: var(--danger);
 }
 
 /* Schedule history inside the Student Details dialog (light, timeline style). */

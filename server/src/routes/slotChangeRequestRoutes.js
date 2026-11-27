@@ -8,7 +8,12 @@ import User from '../models/User.js';
 import CourseOffering from '../models/CourseOffering.js';
 import StudentSchedule from '../models/StudentSchedule.js';
 import { AppError } from '../utils/AppError.js';
-import { success } from '../utils/apiResponse.js';
+import { errorResponse, success } from '../utils/apiResponse.js';
+import {
+  createSlotChangeRequest,
+  listMySlotChangeRequests,
+  withdrawSlotChangeRequest,
+} from '../services/slotChangeRequestService.js';
 
 const router = Router();
 const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
@@ -32,12 +37,6 @@ function parseDate(value, endOfDay = false) {
     return 'invalid';
   }
   return date;
-}
-
-function toObjectIds(values) {
-  return [...values]
-    .filter((value) => mongoose.isObjectIdOrHexString(String(value)))
-    .map((value) => new mongoose.Types.ObjectId(String(value)));
 }
 
 async function getScopedProfiles(req, advisorId) {
@@ -94,11 +93,11 @@ async function presentRequest(document) {
     currentSlot: document.currentSlot || null,
     requestedSlot: document.requestedSlot || null,
     status: document.status || null,
-    studentNote: document.studentNote || null,
-    responseNote: document.responseNote || null,
-    responder: document.responder ? String(document.responder) : null,
+    studentNote: document.studentNote || document.preferenceNote || null,
+    responseNote: document.responseNote || document.response?.note || null,
+    responder: document.responder || document.response?.respondedBy ? String(document.responder || document.response.respondedBy) : null,
     createdAt: document.createdAt || null,
-    respondedAt: document.respondedAt || null,
+    respondedAt: document.respondedAt || document.response?.respondedAt || null,
   };
 }
 
@@ -157,9 +156,31 @@ async function refreshSlotChangeWorkflow(profileId, session) {
   }
 }
 
+const studentId = (req) => req.user?.id || req.user?._id;
+
+const respond = (res, action, okMessage, fallbackMessage) =>
+  action
+    .then((data) => success(res, data, okMessage))
+    .catch((error) => {
+      if (res.headersSent) return undefined;
+      return errorResponse(res, error.message || fallbackMessage, error.statusCode || 500, error.data);
+    });
+
+router
+  .route('/me')
+  .post(authenticate, allowRoles(ROLES.ADVISING_STUDENT), (req, res) =>
+    respond(res, createSlotChangeRequest(studentId(req), req.body), 'Slot-change request submitted.', 'Failed to submit the slot-change request.'),
+  )
+  .get(authenticate, allowRoles(ROLES.ADVISING_STUDENT), (req, res) =>
+    respond(res, listMySlotChangeRequests(studentId(req)), 'Slot-change requests retrieved.', 'Failed to retrieve your slot-change requests.'),
+  );
+
+router.post('/me/:id/withdraw', authenticate, allowRoles(ROLES.ADVISING_STUDENT), (req, res) =>
+  respond(res, withdrawSlotChangeRequest(studentId(req), req.params.id), 'Slot-change request withdrawn.', 'Failed to withdraw the request.'),
+);
+
 router.get('/', authenticate, allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), async (req, res, next) => {
   try {
-    const role = req.user.role;
     const { status, advisorId, courseCode, from, to, q } = req.query;
     const search = typeof q === 'string' ? q.trim().toLowerCase() : '';
 
@@ -442,12 +463,13 @@ router.patch('/:requestId/decision', authenticate, allowRoles(ROLES.ADVISOR, ROL
         throw new AppError('The slot-change request is missing its course or term.', 400);
       }
 
-      const offering = await CourseOffering.findOne({
+      const termOfferings = await CourseOffering.find({
         term: termId,
         published: true,
       }).populate('course', 'code name').session(session).lean();
+      const offering = termOfferings.find((entry) => String(entry.course?.code || '') === String(courseCode)) || null;
 
-      if (!offering || String(offering.course?.code || '') !== String(courseCode)) {
+      if (!offering) {
         throw new AppError('No published offering was found for this request.', 400);
       }
 

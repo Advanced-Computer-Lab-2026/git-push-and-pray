@@ -7,7 +7,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
   const [formData, setFormData] = useState({
     academicYear: '2025/2026',
     season: 'Spring',
-    status: 'Active',
+    status: 'Upcoming',
     dates: {
       termStart: '',
       teachingStart: '',
@@ -39,7 +39,7 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
       setFormData({
         academicYear: '2025/2026',
         season: 'Spring',
-        status: 'Active',
+        status: 'Upcoming',
         dates: {
           termStart: '',
           teachingStart: '',
@@ -187,9 +187,9 @@ export default function TermModal({ isOpen, onClose, onSave, termToEdit }) {
               value={formData.status}
               onChange={(event) => handleInputChange('status', event.target.value)}
             >
-              <option value="Active">Active</option>
               <option value="Upcoming">Upcoming</option>
-              <option value="Archived">Archived</option>
+              <option value="Active">Active</option>
+              <option value="Completed">Completed</option>
             </select>
           </div>
         </div>
