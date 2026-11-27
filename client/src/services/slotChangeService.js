@@ -24,6 +24,6 @@ export async function withdrawSlotChangeRequest(requestId) {
 
 // Req 43: Advisor / Coordinator listing of advising-student requests.
 export async function listStaffSlotChangeRequests() {
-  const { data } = await apiClient.get('/slot-change-requests');
-  return data;
+  const response = await apiClient.get('/slot-change-requests');
+  return response.data.data?.requests ?? [];
 }

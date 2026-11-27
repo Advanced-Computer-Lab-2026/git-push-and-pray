@@ -45,14 +45,15 @@ import extraHoursRecordsRoutes from './extraHoursRecordsRoutes.js';
 import extraHoursReversalRoutes from './extraHoursReversalRoutes.js';
 import coordinatorPendingWorkRoutes from './coordinatorPendingWorkRoutes.js';
 import advisingDeadlineReminderRoutes from './advisingDeadlineReminderRoutes.js';
-import swapRequestRoutes from './swapRequestRoutes.js';
 import slotChangeRequestRoutes from './slotChangeRequestRoutes.js';
+import swapRequestRoutes from './swapRequestRoutes.js';
 
 const router = Router();
 
 router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
+router.use('/slot-change-requests', slotChangeRequestRoutes);
 // Requirement 123: recorded schedule history (per student and global)
 router.use('/schedule-history', scheduleHistoryRoutes);
 router.use('/calendar-integrations', calendarIntegrationRoutes);
@@ -86,11 +87,8 @@ router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
 // Requirements 33, 34, 49: student schedule routes share the /schedules prefix
 router.use('/schedules', courseDetailsRoutes);
 router.use('/schedules', swapGroupsRoutes);
-router.use('/schedules', processedScheduleRoutes);
-// Requirements 35-39: whole-schedule swap requests between normal students
 router.use('/schedules', swapRequestRoutes);
-// Requirements 40-43: advising-student slot-change requests
-router.use('/slot-change-requests', slotChangeRequestRoutes);
+router.use('/schedules', processedScheduleRoutes);
 router.use('/schedule-templates', scheduleTemplateRoutes);
 router.use('/weekly-schedules', weeklyScheduleRoutes);
 // Requirements 75-78: slot management in a student's draft schedule
@@ -99,6 +97,8 @@ router.use('/slot-management', slotAssignmentRoutes);
 router.use('/schedule-workflow', scheduleWorkflowRoutes);
 // Requirements 124-125: Coordinators and Administrators filter and search schedule activity history.
 router.use('/schedule-activity-history', scheduleActivityHistoryRoutes);
+// Requirement 88: advising student views Coordinator-approved extra-hours requests
+router.use('/extra-hours-requests', extraHoursRequestRoutes);
 // Requirement 90: advising student chooses payment option for an approved extra-hours request
 router.use('/extra-hours-requests', extraHoursPaymentChoiceRoutes);
 // Requirement 91: advising student pays approved extra-hours request now via wallet or sandbox gateway
@@ -115,11 +115,9 @@ router.use('/extra-hours-requests', extraHoursFinancialHistoryRoutes);
 router.use('/extra-hours-requests', extraHoursStatusHistoryRoutes);
 // Requirement 96: advisor withdraws an extra-hours request before Coordinator approval
 router.use('/extra-hours-requests', extraHoursWithdrawRoutes);
+router.use('/extra-hours-records', extraHoursRecordsRoutes);
 // Requirement 102: coordinator / administrator refunds a paid charge or cancels an unpaid deferred charge
 router.use('/extra-hours-requests', extraHoursReversalRoutes);
-// Requirement 88: advising student views Coordinator-approved extra-hours requests
-router.use('/extra-hours-requests', extraHoursRequestRoutes);
-router.use('/extra-hours-records', extraHoursRecordsRoutes);
 
 // Requirements 103-111: graduation plans and exit-exam requests
 router.use('/graduation', graduationRoutes);
