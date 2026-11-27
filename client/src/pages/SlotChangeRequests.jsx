@@ -44,6 +44,8 @@ export default function SlotChangeRequests() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filterError, setFilterError] = useState('');
+  const [draftSearch, setDraftSearch] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -86,11 +88,28 @@ export default function SlotChangeRequests() {
     }
 
     setFilterError('');
-    setFilters(next);
+    setFilters({ ...next, q: submittedSearch });
+  };
+
+  const submitSearch = () => {
+    const nextSearch = draftSearch.trim();
+    setDraftSearch(nextSearch);
+    setSubmittedSearch(nextSearch);
+    setFilterError('');
+    setFilters({ ...draftFilters, q: nextSearch });
+  };
+
+  const clearSearch = () => {
+    setDraftSearch('');
+    setSubmittedSearch('');
+    setFilterError('');
+    setFilters({ ...draftFilters, q: '' });
   };
 
   const resetFilters = () => {
     setDraftFilters(EMPTY_FILTERS);
+    setDraftSearch('');
+    setSubmittedSearch('');
     setFilters(EMPTY_FILTERS);
     setFilterError('');
   };
@@ -103,7 +122,25 @@ export default function SlotChangeRequests() {
         subtitle="Advising-student requests to change one assigned slot."
       />
 
-      <form className="filters-bar" onSubmit={(event) => event.preventDefault()}>
+      <form
+        className="filters-bar"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submitSearch();
+        }}
+      >
+        <label className="slot-change-filter">
+          <span>Search requests</span>
+          <input
+            type="search"
+            placeholder="Search by student ID, student name or course code"
+            value={draftSearch}
+            onChange={(event) => setDraftSearch(event.target.value)}
+          />
+        </label>
+        <button type="submit" className="btn-secondary btn-sm">Search</button>
+        <button type="button" className="btn-secondary btn-sm" onClick={clearSearch}>Clear</button>
+
         <label className="slot-change-filter">
           <span>Status</span>
           <select value={draftFilters.status} onChange={(event) => updateFilter('status', event.target.value)}>
@@ -157,7 +194,7 @@ export default function SlotChangeRequests() {
       {!loading && !error && (
         <div className="slot-change-results-card">
           {requests.length === 0 ? (
-            <p className="slot-change-empty">No slot-change requests match these filters.</p>
+            <p className="slot-change-empty">No slot-change requests match your search.</p>
           ) : (
             <table className="slot-change-table">
               <thead>
