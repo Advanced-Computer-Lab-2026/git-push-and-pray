@@ -281,6 +281,26 @@ function setupMocks() {
 
   StudentProfile.updateOne = async () => ({ acknowledged: true });
 
+  // Typed student notifications (Req 117) check the recipient's role and that the request is theirs.
+  User.findById = (id) => ({
+    select: () => ({ lean: async () => users[String(id)] || null }),
+  });
+
+  ExtraHoursRequest.exists = async (filter = {}) => {
+    const match = store.some((item) => {
+      if (filter._id?.$ne !== undefined) {
+        if (String(item._id) === String(filter._id.$ne)) return false;
+      } else if (filter._id && String(item._id) !== String(filter._id)) {
+        return false;
+      }
+      if (filter.student && String(item.student) !== String(filter.student)) return false;
+      if (filter.studentProfile && String(item.studentProfile) !== String(filter.studentProfile)) return false;
+      if (filter.status?.$in && !filter.status.$in.includes(item.status)) return false;
+      return true;
+    });
+    return match ? { _id: filter._id } : null;
+  };
+
   ExtraHoursRequest.find = (filter = {}) => ({
     populate: function () {
       return this;
@@ -390,7 +410,6 @@ function setupMocks() {
     return doc;
   };
 
-  ExtraHoursRequest.exists = async () => false;
 
   return { store, notificationsCreated };
 }
