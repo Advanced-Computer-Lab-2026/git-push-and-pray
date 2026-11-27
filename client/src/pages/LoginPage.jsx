@@ -3,15 +3,16 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
 import LoginScene from '../components/auth/LoginScene';
+import { ROLES } from '../constants/roles';
 import BrandLogo, { BrandMonogram, BRAND_NAME, BRAND_NAME_AR } from '../components/brand/BrandLogo';
 import './LoginPage.css';
 
 const DEMO_ACCOUNTS = [
-  { label: 'Coordinator', email: 'seed.coordinator@guc.edu.eg', tone: 'coordinator' },
-  { label: 'Admin', email: 'seed.admin@guc.edu.eg', tone: 'admin' },
-  { label: 'Advisor', email: 'advisor@guc.edu.eg', tone: 'advisor' },
-  { label: 'Student / Alice', email: 'alice@student.guc.edu.eg', tone: 'advising' },
-  { label: 'Normal Student', email: 'normal@student.guc.edu.eg', tone: 'student' },
+  { label: 'Coordinator', email: 'seed.coordinator@guc.edu.eg', tone: 'coordinator', role: ROLES.COORDINATOR },
+  { label: 'Administrator', email: 'seed.admin@guc.edu.eg', tone: 'admin', role: ROLES.ADMINISTRATOR },
+  { label: 'Advisor', email: 'advisor@guc.edu.eg', tone: 'advisor', role: ROLES.ADVISOR },
+  { label: 'Advising Student', email: 'alice@student.guc.edu.eg', tone: 'advising', role: ROLES.ADVISING_STUDENT },
+  { label: 'Normal Student', email: 'normal@student.guc.edu.eg', tone: 'student', role: ROLES.NORMAL_STUDENT },
 ];
 const DEMO_PASSWORD = 'password123';
 
@@ -56,6 +57,7 @@ export default function LoginPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [errorNonce, setErrorNonce] = useState(0);
   const [successBanner, setSuccessBanner] = useState('');
+  const [preview, setPreview] = useState({ version: 0 });
 
   // Requirement 2: Password Reset Modal State
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
@@ -107,9 +109,10 @@ export default function LoginPage() {
   };
 
   // Quick-fill helper for verifying pre-seeded accounts across all roles
-  const handleQuickFill = (demoEmail, demoPassword) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
+  const handleQuickFill = (account) => {
+    setEmail(account.email);
+    setPassword(DEMO_PASSWORD);
+    setPreview(current => ({ role: account.role, version: current.version + 1 }));
     setErrorMessage('');
     setSuccessBanner('');
   };
@@ -122,34 +125,6 @@ export default function LoginPage() {
 
   return (
     <div className="login-split-layout">
-      {/* Left: the living chronometer + one clear message */}
-      <section className="login-showcase-panel" aria-label={`About ${BRAND_NAME}`}>
-        <div className="showcase-grain" aria-hidden="true" />
-        <header className="showcase-head">
-          <div className="showcase-brand">
-            <BrandLogo tone="dark" size="md" />
-            <span className="showcase-arabic" lang="ar" dir="rtl">{BRAND_NAME_AR}</span>
-          </div>
-          <h2 className="showcase-title">
-            Your schedule,
-            <span className="showcase-title-accent"> sorted.</span>
-          </h2>
-          <p className="showcase-desc">
-            {BRAND_NAME} is Egyptian Arabic for &ldquo;organize it for me&rdquo;. Credit-hour rules, capacity and clashes are handled for you, so a complete schedule is one clear step away.
-          </p>
-        </header>
-
-        <div className="showcase-scene">
-          <LoginScene />
-        </div>
-
-        <dl className="showcase-stats">
-          <div><dt>Credit-hour cap</dt><dd>34h</dd></div>
-          <div><dt>Slot collisions</dt><dd>0</dd></div>
-          <div><dt>GUC rules enforced</dt><dd>100%</dd></div>
-        </dl>
-      </section>
-
       {/* Right: focused authentication */}
       <main className="login-auth-panel">
         <div className="login-card">
@@ -157,9 +132,7 @@ export default function LoginPage() {
             <div className="login-crest" aria-hidden="true">
               <BrandMonogram size={54} />
             </div>
-            <p className="login-eyebrow">Welcome back</p>
             <h1 className="login-title">Sign in to {BRAND_NAME}</h1>
-            <p className="login-subtitle">Use your GUC email to open your schedule, advising and records.</p>
           </div>
 
           {successBanner && (
@@ -248,10 +221,7 @@ export default function LoginPage() {
 
             <button type="submit" className="submit-btn" disabled={loading} aria-busy={loading}>
               {loading ? (
-                <>
-                  <span className="submit-spinner" aria-hidden="true" />
-                  <span>Signing in…</span>
-                </>
+                <span>Signing in&hellip;</span>
               ) : (
                 <>
                   <span>Sign in</span>
@@ -269,7 +239,7 @@ export default function LoginPage() {
                   key={account.email}
                   type="button"
                   className={`demo-pill-btn tone-${account.tone} ${email === account.email ? 'is-selected' : ''}`}
-                  onClick={() => handleQuickFill(account.email, DEMO_PASSWORD)}
+                  onClick={() => handleQuickFill(account)}
                   title={account.email}
                 >
                   <span className="demo-pill-dot" aria-hidden="true" />
@@ -279,11 +249,27 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="login-footnote">
-            {BRAND_NAME} · <span lang="ar" dir="rtl">{BRAND_NAME_AR}</span> · German University in Cairo
-          </p>
         </div>
       </main>
+
+      <section className="login-showcase-panel" aria-label={`About ${BRAND_NAME}`}>
+        <div className="showcase-grain" aria-hidden="true" />
+        <header className="showcase-head">
+          <div className="showcase-brand">
+            <BrandLogo tone="dark" size="md" />
+            <span className="showcase-arabic" lang="ar" dir="rtl">{BRAND_NAME_AR}</span>
+          </div>
+          <h2 className="showcase-title">
+            Your schedule,
+            <span className="showcase-title-accent"> sorted.</span>
+          </h2>
+        </header>
+
+        <div className="showcase-scene">
+          <LoginScene key={preview.version} initialRole={preview.role} />
+        </div>
+
+      </section>
 
       {/* Requirement 2: Forgot Password Modal */}
       <ForgotPasswordModal
@@ -295,3 +281,4 @@ export default function LoginPage() {
     </div>
   );
 }
+

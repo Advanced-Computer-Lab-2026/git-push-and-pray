@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getAdvisorWalletBalanceAndTransactions } from '../services/view_advisor_wallet_bal_trans';
 import './view_advisor_wallet_bal_trans.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const currencyFormatter = new Intl.NumberFormat('en-GB', {
   style: 'currency',
@@ -73,13 +74,6 @@ export default function ViewAdvisorWalletBalanceTransactions() {
           iconPath="/wallet"
           title="My wallet"
           titleId="wallet-heading"
-          subtitle="View your available balance and keep track of wallet activity."
-          actions={(
-            <span className="wallet-page__secure-label">
-              <span className="wallet-page__secure-dot" aria-hidden="true" />
-              Personal wallet
-            </span>
-          )}
         />
 
         <section className="wallet-balance" aria-label="Wallet balance">
@@ -94,7 +88,6 @@ export default function ViewAdvisorWalletBalanceTransactions() {
                 {currencyFormatter.format(wallet?.balance ?? 0)}
               </span>
             )}
-            <span className="wallet-balance__note">Your current wallet funds</span>
           </div>
           <div className="wallet-balance__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
@@ -133,7 +126,7 @@ export default function ViewAdvisorWalletBalanceTransactions() {
               </button>
             </div>
           ) : loading ? (
-            <div className="wallet-message" role="status">Loading your transactions…</div>
+            <LoadingState className="wallet-message" label="Loading your transactions" />
           ) : transactions.length === 0 ? (
             <div className="wallet-empty">
               <div className="wallet-empty__icon" aria-hidden="true">

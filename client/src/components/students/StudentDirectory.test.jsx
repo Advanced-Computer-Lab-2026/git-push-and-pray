@@ -1,15 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render as rtlRender, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import StudentDirectory from './StudentDirectory';
+import AdvisorStudentDetails from '../../pages/AdvisorStudentDetails';
 
 // StudentDirectory reads ?openOnly= via useSearchParams, so it needs a router.
 const render = (ui) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
-import { getStudents, setStudentAccountStatus } from '../../services/studentService';
+import { getStudentById, getStudents, setStudentAccountStatus } from '../../services/studentService';
 
 vi.mock('../../services/studentService', () => ({
   getStudents: vi.fn(),
+  getStudentById: vi.fn(),
   setStudentAccountStatus: vi.fn(),
 }));
 
@@ -181,6 +183,25 @@ describe('StudentDirectory', () => {
     expect(screen.queryByText('Omar Adel')).not.toBeInTheDocument();
   });
 
+  it('shows active filter count and resets search and filters together', async () => {
+    getStudents.mockResolvedValue({ data: students });
+
+    render(<StudentDirectory />);
+    await screen.findByText('Mariam Hassan');
+    fireEvent.change(screen.getByRole('searchbox', { name: /search students/i }), {
+      target: { value: 'Mariam' },
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filter by Student type' }), {
+      target: { value: 'Normal Student' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all (2)' }));
+
+    expect(screen.queryByRole('button', { name: /clear all/i })).not.toBeInTheDocument();
+    expect(screen.getByText('Mariam Hassan')).toBeInTheDocument();
+    expect(screen.getByText('Omar Adel')).toBeInTheDocument();
+  });
+
   it('opens the selected student detail view and closes it', async () => {
     getStudents.mockResolvedValue({ data: students });
 
@@ -237,15 +258,28 @@ describe('StudentDirectory', () => {
     expect(screen.getByRole('button', { name: 'View details for Mariam Hassan' })).toBeInTheDocument();
   });
 
-  it('shows the assigned advisor in the details of an advising student', async () => {
+  it('opens an advising student profile page and restores the directory search on return', async () => {
     getStudents.mockResolvedValue({ data: students });
+    getStudentById.mockResolvedValue({ data: students[1] });
 
-    render(<StudentDirectory />);
-    fireEvent.click(await screen.findByRole('button', { name: 'View details for Omar Adel' }));
+    rtlRender(<MemoryRouter initialEntries={['/students']}>
+      <Routes>
+        <Route path="/students" element={<StudentDirectory />} />
+        <Route path="/students/:studentId" element={<AdvisorStudentDetails directory />} />
+      </Routes>
+    </MemoryRouter>);
+    await screen.findByRole('link', { name: 'Omar Adel' });
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Omar' } });
+    fireEvent.click(screen.getByRole('link', { name: 'Omar Adel' }));
 
-    const details = screen.getByRole('dialog', { name: 'Omar Adel' });
-    expect(within(details).getByText('Assigned advisor')).toBeInTheDocument();
-    expect(within(details).getByText('Dr. Salma Youssef')).toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Omar Adel' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Dr. Salma Youssef')).toBeInTheDocument();
+    expect(getStudentById).toHaveBeenCalledWith('student-2');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to students' }));
+    await screen.findByRole('link', { name: 'Omar Adel' });
+    expect(screen.getByRole('searchbox')).toHaveValue('Omar');
+    expect(screen.queryByText('Mariam Hassan')).not.toBeInTheDocument();
   });
 
   it('the Unassigned advisor filter lists advising students without an advisor, never normal students', async () => {

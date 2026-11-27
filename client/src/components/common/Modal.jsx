@@ -31,7 +31,7 @@ class DialogErrorBoundary extends Component {
   clipping, and a `position: fixed` element inside a transformed ancestor would be
   positioned and clipped relative to that ancestor instead of the viewport.
 */
-export default function Modal({ isOpen, onClose, title, children, footer }) {
+export default function Modal({ isOpen, onClose, title, children, footer, className = '' }) {
   const titleId = useId();
 
   useEffect(() => {
@@ -59,7 +59,7 @@ export default function Modal({ isOpen, onClose, title, children, footer }) {
   const dialog = (
     <div className="modal-overlay" onClick={onClose}>
       <div
-        className="modal-content"
+        className={className ? `modal-content ${className}` : 'modal-content'}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

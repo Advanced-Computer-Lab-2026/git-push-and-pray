@@ -13,7 +13,7 @@ import { AppError } from '../utils/AppError.js';
 import { applyApprovedHoursAndCourses } from './extraHoursPaymentNowService.js';
 import { presentApprovedRequest } from './extraHoursRequestService.js';
 import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
-import { dispatchStudentNotification } from './notificationService.js';
+import { safeDispatchNotification } from './notificationService.js';
 
 /**
  * Req 93: An Advising Student retries a failed or cancelled third-party gateway payment.
@@ -90,7 +90,7 @@ async function loadApprovedStudentRequest(userId, requestId) {
   const request = await ExtraHoursRequest.findOne({
     _id: requestId,
     student: userId,
-    coordinatorDecision: COORDINATOR_DECISIONS.APPROVED,
+    coordinatorDecision: { $in: [COORDINATOR_DECISIONS.APPROVED, 'Approved', 'approved'] },
   })
     .populate('advisor', 'fullName email')
     .populate('decidedBy', 'fullName email')
@@ -159,7 +159,7 @@ export async function recordFailedOrCancelledGatewayAttempt(userId, requestId, p
     request.settlementOption = 'pay_now';
     await request.save();
   }
-  await dispatchStudentNotification({
+  await safeDispatchNotification({
     eventType: outcome === 'failed'
       ? NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_FAILED
       : NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_CANCELLED,
@@ -229,7 +229,7 @@ export async function retryGatewayPayment(userId, requestId, payload = {}) {
 
   const profile = await StudentProfile.findById(request.studentProfile).lean();
   const activation = await applyApprovedHoursAndCourses(request, profile);
-  await dispatchStudentNotification({
+  await safeDispatchNotification({
     eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_PAYMENT_SUCCEEDED,
     recipientId: userId,
     resourceId: request._id,

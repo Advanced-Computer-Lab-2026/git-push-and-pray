@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { userService } from '../services/userService';
 import { useAuth } from '../context/AuthContext';
 import CalendarIntegrationPanel from '../components/calendar/CalendarIntegrationPanel';
+import LoadingState from '../components/common/LoadingState';
 import './ProfilePage.css';
 
 /**
@@ -54,8 +55,8 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="profile-container" style={{ textAlign: 'center', padding: '60px 0' }}>
-        <p style={{ color: 'var(--text-muted)', fontSize: '16px' }}>Loading profile information...</p>
+      <div className="profile-container">
+        <LoadingState label="Loading profile information" />
       </div>
     );
   }
@@ -79,12 +80,11 @@ export default function ProfilePage() {
   }
 
   const data = profile || authUser;
-  const isStudent = Boolean(data.isStudent);
-  const isAdvisingStudent = data.role === 'advising-student';
+  const isStudent = Boolean(
+    data?.isStudent || data?.role === 'normal-student' || data?.role === 'advising-student',
+  );
+  const isAdvisingStudent = data?.role === 'advising-student';
 
-  const headline = isStudent
-    ? `${data.major || 'Undergraduate'} Student at The German University in Cairo (GUC)`
-    : `${data.role ? data.role.replace('-', ' ') : 'Faculty'} at The German University in Cairo (GUC)`;
 
   return (
     <div className="profile-container">
@@ -93,12 +93,6 @@ export default function ProfilePage() {
         {/* Cover Banner */}
         <div className="profile-cover-banner" aria-hidden="true">
           <div className="profile-cover-pattern"></div>
-          <button type="button" className="profile-cover-camera-btn" title="Edit cover background" aria-label="Edit cover background">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-              <circle cx="12" cy="13" r="3" />
-            </svg>
-          </button>
         </div>
 
         {/* Card Main Body */}
@@ -120,11 +114,8 @@ export default function ProfilePage() {
           {/* User Primary Identity */}
           <div className="profile-identity-section">
             <h1 className="profile-name">{data.fullName}</h1>
-            <p className="profile-headline">{headline}</p>
 
             <div className="profile-location-contact">
-              <span className="profile-location">Cairo, Egypt</span>
-              <span className="profile-separator" aria-hidden="true">·</span>
               <a href={`mailto:${data.email}`} className="profile-email-link">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect width="20" height="16" x="2" y="4" rx="2" />
@@ -136,23 +127,9 @@ export default function ProfilePage() {
 
             {/* Badges Row */}
             <div className="profile-badges-row">
-              <span className="status-badge status-active">
-                <span className="status-dot" aria-hidden="true"></span> Active account
-              </span>
               <span className="role-badge">
                 {data.role ? data.role.replace('-', ' ') : 'GUC Member'}
               </span>
-              {isStudent && (
-                <span
-                  className={`standing-badge ${
-                    data.academicStanding?.toLowerCase().includes('good')
-                      ? 'standing-good'
-                      : 'standing-probation'
-                  }`}
-                >
-                  {data.academicStanding || 'Good Standing'}
-                </span>
-              )}
             </div>
 
             {/* Quick Action Pills (LinkedIn Style) */}
@@ -163,11 +140,6 @@ export default function ProfilePage() {
               <Link to="/mails" className="profile-pill-btn profile-pill-secondary">
                 Official Mails
               </Link>
-              {isStudent && (
-                <Link to="/my-courses" className="profile-pill-btn profile-pill-secondary">
-                  Registered Courses
-                </Link>
-              )}
               {isAdvisingStudent && (
                 <Link to="/advising" className="profile-pill-btn profile-pill-secondary">
                   Advising Portal
@@ -187,7 +159,7 @@ export default function ProfilePage() {
                 <path d="M6 6h10" />
                 <path d="M6 10h10" />
               </svg>
-              <span>{isStudent ? 'Academic Record & Advising' : 'Faculty & Staff Credentials'}</span>
+              <span>{isStudent ? 'Academic Record & Advising' : 'Staff details'}</span>
             </h2>
 
             {isStudent ? (
@@ -207,12 +179,12 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="profile-field-item">
-                  <span className="field-label">Major & Department</span>
+                  <span className="field-label">Major</span>
                   <span className="field-value">{data.major || 'Not set'}</span>
                 </div>
 
                 <div className="profile-field-item">
-                  <span className="field-label">Current Academic Semester</span>
+                  <span className="field-label">Semester</span>
                   <span className="field-value">{data.currentSemester ? `Semester ${data.currentSemester}` : 'Not set'}</span>
                 </div>
 
@@ -223,18 +195,18 @@ export default function ProfilePage() {
                       className={`standing-badge ${
                         data.academicStanding?.toLowerCase().includes('good')
                           ? 'standing-good'
-                          : 'standing-probation'
+                          : data.academicStanding?.toLowerCase().includes('probation') ? 'standing-probation' : ''
                       }`}
                     >
-                      {data.academicStanding || 'Good Standing'}
+                      {data.academicStanding || 'Not recorded'}
                     </span>
                   </div>
                 </div>
 
                 <div className="profile-field-item">
-                  <span className="field-label">Schedule Registration Status</span>
+                  <span className="field-label">Schedule status</span>
                   <span className="field-value" style={{ fontWeight: 600 }}>
-                    {data.scheduleStatus || 'Not started'}
+                    {data.scheduleStatus || 'Not available'}
                   </span>
                 </div>
 
@@ -279,15 +251,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="profile-field-item">
                   <span className="field-label">Institutional Domain</span>
-                  <span className="field-value">GUC Staff (@guc.edu.eg)</span>
-                </div>
-                <div className="profile-field-item">
-                  <span className="field-label">Account Verification</span>
-                  <span className="field-value" style={{ fontWeight: 600 }}>Active & Verified</span>
-                </div>
-                <div className="profile-field-item">
-                  <span className="field-label">Advising Access Scope</span>
-                  <span className="field-value">Departmental Timetable & Advising Portal</span>
+                  <span className="field-value">{data.email?.split('@')[1] || 'Not available'}</span>
                 </div>
               </div>
             )}
@@ -295,7 +259,7 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {data.isStudent && (
+      {isStudent && (
         <section id="calendar-sync" className="profile-section-card">
           <CalendarIntegrationPanel />
         </section>

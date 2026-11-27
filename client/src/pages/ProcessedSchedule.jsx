@@ -3,6 +3,7 @@ import { getProcessedSchedule } from '../services/scheduleService';
 import ScheduleActions from '../components/schedules/ScheduleActions';
 import './ProcessedSchedule.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const TEACHING_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'];
 
@@ -57,11 +58,11 @@ export default function ProcessedSchedule() {
             {[schedule.term.season, schedule.term.academicYear].filter(Boolean).join(' ')}
             {schedule.groupNumber != null && ` - Group ${schedule.groupNumber}`}
           </p>
-        ) : 'Your processed timetable, ready to print or save as a PDF.'}
+        ) : null}
         actions={hasSchedule ? <ScheduleActions className="processed-schedule-actions" /> : null}
       />
 
-      {loading && <p className="processed-schedule-state" role="status">Loading processed schedule...</p>}
+      {loading && <LoadingState as="p" compact className="processed-schedule-state" label="Loading processed schedule" />}
       {error && <p className="processed-schedule-state is-error" role="alert">{error}</p>}
       {!loading && !error && !hasSchedule && <p className="processed-schedule-state">No processed schedule yet.</p>}
 

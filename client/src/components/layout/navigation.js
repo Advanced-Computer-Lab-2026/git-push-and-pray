@@ -6,16 +6,14 @@ import { ROLES } from '../../constants/roles';
 export const ROLE_LINKS = {
   [ROLES.NORMAL_STUDENT]: [
     { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
-    { to: '/my-courses', label: 'Course Details', group: 'Schedule' },
     { to: '/swap-groups', label: 'Swap Groups', group: 'Schedule' },
-    { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
+    { to: '/swap-requests', label: 'Swap Requests', group: 'Schedule' },
   ],
   [ROLES.ADVISING_STUDENT]: [
     { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
-    { to: '/my-courses', label: 'Course Details', group: 'Schedule' },
-    { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
     { to: '/advising', label: 'Advising', group: 'Advising' },
     { to: '/preferences', label: 'Preferences', group: 'Schedule' },
+    { to: '/slot-changes', label: 'Slot Changes', group: 'Schedule' },
     { to: '/my-graduation-plan', label: 'Graduation Plan', group: 'Advising' },
     { to: '/my-exit-exam-requests', label: 'Exit-Exam Requests', group: 'Advising' },
     { to: '/academic-history', label: 'Academic History', group: 'Records' },
@@ -27,6 +25,7 @@ export const ROLE_LINKS = {
     { to: '/advisor/students', label: 'Advisees', group: 'Students', match: ['/advisor/students', '/academic-history', '/transcript'] },
     { to: '/schedules', label: 'Schedules', group: 'Scheduling' },
     { to: '/advising', label: 'Advising', group: 'Students' },
+    { to: '/slot-change-requests', label: 'Slot Changes', group: 'Students' },
     { to: '/advisors/courses', label: 'Mandatory Courses', group: 'Scheduling', match: ['/advisors/courses', '/draft-courses'] },
     { to: '/graduation', label: 'Graduation Plans', group: 'Plans & Requests', match: ['/graduation'] },
     { to: '/extra-hours-history', label: 'Extra Hours', group: 'Plans & Requests' },
@@ -45,10 +44,13 @@ export const ROLE_LINKS = {
     },
     { to: '/advising', label: 'Advising', group: 'People' },
     { to: '/advisors/courses', label: 'Mandatory Courses', group: 'Courses', match: ['/advisors/courses', '/draft-courses'] },
+    { to: '/coordinator/pending-work', label: 'Pending Work', group: 'Requests' },
     { to: '/removal-requests', label: 'Removal Requests', group: 'Requests' },
+    { to: '/slot-change-requests', label: 'Slot Changes', group: 'Requests' },
     { to: '/graduation-plans', label: 'Graduation Plans', group: 'Requests' },
     { to: '/exit-exams', label: 'Exit Exams', group: 'Requests' },
     { to: '/schedule-activity-history', label: 'Activity History', group: 'Scheduling' },
+    { to: '/schedule-history', label: 'Processing History', group: 'Scheduling' },
     {
       to: '/extra-hours-hub',
       label: 'Extra Hours',
@@ -68,6 +70,7 @@ export const ROLE_LINKS = {
     { to: '/students', label: 'Students', group: 'Scheduling' },
     { to: '/schedules', label: 'Schedules', group: 'Scheduling' },
     { to: '/schedule-activity-history', label: 'Activity History', group: 'Scheduling' },
+    { to: '/schedule-history', label: 'Processing History', group: 'Scheduling' },
     {
       to: '/extra-hours-hub',
       label: 'Extra Hours',

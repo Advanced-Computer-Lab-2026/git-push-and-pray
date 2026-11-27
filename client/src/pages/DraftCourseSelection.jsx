@@ -13,6 +13,7 @@ import {
 import { termService } from '../services/termService';
 import './DraftCourseSelection.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 // Req 63: Advisor / Coordinator selects mandatory courses (and checks credit-hour allowance)
 // for an advising student's draft schedule.
@@ -235,7 +236,7 @@ export default function DraftCourseSelection() {
 
       <PageHero
         title="Draft Course Selection"
-        subtitle="Select mandatory courses first within the student's credit-hour allowance before adding non-mandatory courses."
+        subtitle="Add mandatory courses first and stay within the student’s credit-hour allowance."
       />
 
       <section className="dcs-lookup-card" aria-label="Load advising student draft">
@@ -277,7 +278,7 @@ export default function DraftCourseSelection() {
         </div>
       )}
 
-      {loading && <p role="status">Loading draft course selection…</p>}
+      {loading && <LoadingState as="p" compact label="Loading draft course selection" />}
 
       {!loading && data && (
         <>

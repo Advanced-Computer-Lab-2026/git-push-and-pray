@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import CourseCard from './CourseCard';
 import Modal from '../common/Modal';
+import ExtraHoursPagination from '../common/ExtraHoursPagination';
+
+const PAGE_SIZE = 12;
 
 export default function CourseList({
   courses,
@@ -13,6 +16,16 @@ export default function CourseList({
   const [deleteCandidate, setDeleteCandidate] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [courses?.length]);
+
+  const safeCourses = Array.isArray(courses) ? courses : [];
+  const totalPages = Math.max(1, Math.ceil(safeCourses.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedCourses = safeCourses.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const handleDeletePrompt = (id, code) => {
     setDeleteError('');
@@ -63,17 +76,25 @@ export default function CourseList({
           )}
         </div>
       ) : (
-        <div className="cards-grid">
-          {courses.map((course) => (
-            <CourseCard
-              key={course._id}
-              course={course}
-              onViewDetails={onViewDetails}
-              onEdit={onEdit}
-              onDelete={handleDeletePrompt}
-            />
-          ))}
-        </div>
+        <>
+          <div className="cards-grid">
+            {pagedCourses.map((course) => (
+              <CourseCard
+                key={course._id}
+                course={course}
+                onViewDetails={onViewDetails}
+                onEdit={onEdit}
+                onDelete={handleDeletePrompt}
+              />
+            ))}
+          </div>
+          <ExtraHoursPagination
+            page={safePage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            variant="card"
+          />
+        </>
       )}
 
       {/* Delete Confirmation Modal */}

@@ -71,6 +71,10 @@ async function ownsResource(resourceScope, recipientId, resourceId) {
     return Boolean(await ExtraHoursRequest.exists({ _id: resourceId, student: recipientId }));
   }
 
+  if (resourceScope === 'advisor-graduation-plan') {
+    return Boolean(await GraduationPlan.exists({ _id: resourceId, advisor: recipientId }));
+  }
+
   const profile = await StudentProfile.findOne({ user: recipientId }).select('_id').lean();
   if (!profile) return false;
 
@@ -91,9 +95,9 @@ async function ownsResource(resourceScope, recipientId, resourceId) {
  * Creates a typed, internally linked notification only when the recipient role and
  * the resource's stored owner both match the event definition.
  */
-export async function dispatchStudentNotification({ eventType, recipientId, resourceId }) {
+async function dispatchTypedNotification({ eventType, recipientId, resourceId }) {
   const definition = NOTIFICATION_EVENT_DEFINITIONS[eventType];
-  if (!definition) throw new AppError('Unsupported student notification event.', 400);
+  if (!definition) throw new AppError('Unsupported notification event.', 400);
   if (!mongoose.isObjectIdOrHexString(recipientId)) {
     throw new AppError('Notification recipient ID is invalid.', 400);
   }
@@ -119,4 +123,20 @@ export async function dispatchStudentNotification({ eventType, recipientId, reso
     eventType,
     link,
   });
+}
+
+export const dispatchStudentNotification = dispatchTypedNotification;
+export const dispatchAdvisorNotification = dispatchTypedNotification;
+
+/**
+ * Same checks as dispatchTypedNotification, but a failure is logged and returns null so a
+ * notification problem can never fail or undo the decision, payment or request that caused it.
+ */
+export async function safeDispatchNotification(payload) {
+  try {
+    return await dispatchTypedNotification(payload);
+  } catch (error) {
+    console.error(`[notifications] Could not send "${payload?.eventType}":`, error.message);
+    return null;
+  }
 }

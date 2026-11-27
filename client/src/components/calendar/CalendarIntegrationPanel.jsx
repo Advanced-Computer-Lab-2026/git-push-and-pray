@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { calendarIntegrationService } from '../../services/calendarIntegrationService';
+import LoadingState from '../common/LoadingState';
 import './CalendarIntegrationPanel.css';
 
 const PROVIDERS = [
   { id: 'google', name: 'Google Calendar' },
-  { id: 'microsoft', name: 'Microsoft Outlook' },
 ];
 
 // Decorative icons (the buttons keep their text labels as their accessible names).
@@ -38,6 +38,11 @@ const GlobeIcon = () => (
     <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
   </svg>
 );
+
+const CALLBACK_ERRORS = Object.freeze({
+  denied: 'Calendar access was not approved, so nothing was connected.',
+  failed: 'The calendar could not be connected. Please try again.',
+});
 
 const errorMessage = (error) =>
   error.response?.data?.message || error.message || 'Calendar request failed.';
@@ -78,12 +83,18 @@ export default function CalendarIntegrationPanel() {
   }, [refreshConnections]);
 
   useEffect(() => {
-    if (searchParams.get('calendar') !== 'connected') return;
-    const provider = searchParams.get('provider');
-    setStatus(`${providerNames[provider] || 'Calendar'} connected successfully.`);
+    const result = searchParams.get('calendar');
+    if (result !== 'connected' && result !== 'error') return;
+    if (result === 'connected') {
+      const provider = searchParams.get('provider');
+      setStatus(`${providerNames[provider] || 'Calendar'} connected successfully.`);
+    } else {
+      setError(CALLBACK_ERRORS[searchParams.get('code')] || CALLBACK_ERRORS.failed);
+    }
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete('calendar');
     nextParams.delete('provider');
+    nextParams.delete('code');
     setSearchParams(nextParams, { replace: true });
   }, [providerNames, searchParams, setSearchParams]);
 
@@ -177,7 +188,9 @@ export default function CalendarIntegrationPanel() {
                   disabled={busy || loading}
                 >
                   <LinkIcon />
-                  {connectingProvider === id ? 'Connecting…' : connection ? 'Reconnect' : 'Connect'}
+                  {connectingProvider === id
+                    ? <LoadingState as="span" compact label="Connecting" />
+                    : connection ? 'Reconnect' : 'Connect'}
                 </button>
               </div>
             </article>
@@ -187,7 +200,7 @@ export default function CalendarIntegrationPanel() {
 
       <footer className="calendar-integration-footer">
         {loading
-          ? <p className="calendar-loading" role="status">Loading calendar connections…</p>
+          ? <LoadingState as="p" compact className="calendar-loading" label="Loading calendar connections" />
           : <p className="calendar-note">Events repeat weekly in your calendar and update when you sync again.</p>}
         <button type="button" className="calendar-refresh" onClick={refreshConnections} disabled={loading}>
           <SyncIcon />

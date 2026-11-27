@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getStudentScheduleHistory } from '../../services/scheduleHistoryService';
+import LoadingState from '../common/LoadingState';
 
 const formatTimestamp = (value) => {
   const date = new Date(value);
@@ -33,7 +34,7 @@ export default function ScheduleActivityHistoryPanel({ studentId }) {
       <h3>Schedule activity history</h3>
       {error && <p role="alert">{error}</p>}
       {loading ? (
-        <p role="status">Loading schedule history…</p>
+        <LoadingState as="p" label="Loading schedule history" />
       ) : activities.length === 0 ? (
         <p>No processing or reopening actions have been recorded.</p>
       ) : (

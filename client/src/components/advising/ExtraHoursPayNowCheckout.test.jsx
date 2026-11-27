@@ -88,12 +88,12 @@ describe('ExtraHoursPayNowCheckout (Req 91)', () => {
 
     fireEvent.click(screen.getByLabelText(/Third-Party Payment Gateway/i));
     fireEvent.change(screen.getByLabelText(/Cardholder Name/i), { target: { value: 'Farida123 Nasser!' } });
-    fireEvent.change(screen.getByLabelText(/Sandbox Card Number/i), { target: { value: '4111-abcd-1111-1111-424299' } });
+    fireEvent.change(screen.getByLabelText(/^Card Number$/i), { target: { value: '4111-abcd-1111-1111-424299' } });
     fireEvent.change(screen.getByLabelText(/^Expiry/i), { target: { value: '12/28abc' } });
     fireEvent.change(screen.getByLabelText(/^CVV$/i), { target: { value: '--i123ur' } });
 
     expect(screen.getByLabelText(/Cardholder Name/i)).toHaveValue('Farida Nasser');
-    expect(screen.getByLabelText(/Sandbox Card Number/i)).toHaveValue('4111 1111 1111 4242');
+    expect(screen.getByLabelText(/^Card Number$/i)).toHaveValue('4111 1111 1111 4242');
     expect(screen.getByLabelText(/^Expiry/i)).toHaveValue('12/28');
     expect(screen.getByLabelText(/^CVV$/i)).toHaveValue('123');
 

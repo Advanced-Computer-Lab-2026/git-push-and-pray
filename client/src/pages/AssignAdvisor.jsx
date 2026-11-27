@@ -1,8 +1,9 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+﻿import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { listStudents, assignAdvisor } from '../services/studentService';
 import { listAdvisors } from '../services/advisorService';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const apiMessage = (error, fallback) => error?.response?.data?.message || error?.message || fallback;
 
@@ -161,19 +162,7 @@ export default function AssignAdvisor() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            padding: '0.45rem 0.85rem',
-            borderRadius: 6,
-            border: '1px solid #d9dde2',
-            background: 'var(--bg-surface, #ffffff)',
-            color: 'var(--text-body, #3a4048)',
-            fontSize: '0.9rem',
-            fontWeight: 500,
-            cursor: 'pointer',
-          }}
+          className="page-nav-control"
         >
           ← Back
         </button>
@@ -226,9 +215,8 @@ export default function AssignAdvisor() {
 
       {/* Page Header */}
       <PageHero
-        eyebrow="Coordinator • Advisor Assignment"
         title="Assign or Reassign Advisor"
-        subtitle="Select an advising student and allocate or reassign an active GUC advisor. All reassignments are tracked in the student's advising history."
+        subtitle="Choose a student and an active advisor. Reassignments appear in the student’s advising history."
       />
 
       {/* Global Data Error */}
@@ -269,9 +257,7 @@ export default function AssignAdvisor() {
         </h2>
 
         {loading ? (
-          <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-            Loading students and active advisors...
-          </div>
+          <LoadingState label="Loading students and active advisors" />
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1.5rem' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>

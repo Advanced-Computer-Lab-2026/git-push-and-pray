@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { advisingService } from '../services/view_advisor_schedule_service';
 import { termService } from '../services/termService';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 function formatTimeRanges(ranges = []) {
   return ranges
@@ -101,7 +102,6 @@ export default function AdvisingPreferencesPage() {
   return (
     <section className="advising-preferences-page">
       <PageHero
-        eyebrow="Advising workspace · Student Schedule"
         title="Student scheduling preferences"
         subtitle="Review an advising student’s latest submitted preferences while preparing a draft schedule."
       />
@@ -148,7 +148,7 @@ export default function AdvisingPreferencesPage() {
           </div>
 
           <button className="btn-primary" type="submit" disabled={loading || termsLoading || !activeTerm}>
-            {loading ? 'Loading preferences…' : 'View preferences'}
+            {loading ? <LoadingState as="span" compact label="Loading preferences" /> : 'View preferences'}
           </button>
         </form>
       </section>
@@ -161,21 +161,16 @@ export default function AdvisingPreferencesPage() {
 
 export function SchedulePreferencesPage() {
   const location = useLocation();
-  const navigate = useNavigate();
   const result = location.state?.result;
+  const backLink = <Link to="/advising" className="page-back-link">← Back to preference lookup</Link>;
 
   if (!result) {
     return (
       <section className="advising-preferences-page">
+        {backLink}
         <PageHero
-          eyebrow="Advising workspace · Student Schedule"
           title="No student selected"
           subtitle="Look up a student before viewing submitted preferences."
-          actions={(
-            <button className="btn-secondary" type="button" onClick={() => navigate('/advising')}>
-              Back to preference lookup
-            </button>
-          )}
         />
       </section>
     );
@@ -183,15 +178,10 @@ export function SchedulePreferencesPage() {
 
   return (
     <section className="advising-preferences-page">
+      {backLink}
       <PageHero
-        eyebrow="Advising workspace · Student Schedule"
         title="Student schedule preferences"
         subtitle="Review these preferences while creating or updating the draft schedule."
-        actions={(
-          <button className="btn-secondary" type="button" onClick={() => navigate('/advising')}>
-            Back to preference lookup
-          </button>
-        )}
       />
 
       <section className="card advising-preferences-result" aria-live="polite">

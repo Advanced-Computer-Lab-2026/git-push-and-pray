@@ -47,10 +47,12 @@ export const env = Object.freeze({
     clientSecret: process.env.GOOGLE_CALENDAR_CLIENT_SECRET || '',
     redirectUri: process.env.GOOGLE_CALENDAR_REDIRECT_URI || '',
   }),
-  microsoftCalendar: Object.freeze({
-    clientId: process.env.MICROSOFT_CALENDAR_CLIENT_ID || '',
-    clientSecret: process.env.MICROSOFT_CALENDAR_CLIENT_SECRET || '',
-    tenantId: process.env.MICROSOFT_CALENDAR_TENANT_ID || 'common',
-    redirectUri: process.env.MICROSOFT_CALENDAR_REDIRECT_URI || '',
+  smtp: Object.freeze({
+    host: process.env.SMTP_HOST || '',
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === 'true',
+    user: process.env.SMTP_USER || '',
+    password: process.env.SMTP_PASSWORD || '',
+    from: process.env.SMTP_FROM || '',
   }),
 });

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { assignStudent, getTemplate, listEligibleStudents } from '../../services/scheduleTemplateService';
 import './ScheduleTemplates.css';
 import PageHero from '../../components/common/PageHero';
+import LoadingState from '../../components/common/LoadingState';
 
 export default function AssignStudentsPage() {
   const { id } = useParams();
@@ -46,12 +47,12 @@ export default function AssignStudentsPage() {
   }
 
   if (loading) {
-    return <section className="page template-page"><p className="hint">Loading…</p></section>;
+    return <section className="page template-page"><LoadingState as="p" className="hint" label="Loading eligible students" /></section>;
   }
 
   return (
     <section className="page template-page">
-      <Link to="/catalogue/templates" className="back-link">← Back to templates</Link>
+      <Link to="/catalogue/templates" className="back-link page-nav-control">← Back to templates</Link>
       <PageHero
         eyebrow="Schedule templates"
         title={template ? `Assign students: ${template.major} semester ${template.semester}, group ${template.groupNumber}` : 'Assign students'}
@@ -94,4 +95,4 @@ export default function AssignStudentsPage() {
       )}
     </section>
   );
-}   
+}

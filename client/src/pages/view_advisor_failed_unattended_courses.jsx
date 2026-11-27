@@ -8,6 +8,7 @@ import { getMandatoryCourseCandidates } from '../services/view_advisor_failed_un
 import { getRemovalRequests } from '../services/mandatoryRemovalService';
 import '../styles/view_advisor_failed_unattended_courses_styles.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const apiMessage = (error) =>
   error.response?.data?.message || 'Could not load mandatory-course candidates. Please try again.';
@@ -110,9 +111,8 @@ export default function MandatoryCourseCandidates() {
   return (
     <section className="page mandatory-candidates-page">
       <PageHero
-        eyebrow="Advising workspace · Mandatory Candidates"
         title="Mandatory-course candidates"
-        subtitle="Review failed and unattended courses for an advising student. Courses with an approved mandatory-course removal are excluded."
+        subtitle="Courses with approved removals are excluded."
       />
 
       <form className="candidate-search" onSubmit={onSubmit}>
@@ -129,7 +129,7 @@ export default function MandatoryCourseCandidates() {
             aria-describedby="candidate-student-id-help"
           />
           <button type="submit" className="btn-primary" disabled={loading}>
-            {loading ? 'Searching…' : 'View candidates'}
+            {loading ? <LoadingState as="span" compact label="Searching candidates" /> : 'View candidates'}
           </button>
         </div>
         <small id="candidate-student-id-help">

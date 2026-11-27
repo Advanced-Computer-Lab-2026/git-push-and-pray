@@ -46,6 +46,7 @@ import extraHoursReversalRoutes from './extraHoursReversalRoutes.js';
 import coordinatorPendingWorkRoutes from './coordinatorPendingWorkRoutes.js';
 import advisingDeadlineReminderRoutes from './advisingDeadlineReminderRoutes.js';
 import slotChangeRequestRoutes from './slotChangeRequestRoutes.js';
+import swapRequestRoutes from './swapRequestRoutes.js';
 
 const router = Router();
 
@@ -86,6 +87,7 @@ router.use('/advisor-wallet', viewAdvisorWalletBalTransRouter);
 // Requirements 33, 34, 49: student schedule routes share the /schedules prefix
 router.use('/schedules', courseDetailsRoutes);
 router.use('/schedules', swapGroupsRoutes);
+router.use('/schedules', swapRequestRoutes);
 router.use('/schedules', processedScheduleRoutes);
 router.use('/schedule-templates', scheduleTemplateRoutes);
 router.use('/weekly-schedules', weeklyScheduleRoutes);

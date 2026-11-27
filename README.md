@@ -42,9 +42,9 @@ The project builds and runs on the `main` branch, and the client test suite pass
 
 - **Running the server tests needs a MongoDB connection.** Each test file creates and drops its own isolated `guc_test_*` database. On Windows, with VS Code's debugger "auto attach" turned on, some server test files have hung instead of finishing; run `npm test` from a plain terminal.
 - **Swap groups are view-only.** Normal students can see eligible swap groups, but requesting or performing a swap is not implemented.
-- **Slot-change requests (Reqs 40 and 42) are not implemented.** The notification helper for them exists, but there are no routes that create or decide them.
-- **Mails are stored in the app only.** There is no SMTP provider, so nothing is sent to real inboxes.
-- **Calendar sync (Req 116) needs OAuth credentials.** Without Google and Microsoft client IDs and secrets in `server/.env`, "Connect" fails with an error.
+- **Slot-change decisions (Req 48) are not implemented.** Students can submit and withdraw requests, but Req 117 decision notifications need the missing Advisor/Coordinator decision workflow.
+- **Probation warning emails (Req 118) need SMTP settings.** Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and either `SMTP_FROM` or `SMTP_USER` in `server/.env`; set `SMTP_PASSWORD` when the provider requires authentication. Warnings are also kept in the in-app mailbox.
+- **Calendar sync (Req 116) needs Google OAuth credentials.** Configure the Google client ID, secret and callback URI in `server/.env` before using "Connect".
 - **Extra-hours payments use a sandbox gateway.** No real money moves, and card details are never stored.
 - **Some placeholder endpoints return `501 Not Implemented`** instead of pretending a write succeeded.
 - **Three of the login page's "Quick test accounts" buttons** (Advisor, Student / Alice, Normal Student) fill in email addresses that the seed scripts do not create. Use the accounts listed under [Installation](#installation) instead.
@@ -102,7 +102,7 @@ Captured from the running client with sample data.
 | Authentication | `jsonwebtoken` (JWT in a Bearer header or an httpOnly cookie), `bcryptjs` (password hashing), OTP-based password reset |
 | HTTP client | `axios` |
 | File handling | `multer` (uploads), `csv-parse` (course CSV import), `pdfkit` (schedule and transcript PDFs) |
-| Calendar sync | Google Calendar API and Microsoft Graph (OAuth 2.0); tokens are encrypted before they are stored |
+| Calendar sync | Google Calendar API (OAuth 2.0); tokens are encrypted before they are stored |
 | Testing | Node's built-in test runner + `supertest` (server); **Vitest** + **React Testing Library** + `jsdom` (client) |
 | Quality | ESLint 9, Prettier 3 |
 | Workspace | npm workspaces (`client`, `server`) |
@@ -124,7 +124,7 @@ Captured from the running client with sample data.
 - Registered courses and course details (rooms, instructors, slots).
 - **Eligible swap groups**, compared day by day.
 - Processed schedule as a print-ready page.
-- **Calendar sync** of the processed schedule to Google Calendar or Outlook.
+- **Calendar sync** of the processed schedule to Google Calendar.
 
 ### Advising student
 
@@ -343,11 +343,21 @@ Then edit `server/.env`:
 | `MONGODB_URI` | yes | MongoDB connection string (local or Atlas) |
 | `JWT_SECRET` | yes | Any long random string used to sign session tokens |
 | `PORT` | no | API port (default `5000`) |
+| `VITE_PORT` | no | Web app port (default `5173`) |
 | `CLIENT_URL` | no | Front-end origin allowed by CORS (default `http://localhost:5173`) |
 | `MONGODB_DNS_SERVERS` | no | DNS servers for Atlas SRV lookups, if your network blocks them |
-| `CALENDAR_TOKEN_ENCRYPTION_KEY`, `GOOGLE_CALENDAR_*`, `MICROSOFT_CALENDAR_*` | only for calendar sync | OAuth credentials for Req 116 (see comments in `.env.example`) |
+| `CALENDAR_TOKEN_ENCRYPTION_KEY` | only for calendar sync | Base64-encoded 32-byte key used to encrypt saved tokens; generate with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` |
+| `GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`, `GOOGLE_CALENDAR_REDIRECT_URI` | only for calendar sync | Google OAuth web application credentials; register the redirect URI exactly in Google Cloud |
 
-The client needs no environment file. Set `VITE_API_URL` only if the API is not at `http://localhost:5000/api`.
+During development, Vite proxies `/api` and `/health` requests to the API's `PORT` (default `5000`), so the browser uses the web app's port for both. Set `VITE_API_URL` only when the production client should call a different API URL.
+
+To enable Google Calendar, enable the Google Calendar API in your Google Cloud project, configure the OAuth consent screen (add your Google account as a test user if the app is in testing), and create an OAuth client ID of type **Web application**. Add this authorized redirect URI:
+
+```text
+http://localhost:5173/api/calendar-integrations/providers/google/callback
+```
+
+Put the Google client ID, client secret, redirect URI, and generated token-encryption key in `server/.env`, then restart the server. If you change `VITE_PORT`, set `CLIENT_URL` to `http://localhost:<VITE_PORT>`, use that port in `GOOGLE_CALENDAR_REDIRECT_URI`, and add the matching redirect URI in Google Cloud. Do not commit `server/.env`.
 
 ```bash
 # 4. Seed a development database with users, terms, courses and schedules
@@ -357,10 +367,31 @@ npm run seed:dev --workspace=@guc-schedule/server
 npm run dev
 ```
 
-- Web app: <http://localhost:5173>
-- API: <http://localhost:5000/api> (health check: <http://localhost:5000/health>)
+- Web app and API: <http://localhost:5173> (`/api` and `/health` are proxied to the API on port `5000`)
 
 To run them separately: `npm run server` and `npm run client`.
+
+If multiple teammates are running the app on the **same computer**, assign each a unique API port and web port. The web server proxies API requests to the API port. For example, in separate PowerShell terminals:
+
+```powershell
+# Teammate 1
+$env:PORT = "5001"
+$env:VITE_PORT = "5174"
+$env:CLIENT_URL = "http://localhost:5174"
+npm run dev
+```
+
+```powershell
+# Teammate 2
+$env:PORT = "5002"
+$env:VITE_PORT = "5175"
+$env:CLIENT_URL = "http://localhost:5175"
+npm run dev
+```
+
+Choose different unused port pairs for additional teammates. If each teammate runs the app on their own computer, the default ports do not conflict.
+
+For Google OAuth on a non-default web port, also set `GOOGLE_CALENDAR_REDIRECT_URI` to `http://localhost:<VITE_PORT>/api/calendar-integrations/providers/google/callback` and register that exact URI in Google Cloud.
 
 ### Seeded accounts
 
@@ -444,8 +475,8 @@ Content-Type: application/json
 | `GET` | `/schedule-activity-history` · `/schedule-activity-history/export` | Coordinator, Administrator | Filter, search and export activity as CSV (Reqs 124-126) |
 | `GET` | `/schedule-history/student/:studentId` · `/schedule-history` | Coordinator, Administrator | Recorded schedule history (Req 123) |
 | `GET` | `/extra-hours-requests/approved` · `PATCH …/approved/:id/payment-choice` · `POST …/approved/:id/pay-now` | Advising student | Approved extra hours and payment (Reqs 88-91) |
-| `GET` | `/calendar-integrations/me` · `/calendar-integrations/providers/:provider/connect` | Students | Calendar connections and the OAuth sign-in link (Req 116) |
-| `POST` | `/calendar-integrations/providers/:provider/sync` | Students | Sync the processed schedule to Google Calendar or Outlook (Req 116) |
+| `GET` | `/calendar-integrations/me` · `/calendar-integrations/providers/google/connect` | Students | Google Calendar connection status and OAuth sign-in link (Req 116) |
+| `POST` | `/calendar-integrations/providers/google/sync` | Students | Sync the processed schedule to Google Calendar (Req 116) |
 
 ### Graduation plans and exit exams (prefix `/api/graduation`)
 
@@ -518,7 +549,7 @@ Log in first with `POST /auth/login` and send the returned token as `Authorizati
    - **Advisor:** *Advisees* → open a student → *Draft courses* → *Manage slots* → *Validate schedule* → *Ready for review*.
    - **Advising student:** *My Schedule* to review the draft; *Preferences* to submit priorities; *Extra Hours* to pay or defer an approved request.
    - **Coordinator:** *Pending Work* or the dashboard's latest updates → review removal, graduation-plan, exit-exam or extra-hours requests → *Process* advising schedules; export history as CSV.
-   - **Normal student:** *My Schedule* → *Print* or *Download PDF*; *Swap Groups* to compare groups; *Profile* → *Calendar synchronization* to add the schedule to Google Calendar or Outlook.
+   - **Normal student:** *My Schedule* → *Print* or *Download PDF*; *Swap Groups* to compare groups; *Profile* → *Calendar synchronization* to add the schedule to Google Calendar.
    - **Administrator:** *Import Courses* to upload a catalogue CSV; *Students* to activate or deactivate accounts.
 
 ## Contribute
@@ -527,7 +558,7 @@ Contributions are welcome, and the [Build Status](#build-status) list is a good 
 
 - implement swap requests and slot-change requests (Reqs 40/42);
 - add an app-wide error boundary and code-split the routes;
-- connect an SMTP provider for mails;
+- configure SMTP delivery for probation warning emails;
 - add more end-to-end tests.
 
 To contribute:
@@ -540,7 +571,7 @@ To contribute:
 ## Credits
 
 - **Course staff:** Assoc. Prof. Mervat Abuelkheir and the Advanced Computer Lab teaching assistants, for the requirements and guidance.
-- **Documentation we relied on:** [React](https://react.dev/), [React Router](https://reactrouter.com/), [Vite](https://vite.dev/), [Express](https://expressjs.com/), [Mongoose](https://mongoosejs.com/docs/), [MongoDB](https://www.mongodb.com/docs/), [Node.js test runner](https://nodejs.org/api/test.html), [Vitest](https://vitest.dev/), [Testing Library](https://testing-library.com/docs/react-testing-library/intro/), [MDN Web Docs](https://developer.mozilla.org/), [PDFKit](https://pdfkit.org/), [Google Calendar API](https://developers.google.com/calendar/api), [Microsoft Graph calendar API](https://learn.microsoft.com/graph/api/resources/calendar).
+- **Documentation we relied on:** [React](https://react.dev/), [React Router](https://reactrouter.com/), [Vite](https://vite.dev/), [Express](https://expressjs.com/), [Mongoose](https://mongoosejs.com/docs/), [MongoDB](https://www.mongodb.com/docs/), [Node.js test runner](https://nodejs.org/api/test.html), [Vitest](https://vitest.dev/), [Testing Library](https://testing-library.com/docs/react-testing-library/intro/), [MDN Web Docs](https://developer.mozilla.org/), [PDFKit](https://pdfkit.org/), [Google Calendar API](https://developers.google.com/calendar/api).
 - **Icons:** interface icons follow the [Lucide](https://lucide.dev/) icon set (ISC licence).
 - **Fonts:** [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans), [Inter](https://fonts.google.com/specimen/Inter) and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) via Google Fonts (SIL Open Font License).
 - **AI assistance:** generative AI assistants were used for parts of the implementation and UI work. The chat logs are submitted with the project, as the course requires.

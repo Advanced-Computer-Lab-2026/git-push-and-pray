@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe('ScheduleActivityHistory (Reqs 124-126)', () => {
-  it('lists activity details and links back to the dashboard', async () => {
+  it('lists activity details without a dashboard back link', async () => {
     listScheduleActivityHistory.mockResolvedValue(response());
 
     renderPage();
@@ -63,7 +63,10 @@ describe('ScheduleActivityHistory (Reqs 124-126)', () => {
       endDate: '',
       search: '',
     });
-    expect(screen.getByRole('link', { name: '← Back to Dashboard' })).toHaveAttribute('href', '/dashboard');
+    expect(screen.queryByRole('link', { name: '← Back to Dashboard' })).not.toBeInTheDocument();
+    const pageHeader = screen.getByRole('heading', { name: 'Schedule Activity History' }).closest('.page-hero');
+    expect(within(pageHeader).getByRole('button', { name: 'Export CSV' })).toBeInTheDocument();
+    expect(within(pageHeader).getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
   });
 
   it('applies action, date-range, and student/staff search filters together', async () => {

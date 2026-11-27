@@ -15,6 +15,7 @@ import {
 } from '../services/graduationService';
 import './GraduationPlanBuilder.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 // Requirements 103-108: the Advisor creates a graduation plan assigning every
 // remaining course to the next Winter/Spring/Summer terms, keeps unfinished
@@ -34,6 +35,8 @@ export default function GraduationPlanBuilder() {
 
   const [students, setStudents] = useState([]);
   const [studentId, setStudentId] = useState(searchParams.get('student') || '');
+  const [studentSearch, setStudentSearch] = useState(searchParams.get('student') || '');
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [status, setStatus] = useState(null); // builder data
   const [plan, setPlan] = useState(null); // loaded draft/submitted plan
   const [termChoices, setTermChoices] = useState([]); // three term slots (termKey or '')
@@ -54,14 +57,22 @@ export default function GraduationPlanBuilder() {
   useEffect(() => {
     let active = true;
     apiClient
-      .get('/advisor/students', { params: { page: 1, limit: 200 } })
+      .get('/advisor/students', { params: { page: 1, limit: 100 } })
       .then(({ data }) => {
         if (!active) return;
         const list = (data?.data?.students || data?.data || []).map((s) => ({
           id: s.studentId,
+          fullName: s.fullName || s.studentId,
+          email: s.email || '',
+          major: s.major || '',
+          currentSemester: s.currentSemester,
           label: `${s.fullName || s.studentId} — ${s.studentId}`,
         }));
         setStudents(list);
+        if (studentId) {
+          const matched = list.find((s) => String(s.id) === String(studentId));
+          if (matched) setStudentSearch(matched.label);
+        }
       })
       .catch(() => active && setStudents([]));
     return () => {
@@ -69,11 +80,60 @@ export default function GraduationPlanBuilder() {
     };
   }, []);
 
-  const refreshExams = useCallback(async () => {
+  const filteredStudents = useMemo(() => {
+    const q = studentSearch.trim().toLowerCase();
+    if (!q) return students;
+    return students.filter(
+      (s) =>
+        String(s.id || '').toLowerCase().includes(q) ||
+        String(s.fullName || '').toLowerCase().includes(q) ||
+        String(s.email || '').toLowerCase().includes(q) ||
+        String(s.label || '').toLowerCase().includes(q),
+    );
+  }, [students, studentSearch]);
+
+  const selectedStudentObj = useMemo(
+    () => students.find((s) => String(s.id) === String(studentId)) || null,
+    [students, studentId],
+  );
+
+  const handleSelectStudent = (s) => {
+    setStudentId(s.id);
+    setStudentSearch(s.label);
+    setShowSuggestions(false);
+  };
+
+  const handleStudentSearchSubmit = (e) => {
+    if (e) e.preventDefault();
+    const q = studentSearch.trim();
+    if (!q) return;
+    const lower = q.toLowerCase();
+    const exactOrFirst =
+      students.find(
+        (s) =>
+          String(s.id || '').toLowerCase() === lower ||
+          String(s.fullName || '').toLowerCase() === lower ||
+          String(s.email || '').toLowerCase() === lower ||
+          String(s.label || '').toLowerCase() === lower,
+      ) || filteredStudents[0];
+    if (exactOrFirst) {
+      handleSelectStudent(exactOrFirst);
+    } else {
+      setStudentId(q);
+      setShowSuggestions(false);
+    }
+  };
+
+  const refreshExams = useCallback(async (targetStudentId) => {
+    const sid = targetStudentId || studentId;
+    if (!sid) {
+      setExams([]);
+      return;
+    }
     try {
       const res = await listMyExitExams();
-      setExams((res?.data?.requests || []).filter((r) => r.student?.id && studentId &&
-        String(r.student.studentId) === String(studentId)));
+      setExams((res?.data?.requests || []).filter((r) => r.student?.id &&
+        String(r.student.studentId) === String(sid)));
     } catch {
       setExams([]);
     }
@@ -83,7 +143,7 @@ export default function GraduationPlanBuilder() {
   useEffect(() => {
     let active = true;
     async function load() {
-      if (!studentId) {
+      if (!studentId && !planId) {
         if (active) {
           setStatus(null);
           setPlan(null);
@@ -94,17 +154,32 @@ export default function GraduationPlanBuilder() {
       setError('');
       setValidationErrors([]);
       try {
-        const remainingRes = await getStudentGraduationStatus(studentId);
+        let loaded = null;
+        let resolvedStudentId = studentId;
+
+        if (planId) {
+          const planRes = await getGraduationPlan(planId);
+          loaded = planRes?.data?.plan || null;
+          if (!active) return;
+          setPlan(loaded);
+          resolvedStudentId = String(loaded?.student?.studentId || studentId || '');
+          if (resolvedStudentId && resolvedStudentId !== studentId) {
+            setStudentId(resolvedStudentId);
+          }
+        }
+
+        if (!resolvedStudentId) {
+          if (active) setStatus(null);
+          return;
+        }
+
+        const remainingRes = await getStudentGraduationStatus(resolvedStudentId);
         const data = remainingRes?.data;
         if (!active) return;
         setStatus(data);
         const defaultTerms = (data?.nextTerms || []).map((t) => t.termKey);
-        if (planId) {
-          const planRes = await getGraduationPlan(planId);
-          const loaded = planRes?.data?.plan;
-          if (!active) return;
-          setPlan(loaded);
-          setStudentId(String(loaded?.student?.studentId || studentId));
+
+        if (planId && loaded) {
           const chosen = (loaded?.terms || []).map(termLabel);
           const pad = [...chosen, ...defaultTerms].filter((v, i, a) => v && a.indexOf(v) === i);
           setTermChoices([pad[0] || '', pad[1] || '', pad[2] || '']);
@@ -113,13 +188,12 @@ export default function GraduationPlanBuilder() {
             map[item.courseId] = item.termKey;
           });
           setPlacements(map);
-        } else {
-          if (!active) return;
+        } else if (!planId) {
           setPlan(null);
           setTermChoices([defaultTerms[0] || '', defaultTerms[1] || '', defaultTerms[2] || '']);
           setPlacements({});
         }
-        refreshExams();
+        refreshExams(resolvedStudentId);
       } catch (err) {
         if (active) setError(apiErrorMessage(err, 'Failed to load graduation requirements.'));
       } finally {
@@ -272,30 +346,93 @@ export default function GraduationPlanBuilder() {
         ) : null}
       />
 
+      {planId && (plan?.student || status?.student) && (
+        <div className="gb-student">
+          <label>Advising student</label>
+          <p className="gb-student-selected-hint" style={{ fontSize: '0.95rem', margin: 0 }}>
+            <strong>{plan?.student?.fullName || status?.student?.fullName || effectiveStudentId}</strong>{' '}
+            ({plan?.student?.studentId || status?.student?.studentId || effectiveStudentId}
+            {(plan?.student?.major || status?.student?.major) ? ` · ${plan?.student?.major || status?.student?.major}` : ''})
+          </p>
+        </div>
+      )}
+
       {!planId && (
         <div className="gb-student">
-          <label htmlFor="gb-student">Advising student</label>
-          <select
-            id="gb-student"
-            className="form-control"
-            value={studentId}
-            onChange={(e) => setStudentId(e.target.value)}
-            disabled={readOnly}
-          >
-            <option value="">Choose a student…</option>
-            {students.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+          <label htmlFor="gb-student">Advising student (search by ID, name or GUC email)</label>
+          <div className="gb-student-search-row">
+            <div className="gb-student-search-wrap">
+              <input
+                id="gb-student"
+                type="search"
+                className="form-control"
+                placeholder="e.g. 64-12345, Alice Smith, or Farida Nasser…"
+                value={studentSearch}
+                disabled={readOnly}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
+                onChange={(e) => {
+                  setStudentSearch(e.target.value);
+                  setShowSuggestions(true);
+                  if (!e.target.value.trim()) {
+                    setStudentId('');
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleStudentSearchSubmit(e);
+                  }
+                }}
+              />
+              {showSuggestions && !readOnly && filteredStudents.length > 0 && (
+                <ul className="gb-student-suggestions" role="listbox">
+                  {filteredStudents.slice(0, 12).map((s) => (
+                    <li
+                      key={s.id}
+                      role="option"
+                      aria-selected={String(s.id) === String(studentId)}
+                      className={`gb-student-suggestion-item${String(s.id) === String(studentId) ? ' is-selected' : ''}`}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleSelectStudent(s);
+                      }}
+                    >
+                      <div className="gb-student-suggestion-main">
+                        <strong>{s.fullName}</strong>
+                        <span className="gb-student-suggestion-id">{s.id}</span>
+                      </div>
+                      <span className="gb-student-suggestion-meta">
+                        {[s.major, s.currentSemester ? `Sem ${s.currentSemester}` : null, s.email]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={readOnly}
+              onClick={handleStudentSearchSubmit}
+            >
+              Search
+            </button>
+          </div>
+          {selectedStudentObj && (
+            <p className="gb-student-selected-hint">
+              Selected: <strong>{selectedStudentObj.fullName}</strong> ({selectedStudentObj.id}
+              {selectedStudentObj.major ? ` · ${selectedStudentObj.major}` : ''})
+            </p>
+          )}
         </div>
       )}
 
       {error && <div className="gb-feedback gb-feedback-error">{error}</div>}
       {notice && <div className="gb-feedback gb-feedback-ok">{notice}</div>}
 
-      {loading && <div className="gb-loading">Loading graduation requirements…</div>}
+      {loading && <LoadingState className="gb-loading" label="Loading graduation requirements" />}
 
       {status && !loading && (
         <>
@@ -406,7 +543,7 @@ export default function GraduationPlanBuilder() {
 
           {validationErrors.length > 0 && (
             <div className="gb-validation">
-              <h3>Submission blocked — fix these items (Req 107):</h3>
+              <h3>Resolve before submitting</h3>
               <ul>
                 {validationErrors.map((item, i) => (
                   <li key={i}>{item.message}</li>
@@ -430,7 +567,7 @@ export default function GraduationPlanBuilder() {
           </div>
 
           <div className="gb-exam-panel">
-            <h3 className="gb-section-title">Exit exam (Req 108)</h3>
+            <h3 className="gb-section-title">Exit exam</h3>
             {examCandidates.length === 1 ? (
               <div className="gb-exam-eligible">
                 <p>

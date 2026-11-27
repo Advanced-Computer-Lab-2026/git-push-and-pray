@@ -76,7 +76,7 @@ describe('ExtraHoursReceiptConfirmationPanel (Req 94)', () => {
     expect(screen.getByTestId('ehrc-doc-badge')).toHaveTextContent('Deferred-Payment Confirmation');
     expect(screen.queryByText(/Paid Receipt/i)).not.toBeInTheDocument();
     expect(screen.getByText('Next University Installment (Spring 2026/2027)')).toBeInTheDocument();
-    expect(screen.getByText('DEF-CONF-2002')).toBeInTheDocument();
+    expect(screen.getByText(/3,200/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('ehrc-download-btn'));
     await waitFor(() =>

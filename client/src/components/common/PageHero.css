@@ -9,12 +9,12 @@
 .page-hero {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 0.9rem 1.25rem;
-  min-height: 128px;
-  margin-bottom: 1.5rem;
-  padding: 1.35rem 1.6rem;
+  min-height: 96px;
+  margin-bottom: clamp(1rem, 1.7vw, 1.5rem);
+  padding: clamp(1rem, 2vw, 1.5rem);
   overflow: hidden;
   isolation: isolate;
   border-radius: 20px;
@@ -24,6 +24,10 @@
   color: #f3f4f6;
   box-shadow: 0 20px 48px -30px rgba(17, 20, 24, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   animation: pageHeroIn 520ms var(--ease-out) both;
+}
+
+@media (min-width: 721px) {
+  .page-hero:has(.page-hero-actions) { grid-template-columns: auto minmax(0, 1fr) auto; }
 }
 
 @keyframes pageHeroIn {
@@ -40,7 +44,7 @@
     radial-gradient(circle at 90% 85%, rgba(90, 97, 107, 0.35), transparent 52%);
   filter: blur(18px);
   pointer-events: none;
-  animation: pageHeroGlow 18s ease-in-out infinite alternate;
+  animation: pageHeroGlow 1.2s var(--ease-out) both;
 }
 
 .page-hero.tone-danger .page-hero-glow {
@@ -83,17 +87,18 @@
 .page-hero-motif-orbit {
   transform-box: view-box;
   transform-origin: 250px 80px;
-  animation: pageHeroSpin 70s linear infinite;
+  animation: pageHeroOrbit 1200ms var(--ease-out) both;
 }
 
-.page-hero-motif-orbit { animation-duration: 16s; }
-.page-hero-motif-orbit.is-slow { animation-duration: 28s; animation-direction: reverse; }
+.page-hero-motif-orbit { animation-duration: 1050ms; }
+.page-hero-motif-orbit.is-slow { animation-duration: 1400ms; }
 
 .page-hero-motif-dot { fill: #d9dde2; }
 .page-hero-motif-dot.is-blue { fill: #5a616b; }
 
-@keyframes pageHeroSpin {
-  to { transform: rotate(360deg); }
+@keyframes pageHeroOrbit {
+  from { transform: rotate(-38deg); opacity: .4; }
+  to { transform: rotate(0); opacity: 1; }
 }
 
 /* Emblem: the page's sidebar icon with an orbiting dot */
@@ -130,7 +135,7 @@
   inset: -7px;
   border: 1px dashed rgba(217, 221, 226, 0.3);
   border-radius: 20px;
-  animation: pageHeroSpin 12s linear infinite;
+  animation: pageHeroOrbit 900ms var(--ease-out) both;
   pointer-events: none;
 }
 
@@ -185,11 +190,12 @@
   line-height: 1.15;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .page-hero .page-hero-text .page-hero-subtitle,
 .page-hero .page-hero-text .page-hero-subtitle p {
-  max-width: 720px;
+  max-width: 68ch;
   margin: 0.35rem 0 0;
   color: #a9b0b8;
   font-size: 0.92rem;

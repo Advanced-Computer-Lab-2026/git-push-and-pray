@@ -185,13 +185,15 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: 300px;
-  background: #ffffff;
+  width: min(300px, calc(100vw - 2rem));
+  background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.35), 0 4px 12px -2px rgba(0, 0, 0, 0.15);
   z-index: 1000;
-  overflow: hidden;
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   color: var(--text-body);
   transform-origin: top right;
   animation: notifFlyoutEnter 160ms var(--ease-out) both;
@@ -199,7 +201,7 @@
 
 .profile-dropdown-user-card {
   padding: 1rem 1.15rem;
-  background: #ffffff;
+  background: var(--bg-surface);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -367,37 +369,6 @@
   height: calc(100vh - 60px);
   overflow: hidden;
   z-index: 50;
-}
-
-.sidebar-header {
-  padding: 1rem 1rem 0.85rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-}
-
-.sidebar-role-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  white-space: nowrap;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #d9dde2;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 3px 9px;
-  border-radius: var(--radius-full);
-  text-transform: capitalize;
-}
-
-.sidebar-role-badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 .sidebar-nav {
@@ -684,7 +655,8 @@
 .app-main-content {
   flex: 1;
   min-width: 0;
-  padding: 1.5rem 2rem;
+  padding: clamp(1rem, 2vw, 1.75rem) clamp(1rem, 2.5vw, 2rem);
+  margin-inline: auto;
   max-width: 1380px;
   box-sizing: border-box;
 }
@@ -707,6 +679,7 @@
   }
 
   .app-sidebar {
+    visibility: hidden;
     width: min(280px, 84vw);
     position: fixed;
     top: 60px;
@@ -718,6 +691,7 @@
   }
 
   .app-sidebar.is-open {
+    visibility: visible;
     transform: translateX(0);
     box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45);
   }
@@ -770,3 +744,17 @@
     padding: 0;
   }
 }
+
+.shell-skip {
+  position: fixed;
+  inset: 8px auto auto 12px;
+  z-index: 1100;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: var(--amber);
+  color: var(--on-amber);
+  transform: translateY(-150%);
+}
+.shell-skip:focus { transform: none; }
+#workspace-content { scroll-margin-top: 68px; }
+@media print { .shell-skip { display: none; } }

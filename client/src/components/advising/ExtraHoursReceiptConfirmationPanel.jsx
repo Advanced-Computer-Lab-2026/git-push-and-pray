@@ -3,6 +3,7 @@ import {
   downloadSettlementDocumentPdf,
   getSettlementDocument,
 } from '../../services/extraHoursReceiptConfirmationService';
+import LoadingState from '../common/LoadingState';
 import './ExtraHoursReceiptConfirmationPanel.css';
 
 // Req 94: View and download a payment receipt or deferred-payment confirmation.
@@ -88,7 +89,7 @@ export default function ExtraHoursReceiptConfirmationPanel({ request }) {
       data-testid="ehrc-panel"
     >
       {loading ? (
-        <p className="ehrc-loading">Loading settlement document…</p>
+        <LoadingState as="p" className="ehrc-loading" label="Loading settlement document" />
       ) : docData ? (
         <>
           <header className="ehrc-header">
@@ -125,14 +126,6 @@ export default function ExtraHoursReceiptConfirmationPanel({ request }) {
                 <dt>Transaction Reference</dt>
                 <dd>{docData.transactionReference}</dd>
               </div>
-              <div>
-                <dt>Amount Paid</dt>
-                <dd>{money(docData.amountPaid, docData.currency)}</dd>
-              </div>
-              <div>
-                <dt>Payment Date</dt>
-                <dd>{formatDate(docData.paidAt)}</dd>
-              </div>
             </dl>
           ) : (
             <dl className="ehrc-grid" data-testid="ehrc-deferred-details">
@@ -147,10 +140,6 @@ export default function ExtraHoursReceiptConfirmationPanel({ request }) {
               <div>
                 <dt>Confirmation Date</dt>
                 <dd>{formatDate(docData.confirmationDate)}</dd>
-              </div>
-              <div>
-                <dt>Deferred-Charge Reference</dt>
-                <dd>{docData.deferredChargeReference}</dd>
               </div>
             </dl>
           )}

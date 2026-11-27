@@ -1,12 +1,30 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Badge from '../components/common/Badge';
+import Modal from '../components/common/Modal';
 import PageHero from '../components/common/PageHero';
-import { useAuth } from '../context/AuthContext';
-import { ROLES } from '../constants/roles';
-import { getSlotChangeRequests } from '../services/slotChangeRequestService';
+import LoadingState from '../components/common/LoadingState';
+import { getMyWeeklySchedule } from '../services/weeklyScheduleService';
+import {
+  createSlotChangeRequest,
+  listMySlotChangeRequests,
+  withdrawSlotChangeRequest,
+} from '../services/slotChangeService';
+import { SLOT_CHANGE_NOTE_MAX_LENGTH } from '../constants/slotChange';
 import './SlotChangeRequests.css';
 
-const EMPTY_FILTERS = { status: '', advisorId: '', courseCode: '', from: '', to: '' };
+// Requirements 40-42 (advising students): request a change to one assigned
+// lecture/tutorial/lab slot while the completed schedule is Ready for Student Review
+// and before the advising deadline, follow the request's status and the
+// Advisor/Coordinator response, and withdraw pending requests.
+
+const STATUS_BADGE = {
+  Pending: 'upcoming',
+  Approved: 'active',
+  Rejected: 'elective',
+  Withdrawn: 'core',
+};
+
+const TYPE_LABEL = { lecture: 'Lecture', tutorial: 'Tutorial', lab: 'Lab' };
 
 const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -15,232 +33,327 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',
   minute: '2-digit',
 });
-
-function formatDateTime(value) {
+const formatDateTime = (value) => {
   if (!value) return '—';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : dateTimeFormatter.format(date);
-}
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '—' : dateTimeFormatter.format(d);
+};
 
-function slotLabel(slot) {
-  if (!slot) return '—';
-  const parts = [
-    slot.groupNumber ? `Group ${slot.groupNumber}` : '',
-    slot.day,
-    slot.startTime && slot.endTime ? `${slot.startTime}-${slot.endTime}` : '',
-    slot.room,
-  ].filter(Boolean);
-  return parts.length ? parts.join(' · ') : '—';
-}
+const apiErrorMessage = (error, fallback) =>
+  error?.response?.data?.message || error?.message || fallback;
+
+const slotText = (slot) =>
+  slot ? `${slot.day} ${slot.startTime}–${slot.endTime}${slot.room ? ` · ${slot.room}` : ''}` : '—';
 
 export default function SlotChangeRequests() {
-  const { user } = useAuth();
-  const isCoordinator = String(user?.role || '').toLowerCase() === ROLES.COORDINATOR;
-  const [draftFilters, setDraftFilters] = useState(EMPTY_FILTERS);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [weekly, setWeekly] = useState(null);
   const [requests, setRequests] = useState([]);
-  const [advisors, setAdvisors] = useState([]);
-  const [courseCodes, setCourseCodes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [filterError, setFilterError] = useState('');
-  const [draftSearch, setDraftSearch] = useState('');
-  const [submittedSearch, setSubmittedSearch] = useState('');
-  const navigate = useNavigate();
+  const [notice, setNotice] = useState('');
+  const [target, setTarget] = useState(null);
+  const [note, setNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [confirmWithdraw, setConfirmWithdraw] = useState(null);
+  const [working, setWorking] = useState(false);
+
+  const refreshRequests = useCallback(
+    () =>
+      listMySlotChangeRequests()
+        .then((res) => {
+          if (res?.success) setRequests(res.data || []);
+        })
+        .catch((err) => setError(apiErrorMessage(err, 'Could not load your slot-change requests.'))),
+    [],
+  );
 
   useEffect(() => {
-    let active = true;
+    let cancelled = false;
+    Promise.all([getMyWeeklySchedule(), listMySlotChangeRequests()])
+      .then(([weeklyData, requestsRes]) => {
+        if (cancelled) return;
+        setWeekly(weeklyData ?? null);
+        if (requestsRes?.success) setRequests(requestsRes.data || []);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(apiErrorMessage(err, 'Unable to load your schedule.'));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-    async function loadRequests() {
-      setLoading(true);
-      setError('');
-      try {
-        const response = await getSlotChangeRequests(filters);
-        const data = response?.data;
-        if (!Array.isArray(data?.requests)) {
-          throw new Error('The server returned an invalid slot-change request list.');
-        }
-        if (active) {
-          setRequests(data.requests);
-          setAdvisors(Array.isArray(data.advisors) ? data.advisors : []);
-          setCourseCodes(Array.isArray(data.courseCodes) ? data.courseCodes : []);
-        }
-      } catch (loadError) {
-        if (active) {
-          setError(loadError?.response?.data?.message || loadError?.message || 'Unable to load slot-change requests.');
-        }
-      } finally {
-        if (active) setLoading(false);
+  const canRequest = weekly?.schedule?.status === 'Ready for Student Review';
+
+  const assignedSlots = useMemo(() => {
+    const days = Array.isArray(weekly?.schedule?.week) ? weekly.schedule.week : [];
+    return days.flatMap((day) =>
+      (day.sessions || []).map((session) => ({
+        key: `${session.courseCode}-${session.type}-${day.day}-${session.startTime}`,
+        day: day.day,
+        ...session,
+      })),
+    );
+  }, [weekly]);
+
+  const openRequestModal = (slot) => {
+    setNote('');
+    setError('');
+    setNotice('');
+    setTarget(slot);
+  };
+
+  const handleCreate = async () => {
+    if (!target) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      const res = await createSlotChangeRequest({
+        courseCode: target.courseCode,
+        componentType: target.type,
+        currentSlot: { day: target.day, startTime: target.startTime, endTime: target.endTime },
+        preferenceNote: note.trim() || undefined,
+      });
+      if (res?.success) {
+        setNotice(
+          `Change requested for your ${target.type} of ${target.courseCode}. Your advisor and the coordinator can now review it.`,
+        );
+        setTarget(null);
+        refreshRequests();
+      } else {
+        setError(res?.message || 'Failed to submit the request.');
       }
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to submit the request.'));
+    } finally {
+      setSubmitting(false);
     }
+  };
 
-    loadRequests();
-    return () => { active = false; };
-  }, [filters]);
-
-  const updateFilter = (field, value) => {
-    const next = { ...draftFilters, [field]: value };
-    setDraftFilters(next);
-
-    if (next.from && next.to && next.from > next.to) {
-      setFilterError('The From date must be on or before the To date.');
-      return;
+  const handleWithdraw = async () => {
+    if (!confirmWithdraw) return;
+    setWorking(true);
+    setError('');
+    try {
+      const res = await withdrawSlotChangeRequest(confirmWithdraw.id);
+      if (res?.success) {
+        setNotice('Slot-change request withdrawn.');
+        setConfirmWithdraw(null);
+        refreshRequests();
+      } else {
+        setError(res?.message || 'Failed to withdraw the request.');
+      }
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to withdraw the request.'));
+      setConfirmWithdraw(null);
+      refreshRequests();
+    } finally {
+      setWorking(false);
     }
-
-    setFilterError('');
-    setFilters({ ...next, q: submittedSearch });
   };
 
-  const submitSearch = () => {
-    const nextSearch = draftSearch.trim();
-    setDraftSearch(nextSearch);
-    setSubmittedSearch(nextSearch);
-    setFilterError('');
-    setFilters({ ...draftFilters, q: nextSearch });
-  };
-
-  const clearSearch = () => {
-    setDraftSearch('');
-    setSubmittedSearch('');
-    setFilterError('');
-    setFilters({ ...draftFilters, q: '' });
-  };
-
-  const resetFilters = () => {
-    setDraftFilters(EMPTY_FILTERS);
-    setDraftSearch('');
-    setSubmittedSearch('');
-    setFilters(EMPTY_FILTERS);
-    setFilterError('');
-  };
+  if (loading) return <LoadingState className="sc-loading" label="Loading your schedule" />;
 
   return (
-    <section className="page slot-change-page">
+    <main className="page sc-page">
       <PageHero
-        iconPath="/slot-change-requests"
         title="Slot-Change Requests"
-        subtitle="Advising-student requests to change one assigned slot."
+        subtitle="Ask your Advisor or the Coordinator to change one assigned lecture, tutorial or lab slot. You cannot move the slot yourself."
       />
 
-      <form
-        className="filters-bar"
-        onSubmit={(event) => {
-          event.preventDefault();
-          submitSearch();
-        }}
-      >
-        <label className="slot-change-filter">
-          <span>Search requests</span>
-          <input
-            type="search"
-            placeholder="Search by student ID, student name or course code"
-            value={draftSearch}
-            onChange={(event) => setDraftSearch(event.target.value)}
-          />
-        </label>
-        <button type="submit" className="btn-secondary btn-sm">Search</button>
-        <button type="button" className="btn-secondary btn-sm" onClick={clearSearch}>Clear</button>
+      {notice && <div className="sc-notice sc-notice-ok">{notice}</div>}
+      {error && (
+        <div className="sc-notice sc-notice-error" role="alert">
+          {error}
+        </div>
+      )}
 
-        <label className="slot-change-filter">
-          <span>Status</span>
-          <select value={draftFilters.status} onChange={(event) => updateFilter('status', event.target.value)}>
-            <option value="">All</option>
-            <option value="Pending">Pending</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
-            <option value="Withdrawn">Withdrawn</option>
-          </select>
-        </label>
+      {!canRequest && (
+        <div className="sc-notice sc-notice-info">
+          Slot changes can only be requested while your completed schedule is{' '}
+          <strong>Ready for Student Review</strong> and before the advising deadline. Current status:{' '}
+          <strong>{weekly?.schedule?.status ?? 'No schedule yet'}</strong>.
+        </div>
+      )}
 
-        {isCoordinator && (
-          <label className="slot-change-filter">
-            <span>Advisor</span>
-            <select value={draftFilters.advisorId} onChange={(event) => updateFilter('advisorId', event.target.value)}>
-              <option value="">All</option>
-              {advisors.map((advisor) => (
-                <option key={advisor.id} value={advisor.id}>{advisor.fullName}</option>
-              ))}
-            </select>
-          </label>
-        )}
-
-        <label className="slot-change-filter">
-          <span>Course code</span>
-          <select value={draftFilters.courseCode} onChange={(event) => updateFilter('courseCode', event.target.value)}>
-            <option value="">All</option>
-            {courseCodes.map((courseCode) => (
-              <option key={courseCode} value={courseCode}>{courseCode}</option>
-            ))}
-          </select>
-        </label>
-
-        <label className="slot-change-filter">
-          <span>From</span>
-          <input type="date" value={draftFilters.from} onChange={(event) => updateFilter('from', event.target.value)} />
-        </label>
-
-        <label className="slot-change-filter">
-          <span>To</span>
-          <input type="date" value={draftFilters.to} onChange={(event) => updateFilter('to', event.target.value)} />
-        </label>
-
-        <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>Reset</button>
-        {filterError && <p className="slot-change-filter-error" role="alert">{filterError}</p>}
-      </form>
-
-      {error && <p className="slot-change-empty" role="alert">{error}</p>}
-      {loading && <p className="slot-change-empty" role="status">Loading slot-change requests…</p>}
-
-      {!loading && !error && (
-        <div className="slot-change-results-card">
-          {requests.length === 0 ? (
-            <p className="slot-change-empty">No slot-change requests match your search.</p>
+      {canRequest && (
+        <section className="sc-card">
+          <div className="sc-card-head">
+            <div>
+              <p className="eyebrow">Your assigned slots</p>
+              <h2>Request a change</h2>
+            </div>
+            <Badge variant="upcoming">Open for requests</Badge>
+          </div>
+          {assignedSlots.length === 0 ? (
+            <p className="muted">No sessions found in your schedule.</p>
           ) : (
-            <table className="slot-change-table">
+            <div className="sc-slot-grid">
+              {assignedSlots.map((slot) => (
+                <article key={slot.key} className="sc-slot">
+                  <header>
+                    <strong>{slot.courseCode}</strong>
+                    <span className="sc-slot-type">{TYPE_LABEL[slot.type] ?? slot.type}</span>
+                  </header>
+                  <p className="sc-slot-when">{slotText(slot)}</p>
+                  <p className="muted sc-slot-meta">
+                    {slot.instructor || 'Instructor TBA'}
+                    {slot.groupNumber ? ` · Group ${slot.groupNumber}` : ''}
+                  </p>
+                  <button type="button" className="btn-sm btn-secondary" onClick={() => openRequestModal(slot)}>
+                    Request change
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="sc-card">
+        <div className="sc-card-head">
+          <div>
+            <p className="eyebrow">Status and responses</p>
+            <h2>My requests</h2>
+          </div>
+        </div>
+        {requests.length === 0 ? (
+          <p className="muted">You have not submitted any slot-change request yet.</p>
+        ) : (
+          <div className="sc-table-wrap">
+            <table className="sc-table">
               <thead>
                 <tr>
-                  <th scope="col">Student</th>
-                  <th scope="col">Student ID</th>
-                  <th scope="col">Course</th>
-                  <th scope="col">Component</th>
-                  <th scope="col">Current slot</th>
-                  <th scope="col">Requested slot</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Submitted</th>
-                  <th scope="col">Advisor</th>
+                  <th>Submitted</th>
+                  <th>Course</th>
+                  <th>Component</th>
+                  <th>Current slot</th>
+                  <th>Preference note</th>
+                  <th>Status</th>
+                  <th>Response</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {requests.map((request) => (
-                  <tr
-                    key={request.id}
-                    className="slot-change-row"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => navigate(`/advising/slot-change-requests/${request.id}`)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        navigate(`/advising/slot-change-requests/${request.id}`);
-                      }
-                    }}
-                  >
-                    <td>{request.fullName || '—'}</td>
-                    <td>{request.studentId || '—'}</td>
-                    <td>{request.course?.courseCode ? `${request.course.courseCode}${request.course.courseName ? ` — ${request.course.courseName}` : ''}` : '—'}</td>
-                    <td>{request.componentType || '—'}</td>
-                    <td>{slotLabel(request.currentSlot)}</td>
-                    <td>{slotLabel(request.requestedSlot)}</td>
-                    <td><span className={`slot-change-status slot-change-status-${String(request.status || '').toLowerCase()}`}>{request.status || '—'}</span></td>
-                    <td><time dateTime={request.createdAt || undefined}>{formatDateTime(request.createdAt)}</time></td>
-                    <td>{request.advisorName || '—'}</td>
+                  <tr key={request.id}>
+                    <td>{formatDateTime(request.submittedAt)}</td>
+                    <td>
+                      <strong>{request.courseCode}</strong>
+                      <span className="sc-cell-sub">{request.courseName}</span>
+                    </td>
+                    <td className="sc-capitalize">{request.componentType}</td>
+                    <td>{slotText(request.currentSlot)}</td>
+                    <td className="sc-note-cell">{request.preferenceNote || '—'}</td>
+                    <td>
+                      <Badge variant={STATUS_BADGE[request.status] || 'core'}>{request.status}</Badge>
+                    </td>
+                    <td className="sc-note-cell">
+                      {request.response ? (
+                        <>
+                          {request.response.approvedSlot && (
+                            <span>
+                              New slot: <strong>{slotText(request.response.approvedSlot)}</strong>
+                            </span>
+                          )}
+                          {request.response.note && <span>{request.response.note}</span>}
+                          <span className="sc-cell-sub">
+                            {request.response.respondedBy?.fullName || 'Staff'} ·{' '}
+                            {formatDateTime(request.response.respondedAt)}
+                          </span>
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="sc-actions-cell">
+                      {request.status === 'Pending' && (
+                        <button
+                          type="button"
+                          className="btn-sm btn-danger"
+                          onClick={() => {
+                            setError('');
+                            setNotice('');
+                            setConfirmWithdraw(request);
+                          }}
+                        >
+                          Withdraw
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          )}
-        </div>
-      )}
-    </section>
+          </div>
+        )}
+      </section>
+
+      <Modal
+        isOpen={Boolean(target)}
+        onClose={() => setTarget(null)}
+        title={`Change request · ${target?.courseCode ?? ''} ${target ? TYPE_LABEL[target.type] ?? target.type : ''}`}
+        footer={
+          <>
+            <button type="button" className="btn-secondary" onClick={() => setTarget(null)}>
+              Cancel
+            </button>
+            <button type="button" className="btn-primary" disabled={submitting} onClick={handleCreate}>
+              {submitting ? 'Submitting…' : 'Submit request'}
+            </button>
+          </>
+        }
+      >
+        {target && (
+          <div className="sc-modal-body">
+            <p className="muted">
+              Your current slot — <strong>{target.day} {target.startTime}–{target.endTime}</strong>
+              {target.room ? ` · ${target.room}` : ''}. The schedule itself stays unchanged until your
+              Advisor or the Coordinator answers.
+            </p>
+            <div className="form-group">
+              <label htmlFor="sc-note">Preference note (optional)</label>
+              <textarea
+                id="sc-note"
+                className="form-control"
+                rows={3}
+                maxLength={SLOT_CHANGE_NOTE_MAX_LENGTH}
+                placeholder="e.g. preferred group 4, or avoid Thursdays"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+              />
+              <small className="muted">
+                {note.length}/{SLOT_CHANGE_NOTE_MAX_LENGTH} — you may mention a preferred group or day.
+              </small>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(confirmWithdraw)}
+        onClose={() => setConfirmWithdraw(null)}
+        title="Withdraw this request?"
+        footer={
+          <>
+            <button type="button" className="btn-secondary" onClick={() => setConfirmWithdraw(null)}>
+              Keep request
+            </button>
+            <button type="button" className="btn-danger" disabled={working} onClick={handleWithdraw}>
+              {working ? 'Withdrawing…' : 'Withdraw request'}
+            </button>
+          </>
+        }
+      >
+        <p>
+          Only pending requests can be withdrawn. This one ({confirmWithdraw?.courseCode} ·{' '}
+          {confirmWithdraw?.componentType}) will be marked <strong>Withdrawn</strong> and can no longer be
+          answered.
+        </p>
+      </Modal>
+    </main>
   );
 }

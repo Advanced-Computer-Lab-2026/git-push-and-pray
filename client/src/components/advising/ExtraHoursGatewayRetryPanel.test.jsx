@@ -66,7 +66,7 @@ describe('ExtraHoursGatewayRetryPanel (Req 93)', () => {
     expect(screen.getByText('Failed')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Cardholder Name/i), { target: { value: 'Hassan Mahmoud' } });
-    fireEvent.change(screen.getByLabelText(/Sandbox Card Number/i), { target: { value: '4111111111114242' } });
+    fireEvent.change(screen.getByLabelText(/Card Number/i), { target: { value: '4111111111114242' } });
     fireEvent.change(screen.getByLabelText(/^Expiry/i), { target: { value: '12/28' } });
     fireEvent.change(screen.getByLabelText(/^CVV$/i), { target: { value: '123' } });
 

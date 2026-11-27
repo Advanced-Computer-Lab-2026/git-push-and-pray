@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import WeeklySchedule from '../components/schedules/WeeklySchedule';
 import ScheduleActions from '../components/schedules/ScheduleActions';
-import { ROLES } from '../constants/roles';
+import { ROLES, distinctRoleLabel } from '../constants/roles';
 import { useAuth } from '../context/AuthContext';
 import { getMyWeeklySchedule, getStudentWeeklySchedule, searchStudentsForSchedule } from '../services/weeklyScheduleService';
 import './catalogue/ScheduleTemplates.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const errorText = (error, fallback) => error.response?.data?.message || fallback;
 
@@ -66,6 +67,32 @@ export default function WeeklySchedulePage() {
     setSearchParams({ student: studentId });
   };
 
+  const handleSearchChange = (event) => {
+    const nextValue = event.target.value;
+    setSearch(nextValue);
+    if (selectedId || data) {
+      setData(null);
+      setSearchParams({}, { replace: true });
+    }
+  };
+
+  const handleSearchSubmit = async (event) => {
+    if (event) event.preventDefault();
+    const query = search.trim();
+    if (query.length < 2) return;
+    setError('');
+    if (selectedId || data) {
+      setData(null);
+      setSearchParams({}, { replace: true });
+    }
+    try {
+      const list = await searchStudentsForSchedule(query);
+      setResults(list || []);
+    } catch (requestError) {
+      setError(errorText(requestError, 'Could not search students.'));
+    }
+  };
+
   const hasSchedule = !loading && Boolean(data?.schedule);
   // The PDF endpoint serves the student's own processed schedule only.
   const isProcessed = String(data?.schedule?.status || '').toLowerCase() === 'processed';
@@ -75,22 +102,36 @@ export default function WeeklySchedulePage() {
       <PageHero
         iconPath="/schedules"
         title={isStudent ? 'My weekly schedule' : 'Student weekly schedule'}
-        subtitle={isStudent
-          ? 'Your sessions for the week, by day. Print it or save a PDF copy.'
-          : 'Search for a student to open their weekly timetable.'}
-        actions={hasSchedule ? (
-          <ScheduleActions
-            showDownload={isStudent}
-            downloadDisabledReason={isProcessed ? '' : 'available once your schedule is processed'}
-          />
-        ) : null}
+        eyebrow=""
       />
 
       {!isStudent && (
         <div className="weekly-search">
-          <label className="field">Find a student (ID, name or GUC email)
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="e.g. 58-30001 or Ahmed" />
-          </label>
+          <div className="field">
+            <span>Find a student (ID, name or GUC email)</span>
+            <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', width: '100%' }}>
+              <input
+                type="search"
+                style={{ flex: 1 }}
+                value={search}
+                onChange={handleSearchChange}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    handleSearchSubmit(event);
+                  }
+                }}
+                placeholder="e.g. 58-30001 or Ahmed"
+              />
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ minHeight: '41px', padding: '0 1.35rem', flexShrink: 0 }}
+                onClick={handleSearchSubmit}
+              >
+                Enter
+              </button>
+            </div>
+          </div>
           {results.length > 0 && (
             <table>
               <thead>
@@ -116,15 +157,21 @@ export default function WeeklySchedulePage() {
       )}
 
       {error && <p className="alert error">{error}</p>}
-      {loading && <p className="hint">Loading schedule…</p>}
+      {loading && <LoadingState as="p" compact className="hint" label="Loading schedule" />}
 
-      {!loading && data && (
+      {!loading && data && (isStudent || (!search.trim() && results.length === 0)) && (
         <>
           <div className="weekly-student">
-            <strong>{data.student.fullName}</strong>
-            <span>{data.student.studentId}</span>
-            <span>{data.student.studentType}</span>
-            <span>{data.student.major} · semester {data.student.currentSemester}</span>
+            <div className="weekly-identity">
+              <strong>{data.student.fullName}</strong>
+              <div className="weekly-identity-meta">
+                {[distinctRoleLabel(data.student.fullName, data.student.studentType), data.student.studentId, data.student.major,
+                  data.student.currentSemester != null && `Semester ${data.student.currentSemester}`]
+                  .filter(Boolean).map((value, index) => <span key={index}>{value}</span>)}
+              </div>
+            </div>
+            {hasSchedule && <ScheduleActions showDownload={isStudent}
+              downloadDisabledReason={isProcessed ? '' : 'available once your schedule is processed'} />}
           </div>
 
           {data.schedule

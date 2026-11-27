@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getExtraHoursRecords } from '../services/extraHoursRecordService';
+import { downloadExtraHoursFinancialRecords } from '../services/extraHoursFinancialRecordsService';
 import '../components/students/studentDirectory.css';
 import './ExtraHoursRecords.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
+import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
+
+const PAGE_SIZE = 5;
 
 const STATUSES = [
   'Awaiting Payment Choice',
@@ -44,9 +49,10 @@ function getStatusClass(status) {
   return 'is-neutral';
 }
 
-export default function ExtraHoursRecords() {
+export default function ExtraHoursRecords({ embedded = false }) {
   const navigate = useNavigate();
   const [records, setRecords] = useState([]);
+  const [page, setPage] = useState(1);
   const [searchText, setSearchText] = useState('');
   const [submittedSearch, setSubmittedSearch] = useState('');
   const [filters, setFilters] = useState({
@@ -63,6 +69,9 @@ export default function ExtraHoursRecords() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const [exportNotice, setExportNotice] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -71,7 +80,10 @@ export default function ExtraHoursRecords() {
 
     getExtraHoursRecords({ q: submittedSearch, ...appliedFilters })
       .then((data) => {
-        if (active) setRecords(data);
+        if (active) {
+          setRecords(data);
+          setPage(1);
+        }
       })
       .catch((requestError) => {
         if (active) {
@@ -100,7 +112,8 @@ export default function ExtraHoursRecords() {
   };
 
   const submitSearch = () => {
-    setSubmittedSearch(searchText.trim());
+    const search = searchText.trim();
+    setSubmittedSearch(search);
   };
 
   const clearSearch = () => {
@@ -116,13 +129,32 @@ export default function ExtraHoursRecords() {
     setSubmittedSearch('');
   };
 
+  const exportRecords = async () => {
+    setExporting(true);
+    setExportError('');
+    setExportNotice('');
+    try {
+      const filename = await downloadExtraHoursFinancialRecords({
+        search: submittedSearch,
+        ...appliedFilters,
+      });
+      setExportNotice(`Financial records exported as ${filename}.`);
+    } catch (requestError) {
+      setExportError(
+        requestError.message || 'Could not export extra-hours financial records.',
+      );
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRecords = records.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   return (
     <section className="page students-page">
-      <PageHero
-        eyebrow="Finance"
-        title="Extra-Hours Financial Records"
-        subtitle="Extra-hours requests, payments and deferred charges."
-      />
+      {!embedded && <PageHero eyebrow="Finance" title="Extra-Hours Financial Records" />}
 
       <div className="filters-bar extra-hours-records-filter-card">
         <div className="extra-hours-records-search-row">
@@ -211,17 +243,34 @@ export default function ExtraHoursRecords() {
             <h2>Records</h2>
             <p>Review and open a request to see its payment history.</p>
           </div>
-          {!loading && !error && (
-            <span className="extra-hours-records-count">
-              {records.length} {records.length === 1 ? 'record' : 'records'}
-            </span>
-          )}
+          <div className="extra-hours-records-results-actions">
+            {!loading && !error && (
+              <span className="extra-hours-records-count">
+                {records.length} {records.length === 1 ? 'record' : 'records'}
+              </span>
+            )}
+            <button
+              type="button"
+              className="btn-primary btn-sm"
+              onClick={exportRecords}
+              disabled={exporting}
+            >
+              {exporting ? 'Exporting…' : 'Export CSV'}
+            </button>
+          </div>
         </div>
+
+        {exportError && (
+          <p className="student-directory-message" role="alert">{exportError}</p>
+        )}
+        {exportNotice && (
+          <p className="student-directory-message" role="status">{exportNotice}</p>
+        )}
 
         {error ? (
           <p className="student-directory-message" role="alert">{error}</p>
         ) : loading ? (
-          <p className="student-directory-message" role="status">Loading records…</p>
+          <LoadingState as="p" className="student-directory-message" label="Loading records" />
         ) : records.length === 0 ? (
           <p className="student-directory-message">
             {Object.values(appliedFilters).some(Boolean)
@@ -245,7 +294,7 @@ export default function ExtraHoursRecords() {
                 </tr>
               </thead>
               <tbody>
-                {records.map((record) => (
+                {pagedRecords.map((record) => (
                   <tr
                     key={record.request}
                     className="extra-hours-record-row"
@@ -285,6 +334,7 @@ export default function ExtraHoursRecords() {
                 ))}
               </tbody>
             </table>
+            <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
           </div>
         )}
       </section>

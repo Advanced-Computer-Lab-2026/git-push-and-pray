@@ -1,7 +1,9 @@
 import StudentProfile from '../models/StudentProfile.js';
 import { ROLES } from '../constants/roles.js';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
 import { AppError } from '../utils/AppError.js';
-import { createNotification } from './notificationService.js';
+import { createNotification, safeDispatchNotification } from './notificationService.js';
+import { findProcessedScheduleForStudent } from './scheduleReadService.js';
 
 export const ADVISOR_NOTIFICATION_EVENTS = Object.freeze({
   STUDENT_ASSIGNED: 'advisor_student_assigned',
@@ -23,8 +25,27 @@ export async function notifyAdvisorStudentAssigned({ advisorId, studentProfileId
 }
 
 /**
- * Slot-change request routes are not present yet. Their eventual submit/withdraw handlers
- * can call this helper; it resolves the recipient from the student's current assignment.
+ * Req 117: tells a Normal Student that their own whole-schedule swap request is now open.
+ * Never throws: a notification problem must not fail the request that was just saved.
+ */
+export async function notifyStudentSwapOpened(studentId) {
+  try {
+    const schedule = await findProcessedScheduleForStudent(studentId);
+    if (!schedule) return null;
+    return await safeDispatchNotification({
+      eventType: NOTIFICATION_EVENT_TYPES.SWAP_OPENED,
+      recipientId: studentId,
+      resourceId: schedule._id,
+    });
+  } catch (error) {
+    console.error('[notifications] Could not send the swap-opened notification:', error.message);
+    return null;
+  }
+}
+
+/**
+ * Req 119: the slot-change submit and withdraw handlers call this helper; it resolves the
+ * recipient from the student's current assignment.
  */
 export async function notifyCurrentAdvisorOfSlotChange({ studentProfileId, requestId, action }) {
   if (!['submitted', 'withdrawn'].includes(action)) {
@@ -44,7 +65,7 @@ export async function notifyCurrentAdvisorOfSlotChange({ studentProfileId, reque
     profile?.user?.role !== ROLES.ADVISING_STUDENT ||
     profile?.advisor?.role !== ROLES.ADVISOR ||
     profile.advisor.accountStatus !== 'active' ||
-    profile.advisor.advisingStatus === 'removed'
+    (profile.advisor.advisingStatus && profile.advisor.advisingStatus !== 'active')
   ) {
     return null;
   }

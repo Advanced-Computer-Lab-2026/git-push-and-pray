@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const calendarIntegrationSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    provider: { type: String, enum: ['google', 'microsoft'], required: true },
+    provider: { type: String, enum: ['google'], required: true },
     encryptedTokens: { type: String, required: true, select: false },
     scopes: { type: [String], default: [] },
     tokenExpiresAt: { type: Date, default: null },
