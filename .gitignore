@@ -19,3 +19,5 @@ CLAUDE.md
 .agent/
 skills-lock.json
 .env.backup
+server/reset-seed-passwords.mjs
+server/seed-known-otp.mjs

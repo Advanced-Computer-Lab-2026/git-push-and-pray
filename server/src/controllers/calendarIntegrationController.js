@@ -18,7 +18,7 @@ import {
 } from '../services/calendarSyncService.js';
 
 const STATE_LIFETIME_MS = 10 * 60 * 1000;
-const PROVIDERS = new Set(['google', 'microsoft']);
+const PROVIDERS = new Set(['google']);
 const STATE_COOKIE = (provider) => `calendar_oauth_state_${provider}`;
 
 function stateCookieOptions() {
@@ -35,6 +35,10 @@ function clearStateCookie(res, provider) {
   const options = stateCookieOptions();
   delete options.maxAge;
   res.clearCookie(STATE_COOKIE(provider), options);
+}
+
+function redirectToProfile(res, params) {
+  return res.redirect(303, `${env.clientUrl}/profile?${new URLSearchParams(params).toString()}`);
 }
 
 function assertProvider(provider) {
@@ -75,8 +79,10 @@ export async function startCalendarConnection(req, res, next) {
 }
 
 export async function completeCalendarConnection(req, res, next) {
+  let provider = null;
+  let stateVerified = false;
   try {
-    const provider = assertProvider(req.params.provider);
+    provider = assertProvider(req.params.provider);
     const state = String(req.query.state || '');
     const cookieState = req.headers.cookie
       ?.split(';')
@@ -95,7 +101,10 @@ export async function completeCalendarConnection(req, res, next) {
     }).select('+encryptedCodeVerifier').lean();
     clearStateCookie(res, provider);
     if (!storedState) throw new AppError('Calendar authorization state is invalid or expired.', 400);
-    if (req.query.error) throw new AppError('Calendar authorization was not approved.', 400);
+    stateVerified = true;
+    if (req.query.error) {
+      return redirectToProfile(res, { calendar: 'error', provider, code: 'denied' });
+    }
 
     const user = await User.findById(storedState.user).select('role accountStatus').lean();
     if (!user || user.accountStatus !== 'active') {
@@ -128,11 +137,13 @@ export async function completeCalendarConnection(req, res, next) {
       },
       { upsert: true, new: true, runValidators: true },
     );
-    return res.redirect(
-      303,
-      `${env.clientUrl}/profile?calendar=connected&provider=${encodeURIComponent(provider)}`,
-    );
+    return redirectToProfile(res, { calendar: 'connected', provider });
   } catch (error) {
+    // Once the state is trusted the person is back in the browser, so send them to the
+    // profile page with a message instead of a raw JSON error.
+    if (stateVerified && error instanceof AppError) {
+      return redirectToProfile(res, { calendar: 'error', provider, code: 'failed' });
+    }
     return next(error);
   }
 }
