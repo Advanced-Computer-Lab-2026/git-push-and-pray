@@ -19,3 +19,4 @@ CLAUDE.md
 .agent/
 skills-lock.json
 .env.backup
+server/.env

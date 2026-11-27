@@ -41,6 +41,12 @@ const advisors = [
 ];
 
 const renderPage = () => render(<MemoryRouter><AssignAdvisor /></MemoryRouter>);
+const openStudentPicker = async () => {
+  const picker = await screen.findByRole('combobox', { name: 'Student' });
+  await waitFor(() => expect(picker).toBeEnabled());
+  fireEvent.focus(picker);
+  return picker;
+};
 
 afterEach(() => {
   cleanup();
@@ -53,10 +59,13 @@ describe('Assign advisor (Req 14)', () => {
     listAdvisors.mockResolvedValue({ data: advisors });
     renderPage();
 
-    await screen.findByRole('option', { name: /52-10001 - Ahmed Hassan/ });
+    const picker = await openStudentPicker();
+    fireEvent.change(picker, { target: { value: '52-10001' } });
+    const results = screen.getByRole('listbox', { name: 'Student' });
+    expect(within(results).getByRole('option', { name: /Ahmed Hassan.*52-10001/ })).toBeInTheDocument();
     expect(listStudents).toHaveBeenCalledWith({ studentType: 'advising-student' });
     expect(screen.queryByText(/Seif Ashraf/)).not.toBeInTheDocument();
-    expect(screen.getByText('Ahmed Hassan')).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).getByText('Ahmed Hassan')).toBeInTheDocument();
   });
 
   it('offers only active advisors', async () => {
@@ -64,8 +73,10 @@ describe('Assign advisor (Req 14)', () => {
     listAdvisors.mockResolvedValue({ data: advisors });
     renderPage();
 
-    const advisorSelect = await screen.findByLabelText(/Step 2: Select Advisor/);
-    const options = within(advisorSelect).getAllByRole('option').map((option) => option.textContent);
+    await openStudentPicker();
+    fireEvent.click(screen.getByRole('option', { name: /Ahmed Hassan/ }));
+    fireEvent.focus(screen.getByRole('combobox', { name: 'Advisor' }));
+    const options = within(screen.getByRole('listbox', { name: 'Advisor' })).getAllByRole('option').map((option) => option.textContent);
     expect(options.some((text) => text.includes('Mona Adel'))).toBe(true);
     expect(options.some((text) => text.includes('Removed Advisor'))).toBe(false);
     expect(options.some((text) => text.includes('Inactive Advisor'))).toBe(false);
@@ -77,8 +88,15 @@ describe('Assign advisor (Req 14)', () => {
     assignAdvisor.mockRejectedValue({ response: { data: { message: 'Advisors can only be assigned to advising students.' } } });
     renderPage();
 
-    fireEvent.change(await screen.findByLabelText(/Step 1: Select Student/), { target: { value: 'profile-1' } });
-    fireEvent.change(screen.getByLabelText(/Step 2: Select Advisor/), { target: { value: 'adv-1' } });
+    const studentPicker = await openStudentPicker();
+    fireEvent.change(studentPicker, { target: { value: 'ahmed.hassan@student.guc.edu.eg' } });
+    fireEvent.keyDown(studentPicker, { key: 'ArrowDown' });
+    fireEvent.keyDown(studentPicker, { key: 'Enter' });
+    const advisorPicker = screen.getByRole('combobox', { name: 'Advisor' });
+    fireEvent.focus(advisorPicker);
+    fireEvent.change(advisorPicker, { target: { value: 'seed.advisor1' } });
+    fireEvent.keyDown(advisorPicker, { key: 'ArrowDown' });
+    fireEvent.keyDown(advisorPicker, { key: 'Enter' });
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: /Assign Advisor/ }));
 
@@ -87,5 +105,20 @@ describe('Assign advisor (Req 14)', () => {
       advisorEmail: 'seed.advisor1@guc.edu.eg',
     }));
     expect(await screen.findByText('Advisors can only be assigned to advising students.')).toBeInTheDocument();
+  });
+
+  it('filters the directory and student picker from the directory toolbar', async () => {
+    const assignedStudent = { ...advisingStudent, id: 'profile-3', fullName: 'Assigned Student', studentId: '52-10003', advisorId: 'adv-1' };
+    listStudents.mockResolvedValue({ data: [advisingStudent, assignedStudent] });
+    listAdvisors.mockResolvedValue({ data: advisors });
+    renderPage();
+
+    const picker = await openStudentPicker();
+    const directory = within(screen.getByRole('region', { name: 'Advising students' }));
+    fireEvent.change(directory.getByRole('combobox', { name: 'Assignment status' }), { target: { value: 'unassigned' } });
+    expect(within(screen.getByRole('table')).queryByText('Assigned Student')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('listbox', { name: 'Student' })).queryByRole('option', { name: /Assigned Student/ })).not.toBeInTheDocument();
+    fireEvent.keyDown(picker, { key: 'Escape' });
+    expect(picker).toHaveAttribute('aria-expanded', 'false');
   });
 });
