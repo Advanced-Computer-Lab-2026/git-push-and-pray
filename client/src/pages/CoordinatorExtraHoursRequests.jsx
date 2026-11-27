@@ -210,7 +210,7 @@ export default function CoordinatorExtraHoursRequests() {
     <div className="cehr-container" data-testid="coordinator-extra-hours-page">
       {/* Page Header */}
       <div className="cehr-breadcrumbs">
-        <Link to="/dashboard" className="cehr-back-link">
+        <Link to="/dashboard" className="cehr-back-link page-nav-control">
           ← Back to Dashboard
         </Link>
         <span className="cehr-breadcrumb-separator">/</span>

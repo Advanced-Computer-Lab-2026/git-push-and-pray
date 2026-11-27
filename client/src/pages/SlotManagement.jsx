@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Modal from '../components/common/Modal';
 import Badge from '../components/common/Badge';
@@ -115,7 +115,7 @@ export default function SlotManagement() {
 
   return (
     <div className="slot-page">
-      <button type="button" className="slot-back" onClick={() => navigate(-1)}>
+      <button type="button" className="slot-back page-nav-control" onClick={() => navigate(-1)}>
         ← Back
       </button>
 

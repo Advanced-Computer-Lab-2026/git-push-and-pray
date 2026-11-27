@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
@@ -112,7 +112,7 @@ export default function ScheduleValidation() {
 
   return (
     <div className="validation-page">
-      <button type="button" className="slot-back" onClick={() => navigate(-1)}>
+      <button type="button" className="slot-back page-nav-control" onClick={() => navigate(-1)}>
         ← Back
       </button>
 

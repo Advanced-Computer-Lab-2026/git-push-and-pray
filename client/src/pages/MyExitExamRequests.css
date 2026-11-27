@@ -156,18 +156,6 @@
   font-size: 0.9rem;
 }
 
-.meer-back-link {
-  display: inline-block;
-  margin-top: 1.25rem;
-  color: var(--primary-dark);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.meer-back-link:hover {
-  text-decoration: underline;
-}
-
 @media (max-width: 600px) {
   .meer-card {
     padding: 1rem;
