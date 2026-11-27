@@ -1,5 +1,5 @@
 ﻿.student-search-filters {
-  padding: clamp(.9rem, 1.5vw, 1.25rem);
+  padding: 0.75rem;
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
   background: var(--surface);
@@ -62,9 +62,9 @@
 .advisee-filter-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.75rem), 1fr));
-  gap: .75rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -75,3 +75,34 @@
 .advisee-field select.is-active { border-color: var(--primary); }
 .advisee-filter-grid.is-balanced { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 760px) { .advisee-filter-grid.is-balanced { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.student-more-filters {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.student-more-filters-toggle {
+  justify-self: start;
+  min-height: 36px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.student-more-filters-toggle:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.student-secondary-filter-grid {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

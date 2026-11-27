@@ -1,27 +1,209 @@
-.extra-hours-record-details-card {
+.extra-hours-record-details-page {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-top: 0.75rem;
+}
+
+.extra-hours-record-details-topbar {
+  min-height: 44px;
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
 }
 
-.extra-hours-record-details-section + .extra-hours-record-details-section {
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border-subtle);
+.extra-hours-record-details-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.extra-hours-record-details-card h2 {
-  margin: 0 0 0.9rem;
-  color: var(--primary-dark);
-  font-size: 1.1rem;
-  font-weight: 700;
+.extra-hours-record-details-title-row h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
 }
 
-.extra-hours-record-details-card .student-details-item dd {
+.extra-hours-record-details-topbar .page-back-link {
   margin: 0;
 }
 
-.extra-hours-record-details-student-name {
+.extra-hours-record-details-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 40%) minmax(0, 60%);
+  gap: 1rem;
+  align-items: start;
+}
+
+.extra-hours-record-details-card {
+  min-width: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 1rem;
+}
+
+.extra-hours-record-details-card-header {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.extra-hours-record-details-card-header h2 {
+  margin: 0;
   color: var(--text-primary);
-  font-size: 1.05rem;
+  font-size: 1rem;
+}
+
+.extra-hours-record-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.extra-hours-record-summary-item {
+  min-width: 0;
+  min-height: 58px;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.extra-hours-record-summary-item:nth-child(odd) {
+  border-right: 1px solid var(--border-subtle);
+}
+
+.extra-hours-record-summary-item dt {
+  color: var(--text-muted);
+  font-size: 0.72rem;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.extra-hours-record-summary-item dd {
+  margin: 0.25rem 0 0;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.extra-hours-record-request-id {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.extra-hours-record-request-id span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.extra-hours-record-copy {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.extra-hours-money-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.extra-hours-money-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+}
+
+.extra-hours-money-table th,
+.extra-hours-money-table td {
+  padding: 0.65rem 0.7rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  font-size: 0.82rem;
+  vertical-align: middle;
+}
+
+.extra-hours-money-table th {
+  color: var(--text-muted);
+  background: var(--bg-surface-elevated);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.extra-hours-money-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.extra-hours-record-status {
+  width: 118px;
+  min-height: 26px;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  padding: 0.22rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.extra-hours-record-status.is-paid {
+  color: var(--badge-active-text);
+  background: var(--badge-active-bg);
+}
+
+.extra-hours-record-status.is-rejected {
+  color: #a8273f;
+  background: #fbecef;
+}
+
+.extra-hours-record-status.is-pending,
+.extra-hours-record-status.is-deferred {
+  color: var(--badge-upcoming-text);
+  background: var(--badge-upcoming-bg);
+}
+
+.extra-hours-record-status.is-neutral {
+  color: var(--text-muted);
+  background: var(--bg-surface-elevated);
+}
+
+@media (max-width: 1099px) {
+  .extra-hours-record-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .extra-hours-record-details-topbar {
+    align-items: flex-start;
+  }
+
+  .extra-hours-record-details-title-row {
+    align-items: flex-start;
+  }
+
+  .extra-hours-record-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .extra-hours-record-summary-item:nth-child(odd) {
+    border-right: 0;
+  }
 }
