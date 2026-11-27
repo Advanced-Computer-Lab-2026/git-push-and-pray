@@ -9,25 +9,20 @@ const PROVIDERS = Object.freeze({
     tokenUrl: 'https://oauth2.googleapis.com/token',
     apiBaseUrl: 'https://www.googleapis.com/calendar/v3',
   },
-  microsoft: {
-    scopes: ['https://graph.microsoft.com/Calendars.ReadWrite', 'offline_access'],
-    apiBaseUrl: 'https://graph.microsoft.com/v1.0',
-  },
 });
 
 function providerConfig(provider) {
   if (provider === 'google') return env.googleCalendar;
-  if (provider === 'microsoft') return env.microsoftCalendar;
   throw new AppError('Unsupported calendar provider.', 400);
 }
 
 function requireProviderConfig(provider) {
   const config = providerConfig(provider);
-  const required = provider === 'google'
-    ? [config.clientId, config.clientSecret, config.redirectUri]
-    : [config.clientId, config.clientSecret, config.tenantId, config.redirectUri];
-  if (required.some((value) => !value)) {
-    throw new AppError(`Calendar OAuth is not configured for ${provider}.`, 503);
+  if ([config.clientId, config.clientSecret, config.redirectUri].some((value) => !value)) {
+    throw new AppError(
+      'Google Calendar OAuth is not configured. Set GOOGLE_CALENDAR_CLIENT_ID, GOOGLE_CALENDAR_CLIENT_SECRET, and GOOGLE_CALENDAR_REDIRECT_URI in server/.env.',
+      503,
+    );
   }
   return config;
 }
@@ -73,11 +68,7 @@ export function decryptCalendarTokens(encrypted, key = env.calendarTokenEncrypti
 export function authorizationUrl(provider, state, codeChallenge) {
   const config = requireProviderConfig(provider);
   const details = PROVIDERS[provider];
-  const url = new URL(
-    provider === 'google'
-      ? details.authorizationUrl
-      : `https://login.microsoftonline.com/${encodeURIComponent(config.tenantId)}/oauth2/v2.0/authorize`,
-  );
+  const url = new URL(details.authorizationUrl);
   url.searchParams.set('client_id', config.clientId);
   url.searchParams.set('redirect_uri', config.redirectUri);
   url.searchParams.set('response_type', 'code');
@@ -87,7 +78,7 @@ export function authorizationUrl(provider, state, codeChallenge) {
   url.searchParams.set('code_challenge', codeChallenge);
   url.searchParams.set('code_challenge_method', 'S256');
   url.searchParams.set('prompt', 'consent');
-  if (provider === 'google') url.searchParams.set('access_type', 'offline');
+  url.searchParams.set('access_type', 'offline');
   return url.toString();
 }
 
@@ -105,28 +96,20 @@ async function postForm(url, values) {
   return data;
 }
 
-function tokenEndpoint(provider, config) {
-  return provider === 'google'
-    ? PROVIDERS.google.tokenUrl
-    : `https://login.microsoftonline.com/${encodeURIComponent(config.tenantId)}/oauth2/v2.0/token`;
-}
-
-function tokenRequestValues(provider, config, values) {
-  const common = {
+function tokenRequestValues(config, values) {
+  return {
     client_id: config.clientId,
     client_secret: config.clientSecret,
     redirect_uri: config.redirectUri,
+    ...values,
   };
-  return provider === 'google'
-    ? { ...common, ...values }
-    : { ...common, scope: PROVIDERS.microsoft.scopes.join(' '), ...values };
 }
 
 export async function exchangeAuthorizationCode(provider, code, codeVerifier) {
   const config = requireProviderConfig(provider);
   const result = await postForm(
-    tokenEndpoint(provider, config),
-    tokenRequestValues(provider, config, {
+    PROVIDERS.google.tokenUrl,
+    tokenRequestValues(config, {
       code,
       code_verifier: codeVerifier,
       grant_type: 'authorization_code',
@@ -145,8 +128,8 @@ export async function refreshCalendarTokens(provider, refreshToken) {
   const config = requireProviderConfig(provider);
   if (!refreshToken) throw new AppError('Calendar connection expired. Reconnect your calendar.', 401);
   const result = await postForm(
-    tokenEndpoint(provider, config),
-    tokenRequestValues(provider, config, {
+    PROVIDERS.google.tokenUrl,
+    tokenRequestValues(config, {
       refresh_token: refreshToken,
       grant_type: 'refresh_token',
     }),
@@ -172,8 +155,9 @@ export async function calendarApiRequest(provider, accessToken, method, path, bo
     ...(body ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(15_000),
   });
-  if (response.status === 204 || response.status === 404) {
-    return { status: response.status, data: null };
+  // Google answers 410 Gone for an event the person deleted from their calendar; treat it as missing.
+  if (response.status === 204 || response.status === 404 || response.status === 410) {
+    return { status: response.status === 410 ? 404 : response.status, data: null };
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {

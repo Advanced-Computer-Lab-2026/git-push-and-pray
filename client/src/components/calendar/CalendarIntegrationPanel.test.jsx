@@ -44,11 +44,12 @@ describe('CalendarIntegrationPanel (Req 116)', () => {
 
   it('shows the OAuth callback result and refreshes the connection list', async () => {
     calendarIntegrationService.getConnections.mockResolvedValue([]);
-    renderPanel('/?calendar=connected&provider=microsoft');
+    renderPanel('/?calendar=connected&provider=google');
 
-    expect(await screen.findByText('Microsoft Outlook connected successfully.')).toBeInTheDocument();
+    expect(await screen.findByText('Google Calendar connected successfully.')).toBeInTheDocument();
     await waitFor(() => expect(calendarIntegrationService.getConnections).toHaveBeenCalledTimes(1));
-    expect(screen.getAllByText('Not connected')).toHaveLength(2);
+    expect(screen.getByText('Not connected')).toBeInTheDocument();
+    expect(screen.queryByText('Microsoft Outlook')).not.toBeInTheDocument();
   });
 
   it('surfaces sync errors and supports retrying the connection list', async () => {

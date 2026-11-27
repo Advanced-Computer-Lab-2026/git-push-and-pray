@@ -26,7 +26,7 @@ const renderPage = () =>
   );
 
 describe('CoordinatorExtraHoursFinancialRecordsPage (Req 127)', () => {
-  it('shows financial records and exports without adding a search filter', async () => {
+  it('shows financial records and exports using the applied filters', async () => {
     getExtraHoursFinancialRecords.mockResolvedValue([
       {
         id: 'payment-1',
@@ -54,7 +54,7 @@ describe('CoordinatorExtraHoursFinancialRecordsPage (Req 127)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
 
     expect(downloadExtraHoursFinancialRecords).toHaveBeenCalledOnce();
-    expect(downloadExtraHoursFinancialRecords).toHaveBeenCalledWith();
+    expect(downloadExtraHoursFinancialRecords).toHaveBeenCalledWith({});
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Financial records exported as extra-hours-financial-records.csv.',
     );

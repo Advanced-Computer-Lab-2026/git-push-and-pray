@@ -67,6 +67,10 @@ const mailSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    emailDeliveredAt: {
+      type: Date,
+      default: null,
+    },
     read: {
       type: Boolean,
       default: false,

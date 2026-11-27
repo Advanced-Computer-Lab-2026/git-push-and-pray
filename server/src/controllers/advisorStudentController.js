@@ -233,13 +233,19 @@ export const advisorController = {
   async getStudentDetails(req, res, next) {
     try {
       const { studentId } = req.params;
+      const isGucId = /^\d{2}-\d{4,5}$/.test(studentId);
+      const isObjectId = mongoose.Types.ObjectId.isValid(studentId);
 
-      // Validate studentId format (^\d{2}-\d{4,5}$)
-      if (!/^\d{2}-\d{4,5}$/.test(studentId)) {
+      // Validate studentId format (GUC student ID or MongoDB ObjectId from notification links)
+      if (!isGucId && !isObjectId) {
         return next(new AppError('Invalid student ID format', 400));
       }
 
-      const profile = await StudentProfile.findOne({ studentId }).lean();
+      const profile = isGucId
+        ? await StudentProfile.findOne({ studentId }).lean()
+        : await StudentProfile.findOne({
+            $or: [{ user: studentId }, { _id: studentId }],
+          }).lean();
       if (!profile) {
         return next(new AppError('Student not found', 404));
       }

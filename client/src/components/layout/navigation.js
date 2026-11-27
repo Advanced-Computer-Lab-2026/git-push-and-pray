@@ -46,11 +46,13 @@ export const ROLE_LINKS = {
     },
     { to: '/advising', label: 'Advising', group: 'People' },
     { to: '/advisors/courses', label: 'Mandatory Courses', group: 'Courses', match: ['/advisors/courses', '/draft-courses'] },
+    { to: '/coordinator/pending-work', label: 'Pending Work', group: 'Requests' },
     { to: '/removal-requests', label: 'Removal Requests', group: 'Requests' },
     { to: '/slot-change-requests', label: 'Slot Changes', group: 'Requests' },
     { to: '/graduation-plans', label: 'Graduation Plans', group: 'Requests' },
     { to: '/exit-exams', label: 'Exit Exams', group: 'Requests' },
     { to: '/schedule-activity-history', label: 'Activity History', group: 'Scheduling' },
+    { to: '/schedule-history', label: 'Processing History', group: 'Scheduling' },
     {
       to: '/extra-hours-hub',
       label: 'Extra Hours',
@@ -70,6 +72,7 @@ export const ROLE_LINKS = {
     { to: '/students', label: 'Students', group: 'Scheduling' },
     { to: '/schedules', label: 'Schedules', group: 'Scheduling' },
     { to: '/schedule-activity-history', label: 'Activity History', group: 'Scheduling' },
+    { to: '/schedule-history', label: 'Processing History', group: 'Scheduling' },
     {
       to: '/extra-hours-hub',
       label: 'Extra Hours',

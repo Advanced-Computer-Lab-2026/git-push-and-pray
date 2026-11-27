@@ -6,6 +6,7 @@ import ExitExamRequest from '../models/ExitExamRequest.js';
 import StudentProfile from '../models/StudentProfile.js';
 import User from '../models/User.js';
 import { ROLES } from '../constants/roles.js';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
 import { AppError } from '../utils/AppError.js';
 import {
   EXIT_EXAM_STATUSES,
@@ -15,6 +16,8 @@ import {
 } from '../constants/graduation.js';
 import { computeGraduationStatus } from './graduationRulesService.js';
 import { findAdvisingStudent } from './graduationPlanService.js';
+import { safeDispatchNotification } from './notificationService.js';
+import { COORDINATOR_REQUEST_EVENTS, notifyCoordinatorsOfRequest } from './coordinatorNotificationService.js';
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 
@@ -92,25 +95,45 @@ export async function createExitExamRequest(advisorId, studentIdRef, body) {
     throw new AppError('A pending exit-exam request already exists for this student and course.', 409);
   }
 
+  let created;
   try {
-    const created = await ExitExamRequest.create({
+    created = await ExitExamRequest.create({
       student: profile._id,
       course: courseId,
       advisor: advisorId,
       reason,
     });
-    await StudentProfile.updateOne(
-      { _id: profile._id },
-      { $addToSet: { pendingRequestTypes: PENDING_TYPE_EXIT_EXAM } },
-    );
-    const detailed = await populateRequest(ExitExamRequest.findById(created._id)).lean();
-    return { request: present(detailed) };
   } catch (error) {
     if (error?.code === 11000) {
       throw new AppError('A pending exit-exam request already exists for this student and course.', 409);
     }
     throw error;
   }
+
+  await StudentProfile.updateOne(
+    { _id: profile._id },
+    { $addToSet: { pendingRequestTypes: PENDING_TYPE_EXIT_EXAM } },
+  );
+
+  // Req 120: an exit-exam request requires a Coordinator decision, so notify active Coordinators.
+  let notificationWarning = null;
+  try {
+    await notifyCoordinatorsOfRequest({
+      eventType: COORDINATOR_REQUEST_EVENTS.EXIT_EXAM_SUBMITTED,
+      title: 'Exit-exam request',
+      requestType: 'Exit-exam request',
+      requestId: created._id,
+      studentProfileId: profile._id,
+      advisorId,
+      link: `/exit-exams?requestId=${encodeURIComponent(String(created._id))}`,
+    });
+  } catch (error) {
+    console.error('[Req 120] Failed to notify Coordinators about exit-exam request:', error);
+    notificationWarning = 'The request was saved, but Coordinator notifications could not be sent.';
+  }
+
+  const detailed = await populateRequest(ExitExamRequest.findById(created._id)).lean();
+  return { request: present(detailed), notificationWarning };
 }
 
 // The Advisor's own requests (statuses are tracked here until the Coordinator decides).
@@ -158,15 +181,25 @@ async function review(requestId, coordinatorId, decision, body) {
   if (!doc) throw new AppError('Exit-exam request not found.', 404);
   if (doc.status !== 'Pending') throw new AppError('This exit-exam request was already decided.', 409);
 
-  await ExitExamRequest.updateOne(
-    { _id: requestId },
+  // Compare-and-set so two Coordinators deciding at once cannot both succeed (or both notify).
+  const decided = await ExitExamRequest.updateOne(
+    { _id: requestId, status: 'Pending' },
     { $set: { status: decision, responseNote: note, reviewedBy: coordinatorId, reviewedAt: new Date() } },
   );
+  if (decided.modifiedCount === 0) throw new AppError('This exit-exam request was already decided.', 409);
   await StudentProfile.updateOne(
     { _id: doc.student },
     { $pull: { pendingRequestTypes: PENDING_TYPE_EXIT_EXAM } },
   );
   const updated = await populateRequest(ExitExamRequest.findById(requestId)).lean();
+  await safeDispatchNotification({
+    eventType:
+      decision === 'Approved'
+        ? NOTIFICATION_EVENT_TYPES.EXIT_EXAM_APPROVED
+        : NOTIFICATION_EVENT_TYPES.EXIT_EXAM_REJECTED,
+    recipientId: updated.student?.user?._id,
+    resourceId: updated._id,
+  });
   return { request: present(updated) };
 }
 

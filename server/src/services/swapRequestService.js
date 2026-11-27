@@ -6,8 +6,10 @@ import StudentProfile from '../models/StudentProfile.js';
 import StudentSchedule from '../models/StudentSchedule.js';
 import SwapRequest from '../models/SwapRequest.js';
 import { SWAP_REQUEST_STATUS } from '../constants/swap.js';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
 import { AppError } from '../utils/AppError.js';
-import { createNotification } from './notificationService.js';
+import { safeDispatchNotification } from './notificationService.js';
+import { notifyStudentSwapOpened } from './notificationEventService.js';
 import { recordWorkflowAction } from './workflowStatusService.js';
 import {
   findProcessedScheduleForStudent,
@@ -218,6 +220,7 @@ export async function createSwapRequest(studentId, { desiredGroups }) {
   }
 
   await tryRecordAction(profile._id, 'swap_requested', schedule.termId, studentId);
+  await notifyStudentSwapOpened(studentId);
   return presentOwnRequest(request);
 }
 
@@ -500,24 +503,18 @@ export async function completeSwapRequest(studentId, requestId) {
     await tryRecordAction(completerProfile._id, 'schedule_assigned', request.term, studentId);
   }
 
-  try {
-    await createNotification({
-      recipient: request.requester,
-      title: 'Swap completed',
-      message: `Your whole-schedule swap was completed. You are now in group ${claimed.completedFromGroup}.`,
-      category: 'schedule',
-      link: '/my-schedule',
-    });
-    await createNotification({
-      recipient: studentId,
-      title: 'Swap completed',
-      message: `You completed a whole-schedule swap and moved into group ${request.currentGroupNumber}.`,
-      category: 'schedule',
-      link: '/my-schedule',
-    });
-  } catch {
-    // Notifications never block the swap itself.
-  }
+  await Promise.all([
+    safeDispatchNotification({
+      eventType: NOTIFICATION_EVENT_TYPES.SWAP_COMPLETED,
+      recipientId: request.requester,
+      resourceId: requesterSchedule._id,
+    }),
+    safeDispatchNotification({
+      eventType: NOTIFICATION_EVENT_TYPES.SWAP_COMPLETED,
+      recipientId: studentId,
+      resourceId: viewer._id,
+    }),
+  ]);
 
   return {
     id: String(claimed._id),

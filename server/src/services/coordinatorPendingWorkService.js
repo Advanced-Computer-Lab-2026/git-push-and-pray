@@ -82,7 +82,7 @@ export function buildPendingWorkDashboard(profiles, requests) {
     add(request.student, requestRecord('Graduation Plan', request, request.status, `/graduation-plans?planId=${request._id}`));
   }
   for (const request of requests.exitExams) {
-    add(request.student, requestRecord('Exit Exam', request, request.status, '/students'));
+    add(request.student, requestRecord('Exit Exam', request, request.status, `/exit-exams?requestId=${request._id}`));
   }
   for (const payment of requests.unresolvedPayments) {
     add(
@@ -98,7 +98,7 @@ export function buildPendingWorkDashboard(profiles, requests) {
       student.pendingRequests.push(requestRecord('Group Swap', null, student.status, '/students'));
     }
     if ((profile.pendingRequestTypes || []).includes('Slot Change') && !hasType('Slot Change')) {
-      student.pendingRequests.push(requestRecord('Slot Change', null, 'Pending', '/students'));
+      student.pendingRequests.push(requestRecord('Slot Change', null, 'Pending', '/slot-change-requests'));
     }
     if ((profile.pendingRequestTypes || []).includes('Mandatory Course Removal') && !hasType('Mandatory Course Removal')) {
       student.pendingRequests.push(requestRecord('Mandatory Course Removal', null, 'Pending', '/removal-requests'));
@@ -110,7 +110,7 @@ export function buildPendingWorkDashboard(profiles, requests) {
       student.pendingRequests.push(requestRecord('Graduation Plan', null, 'Pending', '/graduation-plans'));
     }
     if ((profile.pendingRequestTypes || []).includes('Exit Exam') && !hasType('Exit Exam')) {
-      student.pendingRequests.push(requestRecord('Exit Exam', null, 'Pending', '/students'));
+      student.pendingRequests.push(requestRecord('Exit Exam', null, 'Pending', '/exit-exams'));
     }
   }
 
