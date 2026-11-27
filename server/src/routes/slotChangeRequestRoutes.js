@@ -160,7 +160,8 @@ async function refreshSlotChangeWorkflow(profileId, session) {
 router.get('/', authenticate, allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), async (req, res, next) => {
   try {
     const role = req.user.role;
-    const { status, advisorId, courseCode, from, to } = req.query;
+    const { status, advisorId, courseCode, from, to, q } = req.query;
+    const search = typeof q === 'string' ? q.trim().toLowerCase() : '';
 
     const fromDate = parseDate(from);
     const toDate = parseDate(to, true);
@@ -205,7 +206,19 @@ router.get('/', authenticate, allowRoles(ROLES.ADVISOR, ROLES.COORDINATOR), asyn
       .sort({ createdAt: -1 })
       .toArray();
 
-    const requests = await Promise.all(documents.map((document) => presentRequest(document)));
+    let requests = await Promise.all(documents.map((document) => presentRequest(document)));
+
+    if (search) {
+      requests = requests.filter((request) => {
+        const studentId = String(request.studentId || '').trim().toLowerCase();
+        const fullName = String(request.fullName || '').trim().toLowerCase();
+        const requestCourseCode = String(request.course?.courseCode || '').trim().toLowerCase();
+
+        return (studentId && studentId === search) ||
+          (fullName && fullName.includes(search)) ||
+          (requestCourseCode && requestCourseCode.includes(search));
+      });
+    }
 
     const advisorMap = new Map();
     const courseCodes = new Set();
