@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import LoadingState from '../components/common/LoadingState';
 
 /**
  * Requirement 3: Protected Route Authorization Guard
@@ -16,22 +17,7 @@ export default function ProtectedRoute() {
   const location = useLocation();
 
   if (loading) {
-    return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: 'var(--bg-primary)',
-          color: 'var(--text-muted)',
-          fontFamily: 'sans-serif',
-          fontSize: '15px',
-        }}
-      >
-        Authenticating session...
-      </div>
-    );
+    return <LoadingState className="site-loading-screen" label="Authenticating session" />;
   }
 
   return isAuthenticated ? (

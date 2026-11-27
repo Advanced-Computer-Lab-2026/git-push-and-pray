@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getMyAcceptedGraduationPlan } from '../services/graduationPlanService';
 import './MyGraduationPlan.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -53,6 +54,7 @@ export default function MyGraduationPlan() {
 
   return (
     <section className="mgp-page">
+      <Link to="/dashboard" className="page-back-link">← Back to Dashboard</Link>
       <PageHero
         title="My Graduation Plan"
         subtitle="Your plan appears here after coordinator approval."
@@ -64,7 +66,7 @@ export default function MyGraduationPlan() {
       />
 
       {loading ? (
-        <p className="mgp-state" role="status">Loading your accepted graduation plan…</p>
+        <LoadingState as="p" className="mgp-state" label="Loading your accepted graduation plan" />
       ) : error ? (
         <div className="mgp-state mgp-state--error" role="alert">
           <p>{error}</p>
@@ -169,9 +171,6 @@ export default function MyGraduationPlan() {
         </div>
       )}
 
-      <Link to="/dashboard" className="mgp-back-link">
-        ← Back to Dashboard
-      </Link>
     </section>
   );
 }

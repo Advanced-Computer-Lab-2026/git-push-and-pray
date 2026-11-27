@@ -1020,25 +1020,36 @@ textarea.form-control {
   color: var(--text-muted);
 }
 
-/* "← Back to …" links above a page header (Reqs 53-55 and the shared PageHero pages). */
-.records-back-link,
-.page-back-link {
+/* Shared treatment for page-level navigation links and buttons. */
+:is(a, button):is(.records-back-link, .page-back-link, .page-nav-control) {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  min-height: 32px;
-  margin-bottom: 0.65rem;
-  color: var(--primary);
-  font-size: 0.88rem;
-  font-weight: 600;
+  justify-content: center;
+  gap: .45rem;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 40px;
+  margin-block: 0 .75rem;
+  padding: .45rem .8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: .875rem;
+  font-weight: 650;
   text-decoration: none;
-  transition: color 150ms ease, transform 200ms var(--ease-out);
 }
 
-.records-back-link:hover,
-.page-back-link:hover {
-  color: var(--primary-hover);
-  transform: translateX(-3px);
+:is(a, button):is(.records-back-link, .page-back-link, .page-nav-control):hover {
+  color: var(--text-primary);
+  background: var(--primary-light);
+  text-decoration: none;
+  transform: none;
+}
+
+:is(a, button):is(.records-back-link, .page-back-link, .page-nav-control):focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
 
 /* Unclassed controls inside page content (e.g. plain pagination buttons, a bare
@@ -1263,3 +1274,15 @@ tbody tr:hover td {
     transition-duration: 0.01ms !important;
   }
 }
+
+.route-message {
+  width: min(100% - 2rem, 34rem);
+  margin: clamp(3rem, 16vh, 10rem) auto;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-inline-start: 3px solid var(--amber);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.route-message h1 { font-family: var(--font-display); line-height: 1.15; }
+.route-message p { margin: .65rem 0 1.25rem; color: var(--text-muted); }
+.route-message a { display: inline-flex; }

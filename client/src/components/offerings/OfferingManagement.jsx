@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import Badge from '../common/Badge';
+import LoadingState from '../common/LoadingState';
 import Modal from '../common/Modal';
 import CreateOfferingForm from './CreateOfferingForm';
 import DuplicateOfferingsForm from './DuplicateOfferingsForm';
@@ -617,9 +618,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
 
       <div className="card offering-list-card">
         {termsLoading || loading ? (
-          <div className="offering-state" role="status">
-            Loading course offerings…
-          </div>
+          <LoadingState className="offering-state" label="Loading course offerings" />
         ) : !terms.length ? (
           <div className="offering-state">
             <span className="offering-empty-icon" aria-hidden="true">
@@ -672,7 +671,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
                     </td>
                     <td>{offering.slots?.length || 0}</td>
                     <td>
-                      <Badge variant={offering.published ? 'active' : 'upcoming'}>
+                      <Badge variant={offering.published ? 'published' : 'draft'}>
                         {offering.published ? 'Published' : 'Draft'}
                       </Badge>
                     </td>
@@ -767,7 +766,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
                 <div>
                   <dt>Publication</dt>
                   <dd>
-                    <Badge variant={selectedOffering.published ? 'active' : 'upcoming'}>
+                    <Badge variant={selectedOffering.published ? 'published' : 'draft'}>
                       {selectedOffering.published ? 'Published' : 'Draft'}
                     </Badge>
                   </dd>
@@ -965,6 +964,7 @@ export default function OfferingManagement({ terms, termsLoading }) {
           if (!saving) setEditingOffering(null);
         }}
         title="Update course offering"
+        className="offering-edit-modal"
       >
         {editingOffering && (
           <OfferingForm

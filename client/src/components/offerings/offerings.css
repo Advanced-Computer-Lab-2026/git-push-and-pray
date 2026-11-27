@@ -201,6 +201,20 @@
   background: var(--info-bg);
 }
 
+.offering-table .badge-published,
+.offering-details .badge-published {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.offering-table .badge-draft,
+.offering-details .badge-draft {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+
 .offering-table td:first-child {
   min-width: 180px;
   font-family: var(--font-mono);
@@ -385,6 +399,48 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   margin: 1rem 0;
+}
+
+.offering-edit-modal {
+  max-width: 760px;
+  max-height: min(94vh, 900px);
+  max-height: min(94dvh, 900px);
+}
+
+.offering-edit-modal .offering-form-grid {
+  gap: 0.65rem 0.85rem;
+  margin: 0.6rem 0;
+}
+
+.modal-content.offering-edit-modal .modal-body {
+  padding: 1rem 1.25rem;
+}
+
+.offering-edit-modal .offering-groups-input {
+  height: 3.2rem;
+  min-height: 3.2rem;
+}
+
+.offering-edit-modal .offering-instructor-fieldset {
+  margin: 0.65rem 0;
+  padding: 0.65rem 0.8rem;
+}
+
+.offering-edit-modal .offering-instructor-list {
+  max-height: 105px;
+}
+
+.offering-edit-modal .offering-instructor-option {
+  padding: 0.3rem 0.45rem;
+}
+
+.offering-edit-modal .offering-publish-option {
+  margin: 0.65rem 0;
+}
+
+.offering-edit-modal .offering-form-actions {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
 }
 
 .offering-form-field {

@@ -17,18 +17,29 @@
   color: var(--week-text);
   letter-spacing: -.035em;
 }
-.week-dial { width: 48px; height: 48px; flex: none; color: #949da9; }
+.week-clock { display: grid; place-items: center; flex: none; border-radius: 50%; color: #949da9; cursor: pointer; }
+.week-dial { display: block; width: 48px; height: 48px; }
 .week-hand { transform-origin: 32px 32px; }
+.week-role {
+  margin-inline-start: -3px;
+  min-height: 26px;
+  background: transparent;
+  border: 0;
+  color: var(--week-muted);
+  font: 500 .85rem var(--font-ui);
+  cursor: pointer;
+}
+.week-role option { background: #202429; color: var(--week-text); }
 .week-selector {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   margin-top: 12px;
   border-bottom: 1px solid var(--week-rule);
 }
 .week-marker {
   position: absolute;
-  width: calc(100% / 6);
+  width: calc(100% / 7);
   inset: auto auto -1px 0;
   height: 2px;
   pointer-events: none;
@@ -45,18 +56,22 @@
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 7px;
-  min-height: 49px;
+  gap: 3px;
+  min-height: 62px;
   color: var(--week-muted);
   font: 600 .9rem var(--font-ui);
 }
 .week-selector button[aria-pressed="true"] { color: var(--amber); }
-.week-load { display: flex; gap: 2px; }
+.week-selector button small { font-size: .74rem; font-weight: 500; }
+.week-selector button > span:first-of-type { font: 600 1.1rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.week-load { display: flex; height: 3px; margin-top: 2px; gap: 2px; }
 .week-load i { width: clamp(3px, .38vw, 5px); height: 3px; background: currentColor; opacity: .18; border-radius: 1px; }
 .week-load .occupied { opacity: .9; }
+.week-load .deadline { background: var(--amber); opacity: 1; }
 .week-agenda { padding-top: 20px; }
 .week-caption { justify-content: space-between; }
 .week-caption h4 { font: 600 1.35rem/1.2 var(--font-display); color: var(--week-text); letter-spacing: -.03em; }
+.week-caption h4 small { display: block; padding-top: 3px; font: 500 .82rem/1.4 var(--font-ui); color: var(--week-muted); letter-spacing: normal; }
 .week-caption select {
   border: 1px solid #5a626d;
   border-radius: 6px;
@@ -67,8 +82,6 @@
   font: 600 .84rem var(--font-ui);
   cursor: pointer;
 }
-.week-count { color: var(--week-muted); font-size: .8rem; }
-.week-sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .week-agenda ol, .week-empty { list-style: none; margin: 12px 0 0; min-height: 180px; }
 .week-agenda li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 12px; }
 .week-agenda time { padding-top: 13px; font: .84rem/1.45 ui-monospace, monospace; color: var(--week-muted); }
@@ -86,6 +99,7 @@
   box-sizing: border-box;
 }
 .week-course[data-expanded="true"]::before { background: var(--amber); border-color: var(--amber); }
+.week-course[data-deadline="true"]::before { border-color: var(--amber); }
 .week-course button {
   width: 100%;
   display: flex;
@@ -103,12 +117,15 @@
 .week-course strong { font-size: 1rem; line-height: 1.4; }
 .week-course small, .week-details { color: var(--week-muted); font-size: .84rem; line-height: 1.5; }
 .week-details { padding: 1px 4px 14px; }
-.week-details strong { font-size: .84rem; color: var(--week-text); }
+.week-details span:first-child { color: var(--week-text); }
+.week-deadline-link { width: 100%; display: flex; gap: 8px; align-items: center; min-height: 42px; border-top: 1px solid var(--week-rule); color: var(--week-muted); font-size: .8rem; }
+.week-deadline-link strong { margin-inline-start: auto; color: var(--week-text); }
+.week-deadline-link span:last-child { color: var(--amber); font-size: 1rem; }
 .week-empty { display: grid; align-content: center; justify-items: center; gap: 8px; font-size: .9rem; }
 .week-empty button { color: var(--week-text); text-decoration: underline; padding: 8px; }
 .week-preview :is(button, select):focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  .week-course button:hover strong, .week-selector button:hover { color: #ffda9b; }
+  .week-clock:hover, .week-course button:hover strong, .week-selector button:hover { color: #ffda9b; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .week-marker, .week-hand, .week-course svg { transition: transform 240ms var(--ease-out); }

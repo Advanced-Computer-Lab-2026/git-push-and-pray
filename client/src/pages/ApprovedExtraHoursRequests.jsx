@@ -9,6 +9,7 @@ import ExtraHoursStatusHistorySection from '../components/advising/ExtraHoursSta
 import { getApprovedExtraHoursRequest, getApprovedExtraHoursRequests } from '../services/extraHoursRequestService';
 import './ApprovedExtraHoursRequests.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 // Req 88: view a Coordinator-approved extra-hours request with its courses, credit hours,
 // price per hour, subtotals and total cost.
@@ -218,7 +219,7 @@ export default function ApprovedExtraHoursRequests() {
       )}
 
       {loading ? (
-        <p className="ehr-empty">Loading your requests…</p>
+        <LoadingState as="p" className="ehr-empty" label="Loading your requests" />
       ) : requests.length === 0 ? (
         !error && (
           <div className="ehr-empty">
@@ -248,6 +249,7 @@ export default function ApprovedExtraHoursRequests() {
             ))}
           </ul>
           <div className={detailLoading ? 'ehr-loading' : undefined}>
+            {detailLoading && <LoadingState as="p" compact label="Refreshing request details" />}
             {selected && <RequestDetails request={selected} onRequestUpdated={handleRequestUpdated} />}
           </div>
         </div>

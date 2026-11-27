@@ -4,6 +4,7 @@ import { getExtraHoursRecordDetails } from '../services/extraHoursRecordService'
 import '../components/students/studentDirectory.css';
 import './ExtraHoursRecordDetails.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -148,7 +149,7 @@ export default function ExtraHoursRecordDetails() {
       {error ? (
         <p className="student-directory-message" role="alert">{error}</p>
       ) : loading ? (
-        <p className="student-directory-message" role="status">Loading record…</p>
+        <LoadingState as="p" className="student-directory-message" label="Loading record" />
       ) : request ? (
         <section className="card extra-hours-record-details-card">
           <section className="extra-hours-record-details-section" aria-labelledby="record-student-heading">

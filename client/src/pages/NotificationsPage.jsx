@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import { useNotifications } from '../context/NotificationContext';
 import './NotificationsPage.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const CATEGORY_LABELS = {
   advising: 'Advising',
@@ -28,6 +29,7 @@ const EVENT_LABELS = {
   extra_hours_cancelled: 'Request cancelled',
   graduation_plan_accepted: 'Graduation plan accepted',
   graduation_plan_rejected: 'Graduation plan rejected',
+  advisor_graduation_plan_rejected: 'Graduation plan returned for revision',
   exit_exam_approved: 'Exit-exam request approved',
   exit_exam_rejected: 'Exit-exam request rejected',
   coordinator_graduation_plan_submitted: 'Graduation plan submitted',
@@ -59,7 +61,7 @@ export default function NotificationsPage() {
 
   return (
     <section className="notifications-page" aria-labelledby="notifications-heading">
-      <Link className="notifications-back" to="/dashboard">← Back to dashboard</Link>
+      <Link className="notifications-back page-nav-control" to="/dashboard">← Back to dashboard</Link>
       <PageHero
         iconPath="/notifications"
         title="Notifications"
@@ -89,7 +91,7 @@ export default function NotificationsPage() {
       )}
 
       {loading ? (
-        <p className="notifications-state" role="status">Loading notifications...</p>
+        <LoadingState as="p" className="notifications-state" label="Loading notifications" />
       ) : notifications.length === 0 ? (
         <div className="notifications-state">
           <p>You have no notifications yet.</p>

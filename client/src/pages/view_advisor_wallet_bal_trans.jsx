@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getAdvisorWalletBalanceAndTransactions } from '../services/view_advisor_wallet_bal_trans';
 import './view_advisor_wallet_bal_trans.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const currencyFormatter = new Intl.NumberFormat('en-GB', {
   style: 'currency',
@@ -125,7 +126,7 @@ export default function ViewAdvisorWalletBalanceTransactions() {
               </button>
             </div>
           ) : loading ? (
-            <div className="wallet-message" role="status">Loading your transactions…</div>
+            <LoadingState className="wallet-message" label="Loading your transactions" />
           ) : transactions.length === 0 ? (
             <div className="wallet-empty">
               <div className="wallet-empty__icon" aria-hidden="true">
