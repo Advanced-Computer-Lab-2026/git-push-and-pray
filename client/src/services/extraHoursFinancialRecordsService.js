@@ -11,11 +11,20 @@ function filenameFromResponse(response) {
     `extra-hours-financial-records-${new Date().toISOString().slice(0, 10)}.csv`;
 }
 
-export async function downloadExtraHoursFinancialRecords(search = '') {
+function exportParams(filters) {
+  const values = typeof filters === 'string' ? { search: filters } : filters;
+  return Object.fromEntries(
+    Object.entries(values || {})
+      .filter(([, value]) => typeof value === 'string' && value.trim())
+      .map(([key, value]) => [key, value.trim()]),
+  );
+}
+
+export async function downloadExtraHoursFinancialRecords(filters = {}) {
   let response;
   try {
     response = await apiClient.get('/extra-hours-requests/financial-records/export', {
-      params: search.trim() ? { search: search.trim() } : {},
+      params: exportParams(filters),
       responseType: 'blob',
     });
   } catch (error) {

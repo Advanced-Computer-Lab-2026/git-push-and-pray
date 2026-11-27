@@ -4,7 +4,7 @@ const calendarOAuthStateSchema = new mongoose.Schema(
   {
     _id: { type: String },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    provider: { type: String, enum: ['google', 'microsoft'], required: true },
+    provider: { type: String, enum: ['google'], required: true },
     encryptedCodeVerifier: { type: String, required: true, select: false },
     expiresAt: { type: Date, required: true },
   },

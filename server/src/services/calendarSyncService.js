@@ -11,7 +11,6 @@ import {
 } from './calendarProviderService.js';
 
 const TIME_ZONE = 'Africa/Cairo';
-const MICROSOFT_TIME_ZONE = 'Egypt Standard Time';
 const DAY_NUMBERS = Object.freeze({
   Sunday: 0,
   Monday: 1,
@@ -137,6 +136,8 @@ function eventDescription(event) {
 export function googleEventPayload(event, { includeId = false } = {}) {
   return {
     ...(includeId ? { id: `guc${event.key}` } : {}),
+    // Re-confirming the event also restores one the student deleted from Google Calendar.
+    status: 'confirmed',
     summary: `${event.courseCode} - ${event.courseName}`,
     description: eventDescription(event),
     location: event.room,
@@ -151,34 +152,6 @@ export function googleEventPayload(event, { includeId = false } = {}) {
     recurrence: [
       `RRULE:FREQ=WEEKLY;BYDAY=${GOOGLE_DAYS[event.day]};COUNT=${event.occurrenceCount}`,
     ],
-  };
-}
-
-export function microsoftEventPayload(event) {
-  const day = new Date(`${event.startDate}T00:00:00.000Z`).getUTCDay();
-  const graphDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-  return {
-    subject: `${event.courseCode} - ${event.courseName}`,
-    body: { contentType: 'text', content: eventDescription(event) },
-    location: { displayName: event.room },
-    start: {
-      dateTime: `${event.startDate}T${event.startTime}:00`,
-      timeZone: MICROSOFT_TIME_ZONE,
-    },
-    end: {
-      dateTime: `${event.startDate}T${event.endTime}:00`,
-      timeZone: MICROSOFT_TIME_ZONE,
-    },
-    recurrence: {
-      pattern: { type: 'weekly', interval: 1, daysOfWeek: [graphDays[day]], firstDayOfWeek: 'saturday' },
-      range: {
-        type: 'endDate',
-        startDate: event.startDate,
-        endDate: event.lastOccurrenceDate,
-        recurrenceTimeZone: MICROSOFT_TIME_ZONE,
-      },
-    },
-    transactionId: `guc-${event.key}`,
   };
 }
 
@@ -219,51 +192,36 @@ async function validAccessToken(integration) {
 }
 
 async function upsertEvent(provider, accessToken, event, existingId) {
-  if (provider === 'google') {
-    const eventId = existingId || `guc${event.key}`;
-    const path = `/calendars/primary/events/${encodeURIComponent(eventId)}`;
-    if (existingId) {
-      const result = await calendarApiRequest(provider, accessToken, 'PATCH', path, googleEventPayload(event));
-      if (result.status !== 404) return eventId;
-    }
-
-    try {
-      await calendarApiRequest(
-        provider,
-        accessToken,
-        'POST',
-        '/calendars/primary/events',
-        googleEventPayload(event, { includeId: true }),
-      );
-    } catch (error) {
-      if (error.statusCode !== 502) throw error;
-      const update = await calendarApiRequest(provider, accessToken, 'PATCH', path, googleEventPayload(event));
-      if (update.status === 404) throw error;
-    }
-    return eventId;
-  }
-
+  const eventId = existingId || `guc${event.key}`;
+  const path = `/calendars/primary/events/${encodeURIComponent(eventId)}`;
   if (existingId) {
-    const path = `/me/events/${encodeURIComponent(existingId)}`;
-    const result = await calendarApiRequest(provider, accessToken, 'PATCH', path, microsoftEventPayload(event));
-    if (result.status !== 404) return existingId;
+    const result = await calendarApiRequest(provider, accessToken, 'PATCH', path, googleEventPayload(event));
+    if (result.status !== 404) return eventId;
   }
-  const result = await calendarApiRequest(
-    provider,
-    accessToken,
-    'POST',
-    '/me/events',
-    microsoftEventPayload(event),
-  );
-  if (!result.data?.id) throw new AppError('Calendar provider did not return an event ID.', 502);
-  return result.data.id;
+
+  try {
+    await calendarApiRequest(
+      provider,
+      accessToken,
+      'POST',
+      '/calendars/primary/events',
+      googleEventPayload(event, { includeId: true }),
+    );
+  } catch (error) {
+    if (error.statusCode !== 502) throw error;
+    const update = await calendarApiRequest(provider, accessToken, 'PATCH', path, googleEventPayload(event));
+    if (update.status === 404) throw error;
+  }
+  return eventId;
 }
 
 async function deleteEvent(provider, accessToken, eventId) {
-  const path = provider === 'google'
-    ? `/calendars/primary/events/${encodeURIComponent(eventId)}`
-    : `/me/events/${encodeURIComponent(eventId)}`;
-  await calendarApiRequest(provider, accessToken, 'DELETE', path);
+  await calendarApiRequest(
+    provider,
+    accessToken,
+    'DELETE',
+    `/calendars/primary/events/${encodeURIComponent(eventId)}`,
+  );
 }
 
 export async function syncProcessedSchedule(userId, provider) {
@@ -294,7 +252,7 @@ export async function syncProcessedSchedule(userId, provider) {
 }
 
 export async function getCalendarConnections(userId) {
-  const integrations = await CalendarIntegration.find({ user: userId })
+  const integrations = await CalendarIntegration.find({ user: userId, provider: 'google' })
     .select('provider scopes lastSyncedAt lastSyncedTerm createdAt')
     .lean();
   return integrations.map((integration) => ({

@@ -64,6 +64,34 @@ describe('extraHoursFinancialRecordsService', () => {
     });
   });
 
+  it('passes all applied Records tab filters to the CSV export', async () => {
+    apiClient.get.mockResolvedValue({
+      data: new Blob(['records'], { type: 'text/csv' }),
+      headers: { 'content-disposition': 'attachment; filename="filtered-records.csv"' },
+    });
+    vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:records'), revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    await downloadExtraHoursFinancialRecords({
+      search: '  58-60001  ',
+      from: '2026-10-01',
+      to: '2026-10-31',
+      settlementOption: 'pay_now',
+      status: 'Paid',
+    });
+
+    expect(apiClient.get).toHaveBeenCalledWith('/extra-hours-requests/financial-records/export', {
+      params: {
+        search: '58-60001',
+        from: '2026-10-01',
+        to: '2026-10-31',
+        settlementOption: 'pay_now',
+        status: 'Paid',
+      },
+      responseType: 'blob',
+    });
+  });
+
   it('surfaces JSON error messages returned as blobs', async () => {
     apiClient.get.mockRejectedValue({
       response: {

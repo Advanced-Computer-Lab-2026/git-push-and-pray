@@ -8,6 +8,8 @@ afterEach(() => {
 
 describe('apiClient authentication', () => {
   it('sends the saved token and includes credentials for cookie authentication', async () => {
+    expect(apiClient.defaults.baseURL).toBe('/api');
+
     localStorage.setItem('token', 'student-session-token');
     const adapter = vi.fn(async (config) => ({
       config,

@@ -4,6 +4,7 @@ import ExtraHoursRequest from '../models/ExtraHoursRequest.js';
 import StudentProfile from '../models/StudentProfile.js';
 import User from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
+import { formatPaymentChannel } from '../utils/extraHoursFinancialRecordFormatters.js';
 
 const parseDateFilter = (value) => {
   if (value == null || value === '') return null;
@@ -93,6 +94,19 @@ export async function buildRecords(q = '', filters = {}) {
 
   const paymentByRequest = latestByRequest(payments);
   const deferredChargeByRequest = latestByRequest(deferredCharges);
+  const referencesByRequest = new Map();
+  for (const payment of payments) {
+    const requestId = String(payment.request);
+    const references = referencesByRequest.get(requestId) || [];
+    references.push(payment.transactionReference);
+    referencesByRequest.set(requestId, references);
+  }
+  for (const charge of deferredCharges) {
+    const requestId = String(charge.request);
+    const references = referencesByRequest.get(requestId) || [];
+    references.push(charge.deferredChargeReference);
+    referencesByRequest.set(requestId, references);
+  }
   const userById = new Map(users.map((user) => [String(user._id), user]));
   const studentProfileById = new Map(
     studentProfiles.map((profile) => [String(profile._id), profile]),
@@ -131,6 +145,9 @@ export async function buildRecords(q = '', filters = {}) {
         reference,
         date,
         status: request.status,
+        paymentChannel: payment
+          ? formatPaymentChannel(payment.method, payment.cardLast4)
+          : deferredCharge?.installmentLabel ?? '',
       };
     })
     .filter((record) => {
@@ -140,13 +157,9 @@ export async function buildRecords(q = '', filters = {}) {
           String(record.student.studentId).toLowerCase() === queryLower;
         const matchesRequestId =
           requestIdQuery && record.request.toLowerCase() === requestIdQuery;
-        const payment = paymentByRequest.get(record.request);
-        const deferredCharge = deferredChargeByRequest.get(record.request);
-        const matchesReference =
-          String(payment?.transactionReference ?? '').toLowerCase().includes(queryLower) ||
-          String(deferredCharge?.deferredChargeReference ?? '')
-            .toLowerCase()
-            .includes(queryLower);
+        const matchesReference = (referencesByRequest.get(record.request) || []).some(
+          (reference) => String(reference ?? '').toLowerCase().includes(queryLower),
+        );
 
         if (!matchesStudentId && !matchesRequestId && !matchesReference) return false;
       }

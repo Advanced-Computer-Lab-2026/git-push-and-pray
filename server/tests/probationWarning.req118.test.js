@@ -5,6 +5,7 @@ import AcademicTerm from '../src/models/AcademicTerm.js';
 import Mail from '../src/models/Mail.js';
 import StudentProfile from '../src/models/StudentProfile.js';
 import User from '../src/models/User.js';
+import { mailService } from '../src/services/mailService.js';
 import { processCompletedTermProbationWarnings } from '../src/services/probationWarningService.js';
 
 const STUDENT_ID = '64f000000000000000000001';
@@ -99,18 +100,20 @@ test('Req 118: warns once after two consecutive probation terms and resets for a
       },
       findById: () => query(profile),
     }],
-    [Mail, {
-      create: async (document) => {
-        if (mailRecords.has(document.idempotencyKey)) {
-          const error = new Error('Duplicate idempotency key');
-          error.code = 11000;
-          throw error;
-        }
-        const saved = { ...document, sentAt: document.sentAt || new Date() };
+    [mailService, {
+      sendMail: async (document) => {
+        assert.equal(document.deliverExternally, true);
+        const existing = mailRecords.get(document.idempotencyKey);
+        if (existing) return existing;
+        const saved = {
+          ...document,
+          _id: new mongoose.Types.ObjectId(),
+          sentAt: document.sentAt || new Date(),
+          emailDeliveredAt: new Date(),
+        };
         mailRecords.set(document.idempotencyKey, saved);
         return saved;
       },
-      findOne: async ({ idempotencyKey }) => mailRecords.get(idempotencyKey) || null,
     }],
   ], async () => {
     await processCompletedTermProbationWarnings(terms[0]._id);
