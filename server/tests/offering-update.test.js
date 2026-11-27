@@ -339,7 +339,9 @@ describe(
       assert.match(response.body.message, /room.*booked/i);
     });
 
-    it('rejects overlapping groups assigned to the same instructor', async () => {
+    it('allows overlapping groups of the same offering in different rooms (parallel groups)', async () => {
+      // Instructors are assigned to the whole offering, so parallel groups of one offering are allowed;
+      // instructor overlaps are checked against other offerings in the term.
       const secondSlot = offering.slots[1];
       const response = await request(app)
         .put(`/api/offerings/${offering._id}/slots/${secondSlot._id}`)
@@ -351,8 +353,7 @@ describe(
           location: 'Room D',
         });
 
-      assert.equal(response.status, 409);
-      assert.match(response.body.message, /instructor.*overlapping/i);
+      assert.equal(response.status, 200, response.text);
     });
 
     it('ignores stale instructor references when checking groups in one offering', async () => {
