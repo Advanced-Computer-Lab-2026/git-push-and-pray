@@ -1,11 +1,18 @@
 ﻿import { useState } from 'react';
+import Modal from '../common/Modal';
 
 export default function StudentAccountActions({ student, onAccountStatusChange }) {
   const [updating, setUpdating] = useState(false);
   const [confirmingDeactivation, setConfirmingDeactivation] = useState(false);
   const [error, setError] = useState('');
 
-  const updateAccountStatus = async (nextStatus) => {
+  function closeConfirmation() {
+    if (updating) return;
+    setError('');
+    setConfirmingDeactivation(false);
+  }
+
+  async function updateAccountStatus(nextStatus) {
     setUpdating(true);
     setError('');
     try {
@@ -16,43 +23,38 @@ export default function StudentAccountActions({ student, onAccountStatusChange }
     } finally {
       setUpdating(false);
     }
-  };
+  }
+
+  const active = student.accountStatus === 'active';
 
   return (
     <div className="student-account-actions">
-      {error && <p role="alert">{error}</p>}
-      {confirmingDeactivation ? (
-        <div role="alertdialog" aria-label="Confirm account deactivation">
-          <p>Deactivate {student.fullName}&apos;s account?</p>
-          <button
-            type="button"
-            className="btn-danger"
-            onClick={() => updateAccountStatus('inactive')}
-            disabled={updating}
-          >
-            {updating ? 'Updating…' : 'Confirm deactivation'}
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => setConfirmingDeactivation(false)}
-            disabled={updating}
-          >
-            Cancel
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          className={student.accountStatus === 'active' ? 'btn-danger' : 'btn-primary'}
-          onClick={() => student.accountStatus === 'active'
-            ? setConfirmingDeactivation(true)
-            : updateAccountStatus('active')}
-          disabled={updating}
-        >
-          {updating ? 'Updating…' : student.accountStatus === 'active' ? 'Deactivate account' : 'Activate account'}
-        </button>
-      )}
+      {error && !confirmingDeactivation && <p role="alert">{error}</p>}
+      <button type="button" className={active ? 'btn-danger' : 'btn-primary'} disabled={updating}
+        onClick={() => {
+          if (active) {
+            setError('');
+            setConfirmingDeactivation(true);
+          } else {
+            updateAccountStatus('active');
+          }
+        }}
+      >
+        {updating ? 'Updating…' : active ? 'Deactivate account' : 'Activate account'}
+      </button>
+      <Modal isOpen={confirmingDeactivation} onClose={closeConfirmation} role="alertdialog" title="Confirm account deactivation"
+        footer={(
+          <>
+            <button type="button" className="btn-secondary" onClick={closeConfirmation} disabled={updating}>Cancel</button>
+            <button type="button" className="btn-danger" onClick={() => updateAccountStatus('inactive')} disabled={updating}>
+              {updating ? 'Updating…' : 'Confirm deactivation'}
+            </button>
+          </>
+        )}
+      >
+        <p>Deactivate {student.fullName}&apos;s account?</p>
+        {error && <p role="alert" className="modal-error">{error}</p>}
+      </Modal>
     </div>
   );
 }

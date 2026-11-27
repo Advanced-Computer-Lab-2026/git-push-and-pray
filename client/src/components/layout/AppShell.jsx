@@ -1,9 +1,9 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { distinctRoleLabel } from '../../constants/roles';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
-import { MailProvider, useMail } from '../../context/MailContext';
 import NotificationBell from '../notifications/NotificationBell';
 import { getNavigationSections } from './navigation';
 import { getNavLinkIcon } from './navIcons';
@@ -29,25 +29,16 @@ const initialsOf = (name, email) => {
     .join('');
 };
 
-// Unread mail count, shown in the profile menu now that Mails left the sidebar.
-function MailsBadge() {
-  const { unreadCount } = useMail();
-  return unreadCount > 0
-    ? <span className="profile-dropdown-badge" aria-label={`${unreadCount} unread`}>{unreadCount}</span>
-    : null;
-}
-
-// A small dot on the avatar so unread mail is still noticeable at a glance.
-function MailsDot() {
-  const { unreadCount } = useMail();
-  return unreadCount > 0 ? <span className="topbar-avatar-dot" aria-hidden="true" /> : null;
-}
-
 const ChevronIcon = () => (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <polyline points="6 9 12 15 18 9" />
   </svg>
 );
+
+function renderFieldPopup(field, popup) {
+  const dialog = field.closest('dialog.modal-overlay[open]');
+  return dialog ? createPortal(popup, dialog) : popup;
+}
 
 function GlobalSelectDropdown() {
   const { pathname } = useLocation();
@@ -96,7 +87,10 @@ function GlobalSelectDropdown() {
     };
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setMenu(null);
+      if (event.key === 'Escape' && menuRef.current) {
+        if (menuRef.current.closest('dialog[open]')) event.preventDefault();
+        setMenu(null);
+      }
     };
 
     const handleScrollOrResize = (event) => {
@@ -106,13 +100,13 @@ function GlobalSelectDropdown() {
 
     document.addEventListener('mousedown', handleMouseDown, true);
     document.addEventListener('click', handleClickCapture, true);
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('keydown', handleKeyDown, true);
     window.addEventListener('resize', handleScrollOrResize);
     window.addEventListener('scroll', handleScrollOrResize, true);
     return () => {
       document.removeEventListener('mousedown', handleMouseDown, true);
       document.removeEventListener('click', handleClickCapture, true);
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('resize', handleScrollOrResize);
       window.removeEventListener('scroll', handleScrollOrResize, true);
     };
@@ -139,7 +133,7 @@ function GlobalSelectDropdown() {
     }
   };
 
-  return (
+  return renderFieldPopup(el, (
     <ul
       ref={menuRef}
       className="global-select-dropdown"
@@ -169,7 +163,7 @@ function GlobalSelectDropdown() {
         </li>
       ))}
     </ul>
-  );
+  ));
 }
 
 const MONTH_NAMES = [
@@ -233,7 +227,10 @@ function GlobalDateDropdown() {
     };
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setPicker(null);
+      if (event.key === 'Escape' && pickerRef.current) {
+        if (pickerRef.current.closest('dialog[open]')) event.preventDefault();
+        setPicker(null);
+      }
     };
 
     const handleScrollOrResize = (event) => {
@@ -243,13 +240,13 @@ function GlobalDateDropdown() {
 
     document.addEventListener('mousedown', handleMouseDown, true);
     document.addEventListener('click', handleClickCapture, true);
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('keydown', handleKeyDown, true);
     window.addEventListener('resize', handleScrollOrResize);
     window.addEventListener('scroll', handleScrollOrResize, true);
     return () => {
       document.removeEventListener('mousedown', handleMouseDown, true);
       document.removeEventListener('click', handleClickCapture, true);
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('resize', handleScrollOrResize);
       window.removeEventListener('scroll', handleScrollOrResize, true);
     };
@@ -289,7 +286,7 @@ function GlobalDateDropdown() {
 
   const leftPos = Math.min(rect.left, Math.max(8, window.innerWidth - 264));
 
-  return (
+  return renderFieldPopup(el, (
     <div
       ref={pickerRef}
       className="global-date-dropdown"
@@ -350,7 +347,7 @@ function GlobalDateDropdown() {
         </button>
       </div>
     </div>
-  );
+  ));
 }
 
 export default function AppShell() {
@@ -412,6 +409,7 @@ export default function AppShell() {
   useEffect(() => {
     if (!isProfileMenuOpen) return undefined;
     const handleClickOutside = (e) => {
+      if (e.target.closest?.('dialog.modal-overlay[open]')) return;
       if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
         setIsProfileMenuOpen(false);
       }
@@ -426,9 +424,8 @@ export default function AppShell() {
   };
 
   return (
-    <NotificationProvider>
-      <MailProvider>
-        <div className="app-shell">
+    <div className="app-shell">
+      <NotificationProvider>
           <a className="shell-skip" href="#workspace-content">Skip to content</a>
           {/* Topbar: University Branding on Left, Notifications & Profile as Top-Right Icons */}
           <header className="app-topbar">
@@ -475,7 +472,6 @@ export default function AppShell() {
                   >
                     <span className="topbar-avatar" aria-hidden="true">
                       {initialsOf(user.fullName, user.email)}
-                      {!onDashboard && <MailsDot />}
                     </span>
                     <div className="topbar-user-text">
                       <span className="topbar-user-name">{user.fullName || user.email}</span>
@@ -533,17 +529,6 @@ export default function AppShell() {
                           </svg>
                           <span>Workspace Dashboard</span>
                         </Link>
-                        {!onDashboard && <Link
-                          to="/mails"
-                          className="profile-dropdown-item"
-                          onClick={() => setIsProfileMenuOpen(false)}
-                        >
-                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                          </svg>
-                          <span>Mails Inbox</span>
-                          <MailsBadge />
-                        </Link>}
                       </div>
 
                       <div className="profile-dropdown-divider" />
@@ -643,8 +628,7 @@ export default function AppShell() {
           </div>
           <GlobalSelectDropdown />
           <GlobalDateDropdown />
-        </div>
-      </MailProvider>
-    </NotificationProvider>
+      </NotificationProvider>
+    </div>
   );
 }

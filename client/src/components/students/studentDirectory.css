@@ -111,26 +111,6 @@
   font-size: 0.86rem;
 }
 
-/* Inline deactivation confirmation */
-.student-account-actions [role='alertdialog'] {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.8rem 0.9rem;
-  border: 1px solid var(--danger-border);
-  border-radius: 12px;
-  background: var(--danger-bg);
-}
-
-.student-account-actions [role='alertdialog'] p {
-  flex: 1 1 200px;
-  margin: 0;
-  color: #a8273f;
-  font-weight: 600;
-}
-
 .student-directory .page-hero { margin-bottom: 1rem; }
 .student-directory > .student-search-filters { margin-bottom: 1rem; }
 
@@ -196,16 +176,8 @@
 
 
 
-.modal-overlay:has(.normal-student-dialog) {
-  align-items: safe center;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
 .modal-content.normal-student-dialog {
   max-width: 580px;
-  max-height: none;
-  overflow: visible;
 }
 
 .normal-student-dialog .modal-header {

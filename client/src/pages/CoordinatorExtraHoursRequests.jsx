@@ -8,6 +8,7 @@ import {
 import './CoordinatorExtraHoursRequests.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import ModalLayer from '../components/common/ModalLayer';
 import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
 
 const PAGE_SIZE = 5;
@@ -513,10 +514,9 @@ export default function CoordinatorExtraHoursRequests() {
 
       {/* Req 84 & 87: Detailed Inspection & Decision Modal */}
       {activeRequest && (
-        <div
-          className="cehr-modal-overlay"
-          role="dialog"
-          aria-modal="true"
+        <ModalLayer
+          onClose={closeInspectModal}
+          dismissOnBackdrop={false}
           aria-labelledby="cehr-modal-title"
           data-testid="request-inspection-modal"
         >
@@ -848,7 +848,7 @@ export default function CoordinatorExtraHoursRequests() {
               </button>
             </footer>
           </div>
-        </div>
+        </ModalLayer>
       )}
     </div>
   );
