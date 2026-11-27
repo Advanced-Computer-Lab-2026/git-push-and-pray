@@ -15,6 +15,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [mailDispatch, setMailDispatch] = useState(null);
 
   // Synchronize initial email when opened
   useEffect(() => {
@@ -68,6 +69,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
     try {
       const response = await authService.forgotPassword(trimmed);
       setSuccessMsg(response.message || 'OTP dispatched to your inbox.');
+      setMailDispatch(response.mailDispatch || null);
       setStep(2);
       setTimerSeconds(600);
       setResendCooldown(30);
@@ -144,8 +146,9 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
     setError('');
     setLoading(true);
     try {
-      await authService.forgotPassword(email.trim().toLowerCase());
+      const response = await authService.forgotPassword(email.trim().toLowerCase());
       setSuccessMsg('A new OTP has been dispatched to your inbox.');
+      setMailDispatch(response.mailDispatch || null);
       setTimerSeconds(600);
       setResendCooldown(45);
     } catch (err) {
@@ -227,6 +230,42 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
               <span>OTP Validity:</span>
               <span className="otp-timer-highlight">{formatTimer(timerSeconds)}</span>
             </div>
+
+            {mailDispatch?.otp && (
+              <div
+                style={{
+                  marginBottom: '14px',
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
+                  fontSize: '0.82rem',
+                  color: '#e2e8f0',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                  <span>
+                    <strong>GUC Mailbox Dispatch:</strong> OTP <code style={{ fontWeight: 700, color: '#fbbf24' }}>{mailDispatch.otp}</code>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setOtp(String(mailDispatch.otp))}
+                    style={{
+                      padding: '3px 8px',
+                      borderRadius: '5px',
+                      border: '1px solid rgba(251, 191, 36, 0.5)',
+                      background: 'rgba(251, 191, 36, 0.16)',
+                      color: '#fde68a',
+                      fontSize: '0.76rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Auto-fill OTP
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="form-group">
               <input

@@ -7,14 +7,15 @@ const MailContext = createContext(null);
 const POLL_INTERVAL_MS = 30000;
 
 /**
- * Mail state provider (Requirement 13)
+ * Mail state provider (Requirements 3, 13 & 118 + User-to-User Institutional Email)
  *
- * Manages mail state, unread counts, active selection, and periodic polling.
- * Automatically clears when user changes or logs out.
+ * Manages inbox mails, sent mails, unread counts, active selection, composing/sending,
+ * and periodic polling. Automatically purges all state when user changes or logs out (Req 3).
  */
 export function MailProvider({ children }) {
   const { user } = useAuth();
   const [mails, setMails] = useState([]);
+  const [sentMails, setSentMails] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [selectedMail, setSelectedMail] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -25,8 +26,10 @@ export function MailProvider({ children }) {
   const fetchMails = useCallback(async () => {
     if (!user) {
       setMails([]);
+      setSentMails([]);
       setUnreadCount(0);
       setSelectedMail(null);
+      setError('');
       return;
     }
 
@@ -35,14 +38,19 @@ export function MailProvider({ children }) {
     try {
       const data = await mailService.getMails();
       if (pendingMutations.current > 0) return;
-      setMails(data.mails);
-      setUnreadCount(data.unreadCount);
+      const nextInbox = Array.isArray(data.mails) ? data.mails : [];
+      const nextSent = Array.isArray(data.sentMails) ? data.sentMails : [];
+      setMails(nextInbox);
+      setSentMails(nextSent);
+      setUnreadCount(data.unreadCount || 0);
       setError('');
 
       // Keep selectedMail in sync if it was already selected
       setSelectedMail((prev) => {
         if (!prev) return null;
-        const updated = data.mails.find((m) => m._id === prev._id);
+        const updated =
+          nextInbox.find((m) => m._id === prev._id) ||
+          nextSent.find((m) => m._id === prev._id);
         return updated || prev;
       });
     } catch (err) {
@@ -54,9 +62,16 @@ export function MailProvider({ children }) {
     }
   }, [user]);
 
-  // Initial fetch and polling on window focus / interval
+  // Initial fetch and polling on window focus / interval; clear on logout (Req 3)
   useEffect(() => {
-    if (!user) return undefined;
+    if (!user) {
+      setMails([]);
+      setSentMails([]);
+      setUnreadCount(0);
+      setSelectedMail(null);
+      setError('');
+      return undefined;
+    }
 
     setLoading(true);
     fetchMails();
@@ -77,7 +92,7 @@ export function MailProvider({ children }) {
   }, [user, fetchMails]);
 
   /**
-   * Mark a single mail as read
+   * Mark a single inbox mail as read
    */
   const markMailRead = useCallback(
     async (id) => {
@@ -141,7 +156,7 @@ export function MailProvider({ children }) {
   }, [unreadCount, fetchMails]);
 
   /**
-   * Select a mail to view in full, automatically marking it read if unread
+   * Select a mail to view in full, automatically marking it read if it is an unread inbox mail
    */
   const selectMail = useCallback(
     (mail) => {
@@ -150,15 +165,48 @@ export function MailProvider({ children }) {
         return;
       }
       setSelectedMail(mail);
-      if (!mail.read) {
+      const isInboxMail = mails.some((item) => item._id === mail._id);
+      if (isInboxMail && !mail.read) {
         markMailRead(mail._id);
       }
     },
-    [markMailRead]
+    [mails, markMailRead]
+  );
+
+  /**
+   * Compose and send an email to one or more users in the database
+   */
+  const sendMail = useCallback(
+    async (payload) => {
+      const response = await mailService.sendMail(payload);
+      await fetchMails();
+      return response;
+    },
+    [fetchMails]
+  );
+
+  /**
+   * Fetch recipients directory from database
+   */
+  const getRecipients = useCallback(async (params = {}) => {
+    return mailService.getRecipients(params);
+  }, []);
+
+  /**
+   * Trigger Req 118 probation warnings evaluation
+   */
+  const evaluateProbationWarnings = useCallback(
+    async (termId) => {
+      const response = await mailService.evaluateProbationWarnings(termId);
+      await fetchMails();
+      return response;
+    },
+    [fetchMails]
   );
 
   const value = {
     mails,
+    sentMails,
     unreadCount,
     selectedMail,
     setSelectedMail,
@@ -168,6 +216,9 @@ export function MailProvider({ children }) {
     fetchMails,
     markMailRead,
     markAllMailsRead,
+    sendMail,
+    getRecipients,
+    evaluateProbationWarnings,
   };
 
   return <MailContext.Provider value={value}>{children}</MailContext.Provider>;

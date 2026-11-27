@@ -455,11 +455,26 @@ export default function AppShell() {
               </Link>
             </div>
 
-            {/* Top-Right Icons: Notifications & Profile Dropdown (LinkedIn Pattern) */}
+            {/* Top-Right Icons: Mails, Notifications & Profile Dropdown (LinkedIn Pattern) */}
             <div className="topbar-right">
-              {!onDashboard && <div className="topbar-action-item">
+              <div className="topbar-action-item">
+                <Link
+                  to="/mails"
+                  className="notification-bell-btn"
+                  aria-label="Open Mails Inbox"
+                  title="Mails Inbox"
+                  style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+                >
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                  <MailsBadge />
+                </Link>
+              </div>
+              <div className="topbar-action-item">
                 <NotificationBell />
-              </div>}
+              </div>
 
               {user && (
                 <div className="topbar-profile-container" ref={profileMenuRef}>
@@ -475,7 +490,7 @@ export default function AppShell() {
                   >
                     <span className="topbar-avatar" aria-hidden="true">
                       {initialsOf(user.fullName, user.email)}
-                      {!onDashboard && <MailsDot />}
+                      <MailsDot />
                     </span>
                     <div className="topbar-user-text">
                       <span className="topbar-user-name">{user.fullName || user.email}</span>
@@ -533,7 +548,7 @@ export default function AppShell() {
                           </svg>
                           <span>Workspace Dashboard</span>
                         </Link>
-                        {!onDashboard && <Link
+                        <Link
                           to="/mails"
                           className="profile-dropdown-item"
                           onClick={() => setIsProfileMenuOpen(false)}
@@ -543,7 +558,7 @@ export default function AppShell() {
                           </svg>
                           <span>Mails Inbox</span>
                           <MailsBadge />
-                        </Link>}
+                        </Link>
                       </div>
 
                       <div className="profile-dropdown-divider" />

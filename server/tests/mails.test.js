@@ -8,6 +8,7 @@ import { env } from '../src/config/env.js';
 import { connectDatabase } from '../src/config/database.js';
 import User from '../src/models/User.js';
 import Mail from '../src/models/Mail.js';
+import OtpToken from '../src/models/OtpToken.js';
 import { ROLES } from '../src/constants/roles.js';
 import { sendMail } from '../src/services/mailService.js';
 
@@ -275,8 +276,78 @@ test('Requirement 13: Mail system and Advisor notifications', async (t) => {
     assert.equal(listRes.body.mails.every((m) => m.read === true), true);
   });
 
+  await t.test('Database users can list recipients and compose/reply to emails across the database', async () => {
+    const recipientsRes = await request(app)
+      .get(`/api/mails/recipients?q=${encodeURIComponent(coordinatorUser.email)}`)
+      .set('Authorization', `Bearer ${advToken}`);
+    assert.equal(recipientsRes.status, 200);
+    assert.equal(recipientsRes.body.success, true);
+    assert.ok(recipientsRes.body.recipients.some((r) => r.email === coordinatorUser.email));
+
+    const sendRes = await request(app)
+      .post('/api/mails')
+      .set('Authorization', `Bearer ${advToken}`)
+      .send({
+        to: coordinatorUser.email,
+        subject: 'Re: Advising schedule follow-up',
+        body: 'Hello Dr. Coordinator, I have reviewed my assigned advisees.',
+      });
+    assert.equal(sendRes.status, 201);
+    assert.equal(sendRes.body.success, true);
+    assert.equal(sendRes.body.mail.type, 'direct_message');
+    assert.equal(sendRes.body.mail.senderUser.email, advisorUser.email);
+
+    // Sender sees the email in sentMails
+    const senderBox = await request(app)
+      .get('/api/mails')
+      .set('Authorization', `Bearer ${advToken}`);
+    assert.equal(senderBox.status, 200);
+    assert.ok(senderBox.body.sentMails.some((m) => m.subject === 'Re: Advising schedule follow-up'));
+
+    // Recipient sees the email in their inbox (mails) with unreadCount = 1
+    const recipientBox = await request(app)
+      .get('/api/mails')
+      .set('Authorization', `Bearer ${coordToken}`);
+    assert.equal(recipientBox.status, 200);
+    assert.equal(recipientBox.body.unreadCount, 1);
+    assert.ok(recipientBox.body.mails.some((m) => m.subject === 'Re: Advising schedule follow-up'));
+
+    // Non-existent database user email returns 404
+    const unknownRes = await request(app)
+      .post('/api/mails')
+      .set('Authorization', `Bearer ${advToken}`)
+      .send({
+        to: 'nonexistent.person.999999@guc.edu.eg',
+        subject: 'Hello',
+        body: 'Should fail',
+      });
+    assert.equal(unknownRes.status, 404);
+  });
+
+  await t.test('Requirement 2 integration: requesting a password reset OTP delivers an OTP email to the user in-app mailbox', async () => {
+    const forgotRes = await request(app)
+      .post('/api/auth/forgot-password')
+      .send({ email: advisorUser.email });
+    assert.equal(forgotRes.status, 200);
+    assert.equal(forgotRes.body.success, true);
+    assert.match(forgotRes.body.mailDispatch?.otp || '', /^\d{6}$/);
+
+    const otpMail = await Mail.findOne({
+      'recipient.user': advisorUser._id,
+      type: 'password_reset_otp',
+    }).sort({ sentAt: -1 });
+    assert.ok(otpMail, 'Password reset OTP email must be stored in the user mailbox');
+    assert.ok(otpMail.body.includes(forgotRes.body.mailDispatch.otp));
+    await OtpToken.deleteMany({ email: advisorUser.email });
+  });
+
   // Clean up created test data
-  await Mail.deleteMany({ 'recipient.user': advisorUser._id });
+  await Mail.deleteMany({
+    $or: [
+      { 'recipient.user': { $in: [advisorUser._id, coordinatorUser._id] } },
+      { 'senderUser.user': { $in: [advisorUser._id, coordinatorUser._id] } },
+    ],
+  });
   await User.deleteMany({ _id: { $in: [coordinatorUser._id, advisorUser._id, otherAdvisor._id] } });
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();

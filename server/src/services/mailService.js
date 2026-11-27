@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
+import mongoose from 'mongoose';
 import nodemailer from 'nodemailer';
 import Mail from '../models/Mail.js';
+import User from '../models/User.js';
 import { env } from '../config/env.js';
 
 let smtpTransport;
@@ -29,15 +31,17 @@ function createSmtpTransport() {
 }
 
 /**
- * Single place mail is sent and persisted to the database (Requirement 13).
+ * Single place mail is sent and persisted to the database (Requirements 2, 13 & 118 + User-to-User Mail).
  *
  * @param {Object} options
- * @param {Object|string} options.recipient - Recipient user doc, or { user, email }
+ * @param {Object|string} options.recipient - Recipient user doc, or { user, email, fullName?, role? }
  * @param {string} [options.sender='GUC Advising System']
+ * @param {Object} [options.senderUser] - Optional sender user metadata { user, fullName, email, role }
  * @param {string} options.subject
  * @param {string} options.body
- * @param {string} options.type - 'advisor_added' | 'advisor_removed' | 'probation_warning'
- * @param {Object} options.triggeredBy - { user?, fullName }
+ * @param {string} [options.type='direct_message'] - 'advisor_added' | 'advisor_removed' | 'probation_warning' | 'direct_message' | 'password_reset_otp' | 'system'
+ * @param {Object} [options.triggeredBy] - { user?, fullName }
+ * @param {Object|string} [options.parentMail] - Optional parent Mail ObjectId when replying
  * @param {Date} [options.sentAt]
  * @param {string} [options.idempotencyKey] - Prevents duplicate system-generated mail records.
  * @param {boolean} [options.deliverExternally] - Send through the configured SMTP provider.
@@ -47,10 +51,12 @@ export async function sendMail(
   {
     recipient,
     sender = 'GUC Advising System',
+    senderUser = null,
     subject,
     body,
-    type,
+    type = 'direct_message',
     triggeredBy,
+    parentMail = null,
     sentAt = new Date(),
     idempotencyKey,
     deliverExternally = false,
@@ -59,9 +65,27 @@ export async function sendMail(
 ) {
   const recipientUser = recipient?.user || recipient?._id || recipient?.id;
   const recipientEmail = recipient?.email ? String(recipient.email).trim().toLowerCase() : '';
+  const recipientFullName = recipient?.fullName ? String(recipient.fullName).trim() : '';
+  const recipientRole = recipient?.role ? String(recipient.role).trim() : '';
 
-  const triggeredByUser = triggeredBy?.user || triggeredBy?._id || triggeredBy?.id;
-  const triggeredByName = triggeredBy?.fullName || triggeredBy?.name || 'Coordinator';
+  const triggeredByUser =
+    triggeredBy?.user || triggeredBy?._id || triggeredBy?.id || senderUser?.user || senderUser?._id || null;
+  const triggeredByName =
+    triggeredBy?.fullName || triggeredBy?.name || senderUser?.fullName || sender || 'Coordinator';
+
+  const normalizedSenderUser = senderUser
+    ? {
+        user: senderUser.user || senderUser._id || senderUser.id || null,
+        fullName: senderUser.fullName ? String(senderUser.fullName).trim() : '',
+        email: senderUser.email ? String(senderUser.email).trim().toLowerCase() : '',
+        role: senderUser.role ? String(senderUser.role).trim() : '',
+      }
+    : {
+        user: triggeredByUser || null,
+        fullName: triggeredByName || '',
+        email: '',
+        role: '',
+      };
 
   let mail;
   if (idempotencyKey) {
@@ -73,11 +97,15 @@ export async function sendMail(
         recipient: {
           user: recipientUser,
           email: recipientEmail,
+          fullName: recipientFullName,
+          role: recipientRole,
         },
-        sender: sender || 'GUC Advising System',
+        sender: sender || normalizedSenderUser.fullName || 'GUC Advising System',
+        senderUser: normalizedSenderUser,
         subject,
         body,
         type,
+        parentMail: parentMail || null,
         idempotencyKey,
         triggeredBy: {
           user: triggeredByUser,
@@ -131,11 +159,7 @@ export async function sendMail(
 }
 
 /**
- * Mail & OTP Dispatcher Service
- * 
- * Educational note:
- * Uses Node's native crypto.randomInt to guarantee cryptographically uniform randomness
- * across the 100000–999999 range, avoiding biased pseudo-random PRNGs like Math.random().
+ * Mail & OTP Dispatcher Service (Requirements 2, 13 & 118)
  */
 export const mailService = {
   /**
@@ -147,24 +171,56 @@ export const mailService = {
   },
 
   /**
-   * Dispatches the OTP to the recipient's institutional email address.
-   * In development and local test environments, formats and logs the email to console
-   * to guarantee smooth end-to-end testing without external mail server blockers.
-   * 
+   * Dispatches the Requirement 2 OTP to the recipient's institutional email address
+   * and stores it in their in-app Mail inbox.
+   *
    * @param {string} email - Destination GUC email address.
    * @param {string} otp - The 6-digit one-time password.
+   * @param {Object} [user] - Optional user document to persist the OTP in their in-app mailbox.
    * @returns {Promise<boolean>}
    */
-  async sendOtpEmail(email, otp) {
+  async sendOtpEmail(email, otp, user = null) {
     const expiresMinutes = 10;
-    
-    // Clear console output for easy test verification
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+
     console.log('\n================== [GUC DISPATCH: PASSWORD RESET OTP] ==================');
-    console.log(`✉️  Recipient: ${email}`);
+    console.log(`✉️  Recipient: ${normalizedEmail}`);
     console.log(`🔑  OTP Code:  ${otp}`);
     console.log(`⏳  Validity:  ${expiresMinutes} minutes`);
     console.log('ℹ️  Action:    Use this code in the password reset verification dialog.');
     console.log('========================================================================\n');
+
+    let targetUser = user;
+    if (!targetUser && mongoose.connection.readyState === 1 && normalizedEmail) {
+      try {
+        targetUser = await User.findOne({ email: normalizedEmail })
+          .select('_id fullName email role')
+          .lean();
+      } catch {
+        targetUser = null;
+      }
+    }
+
+    if (targetUser && (targetUser._id || targetUser.id)) {
+      try {
+        await sendMail({
+          recipient: {
+            user: targetUser._id || targetUser.id,
+            email: targetUser.email || normalizedEmail,
+            fullName: targetUser.fullName || '',
+            role: targetUser.role || '',
+          },
+          sender: 'GUC Identity & Access',
+          subject: 'Your GUC Password Reset Verification Code (OTP)',
+          body: `Dear ${targetUser.fullName || 'GUC User'},\n\nYour 6-digit one-time password (OTP) for resetting your GUC Advising System password is:\n\n${otp}\n\nThis code is valid for ${expiresMinutes} minutes.\nIf you did not request a password reset, please ignore this message.\n\nGUC Identity & Access Management`,
+          type: 'password_reset_otp',
+          triggeredBy: { fullName: 'GUC Identity & Access' },
+          deliverExternally: true,
+        });
+      } catch (err) {
+        console.error('[Req 2] Failed to persist or deliver OTP mail:', err.message);
+      }
+    }
 
     return true;
   },

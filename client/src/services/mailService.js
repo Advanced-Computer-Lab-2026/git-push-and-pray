@@ -1,19 +1,21 @@
 import apiClient from './apiClient';
 
 /**
- * Mail API client service (Requirement 13)
+ * Mail API client service (Requirements 13 & 118 + User-to-User Institutional Email)
  * Provides frontend functions to interact with the institutional in-app mailbox.
  */
 export const mailService = {
   /**
-   * Retrieves all mails for the logged-in user, ordered newest first, along with total unread count.
-   * @returns {Promise<{ mails: Array, unreadCount: number }>}
+   * Retrieves all inbox and sent mails for the logged-in user, ordered newest first,
+   * along with total unread count.
+   * @returns {Promise<{ mails: Array, sentMails: Array, unreadCount: number }>}
    */
   async getMails() {
     const response = await apiClient.get('/mails');
     const data = response.data;
     return {
       mails: data.mails || data.data?.mails || [],
+      sentMails: data.sentMails || data.data?.sentMails || [],
       unreadCount: typeof data.unreadCount === 'number' ? data.unreadCount : (data.data?.unreadCount || 0),
     };
   },
@@ -26,6 +28,36 @@ export const mailService = {
   async getMail(id) {
     const response = await apiClient.get(`/mails/${id}`);
     return response.data.mail || response.data.data;
+  },
+
+  /**
+   * Lists database users who can receive institutional emails.
+   * @param {Object} [params] - { q, role }
+   * @returns {Promise<Array>}
+   */
+  async getRecipients(params = {}) {
+    const response = await apiClient.get('/mails/recipients', { params });
+    return response.data.recipients || response.data.data?.recipients || [];
+  },
+
+  /**
+   * Composes and sends an email to one or more users in the database.
+   * @param {Object} payload - { to, subject, body, parentMailId }
+   * @returns {Promise<Object>}
+   */
+  async sendMail(payload) {
+    const response = await apiClient.post('/mails', payload);
+    return response.data;
+  },
+
+  /**
+   * Evaluates completed terms and dispatches Req 118 probation warning emails.
+   * @param {string} [termId]
+   * @returns {Promise<Object>}
+   */
+  async evaluateProbationWarnings(termId) {
+    const response = await apiClient.post('/mails/probation-warnings/evaluate', termId ? { termId } : {});
+    return response.data;
   },
 
   /**

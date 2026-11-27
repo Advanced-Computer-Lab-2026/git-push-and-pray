@@ -204,13 +204,20 @@ export async function forgotPassword(req, res, next) {
       expiresAt,
     });
 
-    // 6. Dispatch email notification
-    await mailService.sendOtpEmail(normalizedEmail, rawOtp);
+    // 6. Dispatch email notification (and persist in-app mail for the user)
+    await mailService.sendOtpEmail(normalizedEmail, rawOtp, user);
 
     return res.status(200).json({
       success: true,
       message: 'A 6-digit one-time password (OTP) has been sent to your GUC inbox. Valid for 10 minutes.',
       expiresAt,
+      mailDispatch: {
+        sender: 'GUC Identity & Access',
+        recipient: normalizedEmail,
+        subject: 'Your GUC Password Reset Verification Code (OTP)',
+        otp: rawOtp,
+        sentAt: new Date().toISOString(),
+      },
     });
   } catch (error) {
     return next(error);
@@ -355,6 +362,25 @@ export async function resetPassword(req, res, next) {
 
     // Invalidate all OTP tokens for this email to prevent replay attacks
     await OtpToken.deleteMany({ email: normalizedEmail });
+
+    // Record password update confirmation in the user's in-app Mails inbox
+    try {
+      await mailService.sendMail({
+        recipient: {
+          user: user._id,
+          email: user.email,
+          fullName: user.fullName || '',
+          role: user.role || '',
+        },
+        sender: 'GUC Identity & Access',
+        subject: 'Your GUC Password Has Been Updated',
+        body: `Dear ${user.fullName || 'GUC User'},\n\nYour GUC Advising System password was successfully reset on ${new Date().toUTCString()}.\n\nIf you did not perform this action, please contact your Coordinator or Administrator immediately.\n\nGUC Identity & Access Management`,
+        type: 'system',
+        triggeredBy: { fullName: 'GUC Identity & Access' },
+      });
+    } catch (mailErr) {
+      console.error('[Req 2] Failed to persist password reset confirmation mail:', mailErr.message);
+    }
 
     return res.status(200).json({
       success: true,

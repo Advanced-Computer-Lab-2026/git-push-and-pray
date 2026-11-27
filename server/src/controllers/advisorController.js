@@ -97,6 +97,7 @@ export async function addAdvisor(req, res, next) {
     try {
       const coordinatorId = req.user?._id || req.user?.id || new mongoose.Types.ObjectId('64f000000000000000000001');
       const coordinatorName = req.user?.fullName || req.user?.name || 'Dept Coordinator';
+      const coordinatorEmail = req.user?.email || 'seed.coordinator@guc.edu.eg';
       const actionTime =
         new Date().toLocaleString('en-US', {
           dateStyle: 'full',
@@ -108,8 +109,16 @@ export async function addAdvisor(req, res, next) {
         recipient: {
           user: user._id,
           email: user.email,
+          fullName: user.fullName,
+          role: user.role,
         },
         sender: 'GUC Advising System',
+        senderUser: {
+          user: coordinatorId,
+          fullName: coordinatorName,
+          email: coordinatorEmail,
+          role: ROLES.COORDINATOR,
+        },
         subject: 'You have been added to the advising system',
         body: `Dear ${user.fullName},\n\nYou have been ${action === 'reactivate' ? 're-added' : 'added'} to the advising system as an active advisor.\n\nAction Date/Time: ${actionTime}\nCoordinator: ${coordinatorName}\n\nYou can now log in, access assigned student profiles, and manage academic advising schedules.\n\nBest regards,\nGUC Advising System`,
         type: 'advisor_added',
@@ -186,6 +195,7 @@ export async function removeAdvisor(req, res, next) {
     try {
       const coordinatorId = req.user?._id || req.user?.id || new mongoose.Types.ObjectId('64f000000000000000000001');
       const coordinatorName = req.user?.fullName || req.user?.name || 'Dept Coordinator';
+      const coordinatorEmail = req.user?.email || 'seed.coordinator@guc.edu.eg';
       const actionTime =
         new Date().toLocaleString('en-US', {
           dateStyle: 'full',
@@ -197,8 +207,16 @@ export async function removeAdvisor(req, res, next) {
         recipient: {
           user: user._id,
           email: user.email,
+          fullName: user.fullName,
+          role: user.role,
         },
         sender: 'GUC Advising System',
+        senderUser: {
+          user: coordinatorId,
+          fullName: coordinatorName,
+          email: coordinatorEmail,
+          role: ROLES.COORDINATOR,
+        },
         subject: 'You have been removed from the advising system',
         body: `Dear ${user.fullName},\n\nYou have been removed from the advising system.\n\nAction Date/Time: ${actionTime}\nCoordinator: ${coordinatorName}\n\nPlease note that your GUC account remains active and you can still log in to view your mails, but your active advising role has ended.\n\nBest regards,\nGUC Advising System`,
         type: 'advisor_removed',
