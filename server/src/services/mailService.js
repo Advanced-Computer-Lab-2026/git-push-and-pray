@@ -2,8 +2,19 @@ import crypto from 'node:crypto';
 import nodemailer from 'nodemailer';
 import Mail from '../models/Mail.js';
 import { env } from '../config/env.js';
+import { AppError } from '../utils/AppError.js';
 
 let smtpTransport;
+
+function isSmtpConfigured() {
+  return Boolean(
+    env.smtp?.host &&
+      Number.isInteger(env.smtp?.port) &&
+      env.smtp.port >= 1 &&
+      env.smtp.port <= 65535 &&
+      (env.smtp?.from || env.smtp?.user),
+  );
+}
 
 function createSmtpTransport() {
   const { host, port, secure, user, password, from } = env.smtp;
@@ -104,14 +115,7 @@ export async function sendMail(
 
   if (deliverExternally && !mail.emailDeliveredAt) {
     const hasCustomTransport = createTransport !== createSmtpTransport;
-    const hasConfiguredSmtp = Boolean(
-      env.smtp?.host &&
-        Number.isInteger(env.smtp?.port) &&
-        env.smtp.port >= 1 &&
-        env.smtp.port <= 65535 &&
-        (env.smtp?.from || env.smtp?.user),
-    );
-    if (hasCustomTransport || hasConfiguredSmtp) {
+    if (hasCustomTransport || isSmtpConfigured()) {
       const transport = createTransport();
       await transport.sendMail({
         from: env.smtp.from || env.smtp.user || sender,
@@ -163,10 +167,33 @@ export const mailService = {
    * @param {string} otp - The 6-digit one-time password.
    * @returns {Promise<boolean>}
    */
-  async sendOtpEmail(email, otp) {
+  async sendOtpEmail(email, otp, { createTransport = createSmtpTransport } = {}) {
     const expiresMinutes = 10;
-    
-    // Clear console output for easy test verification
+
+    if (createTransport !== createSmtpTransport || isSmtpConfigured()) {
+      try {
+        await createTransport().sendMail({
+          from: env.smtp.from || env.smtp.user,
+          to: email,
+          subject: 'Your password reset code',
+          text: [
+            `Your one-time password (OTP) is ${otp}.`,
+            '',
+            `It is valid for ${expiresMinutes} minutes. Enter it in the password reset dialog to choose a new password.`,
+            'If you did not ask to reset your password, you can ignore this email.',
+            '',
+            'GUC Advising System',
+          ].join('\n'),
+        });
+      } catch (error) {
+        console.error('[mail] Failed to send the password reset OTP:', error.message);
+        throw new AppError('We could not send the code to your GUC email. Please try again later.', 502);
+      }
+      console.log(`[mail] Sent password reset OTP to ${email}.`);
+      return true;
+    }
+
+    // No SMTP configured (local development): print the code so the reset can still be tested.
     console.log('\n================== [GUC DISPATCH: PASSWORD RESET OTP] ==================');
     console.log(`✉️  Recipient: ${email}`);
     console.log(`🔑  OTP Code:  ${otp}`);
