@@ -31,7 +31,6 @@ const CheckIcon = () => (
  * - Download calls the existing processed-schedule PDF endpoint.
  */
 export default function ScheduleActions({
-  iconOnly = false,
   showDownload = true,
   downloadDisabledReason = '',
   className = '',
@@ -60,7 +59,7 @@ export default function ScheduleActions({
   const downloadLabel = status === 'loading' ? 'Preparing PDF…' : status === 'done' ? 'Downloaded' : 'Download PDF';
 
   return (
-    <div className={`schedule-actions ${iconOnly ? 'icons-only' : ''} ${className}`.trim()}>
+    <div className={`schedule-actions ${className}`.trim()}>
       <div className="schedule-actions-group" role="group" aria-label="Schedule export">
         <button
           type="button"
@@ -70,7 +69,6 @@ export default function ScheduleActions({
           title="Print schedule"
         >
           <span className="schedule-action-icon"><PrintIcon /></span>
-          {!iconOnly && <span className="schedule-action-label">Print</span>}
         </button>
 
         {showDownload && (
@@ -87,7 +85,6 @@ export default function ScheduleActions({
               <span className="schedule-action-glyph glyph-download"><DownloadIcon /></span>
               <span className="schedule-action-glyph glyph-done"><CheckIcon /></span>
             </span>
-            {!iconOnly && <span className="schedule-action-label">{downloadLabel}</span>}
           </button>
         )}
       </div>

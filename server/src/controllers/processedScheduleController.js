@@ -1,5 +1,6 @@
 import { ROLES } from '../constants/roles.js';
 import { findProcessedScheduleForStudent } from '../services/scheduleReadService.js';
+import { buildWeek as buildFullWeek } from '../services/weeklyScheduleService.js';
 import { errorResponse, success } from '../utils/apiResponse.js';
 import { buildPdf } from '../utils/pdf.js';
 
@@ -60,33 +61,14 @@ export async function getMyProcessedSchedule(req, res) {
       (total, course) => total + (Number(course.creditHours) || 0),
       0,
     );
-    const week = buildWeek(courses);
-
     if (req.query?.format === 'pdf') {
       const termLabel = formatTerm(schedule.term);
-      const sections = week.map(({ day, sessions }) => ({
-        heading: day,
-        rows: sessions.map((session) => [
-          session.courseCode,
-          session.courseName,
-          session.type,
-          `${session.startTime} - ${session.endTime}`,
-          session.room,
-          session.instructor,
-        ].map((value) => String(value ?? ''))),
-      }));
-
       buildPdf({
         title: `Processed Schedule - ${termLabel}`,
         termLabel,
         groupNumber: schedule.groupNumber ?? null,
         totalCreditHours,
-        week,
-        headerLines: [
-          `Term: ${termLabel}`,
-          `Total credit hours: ${totalCreditHours}`,
-        ],
-        sections,
+        week: buildFullWeek(courses),
         res,
       });
       return;
@@ -98,7 +80,7 @@ export async function getMyProcessedSchedule(req, res) {
         term: schedule.term ?? null,
         groupNumber: schedule.groupNumber ?? null,
         totalCreditHours,
-        week,
+        week: buildWeek(courses),
       },
       'Processed schedule retrieved.',
     );
