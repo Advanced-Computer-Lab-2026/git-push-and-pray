@@ -483,11 +483,11 @@
 }
 
 .btn-primary {
-  background: var(--primary);
-  color: #ffffff;
-  border: none;
+  background: var(--amber);
+  color: var(--on-amber);
+  border: 1.5px solid var(--amber);
   padding: 0.7rem 1.5rem;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   font-size: 0.95rem;
   font-weight: 650;
   cursor: pointer;
@@ -496,7 +496,9 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
+  background: var(--amber-hover);
+  border-color: var(--amber-hover);
+  color: var(--on-amber);
   /* calm hover */
   box-shadow: var(--shadow-sm);
 }

@@ -1,6 +1,20 @@
+import { useEffect, useState } from 'react';
 import Badge from '../common/Badge';
+import ExtraHoursPagination from '../common/ExtraHoursPagination';
+
+const PAGE_SIZE = 6;
 
 export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [terms?.length]);
+
+  const safeTerms = Array.isArray(terms) ? terms : [];
+  const totalPages = Math.max(1, Math.ceil(safeTerms.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedTerms = safeTerms.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   const formatDate = (dateStr) => {
     if (!dateStr) return 'N/A';
     return new Date(dateStr).toLocaleDateString(undefined, {
@@ -45,9 +59,10 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
           )}
         </div>
       ) : (
-        <div className="cards-grid">
-          {terms.map((term) => {
-            const advisingClosed = isDeadlinePassed(term.dates?.advisingDeadline);
+        <>
+          <div className="cards-grid">
+            {pagedTerms.map((term) => {
+              const advisingClosed = isDeadlinePassed(term.dates?.advisingDeadline);
             const swapClosed = isDeadlinePassed(term.dates?.normalSwapDeadline);
 
             return (
@@ -131,7 +146,14 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
               </div>
             );
           })}
-        </div>
+          </div>
+          <ExtraHoursPagination
+            page={safePage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            variant="card"
+          />
+        </>
       )}
     </div>
   );

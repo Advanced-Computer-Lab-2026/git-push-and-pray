@@ -277,16 +277,20 @@ h1, h2, h3 {
   text-decoration: none;
 }
 
-.btn-primary:hover {
+.btn-primary:hover,
+.btn-primary:hover:not(:disabled) {
   /* calm hover */
   background: var(--amber-hover);
   border-color: var(--amber-hover);
+  color: var(--on-amber);
 }
 
-.btn-primary:active {
+.btn-primary:active,
+.btn-primary:active:not(:disabled) {
   transform: translateY(0) scale(0.98);
   background: var(--amber-press);
   border-color: var(--amber-press);
+  color: var(--on-amber);
 }
 
 .btn-primary:disabled {
@@ -326,6 +330,25 @@ h1, h2, h3 {
   opacity: 0.55;
   cursor: not-allowed;
   transform: none;
+}
+
+/* Any standalone .btn-secondary (not sitting next to a .btn-primary or .btn-danger sibling) renders in primary orange */
+.btn-secondary:not(.btn-primary ~ .btn-secondary):not(:has(~ .btn-primary)):not(.btn-danger ~ .btn-secondary):not(:has(~ .btn-danger)) {
+  background: var(--amber);
+  color: var(--on-amber);
+  border-color: var(--amber);
+}
+
+.btn-secondary:not(.btn-primary ~ .btn-secondary):not(:has(~ .btn-primary)):not(.btn-danger ~ .btn-secondary):not(:has(~ .btn-danger)):hover:not(:disabled) {
+  background: var(--amber-hover);
+  border-color: var(--amber-hover);
+  color: var(--on-amber);
+}
+
+.btn-secondary:not(.btn-primary ~ .btn-secondary):not(:has(~ .btn-primary)):not(.btn-danger ~ .btn-secondary):not(:has(~ .btn-danger)):active:not(:disabled) {
+  background: var(--amber-press);
+  border-color: var(--amber-press);
+  color: var(--on-amber);
 }
 
 .btn-danger {
@@ -400,6 +423,7 @@ a.card:hover {
   letter-spacing: 0.04em;
   border: 1px solid transparent;
   line-height: 1.45;
+  white-space: nowrap;
 }
 
 .badge-core {
@@ -493,6 +517,155 @@ a.card:hover {
   border-color: var(--primary);
   background: var(--bg-surface);
   box-shadow: 0 0 0 4px rgba(17, 20, 24, 0.1);
+}
+
+/* Global downward-opening dropdown menu for all <select> elements */
+.global-select-dropdown {
+  position: fixed;
+  z-index: 2000;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+}
+
+.global-select-option {
+  display: block;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.global-select-option:hover:not(:disabled) {
+  background: var(--bg-tint);
+}
+
+.global-select-option.is-selected {
+  background: var(--amber-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.global-select-option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input[type='date'] {
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+
+.global-date-dropdown {
+  position: fixed;
+  z-index: 2000;
+  width: 252px;
+  padding: 0.65rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+}
+
+.global-date-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+
+.global-date-title {
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.global-date-nav {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.global-date-nav:hover {
+  background: var(--bg-tint);
+}
+
+.global-date-weekdays,
+.global-date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+
+.global-date-weekdays span {
+  padding: 0.2rem 0;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.global-date-day {
+  height: 30px;
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.global-date-day:hover {
+  background: var(--bg-tint);
+}
+
+.global-date-day.is-selected {
+  background: var(--amber-soft);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px var(--amber);
+}
+
+.global-date-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.global-date-action {
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.global-date-action:hover {
+  background: var(--bg-tint);
+  color: var(--text-primary);
+}
+
+.global-date-action.is-today {
+  background: var(--amber-soft);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 /* Modals */
@@ -1114,3 +1287,58 @@ tbody tr:hover td {
 .route-message h1 { font-family: var(--font-display); line-height: 1.15; }
 .route-message p { margin: .65rem 0 1.25rem; color: var(--text-muted); }
 .route-message a { display: inline-flex; }
+
+/* Extra-Hours Pagination Bar (shared across all stakeholders) */
+.eh-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--border-subtle, #e5e7eb);
+  background: var(--bg-surface, #ffffff);
+  border-radius: 0 0 16px 16px;
+  flex-wrap: wrap;
+}
+
+.eh-pagination--card {
+  margin-top: 0.9rem;
+  border: 1px solid var(--border-subtle, #e5e7eb);
+  border-radius: 16px;
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(16, 24, 40, 0.04));
+}
+
+.eh-pagination-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.eh-pagination-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #9ca3af;
+  color: #111827;
+}
+
+.eh-pagination-btn:disabled {
+  opacity: 0.5;
+  color: #6b7280;
+  background: #ffffff;
+  cursor: not-allowed;
+}
+
+.eh-pagination-info {
+  color: var(--text-muted, #64748b);
+  font-size: 0.875rem;
+  font-weight: 500;
+}

@@ -386,21 +386,32 @@
   --tutorial-bg: #33283d; --tutorial-text: #e4c7f1; --tutorial-border: #b694cb;
   --lab-bg: #20362e; --lab-text: #b8e4ce; --lab-border: #80bc9e;
 }
-.weekly-session { gap: .25rem; padding: .75rem .65rem .75rem .85rem; overflow-wrap: anywhere; }
-.weekly-name { font-size: .94rem; letter-spacing: -.015em; }
-.weekly-code { font-size: .74rem; }
-.weekly-day h3 { justify-content: space-between; }
+.weekly-session { gap: .18rem; padding: .5rem .55rem .55rem .7rem; overflow-wrap: anywhere; }
+.weekly-name { font-size: .82rem; letter-spacing: -.012em; }
+.weekly-code { font-size: .72rem; }
+.weekly-day { min-height: 170px; padding: 0.55rem 0.5rem 0.65rem; gap: 0.45rem; }
+.weekly-day h3 {
+  justify-content: space-between;
+  margin: -0.55rem -0.5rem 0.15rem;
+  padding: 0.55rem 0.6rem;
+  background: var(--bg-tint);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
 .weekly-day-count { background: transparent; color: var(--text-muted); }
 @media screen {
   .weekly-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  @container (max-width: 970px) {
+  @container (max-width: 680px) {
     .weekly-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .weekly-day { min-height: auto; border: 1px solid var(--border-subtle); }
   }
-  @container (max-width: 620px) {
+  @container (max-width: 480px) {
     .weekly-grid { grid-template-columns: minmax(0,1fr); border: 0; box-shadow: none; background: transparent; gap: 10px; }
     .weekly-day { padding: 12px; border-radius: 12px; background: var(--bg-surface); }
-    .weekly-day h3 { padding: 0 0 6px; margin: 0; }
+    .weekly-day h3 { padding: 0 0 6px; margin: 0; background: transparent; }
     .weekly-day.is-off { flex-direction: row; align-items: center; justify-content: space-between; }
     .weekly-day.is-off h3 { padding: 0; border: 0; }
   }
@@ -426,17 +437,17 @@
   .weekly-session { break-inside: avoid; }
 }
 .weekly-session .weekly-time {
-  color: var(--text-primary);
-  font: 600 .76rem/1.4 var(--font-ui);
+  color: var(--text-muted);
+  font: 600 .7rem/1.35 var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: normal;
 }
-.weekly-slot-heading { display: grid; gap: .2rem; margin-block: .15rem .35rem; }
-.weekly-slot-heading .weekly-name { margin: 0; font: 650 .96rem/1.3 var(--font-display); letter-spacing: -.018em; }
+.weekly-slot-heading { display: grid; gap: .12rem; margin-block: .1rem .2rem; }
+.weekly-slot-heading .weekly-name { margin: 0; font: 650 .82rem/1.25 var(--font-display); letter-spacing: -.015em; }
 .weekly-slot-details {
-  display: grid; gap: .28rem; padding-top: .42rem;
+  display: grid; gap: .2rem; padding-top: .3rem;
   border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-  color: var(--text-body); font-size: .76rem; line-height: 1.45;
+  color: var(--text-body); font-size: .72rem; line-height: 1.35;
 }
 .weekly-slot-line { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: .35rem; align-items: baseline; }
 .weekly-slot-line svg { width: 14px; height: 14px; align-self: start; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.45; }

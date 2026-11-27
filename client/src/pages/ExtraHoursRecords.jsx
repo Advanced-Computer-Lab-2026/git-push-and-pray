@@ -5,6 +5,9 @@ import '../components/students/studentDirectory.css';
 import './ExtraHoursRecords.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
+
+const PAGE_SIZE = 5;
 
 const STATUSES = [
   'Awaiting Payment Choice',
@@ -48,6 +51,7 @@ function getStatusClass(status) {
 export default function ExtraHoursRecords({ embedded = false }) {
   const navigate = useNavigate();
   const [records, setRecords] = useState([]);
+  const [page, setPage] = useState(1);
   const [searchText, setSearchText] = useState('');
   const [submittedSearch, setSubmittedSearch] = useState('');
   const [filters, setFilters] = useState({
@@ -72,7 +76,10 @@ export default function ExtraHoursRecords({ embedded = false }) {
 
     getExtraHoursRecords({ q: submittedSearch, ...appliedFilters })
       .then((data) => {
-        if (active) setRecords(data);
+        if (active) {
+          setRecords(data);
+          setPage(1);
+        }
       })
       .catch((requestError) => {
         if (active) {
@@ -116,6 +123,10 @@ export default function ExtraHoursRecords({ embedded = false }) {
     setSearchText('');
     setSubmittedSearch('');
   };
+
+  const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRecords = records.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <section className="page students-page">
@@ -242,7 +253,7 @@ export default function ExtraHoursRecords({ embedded = false }) {
                 </tr>
               </thead>
               <tbody>
-                {records.map((record) => (
+                {pagedRecords.map((record) => (
                   <tr
                     key={record.request}
                     className="extra-hours-record-row"
@@ -282,6 +293,7 @@ export default function ExtraHoursRecords({ embedded = false }) {
                 ))}
               </tbody>
             </table>
+            <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
           </div>
         )}
       </section>

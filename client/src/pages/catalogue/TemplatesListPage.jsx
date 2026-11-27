@@ -23,6 +23,7 @@ export default function TemplatesListPage() {
     <section className="page template-page">
       <PageHero
         title="Standard schedule templates"
+        subtitle="Create, edit, publish, and assign normal students to standard cohort schedule groups."
         actions={<Link to="/catalogue/templates/new" className="btn-primary">+ Create template</Link>}
       />
 
@@ -35,7 +36,7 @@ export default function TemplatesListPage() {
         <table>
           <thead>
             <tr>
-              <th>Term</th><th>Major</th><th>Semester</th><th>Group</th><th>Courses</th><th>Status</th><th></th>
+              <th>Term</th><th>Major</th><th>Semester</th><th>Group</th><th>Courses</th><th>Status</th><th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -52,11 +53,11 @@ export default function TemplatesListPage() {
                   </span>
                 </td>
                 <td>
-  <div className="row-actions">
-    <Link to={`/catalogue/templates/${template._id}/edit`} className="table-link">Edit</Link>
-    <Link to={`/catalogue/templates/${template._id}/students`} className="table-link">Students</Link>
-  </div>
-</td>
+                  <div className="row-actions">
+                    <Link to={`/catalogue/templates/${template._id}/edit`} className="btn-secondary btn-sm">Edit</Link>
+                    <Link to={`/catalogue/templates/${template._id}/students`} className="btn-primary btn-sm">Students</Link>
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
