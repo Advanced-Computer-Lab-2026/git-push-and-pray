@@ -2,7 +2,7 @@ export default function CourseFilters({ filters, onFilterChange, onReset }) {
   return (
     <div className="filters-bar">
       <input
-        type="text"
+        type="search" aria-label="Search courses"
         className="search-input"
         placeholder="Search course code, title, or description..."
         value={filters.search || ''}

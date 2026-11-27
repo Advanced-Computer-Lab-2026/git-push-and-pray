@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { authService } from '../../services/authService';
+import ModalLayer from '../common/ModalLayer';
 import './ForgotPasswordModal.css';
 
 export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose, onSuccess }) {
@@ -156,9 +157,9 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close-btn" onClick={onClose} aria-label="Close modal">✕</button>
+    <ModalLayer onClose={onClose} aria-label="Reset password" className="forgot-password-overlay">
+      <div className="modal-card">
+        <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close modal">✕</button>
 
         <div className="modal-step-indicator">
           <div className={`step-dot ${step === 1 ? 'active' : step > 1 ? 'completed' : ''}`} />
@@ -322,6 +323,6 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
           </div>
         )}
       </div>
-    </div>
+    </ModalLayer>
   );
 }

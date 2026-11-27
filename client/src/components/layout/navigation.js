@@ -92,7 +92,7 @@ export const ROLE_LINKS = {
 
 const DASHBOARD_LINK = { to: '/dashboard', label: 'Dashboard' };
 
-// Profile, Notifications and Mails live in the top bar (Mails inside the profile menu).
+// Profile and Notifications live in the top bar.
 export const getNavigationLinks = (role) => [DASHBOARD_LINK, ...(ROLE_LINKS[role] || [])];
 
 // Sidebar sections: the dashboard on its own, then one titled section per group.

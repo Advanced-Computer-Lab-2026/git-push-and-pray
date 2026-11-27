@@ -203,7 +203,7 @@ export default function ScheduleActivityHistory() {
             <label htmlFor="sah-search">Student or staff search</label>
             <input
               id="sah-search"
-              className="form-control"
+              className="filter-control"
               type="search"
               maxLength={120}
               value={draftFilters.search}
@@ -215,7 +215,7 @@ export default function ScheduleActivityHistory() {
             <label htmlFor="sah-action">Action type</label>
             <select
               id="sah-action"
-              className="form-control"
+              className="filter-control"
               value={draftFilters.actionType}
               onChange={(event) => updateDraftFilter('actionType', event.target.value)}
             >
@@ -228,7 +228,7 @@ export default function ScheduleActivityHistory() {
             <label htmlFor="sah-start-date">Start date</label>
             <input
               id="sah-start-date"
-              className="form-control"
+              className="filter-control"
               type="date"
               value={draftFilters.startDate}
               onChange={(event) => updateDraftFilter('startDate', event.target.value)}
@@ -238,7 +238,7 @@ export default function ScheduleActivityHistory() {
             <label htmlFor="sah-end-date">End date</label>
             <input
               id="sah-end-date"
-              className="form-control"
+              className="filter-control"
               type="date"
               value={draftFilters.endDate}
               onChange={(event) => updateDraftFilter('endDate', event.target.value)}

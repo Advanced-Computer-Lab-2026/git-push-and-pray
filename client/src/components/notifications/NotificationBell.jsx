@@ -79,6 +79,7 @@ function NotificationBellInner() {
     if (!isOpen) return undefined;
 
     const handleMouseDown = (event) => {
+      if (event.target.closest?.('dialog.modal-overlay[open]')) return;
       if (rootRef.current && !rootRef.current.contains(event.target)) setIsOpen(false);
     };
     const handleKeyDown = (event) => {

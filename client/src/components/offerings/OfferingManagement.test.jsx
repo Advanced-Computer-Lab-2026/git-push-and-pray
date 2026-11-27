@@ -120,8 +120,8 @@ describe('OfferingManagement create and delete actions', () => {
     expect(publishedBadge).toHaveClass('badge-published');
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
-    expect(await screen.findByRole('dialog', { name: 'Update course offering' }))
-      .toHaveClass('offering-edit-modal');
+    const editDialog = await screen.findByRole('dialog', { name: 'Update course offering' });
+    expect(editDialog.querySelector('.modal-content')).toHaveClass('offering-edit-modal');
   });
 
   it('creates an offering from the Course Offerings tab', async () => {

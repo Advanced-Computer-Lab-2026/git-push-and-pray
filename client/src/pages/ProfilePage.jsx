@@ -13,7 +13,7 @@ import './ProfilePage.css';
  * - Cover banner with academic theme and GUC insignia
  * - Overlapping circular avatar with user initials
  * - Full name, headline, location, email, and status badges
- * - Quick action pills (Weekly Schedule, Mails, Courses, Advising)
+ * - Quick links to Weekly Schedule and Advising
  * - Academic record and advising information grid in a single card
  */
 export default function ProfilePage() {
@@ -136,9 +136,6 @@ export default function ProfilePage() {
             <div className="profile-action-pills">
               <Link to="/schedules" className="profile-pill-btn profile-pill-primary">
                 Weekly Schedule
-              </Link>
-              <Link to="/mails" className="profile-pill-btn profile-pill-secondary">
-                Official Mails
               </Link>
               {isAdvisingStudent && (
                 <Link to="/advising" className="profile-pill-btn profile-pill-secondary">

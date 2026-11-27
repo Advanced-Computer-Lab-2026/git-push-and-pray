@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
+import DeleteConfirmation from '../components/common/DeleteConfirmation';
 import apiClient from '../services/apiClient';
 import {
   createGraduationPlan,
@@ -47,6 +48,7 @@ export default function GraduationPlanBuilder() {
   const [notice, setNotice] = useState('');
   const [validationErrors, setValidationErrors] = useState([]);
   const [examModalOpen, setExamModalOpen] = useState(false);
+  const [draftToDelete, setDraftToDelete] = useState(null);
   const [examReason, setExamReason] = useState('');
   const [examError, setExamError] = useState('');
   const [exams, setExams] = useState([]);
@@ -295,17 +297,8 @@ export default function GraduationPlanBuilder() {
   }
 
   async function removeDraft() {
-    if (!plan) return;
-    if (!window.confirm('Delete this private draft graduation plan?')) return;
-    setSaving(true);
-    try {
-      await deleteGraduationPlan(plan.id);
-      navigate('/graduation');
-    } catch (err) {
-      setError(apiErrorMessage(err, 'Failed to delete the draft plan.'));
-    } finally {
-      setSaving(false);
-    }
+    await deleteGraduationPlan(draftToDelete.id);
+    navigate('/graduation');
   }
 
   async function sendExamRequest() {
@@ -340,7 +333,7 @@ export default function GraduationPlanBuilder() {
         title={plan ? (plan.status === 'Draft' ? 'Edit draft' : 'Submitted plan (read-only)') : 'New plan'}
         subtitle="Place every remaining course into a future term, then save the draft or submit it."
         actions={plan?.status === 'Draft' ? (
-          <button type="button" className="btn-danger" onClick={removeDraft} disabled={saving}>
+          <button type="button" className="btn-danger" onClick={() => setDraftToDelete(plan)} disabled={saving}>
             Delete draft
           </button>
         ) : null}
@@ -365,7 +358,7 @@ export default function GraduationPlanBuilder() {
               <input
                 id="gb-student"
                 type="search"
-                className="form-control"
+                className="filter-control"
                 placeholder="e.g. 64-12345, Alice Smith, or Farida Nasser…"
                 value={studentSearch}
                 disabled={readOnly}
@@ -612,6 +605,13 @@ export default function GraduationPlanBuilder() {
             )}
           </div>
         </>
+      )}
+
+      {draftToDelete && (
+        <DeleteConfirmation title="Delete graduation draft" confirmLabel="Delete draft"
+          onCancel={() => setDraftToDelete(null)} onConfirm={removeDraft}>
+          Delete this private graduation plan draft?
+        </DeleteConfirmation>
       )}
 
       <Modal isOpen={examModalOpen} onClose={() => setExamModalOpen(false)} title="Request an exit exam">

@@ -152,6 +152,10 @@ describe('StudentDirectory', () => {
 
     render(<StudentDirectory />);
     await screen.findByText('Mariam Hassan');
+    const filterName = `Filter by ${field}`;
+    if (!screen.queryByRole('combobox', { name: filterName })) {
+      fireEvent.click(screen.getByRole('button', { name: 'More filters' }));
+    }
     fireEvent.change(screen.getByRole('combobox', { name: `Filter by ${field}` }), {
       target: { value },
     });
@@ -169,6 +173,7 @@ describe('StudentDirectory', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: /search students/i }), {
       target: { value: 'student.guc.edu.eg' },
     });
+    fireEvent.click(screen.getByRole('button', { name: 'More filters' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Filter by Student type' }), {
       target: { value: 'Normal Student' },
     });

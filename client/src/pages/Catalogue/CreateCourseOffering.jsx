@@ -1,17 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { offeringService } from '../../services/offeringService';
+import { GUC_STANDARD_SLOTS } from '../../constants/scheduleSlots';
 import './catalogue.css';
 import PageHero from '../../components/common/PageHero';
 import LoadingState from '../../components/common/LoadingState';
-
-const GUC_STANDARD_SLOTS = [
-  { label: 'Slot 1 (08:30 – 10:00)', startTime: '08:30', endTime: '10:00' },
-  { label: 'Slot 2 (10:15 – 11:45)', startTime: '10:15', endTime: '11:45' },
-  { label: 'Slot 3 (12:00 – 13:30)', startTime: '12:00', endTime: '13:30' },
-  { label: 'Slot 4 (13:45 – 15:15)', startTime: '13:45', endTime: '15:15' },
-  { label: 'Slot 5 (15:45 – 17:15)', startTime: '15:45', endTime: '17:15' },
-];
 
 const DAYS_OF_WEEK = [
   'Saturday',
