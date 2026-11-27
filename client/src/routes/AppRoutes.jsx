@@ -12,7 +12,7 @@ import CreateStudentTemplatePage from '../pages/catalogue/CreateStudentTemplateP
 import AssignStudentsPage from '../pages/catalogue/AssignStudentsPage';
 import EditStudentTemplatePage from '../pages/catalogue/EditStudentTemplatePage';
 import TemplatesListPage from '../pages/catalogue/TemplatesListPage';
-import StudentsPage from '../pages/StudentsPage';
+import StudentsPage, { DirectoryStudentProfile } from '../pages/StudentsPage';
 import AdvisingTab from '../pages/AdvisingTab';
 import StudentSchedulingPreferences from '../pages/StudentSchedulingPreferences';
 import AdvisorStudents from '../pages/AdvisorStudents';
@@ -122,6 +122,9 @@ export default function AppRoutes() {
 
           <Route path="/catalogue/*" element={<CataloguePage />} />
           <Route path="/students/*" element={<StudentsPage />} />
+          <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/students/:studentId" element={<DirectoryStudentProfile />} />
+          </Route>
           <Route path="/advising/preferences" element={<SchedulePreferencesPage />} />
           <Route path="/advising/*" element={<AdvisingPreferencesPage />} />
           <Route path="/schedules" element={<WeeklySchedulePage />} />

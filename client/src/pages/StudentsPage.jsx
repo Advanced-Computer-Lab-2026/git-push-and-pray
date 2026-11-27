@@ -2,6 +2,14 @@ import { Navigate } from 'react-router-dom';
 import StudentDirectory from '../components/students/StudentDirectory';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
+import AdvisorStudentDetails from './AdvisorStudentDetails';
+
+export function DirectoryStudentProfile() {
+  const { user } = useAuth();
+  return <AdvisorStudentDetails directory
+    canViewRecords={user?.role === ROLES.COORDINATOR}
+    canChangeAccountStatus={user?.role === ROLES.ADMINISTRATOR} />;
+}
 
 /**
  * StudentsPage — role-aware:
@@ -21,7 +29,6 @@ export default function StudentsPage() {
   return (
     <StudentDirectory
       canChangeAccountStatus={role === ROLES.ADMINISTRATOR}
-      canViewRecords={role === ROLES.COORDINATOR}
     />
   );
 }

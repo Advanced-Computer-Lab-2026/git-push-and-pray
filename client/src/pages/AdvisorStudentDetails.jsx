@@ -1,47 +1,86 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link, useLocation, useSearchParams } from 'react-router-dom';
+﻿import { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import AdvisingOverview from '../components/advising/AdvisingOverview';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import ScheduleActivityHistoryPanel from '../components/students/ScheduleActivityHistoryPanel';
+import StudentAccountActions from '../components/students/StudentAccountActions';
+import { getStudentById, setStudentAccountStatus } from '../services/studentService';
+import './AdvisorStudents.css';
 
-export default function AdvisorStudentDetails() {
+function ProfileField({ label, children, wide }) {
+  return <div className={wide ? 'advisee-profile-wide' : undefined}><dt>{label}</dt><dd>{children ?? '—'}</dd></div>;
+}
+
+export default function AdvisorStudentDetails({ directory = false, canViewRecords = !directory, canChangeAccountStatus = false }) {
   const { studentId } = useParams();
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const backToList = `/advisor/students${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+  const navigate = useNavigate();
+  const listPath = directory ? '/students' : '/advisor/students';
+  const backToList = `${listPath}${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let active = true;
     const fetchDetails = async () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await apiClient.get(`/advisor/students/${studentId}`);
-        setStudent(res.data.data);
+        const response = directory
+          ? await getStudentById(studentId)
+          : (await apiClient.get(`/advisor/students/${encodeURIComponent(studentId)}`)).data;
+        if (!active) return;
+        if (!response.data || (directory && response.data.studentType !== 'Advising Student')) {
+          setError('Advising student details are unavailable.');
+          return;
+        }
+        setStudent(response.data);
       } catch (err) {
-        setError(err.response?.data?.message || 'Failed to fetch student details');
+        if (active) setError(err.response?.data?.message || 'Failed to fetch student details');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchDetails();
-  }, [studentId]);
+    return () => { active = false; };
+  }, [directory, studentId]);
+
+  async function updateAccountStatus(record, status) {
+    const updated = await setStudentAccountStatus(record.id, status);
+    setStudent(current => current?.id === updated.id ? { ...current, accountStatus: updated.accountStatus } : current);
+  }
+
+  const backButton = (
+    <button type="button" className="page-back-link advisee-back" onClick={() => navigate(backToList)}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M19 12H5m6 6-6-6 6-6" />
+      </svg>
+      Back to students
+    </button>
+  );
 
   if (loading) {
-    return <LoadingState className="site-loading-screen" label="Loading student details" />;
+    return (
+      <div className="page advisee-profile">
+        {backButton}
+        <LoadingState label="Loading student details" />
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <h2>Error</h2>
-        <p>{error}</p>
-        {/* Every error (not only "Student not found") offers a way back */}
-        <Link to={backToList} style={{ color: '#111418' }}>Return to students list</Link>
+      <div className="page advisee-profile">
+        {backButton}
+        <div className="advisee-panel" role="alert">
+          <h2>Student details unavailable</h2>
+          <p>{error}</p>
+        </div>
       </div>
     );
   }
@@ -54,114 +93,79 @@ export default function AdvisorStudentDetails() {
   };
 
   return (
-    <div className="page page-stack">
-      <Link to={backToList} className="page-back-link">
-        ← Back to students
-      </Link>
+    <div className="page page-stack advisee-profile">
+      {backButton}
+      <PageHero title={student.fullName} subtitle={`Student ID ${student.studentId}`} />
 
-      <PageHero title={student.fullName} subtitle={`Student ID: ${student.studentId}`}>
-        {/* Reqs 54-56, 58: records available to Advisors for any advising student */}
-        <nav className="page-hero-links" aria-label="Student records">
+      {canViewRecords && (student.userId || !directory) && <section className="advisee-panel advisee-workspace">
+        <h2>Records and scheduling</h2>
+        <nav aria-label="Records and scheduling">
           {student.userId && (
             <>
-              <Link to={`/academic-history/${student.userId}`} state={recordsState} className="btn-secondary">Academic history</Link>
-              <Link to={`/transcript/${student.userId}`} state={recordsState} className="btn-secondary">Transcript</Link>
-              <Link to={`/draft-courses/${student.userId}`} state={recordsState} className="btn-secondary">Draft courses</Link>
-              <Link to={`/slot-management/${student.userId}`} className="btn-secondary">Manage slots</Link>
-              <Link to={`/schedule-validation/${student.userId}`} className="btn-secondary">Validate schedule</Link>
-              <Link
+              <Link to={`/academic-history/${student.userId}`} state={recordsState} className="advisee-button">Academic history</Link>
+              <Link to={`/transcript/${student.userId}`} state={recordsState} className="advisee-button">Transcript</Link>
+              <Link to={`/draft-courses/${student.userId}`} state={recordsState} className="advisee-button">Draft courses</Link>
+              <Link to={`/slot-management/${student.userId}`} className="advisee-button">Manage slots</Link>
+              <Link to={`/schedule-validation/${student.userId}`} className="advisee-button">Validate schedule</Link>
+              {!directory && <Link
                 to={`/extra-hours/request/${encodeURIComponent(student.studentId || student._id)}`}
                 state={recordsState}
-                className="btn-secondary"
+                className="advisee-button"
               >
                 Request extra hours
-              </Link>
+              </Link>}
             </>
           )}
-          <Link to={`/advising?studentId=${encodeURIComponent(student.studentId)}`} className="btn-secondary">
+          {!directory && <Link to={`/advising?studentId=${encodeURIComponent(student.studentId)}`} className="advisee-button">
             Scheduling preferences
-          </Link>
+          </Link>}
         </nav>
-      </PageHero>
+      </section>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '2rem' }}>
-        {/* Student Information Section */}
-        <section style={{ backgroundColor: '#f7f8f9', padding: '1.5rem', borderRadius: '8px', border: '1px solid #d9dde2' }}>
-          <h2 style={{ marginTop: 0, fontSize: '1.2rem', borderBottom: '1px solid #d9dde2', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-            Student Information
-          </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', overflowWrap: 'anywhere', gap: '1rem' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Email</label>
-              <div style={{ fontWeight: '500' }}>{student.email}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Major</label>
-              <div style={{ fontWeight: '500' }}>{student.major}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Faculty</label>
-              <div style={{ fontWeight: '500' }}>{student.faculty}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Current Semester</label>
-              <div style={{ fontWeight: '500' }}>{student.currentSemester}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>GPA</label>
-              <div style={{ fontWeight: '500' }}>{student.gpa}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Academic Standing</label>
-              <div style={{ fontWeight: '500' }}>{student.academicStanding}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Enrollment Status</label>
-              <div style={{ fontWeight: '500' }}>{student.enrollmentStatus}</div>
-            </div>
-          </div>
+      <div className="advisee-profile-grid">
+        <section className="advisee-panel">
+          <h2>Student information</h2>
+          <dl className="advisee-fields">
+            <ProfileField label="Email" wide>{student.email}</ProfileField>
+            <ProfileField label="Major">{student.major}</ProfileField>
+            <ProfileField label="Faculty">{student.faculty}</ProfileField>
+            <ProfileField label="Current semester">{student.currentSemester}</ProfileField>
+            <ProfileField label="GPA">{student.gpa}</ProfileField>
+            <ProfileField label="Academic standing">{student.academicStanding}</ProfileField>
+            {!directory && <ProfileField label="Enrollment status">{student.enrollmentStatus}</ProfileField>}
+            {directory && <ProfileField label="Account status">
+              <span className={`student-account-status student-account-status-${student.accountStatus || 'unknown'}`}>
+                {student.accountStatus || 'Unknown'}
+              </span>
+            </ProfileField>}
+            {!directory && <ProfileField label="Pending request types" wide>
+              {student.pendingRequestTypes?.length ? (
+                <ul className="advisee-requests">
+                  {student.pendingRequestTypes.map((type, index) => <li key={index}>{type}</li>)}
+                </ul>
+              ) : 'None'}
+            </ProfileField>}
+          </dl>
+          {canChangeAccountStatus && <StudentAccountActions key={student.id} student={student} onAccountStatusChange={updateAccountStatus} />}
         </section>
 
-        {/* Advising Information Section */}
-        <section style={{ backgroundColor: '#f7f8f9', padding: '1.5rem', borderRadius: '8px', border: '1px solid #d9dde2' }}>
-          <h2 style={{ marginTop: 0, fontSize: '1.2rem', borderBottom: '1px solid #d9dde2', paddingBottom: '0.5rem', marginBottom: '1rem' }}>
-            Advising Information
-          </h2>
+        <section className="advisee-panel advisee-advising">
+          <h2>Advising</h2>
+          <dl className="advisee-fields">
+            <ProfileField label="Advisor">
+              {student.advisor?.fullName || student.advisorName || (typeof student.advisor === 'string' && student.advisor) || 'Unassigned'}
+              {directory && student.advisorEmail && <small className="advisee-contact">{student.advisorEmail}</small>}
+            </ProfileField>
+            <ProfileField label="Last updated">
+              {student.lastUpdatedAt ? new Date(student.lastUpdatedAt).toLocaleDateString('en-GB') : 'Not updated'}
+            </ProfileField>
+          </dl>
           {student.userId && <AdvisingOverview studentId={student.userId} />}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', overflowWrap: 'anywhere', gap: '1rem' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Advisor</label>
-              <div style={{ fontWeight: '500' }}>{student.advisor?.fullName || 'Unassigned'}</div>
-            </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Last Updated</label>
-              <div style={{ fontWeight: '500' }}>
-                {student.lastUpdatedAt ? new Date(student.lastUpdatedAt).toLocaleDateString('en-GB') : 'Not updated'}
-              </div>
-            </div>
-            <div style={{ gridColumn: 'span 2' }}>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5a616b' }}>Pending Request Types</label>
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '4px' }}>
-                {student.pendingRequestTypes?.length > 0 ? (
-                  student.pendingRequestTypes.map((type, idx) => (
-                    <span key={idx} style={{
-                      backgroundColor: '#e4e7eb',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      fontSize: '0.8rem',
-                      border: '1px solid #d9dde2'
-                    }}>
-                      {type}
-                    </span>
-                  ))
-                ) : (
-                  <span style={{ fontSize: '0.85rem', color: '#7c838d' }}>None</span>
-                )}
-              </div>
-            </div>
-          </div>
         </section>
       </div>
+      {directory && canViewRecords && student.userId && (
+        <div className="advisee-panel"><ScheduleActivityHistoryPanel studentId={student.studentId || student.userId} /></div>
+      )}
     </div>
   );
 }

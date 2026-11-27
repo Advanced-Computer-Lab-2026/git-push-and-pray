@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getScheduleActivityHistory } from '../services/scheduleHistoryService';
 import './ScheduleActivityHistoryPage.css';
@@ -39,7 +39,7 @@ export default function ScheduleActivityHistoryPage() {
 
   return (
     <main className="schedule-history-page">
-      <Link to="/dashboard" className="schedule-history-back">← Back to dashboard</Link>
+      <Link to="/dashboard" className="schedule-history-back page-nav-control">← Back to dashboard</Link>
       <PageHero
         eyebrow="Coordinator / Administrator"
         iconPath="/schedule-activity-history"
