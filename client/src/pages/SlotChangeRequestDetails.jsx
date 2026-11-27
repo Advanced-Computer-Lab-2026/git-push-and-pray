@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PageHero from '../components/common/PageHero';
-import { getSlotChangeRequestDetails, getSlotAlternatives } from '../services/slotChangeRequestService';
+import { getSlotChangeRequestDetails, getSlotAlternatives, decideSlotChangeRequest } from '../services/slotChangeRequestService';
 import './SlotChangeRequests.css';
 
 const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -36,6 +36,9 @@ export default function SlotChangeRequestDetails() {
   const [currentAlternative, setCurrentAlternative] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [responseNote, setResponseNote] = useState('');
+  const [selectedAlternativeId, setSelectedAlternativeId] = useState('');
+  const [deciding, setDeciding] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -68,6 +71,35 @@ export default function SlotChangeRequestDetails() {
     loadRequest();
     return () => { active = false; };
   }, [requestId]);
+
+  const submitDecision = async (decision) => {
+    setDeciding(true);
+    setError('');
+    try {
+      if (decision === 'approve' && !selectedAlternativeId) {
+        throw new Error('Choose a replacement slot before approving.');
+      }
+      await decideSlotChangeRequest(
+        requestId,
+        decision,
+        responseNote,
+        decision === 'approve' ? selectedAlternativeId : undefined,
+      );
+      const [detailsResponse, alternativesResponse] = await Promise.all([
+        getSlotChangeRequestDetails(requestId),
+        getSlotAlternatives(requestId),
+      ]);
+      setRequest(detailsResponse?.data?.request || null);
+      setCurrentAlternative(alternativesResponse?.data?.current || null);
+      setAlternatives(Array.isArray(alternativesResponse?.data?.alternatives)
+        ? alternativesResponse.data.alternatives
+        : []);
+    } catch (decisionError) {
+      setError(decisionError?.response?.data?.message || decisionError?.message || 'Unable to save the decision.');
+    } finally {
+      setDeciding(false);
+    }
+  };
 
   return (
     <section className="page slot-change-page">
@@ -145,7 +177,13 @@ export default function SlotChangeRequestDetails() {
                   </thead>
                   <tbody>
                     {alternatives.map((slot) => (
-                      <tr key={slot.id} className={slot.clash ? 'slot-change-clash-row' : undefined}>
+                      <tr
+                        key={slot.id}
+                        className={`${slot.clash ? 'slot-change-clash-row' : ''} ${selectedAlternativeId === slot.id ? 'slot-change-selected-row' : ''} ${request.status === 'Pending' ? 'slot-change-row' : ''}`}
+                        onClick={() => {
+                          if (request.status === 'Pending') setSelectedAlternativeId(slot.id);
+                        }}
+                      >
                         <td>{slot.groupNumber || '—'}</td>
                         <td>{slot.day || '—'}</td>
                         <td>{slot.startTime && slot.endTime ? `${slot.startTime}-${slot.endTime}` : '—'}</td>
@@ -159,6 +197,29 @@ export default function SlotChangeRequestDetails() {
               </div>
             )}
           </section>
+
+          {request.status === 'Pending' ? (
+            <section className="slot-change-decision-card">
+              <h2>Decision</h2>
+              <div className="slot-change-decision-actions">
+                <button type="button" className="btn btn-primary" onClick={() => submitDecision('approve')} disabled={deciding}>
+                  {deciding ? 'Approving…' : 'Approve'}
+                </button>
+                <button type="button" className="btn btn-danger" onClick={() => submitDecision('reject')} disabled={deciding}>
+                  {deciding ? 'Rejecting…' : 'Reject'}
+                </button>
+              </div>
+              <div className="slot-change-response-note">
+                <label htmlFor="responseNote">Response note (optional)</label>
+                <textarea id="responseNote" value={responseNote} onChange={(event) => setResponseNote(event.target.value)} disabled={deciding} />
+              </div>
+            </section>
+          ) : (
+            <section className="slot-change-details-card">
+              <h2>Decision</h2>
+              <p className="slot-change-note">{request.status || 'Decided'}{request.respondedAt ? ` · ${formatDateTime(request.respondedAt)}` : ''}</p>
+            </section>
+          )}
         </div>
       )}
     </section>
