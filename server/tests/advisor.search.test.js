@@ -89,6 +89,7 @@ describe('Advisor Students Search and Filter API', () => {
       {
         user: student1._id,
         studentId: '64-12345',
+        studentType: 'Advising Student',
         advisor: advisor._id,
         major: 'CS',
         currentSemester: 3,
@@ -98,6 +99,7 @@ describe('Advisor Students Search and Filter API', () => {
       {
         user: student2._id,
         studentId: '64-54321',
+        studentType: 'Advising Student',
         advisor: advisor._id,
         major: 'DMET',
         currentSemester: 4,
@@ -108,6 +110,7 @@ describe('Advisor Students Search and Filter API', () => {
       {
         user: student3._id,
         studentId: '64-99999',
+        studentType: 'Advising Student',
         advisor: otherAdvisor._id,
         major: 'CS',
         currentSemester: 2,
@@ -117,11 +120,11 @@ describe('Advisor Students Search and Filter API', () => {
       {
         user: normalStudent._id,
         studentId: '64-88888',
+        studentType: 'Normal Student',
         advisor: advisor._id,
         major: 'CS',
         currentSemester: 1,
-        workflowStatus: 'Draft',
-        advisingReason: 'probation'
+        workflowStatus: 'Schedule Assigned'
       }
     ]);
 
