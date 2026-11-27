@@ -185,6 +185,11 @@
   --badge-retake-border: #f3c4ce;
   --badge-retake-text: #c22f4a;
 
+  --badge-active-bg: #eaf6f0;
+  --badge-active-text: #0f8a5f;
+  --badge-upcoming-bg: #fdf2df;
+  --badge-upcoming-text: #8a5a12;
+
   --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #111418;
 }
 

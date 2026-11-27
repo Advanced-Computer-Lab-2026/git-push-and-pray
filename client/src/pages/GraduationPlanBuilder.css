@@ -27,8 +27,9 @@
 
 .gb-student {
   display: grid;
-  gap: 0.35rem;
-  max-width: 480px;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 100%;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -42,6 +43,79 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
+}
+
+.gb-student-search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.gb-student-search-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.gb-student-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.gb-student-suggestion-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.gb-student-suggestion-item:hover,
+.gb-student-suggestion-item.is-selected {
+  background: rgba(245, 166, 35, 0.14);
+}
+
+.gb-student-suggestion-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.gb-student-suggestion-id {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold-ink, #b45309);
+  background: rgba(245, 166, 35, 0.16);
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+}
+
+.gb-student-suggestion-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.gb-student-selected-hint {
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-body);
 }
 
 .gb-feedback {
