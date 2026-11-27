@@ -14,3 +14,8 @@ export async function getSlotChangeRequestDetails(requestId) {
   const { data } = await apiClient.get(`/slot-change-requests/${encodeURIComponent(requestId)}`);
   return data;
 }
+
+export async function getSlotAlternatives(requestId) {
+  const { data } = await apiClient.get(`/slot-change-requests/${encodeURIComponent(requestId)}/alternatives`);
+  return data;
+}
