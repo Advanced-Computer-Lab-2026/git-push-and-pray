@@ -249,7 +249,9 @@ export default function CoordinatorGraduationPlans() {
                     </td>
                     <td>{formatDateTime(plan.submittedAt)}</td>
                     <td>
-                      <Badge variant="upcoming">{plan.status || 'Submitted'}</Badge>
+                      <Badge variant="submitted" className="cgp-submitted-badge">
+                        {plan.status || 'Submitted'}
+                      </Badge>
                     </td>
                     <td>
                       <button type="button" className="btn-secondary btn-sm" onClick={() => openReview(plan)}>
@@ -307,7 +309,9 @@ export default function CoordinatorGraduationPlans() {
             )}
 
             <div className="cgp-review-summary">
-              <Badge variant="upcoming">{selectedPlan.status || 'Submitted'}</Badge>
+              <Badge variant="submitted" className="cgp-submitted-badge">
+                {selectedPlan.status || 'Submitted'}
+              </Badge>
               <span>Submitted {formatDateTime(selectedPlan.submittedAt)}</span>
             </div>
 

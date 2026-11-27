@@ -29,6 +29,7 @@ const EVENT_LABELS = {
   extra_hours_cancelled: 'Request cancelled',
   graduation_plan_accepted: 'Graduation plan accepted',
   graduation_plan_rejected: 'Graduation plan rejected',
+  advisor_graduation_plan_rejected: 'Graduation plan returned for revision',
   exit_exam_approved: 'Exit-exam request approved',
   exit_exam_rejected: 'Exit-exam request rejected',
   coordinator_graduation_plan_submitted: 'Graduation plan submitted',
