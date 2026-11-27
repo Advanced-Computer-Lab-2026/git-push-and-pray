@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import AdvisingOverview from '../components/advising/AdvisingOverview';
@@ -13,7 +13,12 @@ function ProfileField({ label, children, wide }) {
   return <div className={wide ? 'advisee-profile-wide' : undefined}><dt>{label}</dt><dd>{children ?? '—'}</dd></div>;
 }
 
-export default function AdvisorStudentDetails({ directory = false, canViewRecords = !directory, canChangeAccountStatus = false }) {
+export default function AdvisorStudentDetails({
+  directory = false,
+  canViewRecords = !directory,
+  canViewScheduleHistory = canViewRecords,
+  canChangeAccountStatus = false,
+}) {
   const { studentId } = useParams();
   const [searchParams] = useSearchParams();
   const location = useLocation();
@@ -163,7 +168,7 @@ export default function AdvisorStudentDetails({ directory = false, canViewRecord
           {student.userId && <AdvisingOverview studentId={student.userId} />}
         </section>
       </div>
-      {directory && canViewRecords && student.userId && (
+      {directory && canViewScheduleHistory && (student.studentId || student.userId) && (
         <div className="advisee-panel"><ScheduleActivityHistoryPanel studentId={student.studentId || student.userId} /></div>
       )}
     </div>

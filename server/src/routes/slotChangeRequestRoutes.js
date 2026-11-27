@@ -9,6 +9,8 @@ import CourseOffering from '../models/CourseOffering.js';
 import StudentSchedule from '../models/StudentSchedule.js';
 import { AppError } from '../utils/AppError.js';
 import { errorResponse, success } from '../utils/apiResponse.js';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
+import { safeDispatchNotification } from '../services/notificationService.js';
 import {
   createSlotChangeRequest,
   listMySlotChangeRequests,
@@ -420,11 +422,15 @@ router.patch('/:requestId/decision', authenticate, allowRoles(ROLES.ADVISOR, ROL
 
     const requestId = new mongoose.Types.ObjectId(String(req.params.requestId));
     let result;
+    let studentUserId = null;
+    let scheduleId = null;
 
     await mongoose.connection.transaction(async (session) => {
       const collection = mongoose.connection.db.collection('slotchangerequests');
       const document = await collection.findOne({ _id: requestId }, { session });
       if (!document) throw new AppError('Slot-change request not found.', 404);
+      studentUserId = document.student ? String(document.student) : null;
+      scheduleId = document.schedule ? String(document.schedule) : null;
 
       const profiles = await getScopedProfiles(req);
       const profileIds = new Set(profiles.map((profile) => String(profile._id)));
@@ -614,6 +620,17 @@ router.patch('/:requestId/decision', authenticate, allowRoles(ROLES.ADVISOR, ROL
         replacementSlotId: String(replacement._id),
       };
     });
+
+    // Req 117: the advising student is notified once the decision is saved.
+    if (studentUserId && scheduleId) {
+      await safeDispatchNotification({
+        eventType: result.status === 'Approved'
+          ? NOTIFICATION_EVENT_TYPES.SLOT_CHANGE_APPROVED
+          : NOTIFICATION_EVENT_TYPES.SLOT_CHANGE_REJECTED,
+        recipientId: studentUserId,
+        resourceId: scheduleId,
+      });
+    }
 
     return success(res, { decision: result }, 'Slot-change request decision saved successfully.');
   } catch (error) {
