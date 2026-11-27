@@ -6,6 +6,7 @@ import {
 } from '../services/extraHoursRequestService';
 import './AdvisorRequestExtraHours.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const REPEATED_COURSE_RATE = 1000;
 const NEW_COURSE_RATE = 800;
@@ -38,10 +39,10 @@ export default function AdvisorRequestExtraHours() {
 
   // Reversible navigation back target
   const backTarget = location.state?.back?.to || (
-    activeStudentId ? `/advisor/students/${encodeURIComponent(activeStudentId)}` : '/advisor/students'
+    paramStudentId ? `/advisor/students/${encodeURIComponent(paramStudentId)}` : '/extra-hours-history'
   );
   const backLabel = location.state?.back?.label || (
-    activeStudentId ? 'Back to student details' : 'Back to students'
+    paramStudentId ? 'Back to student details' : 'Back to extra hours'
   );
 
   const fetchEligibility = async (idToFetch) => {
@@ -250,14 +251,13 @@ export default function AdvisorRequestExtraHours() {
   return (
     <div className="areh-page">
       <nav className="areh-nav" aria-label="Breadcrumb">
-        <Link to={backTarget} className="areh-back-link">
+        <Link to={backTarget} className="areh-back-link page-nav-control">
           ← {backLabel}
         </Link>
       </nav>
 
       <PageHero
         title="Request Extra Credit Hours"
-        subtitle="Request extra credit hours for an advising student with itemized course pricing and allowance validation."
       />
 
       {/* Student Lookup if no student selected or to switch student */}
@@ -281,16 +281,14 @@ export default function AdvisorRequestExtraHours() {
               className="btn-primary"
               disabled={loading || !lookupInput.trim()}
             >
-              {loading ? 'Checking...' : 'Check Eligibility'}
+              {loading ? <LoadingState as="span" compact label="Checking eligibility" /> : 'Check Eligibility'}
             </button>
           </form>
         </div>
       )}
 
       {loading && (
-        <div className="areh-alert areh-alert--info">
-          Loading student eligibility and allowance information...
-        </div>
+        <LoadingState className="areh-alert areh-alert--info" label="Loading student eligibility and allowance information" />
       )}
 
       {error && (

@@ -7,6 +7,10 @@ import {
 } from '../services/extraHoursRequestService';
 import './CoordinatorExtraHoursRequests.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
+import ExtraHoursPagination from '../components/common/ExtraHoursPagination';
+
+const PAGE_SIZE = 5;
 
 const money = (value, currency = 'EGP') =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value ?? 0);
@@ -66,6 +70,7 @@ function SettlementStatusBadge({ status }) {
 
 export default function CoordinatorExtraHoursRequests() {
   const [requests, setRequests] = useState([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -124,6 +129,16 @@ export default function CoordinatorExtraHoursRequests() {
       .then(setRequests)
       .catch(() => {});
   };
+
+  useEffect(() => {
+    setPage(1);
+  }, [requests.length, filterDecision, filterSettlementOption, filterSettlementStatus, filterAdvisor]);
+
+  const totalPages = Math.max(1, Math.ceil(requests.length / PAGE_SIZE));
+  const pagedRequests = useMemo(() => {
+    const safePage = Math.min(page, totalPages);
+    return requests.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  }, [requests, page, totalPages]);
 
   // Derive unique advisors for the filter dropdown
   const uniqueAdvisors = useMemo(() => {
@@ -209,7 +224,7 @@ export default function CoordinatorExtraHoursRequests() {
     <div className="cehr-container" data-testid="coordinator-extra-hours-page">
       {/* Page Header */}
       <div className="cehr-breadcrumbs">
-        <Link to="/dashboard" className="cehr-back-link">
+        <Link to="/dashboard" className="cehr-back-link page-nav-control">
           ← Back to Dashboard
         </Link>
         <span className="cehr-breadcrumb-separator">/</span>
@@ -217,14 +232,13 @@ export default function CoordinatorExtraHoursRequests() {
       </div>
       <PageHero
         title="Coordinator Extra-Hours Requests"
-        subtitle="Review, search, and decide extra credit hours requests submitted by academic advisors (Requirements 84–87)."
         actions={(
           <>
             <Link to="/extra-hours-history" className="cehr-secondary-btn">
               View Decision History →
             </Link>
             <button type="button" className="cehr-primary-btn" onClick={fetchRequests} disabled={loading}>
-              {loading ? 'Refreshing…' : '↻ Refresh Requests'}
+              {loading ? <LoadingState as="span" compact label="Refreshing requests" /> : '↻ Refresh Requests'}
             </button>
           </>
         )}
@@ -254,7 +268,7 @@ export default function CoordinatorExtraHoursRequests() {
         <form onSubmit={handleSearchSubmit} className="cehr-search-form">
           <div className="cehr-search-group">
             <label htmlFor="student-id-search" className="cehr-label">
-              Search by Student ID (Req 85)
+              Search by student ID
             </label>
             <div className="cehr-search-input-wrap">
               <input
@@ -291,7 +305,7 @@ export default function CoordinatorExtraHoursRequests() {
           </div>
         </form>
 
-        <div className="cehr-filters-grid" aria-label="Filters (Req 86)">
+        <div className="cehr-filters-grid" aria-label="Filters">
           {/* Filter 1: Requesting Advisor */}
           <div className="cehr-filter-item">
             <label htmlFor="filter-advisor" className="cehr-label">
@@ -399,7 +413,7 @@ export default function CoordinatorExtraHoursRequests() {
 
         {loading ? (
           <div className="cehr-loading-box">
-            <p>Loading extra-hours requests…</p>
+            <LoadingState as="p" label="Loading extra-hours requests" />
           </div>
         ) : requests.length === 0 ? (
           <div className="cehr-empty-box" data-testid="no-requests-msg">
@@ -426,7 +440,7 @@ export default function CoordinatorExtraHoursRequests() {
                 </tr>
               </thead>
               <tbody>
-                {requests.map((req) => {
+                {pagedRequests.map((req) => {
                   const studentObj = typeof req.student === 'object' ? req.student : null;
                   const advisorObj = typeof req.advisor === 'object' ? req.advisor : req.requestingAdvisor;
                   const studentName = studentObj?.fullName || 'Student';
@@ -492,6 +506,7 @@ export default function CoordinatorExtraHoursRequests() {
                 })}
               </tbody>
             </table>
+            <ExtraHoursPagination page={page} totalPages={totalPages} onPageChange={setPage} />
           </div>
         )}
       </section>
@@ -528,7 +543,7 @@ export default function CoordinatorExtraHoursRequests() {
             </header>
 
             {modalLoading ? (
-              <div className="cehr-modal-loading">Loading request details…</div>
+              <LoadingState compact className="cehr-modal-loading" label="Loading request details" />
             ) : (
               <div className="cehr-modal-body">
                 {/* 1. Student Details (Req 84) */}
@@ -735,7 +750,7 @@ export default function CoordinatorExtraHoursRequests() {
 
                 {/* Req 87: Coordinator Approve / Reject Action Form */}
                 <section className="cehr-decision-action-box" aria-label="Coordinator Decision Action Form">
-                  <h3 className="cehr-action-box-title">Submit Coordinator Decision (Req 87)</h3>
+                  <h3 className="cehr-action-box-title">Submit decision</h3>
 
                   <div className="cehr-form-group">
                     <label htmlFor="coordinator-response-note" className="cehr-label">

@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { courseService } from '../services/courseService';
 import './CourseImportPage.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const CONTRACT_ROWS = [
-  { column: 'courseCode', example: 'CSEN 301', rule: 'Required. Prefix, space, 3–4 digits (e.g. CHEMp 102). Case preserved.' },
+  { column: 'courseCode', example: 'CSEN 301', rule: 'Required. Prefix, space, 3-4 digits (e.g. CHEMp 102). Case preserved.' },
   { column: 'name', example: 'Data Structures', rule: 'Required, max 120 characters.' },
   { column: 'creditHours', example: '6', rule: 'Required positive integer from 1 to 12.' },
   { column: 'courseType', example: 'core', rule: 'Required: core, elective, or huma.' },
   { column: 'faculty', example: 'MET', rule: 'Required: CS, DMET, or MET (MET = common to both majors).' },
-  { column: 'recommendedSemester', example: '3', rule: 'Required 1–10 for core/huma. May be blank for electives.' },
+  { column: 'recommendedSemester', example: '3', rule: 'Required 1-10 for core/huma. May be blank for electives.' },
   { column: 'offeringSeason', example: 'Winter', rule: 'Required: Winter, Spring, or Summer.' },
   { column: 'prerequisites', example: 'CSEN 202;CSEN 301', rule: 'Optional. Separate codes with semicolons. Each code must exist in the catalogue or this file.' },
 ];
@@ -26,7 +26,10 @@ export default function CourseImportPage() {
   const [importResult, setImportResult] = useState(null);
   const [status, setStatus] = useState('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [showContract, setShowContract] = useState(false);
   const fileInputRef = useRef(null);
+  const contractTriggerRef = useRef(null);
+  const restoreContractFocus = useRef(false);
   const summaryRef = useRef(null);
 
   useEffect(() => {
@@ -38,6 +41,13 @@ export default function CourseImportPage() {
       summaryRef.current.focus();
     }
   }, [validationResult, importResult, errorMessage, status]);
+
+  useEffect(() => {
+    if (!showContract && restoreContractFocus.current) {
+      contractTriggerRef.current?.focus();
+      restoreContractFocus.current = false;
+    }
+  }, [showContract]);
 
   const resetResults = () => {
     setValidationResult(null);
@@ -74,6 +84,11 @@ export default function CourseImportPage() {
     resetResults();
     if (fileInputRef.current) fileInputRef.current.value = '';
     fileInputRef.current?.focus();
+  };
+
+  const closeContract = () => {
+    restoreContractFocus.current = true;
+    setShowContract(false);
   };
 
   const handleValidate = async () => {
@@ -115,22 +130,43 @@ export default function CourseImportPage() {
 
   return (
     <div className="import-page">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link to="/dashboard">Admin home</Link>
-        <span aria-hidden="true"> / </span>
-        <span aria-current="page">Import courses</span>
-      </nav>
-
       <PageHero
         title="Import courses"
-        subtitle="Upload a UTF-8 CSV to create new catalogue rows and update existing codes in one all-or-nothing import."
+        subtitle="Upload a UTF-8 CSV to add courses or update existing course codes. Validation must pass before any rows are imported."
+        actions={(
+          <button
+            ref={contractTriggerRef}
+            type="button"
+            className="course-import-info"
+            aria-label={showContract ? 'Hide CSV contract' : 'Show CSV contract'}
+            aria-expanded={showContract}
+            aria-controls="course-import-contract"
+            onClick={() => setShowContract((isOpen) => !isOpen)}
+            title={showContract ? 'Hide CSV contract' : 'Show CSV contract'}
+          >
+            <span className="course-import-info-glyph" aria-hidden="true">i</span>
+          </button>
+        )}
       />
 
-      <section className="instructions-panel" aria-labelledby="csv-contract-heading">
-        <h2 id="csv-contract-heading">CSV contract</h2>
-        <p>
-          Header row required. Column names are case-insensitive and may appear in any order.
-          Prerequisites in a cell are separated by semicolons, for example <code>CSEN 202;CSEN 301</code>.
+      <section
+        id="course-import-contract"
+        className="instructions-panel"
+        aria-labelledby="csv-contract-heading"
+        hidden={!showContract}
+      >
+        <div className="contract-panel-heading">
+          <div>
+            <p className="contract-kicker">File format</p>
+            <h2 id="csv-contract-heading">CSV contract</h2>
+          </div>
+          <button type="button" className="btn-secondary contract-close" onClick={closeContract}>
+            Close
+          </button>
+        </div>
+        <p className="contract-intro">
+          Include a header row. Column names are case-insensitive and may appear in any order.
+          Separate prerequisite codes with semicolons, for example <code>CSEN 202;CSEN 301</code>.
         </p>
         <div className="table-container">
           <table className="contract-table">
@@ -158,8 +194,18 @@ export default function CourseImportPage() {
         </p>
       </section>
 
-      <section className="upload-section" aria-labelledby="upload-heading">
-        <h2 id="upload-heading">File</h2>
+      <section className="upload-section" aria-labelledby="upload-heading" aria-busy={status === 'validating' || status === 'importing'}>
+        <div className="upload-heading">
+          <div className="upload-title-group">
+            <span className="upload-file-mark" aria-hidden="true">CSV</span>
+            <div>
+              <h2 id="upload-heading">Choose a course file</h2>
+              <p className="upload-summary">Select the catalogue file you want to validate and import.</p>
+            </div>
+          </div>
+          <span className="upload-file-limit">UTF-8 CSV <span>Up to 2 MB</span></span>
+        </div>
+
         <div className="file-picker">
           <label htmlFor="csv-file">CSV file</label>
           <div className="input-group">
@@ -167,8 +213,10 @@ export default function CourseImportPage() {
               type="file"
               id="csv-file"
               accept=".csv,text/csv"
+              aria-describedby="course-import-file-guidance"
               onChange={handleFileChange}
               ref={fileInputRef}
+              className="course-import-file-input"
             />
             {file && (
               <button type="button" onClick={removeFile} className="btn-remove">
@@ -177,30 +225,42 @@ export default function CourseImportPage() {
             )}
           </div>
           {file && (
-            <p className="file-info">
-              Selected: {file.name} ({formatBytes(file.size)})
-            </p>
+            <div className="file-info" role="status">
+              <span className="file-info-mark" aria-hidden="true">CSV</span>
+              <span className="file-info-details">
+                <strong>{file.name}</strong>
+                <span>{formatBytes(file.size)} selected</span>
+              </span>
+            </div>
           )}
+          <p id="course-import-file-guidance" className="file-guidance">
+            Choose a .csv file. Files larger than 2 MB are not accepted.
+          </p>
         </div>
 
-        <div className="actions">
-          <button
-            type="button"
-            onClick={handleValidate}
-            disabled={!file || status === 'validating' || status === 'importing'}
-            className="btn-primary"
-          >
-            {status === 'validating' ? 'Validating…' : 'Validate file'}
-          </button>
-          <button
-            type="button"
-            onClick={handleImport}
-            disabled={importDisabled}
-            className="btn-success"
-          >
-            {status === 'importing' ? 'Importing…' : 'Import courses'}
-          </button>
+        <div className="import-action-row">
+          <p className="import-action-note">Validate the file first. If any row has an error, nothing is imported.</p>
+          <div className="actions">
+            <button
+              type="button"
+              onClick={handleValidate}
+              disabled={!file || status === 'validating' || status === 'importing'}
+              className="btn-primary"
+            >
+              {status === 'validating' ? 'Validating…' : 'Validate file'}
+            </button>
+            <button
+              type="button"
+              onClick={handleImport}
+              disabled={importDisabled}
+              className="btn-success"
+            >
+              {status === 'importing' ? 'Importing…' : 'Import courses'}
+            </button>
+          </div>
         </div>
+        {status === 'validating' && <LoadingState as="p" compact className="import-progress" label="Checking CSV rows" />}
+        {status === 'importing' && <LoadingState as="p" compact className="import-progress" label="Applying course updates" />}
       </section>
 
       <div className="results-region" aria-live="polite" aria-atomic="true">

@@ -12,12 +12,11 @@
 
 .template-page .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .template-page .page-header h1 { margin: 0; }
-.template-page .back-link { color: var(--primary); font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; transition: var(--transition-normal); }
-.template-page .back-link:hover { text-decoration: underline; color: var(--primary-dark); }
 
 .template-page form { display: flex; flex-direction: column; gap: 1.5rem; }
-.template-page .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
-.template-page .field { display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.9rem; font-weight: 650; color: var(--text-primary); letter-spacing: 0.01em; }
+.template-page .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end; }
+.template-page .field { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.4rem; font-size: 0.85rem; font-weight: 650; color: var(--text-primary); letter-spacing: 0.01em; }
+.template-page .form-grid .field { white-space: nowrap; }
 .template-page select,
 .template-page input[type='number'] { padding: 0.6rem 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-surface-elevated); color: var(--text-body); font-size: 0.95rem; transition: var(--transition-normal); }
 .template-page select:hover,
@@ -37,12 +36,14 @@
 .template-page .slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-top: 0.9rem; }
 
 .template-page .actions { display: flex; justify-content: flex-end; gap: 0.75rem; }
-.template-page .btn-primary { display: inline-block; padding: 0.7rem 1.4rem; border: none; border-radius: var(--radius-sm); background: var(--primary); color: #ffffff; font-weight: 650; cursor: pointer; transition: var(--transition-normal); box-shadow: var(--shadow-xs); }
-.template-page .btn-primary:hover { background: var(--primary-hover); /* calm hover */ box-shadow: var(--shadow-sm); }
+.template-page .btn-primary { display: inline-block; padding: 0.7rem 1.4rem; border: 1.5px solid var(--amber); border-radius: 10px; background: var(--amber); color: var(--on-amber); font-weight: 650; cursor: pointer; transition: var(--transition-normal); box-shadow: var(--shadow-xs); }
+.template-page .btn-primary:hover { background: var(--amber-hover); border-color: var(--amber-hover); color: var(--on-amber); /* calm hover */ box-shadow: var(--shadow-sm); }
 .template-page .btn-primary:active { transform: translateY(0) scale(0.98); box-shadow: 0 1px 3px rgba(10, 40, 80, 0.22); }
 .template-page .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
-.template-page .btn-secondary { display: inline-block; padding: 0.7rem 1.4rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-primary); font-weight: 600; cursor: pointer; transition: var(--transition-normal); box-shadow: var(--shadow-xs); }
-.template-page .btn-secondary:hover { background: var(--info-bg); border-color: var(--primary); color: var(--primary); /* calm hover */ }
+.template-page .btn-secondary { display: inline-block; padding: 0.7rem 1.4rem; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--bg-surface); color: var(--ink); font-weight: 600; cursor: pointer; transition: var(--transition-normal); box-shadow: var(--shadow-xs); }
+.template-page .btn-secondary:hover { background: var(--mist); border-color: var(--ink); color: var(--ink); /* calm hover */ }
+.template-page .btn-secondary:not(.btn-primary ~ .btn-secondary):not(:has(~ .btn-primary)):not(.btn-danger ~ .btn-secondary):not(:has(~ .btn-danger)) { background: var(--amber); border-color: var(--amber); color: var(--on-amber); }
+.template-page .btn-secondary:not(.btn-primary ~ .btn-secondary):not(:has(~ .btn-primary)):not(.btn-danger ~ .btn-secondary):not(:has(~ .btn-danger)):hover:not(:disabled) { background: var(--amber-hover); border-color: var(--amber-hover); color: var(--on-amber); }
 .template-page .btn-secondary:active { transform: translateY(0) scale(0.98); }
 
 .template-page .alert { padding: 0.8rem 1rem; border-radius: var(--radius-md); font-weight: 500; font-size: 0.9rem; line-height: 1.45; }
@@ -58,9 +59,11 @@
 .template-page .table-link { color: var(--primary); font-weight: 600; text-decoration: none; transition: color 0.15s ease; }
 .template-page .table-link:hover { text-decoration: underline; color: var(--primary-dark); }
 
-.template-page .badge { display: inline-flex; align-items: center; padding: 0.22rem 0.7rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; border: 1px solid transparent; line-height: 1.45; }
-.template-page .badge.published { background: var(--badge-active-bg); color: var(--badge-active-text); border-color: var(--success-border); }
-.template-page .badge.draft { background: var(--badge-upcoming-bg); color: var(--badge-upcoming-text); border-color: var(--warning-border); }
-.template-page .row-actions { display: flex; gap: 1rem; }
+.template-page .badge { display: inline-flex; align-items: center; gap: 0.38rem; padding: 0.24rem 0.75rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; border: 1px solid transparent; line-height: 1.45; }
+.template-page .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.template-page .badge.published { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
+.template-page .badge.draft { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+.template-page .row-actions { display: flex; align-items: center; gap: 0.5rem; }
+.template-page .row-actions .btn-sm { min-height: 34px; padding: 0.35rem 0.85rem; font-size: 0.82rem; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .template-page .btn-small { padding: 0.4rem 0.9rem; font-size: 0.85rem; border-radius: var(--radius-xs); }
 .template-page .total-row td { padding: 0.75rem; border-top: 2px solid var(--border-strong); border-bottom: none; color: var(--text-primary); font-family: var(--font-display); font-weight: 700; background: var(--bg-tint-strong); }

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { offeringService } from '../../services/offeringService';
 import './catalogue.css';
 import PageHero from '../../components/common/PageHero';
+import LoadingState from '../../components/common/LoadingState';
 
 const GUC_STANDARD_SLOTS = [
   { label: 'Slot 1 (08:30 – 10:00)', startTime: '08:30', endTime: '10:00' },
@@ -224,7 +225,7 @@ export default function CreateCourseOffering() {
       </Link>
       <PageHero
         title="Create Course Offering"
-        subtitle="Configure a catalogue course offering for an academic term with assigned instructors, eligible groups, and lecture, tutorial, and lab slots."
+        subtitle="Choose a course and term, then assign groups, instructors and sessions."
       />
 
       {/* Curriculum Rule Banner from Screenshots */}
@@ -256,7 +257,7 @@ export default function CreateCourseOffering() {
           <h2 className="form-section-title">1. Course & Term Details</h2>
 
           {loadingOptions ? (
-            <p style={{ color: 'var(--muted)' }}>Loading database courses and terms...</p>
+            <LoadingState as="p" compact label="Loading courses and terms" />
           ) : (
             <div className="grid-2">
               {/* Course Selection */}

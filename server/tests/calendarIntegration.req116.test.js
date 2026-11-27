@@ -10,7 +10,6 @@ import {
   buildRecurringEvents,
   findCurrentProcessedSchedule,
   googleEventPayload,
-  microsoftEventPayload,
 } from '../src/services/calendarSyncService.js';
 import AcademicTerm from '../src/models/AcademicTerm.js';
 import StudentSchedule from '../src/models/StudentSchedule.js';
@@ -72,11 +71,6 @@ test('Req 116: recurring events include complete course details and stay within 
   assert.match(google.description, /Instructor: Dr\. Example/);
   assert.match(google.recurrence[0], /BYDAY=SA;COUNT=3/);
 
-  const outlook = microsoftEventPayload(lecture);
-  assert.equal(outlook.start.timeZone, 'Egypt Standard Time');
-  assert.equal(outlook.recurrence.range.endDate, '2027-04-03');
-  assert.deepEqual(outlook.recurrence.pattern.daysOfWeek, ['saturday']);
-  assert.equal(outlook.location.displayName, 'B1.101');
 });
 
 test('Req 116: repeated sync inputs retain provider-stable event identifiers', () => {
@@ -84,7 +78,6 @@ test('Req 116: repeated sync inputs retain provider-stable event identifiers', (
   const second = buildRecurringEvents(SCHEDULE, TERM);
   assert.deepEqual(first.map((event) => event.key), second.map((event) => event.key));
   assert.equal(googleEventPayload(first[0], { includeId: true }).id, googleEventPayload(second[0], { includeId: true }).id);
-  assert.equal(microsoftEventPayload(first[0]).transactionId, microsoftEventPayload(second[0]).transactionId);
 });
 
 test('Req 116: token envelopes encrypt OAuth credentials and detect tampering or the wrong key', () => {
@@ -155,7 +148,7 @@ test('Req 116: schedule selection requires a processed schedule in the current C
 
 test('Req 116: connection and sync endpoints require an authenticated student', async () => {
   const connect = await request(app).get('/api/calendar-integrations/providers/google/connect');
-  const sync = await request(app).post('/api/calendar-integrations/providers/microsoft/sync');
+  const sync = await request(app).post('/api/calendar-integrations/providers/google/sync');
   const connections = await request(app).get('/api/calendar-integrations/me');
   assert.equal(connect.status, 401);
   assert.equal(sync.status, 401);
@@ -173,4 +166,10 @@ test('Req 116: OAuth callback rejects missing state/cookie binding without acces
     .query({ state: 'attacker-state', code: 'authorization-code' });
   assert.equal(response.status, 400);
   assert.match(response.body.message, /state is invalid or missing/);
+});
+
+test('Req 116: Microsoft calendar OAuth is no longer supported', async () => {
+  const response = await request(app).get('/api/calendar-integrations/providers/microsoft/callback');
+  assert.equal(response.status, 400);
+  assert.match(response.body.message, /Unsupported calendar provider/);
 });

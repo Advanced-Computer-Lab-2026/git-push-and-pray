@@ -87,7 +87,7 @@ export default function ExtraHoursPayNowCheckout({ request, onRequestUpdated }) 
         <h3 id="ehpn-receipt-heading">Extra Hours & Courses Activated</h3>
         <p className="ehpn-receipt__desc">
           Your payment of <strong>{money(receipt.payment.amount, receipt.payment.currency)}</strong> was completed via{' '}
-          <strong>{receipt.payment.method === 'wallet' ? 'Student Wallet' : `Sandbox Gateway (•••• ${receipt.payment.cardLast4})`}</strong>.
+          <strong>{receipt.payment.method === 'wallet' ? 'Student Wallet' : `Payment Gateway (•••• ${receipt.payment.cardLast4})`}</strong>.
         </p>
         <dl className="ehpn-receipt__meta">
           <div>
@@ -172,7 +172,7 @@ export default function ExtraHoursPayNowCheckout({ request, onRequestUpdated }) 
           <p className="ehpn-eyebrow">Immediate Payment</p>
           <h3 id="ehpn-heading">Pay {money(amountDue, request.currency)} Now</h3>
         </div>
-        <span className="ehpn-sandbox-tag">Secure Sandbox</span>
+        <span className="ehpn-sandbox-tag">Secure Checkout</span>
       </div>
 
       <form onSubmit={handlePayNow} className="ehpn-form">
@@ -214,9 +214,9 @@ export default function ExtraHoursPayNowCheckout({ request, onRequestUpdated }) 
               disabled={submitting}
             />
             <div className="ehpn-method__body">
-              <span className="ehpn-method__title">Third-Party Payment Gateway (Sandbox)</span>
+              <span className="ehpn-method__title">Third-Party Payment Gateway</span>
               <span className="ehpn-method__desc">
-                Pay by card through the sandbox gateway. Card numbers and CVVs are never stored.
+                Pay by card through the payment gateway. Card numbers and CVVs are never stored.
               </span>
             </div>
           </label>
@@ -247,7 +247,7 @@ export default function ExtraHoursPayNowCheckout({ request, onRequestUpdated }) 
             </div>
 
             <div className="ehpn-field">
-              <label htmlFor={`cardnumber-${request.id}`}>Sandbox Card Number</label>
+              <label htmlFor={`cardnumber-${request.id}`}>Card Number</label>
               <input
                 id={`cardnumber-${request.id}`}
                 type="text"
@@ -302,7 +302,7 @@ export default function ExtraHoursPayNowCheckout({ request, onRequestUpdated }) 
             </div>
 
             <p className="ehpn-security-note">
-              Sandbox mode: Card numbers, CVVs and gateway passwords are never stored by the platform.
+              Card numbers, CVVs and gateway passwords are never stored by the platform.
             </p>
           </div>
         )}

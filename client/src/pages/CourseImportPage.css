@@ -1,67 +1,137 @@
-/* GUC Schedule Portal — course import page (redesign v2)
-   Token-driven surfaces, hairline tables, status families instead of raw reds/greens. */
-
 .import-page {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.15rem;
   color: var(--text-body);
 }
 
-.import-page .breadcrumb {
-  color: var(--text-muted);
-  font-size: 0.9rem;
+.import-page > .page-hero {
+  margin-bottom: 0;
 }
 
-.import-page .breadcrumb a {
-  color: var(--primary);
-  font-weight: 600;
-  transition: var(--transition-normal);
+.import-page .page-hero .page-hero-actions .course-import-info {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 140ms var(--ease-out);
 }
 
-.import-page .breadcrumb a:hover {
-  color: var(--primary-dark);
-  text-decoration: underline;
-}
-
-.import-page .page-header {
-  margin-bottom: 0.25rem;
-}
-
-.import-page .page-header h1 {
-  color: var(--text-primary);
+.import-page .page-hero .page-hero-actions .course-import-info-glyph {
+  display: block;
+  transform: translateY(-1px);
   font-family: var(--font-display);
-  font-size: 1.85rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.import-page .page-header p {
-  margin-top: 0.4rem;
-  color: var(--text-muted);
+.import-page .page-hero .page-hero-actions .course-import-info[aria-expanded='true'] {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.import-page .page-hero .page-hero-actions .course-import-info:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.import-page .page-hero .page-hero-actions .course-import-info:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .import-page .page-hero .page-hero-actions .course-import-info:hover {
+    border-color: var(--amber);
+    background: var(--amber);
+    color: var(--ink);
+  }
 }
 
 .import-page .instructions-panel,
 .import-page .upload-section,
 .import-page .results-panel,
 .import-page .success-state {
-  padding: 1.25rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   box-shadow: var(--shadow-sm);
 }
 
-.import-page h2 {
-  margin-bottom: 0.75rem;
+.import-page .instructions-panel[hidden] {
+  display: none;
+}
+
+.import-page .instructions-panel {
+  animation: contract-reveal 200ms var(--ease-out) both;
+}
+
+@keyframes contract-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.contract-panel-heading,
+.upload-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.contract-panel-heading h2,
+.upload-heading h2,
+.import-page .results-panel h2,
+.import-page .success-state h2 {
+  margin: 0;
   color: var(--text-primary);
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+}
+
+.contract-kicker {
+  margin: 0 0 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.contract-close {
+  flex: 0 0 auto;
 }
 
 .import-page p {
   line-height: 1.55;
+}
+
+.import-page .contract-intro {
+  max-width: 76ch;
+  margin: 0.6rem 0 0;
+  color: var(--text-muted);
 }
 
 .import-page code {
@@ -78,12 +148,14 @@
 .import-page .error-table-container {
   margin-top: 1rem;
   overflow-x: auto;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
 
 .import-page .contract-table,
 .import-page .error-table {
   width: 100%;
+  min-width: 620px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -92,7 +164,7 @@
 .import-page .contract-table td,
 .import-page .error-table th,
 .import-page .error-table td {
-  padding: 0.7rem 0.8rem;
+  padding: 0.72rem 0.85rem;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: top;
 }
@@ -101,19 +173,25 @@
 .import-page .error-table th {
   background: var(--bg-tint);
   color: var(--text-muted);
+  font-size: 0.72rem;
   font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
   letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.import-page .contract-table tbody tr:last-child td,
+.import-page .error-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .import-page .contract-table code,
 .import-page .error-table code {
-  font-family: var(--font-mono);
-  color: var(--primary-dark);
-  background: transparent;
-  border: none;
   padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
 }
 
 .import-page .contract-table tbody tr:hover td,
@@ -121,18 +199,79 @@
   background: var(--bg-tint);
 }
 
-.import-page .example-row,
-.import-page .file-info {
-  margin-top: 0.85rem;
+.import-page .example-row {
+  margin: 0.9rem 0 0;
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
-.import-page .file-picker label {
-  display: block;
-  margin-bottom: 0.4rem;
+.import-page .upload-section {
+  padding: clamp(1.1rem, 2.4vw, 1.75rem);
+}
+
+.upload-heading {
+  align-items: center;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.upload-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.upload-file-mark,
+.file-info-mark {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--bg-tint);
   color: var(--text-primary);
-  font-weight: 650;
-  letter-spacing: 0.01em;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.upload-heading .upload-summary {
+  margin: 0.3rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.upload-file-limit {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.1rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.upload-file-limit span {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.import-page .file-picker {
+  margin-top: 1.15rem;
+}
+
+.import-page .file-picker > label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
 }
 
 .import-page .input-group,
@@ -140,86 +279,173 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
-.import-page input[type='file'] {
+.import-page .course-import-file-input {
+  flex: 1 1 360px;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
-  padding: 0.55rem;
+  min-height: 48px;
+  padding: 0.42rem;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--bg-surface-elevated);
   color: var(--text-body);
-  transition: var(--transition-normal);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.import-page input[type='file']:hover {
-  border-color: var(--border-strong);
+.import-page .course-import-file-input::file-selector-button {
+  min-height: 36px;
+  margin-right: 0.75rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tint);
+  color: var(--text-primary);
+  font: 600 0.82rem var(--font-ui);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-.import-page input[type='file']:focus-visible {
+.import-page .course-import-file-input:focus-visible {
   outline: none;
   border-color: var(--primary);
   box-shadow: var(--focus-ring);
 }
 
-.import-page .actions {
-  margin-top: 1rem;
-}
-
-.import-page .btn-success,
 .import-page .btn-remove {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.65rem 1.1rem;
+  min-height: 40px;
+  padding: 0.55rem 0.9rem;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
   color: var(--text-primary);
-  font-weight: 650;
-  transition: var(--transition-normal);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease, transform 140ms var(--ease-out);
+}
+
+.import-page .btn-remove:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .import-page .course-import-file-input::file-selector-button:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-tint-strong);
+  }
+
+  .import-page .btn-remove:hover {
+    border-color: var(--primary);
+    background: var(--bg-tint);
+  }
+}
+
+.import-page .file-guidance {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.import-page .file-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+}
+
+.import-page .file-info-mark {
+  flex-basis: 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--amber-soft);
+  color: var(--text-primary);
+  font-size: 0.62rem;
+}
+
+.file-info-details {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.file-info-details strong {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 0.86rem;
+}
+
+.file-info-details span {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.import-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.import-page .import-action-note {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.import-page .actions {
+  flex: 0 0 auto;
+  justify-content: flex-end;
 }
 
 .import-page .btn-success {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--success-border);
+  border-radius: 10px;
   background: var(--success-bg);
-  border-color: var(--success-border);
   color: var(--success);
-  box-shadow: var(--shadow-xs);
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 140ms var(--ease-out);
 }
 
 .import-page .btn-success:hover:not(:disabled) {
-  background: var(--success-border);
   border-color: var(--success);
-  color: var(--success);
-  box-shadow: var(--shadow-xs);
+  background: var(--success-border);
 }
 
-.import-page .btn-remove {
-  background: var(--bg-surface);
-}
-
-.import-page .btn-remove:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: var(--info-bg);
-}
-
-.import-page .btn-success:hover:not(:disabled),
-.import-page .btn-remove:hover {
-  /* calm hover */
-  box-shadow: var(--shadow-sm);
-}
-
-.import-page .btn-success:active:not(:disabled),
-.import-page .btn-remove:active {
-  transform: translateY(0) scale(0.98);
+.import-page .btn-success:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .import-page button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
   transform: none;
-  box-shadow: none;
+}
+
+.import-page .import-progress {
+  justify-content: flex-start;
+  margin-top: 0.7rem;
+  color: var(--text-muted);
 }
 
 .import-page .results-region {
@@ -232,9 +458,41 @@
   border-radius: var(--radius-md);
 }
 
-.import-page .error-banner,
-.import-page .results-panel.is-invalid {
+.import-page .results-panel,
+.import-page .success-state {
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.import-page .results-panel p,
+.import-page .success-state p {
+  margin: 0.65rem 0 0;
+  color: var(--text-body);
+}
+
+.import-page .results-panel.is-valid {
+  border-color: var(--success-border);
+}
+
+.import-page .results-panel.is-invalid,
+.import-page .error-banner {
   border-color: var(--danger-border);
+}
+
+.import-page .results-panel.is-invalid {
+  background: var(--danger-bg);
+}
+
+.import-page .error-table-container {
+  margin-top: 1rem;
+}
+
+.import-page .success-state {
+  border-color: var(--success-border);
+  background: linear-gradient(180deg, var(--success-bg), var(--bg-surface) 55%);
+}
+
+.import-page .success-state .btn-secondary {
+  margin-top: 1rem;
 }
 
 .import-page .error-banner {
@@ -249,24 +507,44 @@
   color: var(--danger);
 }
 
-.import-page .results-panel.is-valid {
-  border-color: var(--success-border);
-}
-
-.import-page .success-state {
-  border-color: var(--success-border);
-  background: linear-gradient(180deg, var(--success-bg), var(--bg-surface) 55%);
-}
-
-.import-page .success-state .btn-secondary {
-  margin-top: 1rem;
+.import-page .error-banner p {
+  margin: 0;
 }
 
 @media (max-width: 640px) {
-  .import-page .instructions-panel,
-  .import-page .upload-section,
-  .import-page .results-panel,
-  .import-page .success-state {
-    padding: 1rem;
+  .contract-panel-heading,
+  .upload-heading,
+  .import-action-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .upload-file-limit {
+    align-self: flex-start;
+    text-align: left;
+  }
+
+  .import-page .actions {
+    width: 100%;
+  }
+
+  .import-page .actions > button {
+    flex: 1 1 140px;
+  }
+
+  .contract-close {
+    align-self: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .import-page .instructions-panel {
+    animation: none;
+  }
+
+  .import-page .page-hero .page-hero-actions .course-import-info,
+  .import-page .btn-remove,
+  .import-page .btn-success {
+    transition: none;
   }
 }

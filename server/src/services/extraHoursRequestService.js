@@ -20,7 +20,8 @@ import {
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { calculateExtraHoursLimits, isProbationStudent } from '../utils/creditHours.js';
-import { createNotification } from './notificationService.js';
+import { createNotification, safeDispatchNotification } from './notificationService.js';
+import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
 import { validateBachelorCompanions } from './mandatoryCourseSelectionService.js';
 import { COORDINATOR_REQUEST_EVENTS, notifyCoordinatorsOfRequest } from './coordinatorNotificationService.js';
 
@@ -755,6 +756,10 @@ export async function decideExtraHoursRequest(coordinatorUserId, requestId, body
   } else {
     throw new AppError("Coordinator decision must be either 'Approved' or 'Rejected'.", 400);
   }
+  const studentEventType =
+    normalizedDecision === 'Approved'
+      ? NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_APPROVED
+      : NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_REJECTED;
 
   const request = await ExtraHoursRequest.findById(requestId);
   if (!request) {
@@ -837,15 +842,6 @@ export async function decideExtraHoursRequest(coordinatorUserId, requestId, body
     // or add courses to usable schedule. (Verified: StudentProfile.maxCreditHours and schedule remain unchanged).
 
     try {
-      if (request.student) {
-        await createNotification({
-          recipient: request.student,
-          title: 'Extra-hours request approved',
-          message: `Your extra-hours request (${request.totalHours} hrs) has been approved by the Coordinator. Please choose your payment or installment option.`,
-          category: 'advising',
-          link: '/extra-hours',
-        });
-      }
       const advisorTarget = request.advisor || request.requestingAdvisor;
       if (advisorTarget && String(advisorTarget) !== String(coordinatorUserId)) {
         await createNotification({
@@ -870,15 +866,6 @@ export async function decideExtraHoursRequest(coordinatorUserId, requestId, body
     request.decidedAt = new Date();
 
     try {
-      if (request.student) {
-        await createNotification({
-          recipient: request.student,
-          title: 'Extra-hours request rejected',
-          message: `Your extra-hours request was rejected by the Coordinator.${note ? ` Reason: ${note}` : ''}`,
-          category: 'advising',
-          link: '/extra-hours',
-        });
-      }
       const advisorTarget = request.advisor || request.requestingAdvisor;
       if (advisorTarget && String(advisorTarget) !== String(coordinatorUserId)) {
         await createNotification({
@@ -895,6 +882,13 @@ export async function decideExtraHoursRequest(coordinatorUserId, requestId, body
   }
 
   await request.save();
+  if (request.student) {
+    await safeDispatchNotification({
+      eventType: studentEventType,
+      recipientId: request.student,
+      resourceId: request._id,
+    });
+  }
 
   if (request.studentProfile) {
     const hasOtherPending = await ExtraHoursRequest.exists({

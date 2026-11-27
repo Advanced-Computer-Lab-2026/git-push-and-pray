@@ -310,7 +310,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
             </div>
             <h2 className="modal-title">Password Reset Complete</h2>
             <p className="modal-subtitle" style={{ marginBottom: '24px' }}>
-              Your password has been securely updated. You can now log in with your new credentials.
+              Sign in with your new password.
             </p>
             <button
               type="button"

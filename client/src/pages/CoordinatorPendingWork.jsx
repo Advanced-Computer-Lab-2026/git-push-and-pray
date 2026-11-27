@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import './CoordinatorPendingWork.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const GROUPS = [
   { id: 'studentType', label: 'Student type' },
@@ -104,11 +105,9 @@ export default function CoordinatorPendingWork() {
 
   return (
     <main className="pending-work-page">
-      <Link className="pending-work-back" to="/dashboard">← Back to dashboard</Link>
+      <Link className="pending-work-back page-nav-control" to="/dashboard">← Back to dashboard</Link>
       <PageHero
-        eyebrow="Coordinator workspace"
         title="Pending Work"
-        subtitle="System-derived student status, blocking steps, and requests awaiting action."
         actions={<button type="button" onClick={loadDashboard} disabled={loading}>Refresh</button>}
       />
 
@@ -136,7 +135,7 @@ export default function CoordinatorPendingWork() {
 
       {error && <div className="pending-work-error" role="alert">{error}</div>}
       {loading ? (
-        <p role="status" className="pending-work-empty">Loading pending work…</p>
+        <LoadingState as="p" className="pending-work-empty" label="Loading pending work" />
       ) : Object.keys(groupedData).length === 0 ? (
         <p className="pending-work-empty">No matching work was found.</p>
       ) : (

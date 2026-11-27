@@ -24,6 +24,7 @@ import {
   nextPlanTerms,
   validateGraduationPlan,
 } from './graduationRulesService.js';
+import { COORDINATOR_REQUEST_EVENTS, notifyCoordinatorsOfRequest } from './coordinatorNotificationService.js';
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
 
@@ -277,8 +278,25 @@ export async function submitPlan(advisorId, planId) {
     { $addToSet: { pendingRequestTypes: PENDING_TYPE_GRADUATION_PLAN } },
   );
 
+  // Req 120: a submitted plan requires Coordinator review, so notify active Coordinators.
+  let notificationWarning = null;
+  try {
+    await notifyCoordinatorsOfRequest({
+      eventType: COORDINATOR_REQUEST_EVENTS.GRADUATION_PLAN_SUBMITTED,
+      title: 'Graduation plan submitted',
+      requestType: 'Graduation plan',
+      requestId: planId,
+      studentProfileId: profile._id,
+      advisorId,
+      link: `/graduation-plans?planId=${encodeURIComponent(String(planId))}`,
+    });
+  } catch (error) {
+    console.error('[Req 120] Failed to notify Coordinators about graduation plan submission:', error);
+    notificationWarning = 'The plan was submitted, but Coordinator notifications could not be sent.';
+  }
+
   const submitted = await populatePlan(GraduationPlan.findById(planId)).lean();
-  return { plan: presentPlan(submitted, { detailed: true }) };
+  return { plan: presentPlan(submitted, { detailed: true }), notificationWarning };
 }
 
 function parseDate(value, endOfDay = false) {

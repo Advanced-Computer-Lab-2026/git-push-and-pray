@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import apiClient from '../../services/apiClient';
+import LoadingState from '../common/LoadingState';
 
 export default function AdvisingOverview({ studentId }) {
   const [result, setResult] = useState(null);
@@ -16,7 +17,9 @@ export default function AdvisingOverview({ studentId }) {
     return () => controller.abort();
   }, [studentId]);
 
-  if (result?.studentId !== studentId) return <p className="advising-overview-state" role="status">Loading advising overview…</p>;
+  if (result?.studentId !== studentId) {
+    return <LoadingState as="p" className="advising-overview-state" label="Loading advising overview" />;
+  }
   if (result.error) return <p className="advising-overview-state is-error" role="alert">{result.error}</p>;
   // Tolerate partial responses: a missing field shows a fallback instead of crashing the dialog.
   const overview = result.overview || {};

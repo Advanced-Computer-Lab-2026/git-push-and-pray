@@ -9,6 +9,7 @@ import { ROLES } from '../constants/roles';
 import RecordsBackLink, { useBackHere } from '../components/students/RecordsBackLink';
 import './catalogue/ScheduleTemplates.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 export default function AcademicHistoryPage() {
   const { studentId: routeStudentId } = useParams();
@@ -49,7 +50,6 @@ export default function AcademicHistoryPage() {
       <RecordsBackLink />
       <PageHero
         title={isAdvisingStudent ? 'My academic history' : 'Academic history'}
-        subtitle="Courses, grades and attempts, term by term."
       />
 
       {!studentId && (
@@ -58,7 +58,7 @@ export default function AcademicHistoryPage() {
         </p>
       )}
 
-      {loading && <p className="hint">Loading academic history…</p>}
+      {loading && <LoadingState as="p" compact className="hint" label="Loading academic history" />}
       {error && <p className="alert error">{error}</p>}
 
       {data && (

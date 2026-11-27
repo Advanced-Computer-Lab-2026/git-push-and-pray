@@ -39,6 +39,7 @@ export default function SlotChangeRequestDetails() {
   const [responseNote, setResponseNote] = useState('');
   const [selectedAlternativeId, setSelectedAlternativeId] = useState('');
   const [deciding, setDeciding] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -101,6 +102,12 @@ export default function SlotChangeRequestDetails() {
     }
   };
 
+  const handleCopyRequestId = () => {
+    navigator.clipboard.writeText(requestId)
+      .then(() => setCopied(true))
+      .catch(() => setError('Failed to copy request ID.'));
+  };
+
   return (
     <section className="page slot-change-page">
       <Link to="/advising/slot-change-requests" className="page-back-link">← Back</Link>
@@ -115,14 +122,20 @@ export default function SlotChangeRequestDetails() {
 
       {!loading && !error && request && (
         <div className="slot-change-details">
-          <section className="slot-change-details-card">
-            <h2>Request summary</h2>
+          <section className="slot-change-details-card slot-change-request-card">
+            <h2>Request</h2>
             <dl className="slot-change-details-grid">
-              <div><dt>Status</dt><dd>{request.status || '—'}</dd></div>
+              <div>
+                <dt>Request ID</dt>
+                <dd className="slot-change-request-id">
+                  <span>{request.id || requestId}</span>
+                  <button type="button" className="slot-change-copy-button" onClick={handleCopyRequestId}>{copied ? 'Copied' : 'Copy'}</button>
+                </dd>
+              </div>
+              <div><dt>Status</dt><dd><span className="slot-change-status-badge">{request.status || '—'}</span></dd></div>
+              <div><dt>Submitted</dt><dd>{formatDateTime(request.createdAt)}</dd></div>
               <div><dt>Course</dt><dd>{request.course?.courseCode ? `${request.course.courseCode}${request.course.courseName ? ` — ${request.course.courseName}` : ''}` : '—'}</dd></div>
               <div><dt>Component</dt><dd>{request.componentType || '—'}</dd></div>
-              <div><dt>Submitted</dt><dd>{formatDateTime(request.createdAt)}</dd></div>
-              <div><dt>Responded</dt><dd>{formatDateTime(request.respondedAt)}</dd></div>
             </dl>
           </section>
 
@@ -131,93 +144,99 @@ export default function SlotChangeRequestDetails() {
             <dl className="slot-change-details-grid">
               <div><dt>Name</dt><dd>{request.fullName || '—'}</dd></div>
               <div><dt>Student ID</dt><dd>{request.studentId || '—'}</dd></div>
+              <div><dt>Email</dt><dd>{request.studentEmail || '—'}</dd></div>
               <div><dt>Advisor</dt><dd>{request.advisorName || '—'}</dd></div>
             </dl>
           </section>
 
           <section className="slot-change-details-card">
             <h2>Current slot</h2>
-            <p className="slot-change-note">{formatSlot(request.currentSlot)}</p>
+            <dl className="slot-change-details-grid">
+              <div><dt>Group</dt><dd>{request.currentSlot?.groupNumber || '—'}</dd></div>
+              <div><dt>Day</dt><dd>{request.currentSlot?.day || '—'}</dd></div>
+              <div><dt>Start</dt><dd>{request.currentSlot?.startTime || '—'}</dd></div>
+              <div><dt>End</dt><dd>{request.currentSlot?.endTime || '—'}</dd></div>
+              <div><dt>Room</dt><dd>{request.currentSlot?.room || '—'}</dd></div>
+            </dl>
           </section>
 
-          <section className="slot-change-details-card">
-            <h2>Requested slot</h2>
-            <p className="slot-change-note">{request.requestedSlot ? formatSlot(request.requestedSlot) : 'No replacement requested'}</p>
-          </section>
-
-          <section className="slot-change-details-card">
-            <h2>Student and response notes</h2>
-            <div className="slot-change-notes">
-              <div><dt>Student note</dt><p className="slot-change-note">{request.studentNote || '—'}</p></div>
-              <div><dt>Response note</dt><p className="slot-change-note">{request.responseNote || '—'}</p></div>
-            </div>
-          </section>
-
-          <section className="slot-change-details-card">
+          <section className="slot-change-details-card slot-change-alternatives-card">
             <h2>Alternatives</h2>
-            {currentAlternative && (
-              <p className="slot-change-note">
-                Current slot seats remaining: {currentAlternative.seatsRemaining === 'Unlimited' ? 'Unlimited' : currentAlternative.seatsRemaining ?? '—'}
-              </p>
-            )}
-            {alternatives.length === 0 ? (
-              <p className="slot-change-empty">No other slots of this type are published.</p>
-            ) : (
-              <div className="slot-change-results-card">
-                <table className="slot-change-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Group</th>
-                      <th scope="col">Day</th>
-                      <th scope="col">Time</th>
-                      <th scope="col">Room</th>
-                      <th scope="col">Seats remaining</th>
-                      <th scope="col">Clash</th>
+            <div className="slot-change-results-card">
+              <table className="slot-change-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Slot</th>
+                    <th scope="col">Group</th>
+                    <th scope="col">Day</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Room</th>
+                    <th scope="col">Seats</th>
+                    <th scope="col">Clash</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {currentAlternative && (
+                    <tr className="slot-change-current-row">
+                      <td>Current</td>
+                      <td>{currentAlternative.groupNumber || '—'}</td>
+                      <td>{currentAlternative.day || '—'}</td>
+                      <td>{currentAlternative.startTime && currentAlternative.endTime ? `${currentAlternative.startTime}-${currentAlternative.endTime}` : '—'}</td>
+                      <td>{currentAlternative.room || '—'}</td>
+                      <td>{currentAlternative.seatsRemaining === 'Unlimited' ? 'Unlimited' : currentAlternative.seatsRemaining ?? '—'}</td>
+                      <td>No</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {alternatives.map((slot) => (
+                  )}
+                  {alternatives.map((slot) => {
+                    const isFull = slot.seatsRemaining !== 'Unlimited' && Number(slot.seatsRemaining) === 0;
+                    return (
                       <tr
                         key={slot.id}
-                        className={`${slot.clash ? 'slot-change-clash-row' : ''} ${selectedAlternativeId === slot.id ? 'slot-change-selected-row' : ''} ${request.status === 'Pending' ? 'slot-change-row' : ''}`}
+                        className={`${slot.clash ? 'slot-change-clash-row' : ''} ${isFull ? 'slot-change-full-row' : ''} ${selectedAlternativeId === slot.id ? 'slot-change-selected-row' : ''} ${request.status === 'Pending' ? 'slot-change-row' : ''}`}
                         onClick={() => {
-                          if (request.status === 'Pending') setSelectedAlternativeId(slot.id);
+                          if (request.status === 'Pending' && !isFull && !slot.clash) setSelectedAlternativeId(slot.id);
                         }}
                       >
+                        <td>{slot.id === selectedAlternativeId ? 'Selected' : 'Alternative'}</td>
                         <td>{slot.groupNumber || '—'}</td>
                         <td>{slot.day || '—'}</td>
                         <td>{slot.startTime && slot.endTime ? `${slot.startTime}-${slot.endTime}` : '—'}</td>
                         <td>{slot.location || '—'}</td>
-                        <td>{slot.seatsRemaining === 'Unlimited' ? 'Unlimited' : slot.seatsRemaining ?? '—'}</td>
-                        <td>{slot.clash ? 'Yes' : 'No'}</td>
+                        <td className={isFull ? 'slot-change-danger-text' : ''}>{isFull ? 'Full' : slot.seatsRemaining === 'Unlimited' ? 'Unlimited' : slot.seatsRemaining ?? '—'}</td>
+                        <td className={slot.clash ? 'slot-change-danger-text' : ''}>{slot.clash ? 'Yes' : 'No'}</td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {alternatives.length === 0 && <p className="slot-change-empty">No other slots of this type are published.</p>}
           </section>
 
           {request.status === 'Pending' ? (
             <section className="slot-change-decision-card">
               <h2>Decision</h2>
+              <div className="slot-change-response-note">
+                <label htmlFor="responseNote">Response note (optional)</label>
+                <textarea id="responseNote" value={responseNote} onChange={(event) => setResponseNote(event.target.value)} disabled={deciding} />
+              </div>
               <div className="slot-change-decision-actions">
-                <button type="button" className="btn btn-primary" onClick={() => submitDecision('approve')} disabled={deciding}>
+                <button type="button" className="btn btn-primary" onClick={() => submitDecision('approve')} disabled={deciding || !selectedAlternativeId}>
                   {deciding ? 'Approving…' : 'Approve'}
                 </button>
                 <button type="button" className="btn btn-danger" onClick={() => submitDecision('reject')} disabled={deciding}>
                   {deciding ? 'Rejecting…' : 'Reject'}
                 </button>
               </div>
-              <div className="slot-change-response-note">
-                <label htmlFor="responseNote">Response note (optional)</label>
-                <textarea id="responseNote" value={responseNote} onChange={(event) => setResponseNote(event.target.value)} disabled={deciding} />
-              </div>
             </section>
           ) : (
             <section className="slot-change-details-card">
               <h2>Decision</h2>
-              <p className="slot-change-note">{request.status || 'Decided'}{request.respondedAt ? ` · ${formatDateTime(request.respondedAt)}` : ''}</p>
+              <dl className="slot-change-details-grid">
+                <div><dt>Status</dt><dd>{request.status || '—'}</dd></div>
+                <div><dt>Responded</dt><dd>{formatDateTime(request.respondedAt)}</dd></div>
+                <div><dt>Response note</dt><dd>{request.responseNote || '—'}</dd></div>
+              </dl>
             </section>
           )}
         </div>

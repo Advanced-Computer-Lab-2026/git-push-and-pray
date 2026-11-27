@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listMyExitExamRequests } from '../services/exitExamService';
 import './MyExitExamRequests.css';
 import PageHero from '../components/common/PageHero';
+import LoadingState from '../components/common/LoadingState';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -111,8 +112,8 @@ export default function MyExitExamRequests() {
 
   return (
     <section className="meer-page">
+      <Link to="/dashboard" className="page-back-link">← Back to Dashboard</Link>
       <PageHero
-        eyebrow="Advising Student · Exit-Exam Records"
         title="My Exit-Exam Requests"
         subtitle="View the status of exit-exam requests submitted for you and any Coordinator response."
         actions={(
@@ -123,7 +124,7 @@ export default function MyExitExamRequests() {
       />
 
       {loading ? (
-        <p className="meer-state" role="status">Loading your exit-exam requests…</p>
+        <LoadingState as="p" className="meer-state" label="Loading your exit-exam requests" />
       ) : error ? (
         <div className="meer-state meer-state--error" role="alert">
           <p>{error}</p>
@@ -144,9 +145,6 @@ export default function MyExitExamRequests() {
         </div>
       )}
 
-      <Link to="/dashboard" className="meer-back-link">
-        ← Back to Dashboard
-      </Link>
     </section>
   );
 }

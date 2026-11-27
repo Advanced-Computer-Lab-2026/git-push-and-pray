@@ -1,587 +1,142 @@
-/* ============================================================
-   LoginScene — the living chronometer
-   Motion budget (animate skill):
-   - Constant motion (rings, orbits, hand): linear, long periods,
-     transform only, so it reads as "alive" without demanding focus.
-   - Loops (timetable card): one 10 s cycle, staggered 250 ms.
-   - Entrance: once, ease-out, under 900 ms.
-   - Parallax: wrappers only, fine pointers only (set in JS).
-   - prefers-reduced-motion: everything rests in a complete still frame.
-   ============================================================ */
-
-.ls-stage {
-  position: relative;
-  width: min(100%, 540px);
-  /* Slightly taller than wide: the dial fills the top, the card owns the bottom-right. */
-  aspect-ratio: 1 / 1.12;
-  margin: 0 auto;
-  isolation: isolate;
-  /* The card adapts to the stage's size (not the window's). */
-  container-type: inline-size;
-}
-
-/* --- Aurora behind the dial --------------------------------- */
-.ls-aurora {
-  position: absolute;
-  z-index: -1;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.55;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.ls-aurora-a {
-  inset: 8% 18% 30% 4%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 70%);
-  animation: lsAuroraA 18s ease-in-out infinite alternate;
-}
-
-.ls-aurora-b {
-  inset: 40% 0 0 38%;
-  background: radial-gradient(circle, rgba(90, 97, 107, 0.6), transparent 70%);
-  animation: lsAuroraB 22s ease-in-out infinite alternate;
-}
-
-@keyframes lsAuroraA {
-  from { transform: translate3d(-4%, -2%, 0) scale(1); }
-  to { transform: translate3d(8%, 6%, 0) scale(1.12); }
-}
-
-@keyframes lsAuroraB {
-  from { transform: translate3d(6%, 4%, 0) scale(1.05); }
-  to { transform: translate3d(-8%, -6%, 0) scale(0.92); }
-}
-
-/* --- Dial ---------------------------------------------------- */
-.ls-dial-wrap,
-.ls-card {
-  transition: transform 700ms var(--ease-out);
-}
-
-/* The dial leaves the bottom-right corner to the glass card, so every
-   weekday node stays visible and reachable. */
-.ls-dial-wrap {
-  position: absolute;
-  inset: 0 15% 25% 0;
-}
-
-.ls-dial {
-  display: block;
+﻿.week-preview {
+  --week-text: #fafbfc;
+  --week-muted: #c2c8d1;
+  --week-rule: #424850;
   width: 100%;
-  height: 100%;
-  overflow: visible;
-  animation: lsDialIn 900ms var(--ease-out) 120ms both;
+  max-width: 540px;
+  color: var(--week-text);
+  color-scheme: dark;
 }
-
-@keyframes lsDialIn {
-  from { opacity: 0; transform: scale(0.94) rotate(-8deg); }
-  to { opacity: 1; transform: none; }
-}
-
-.ls-spin {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-  animation: lsSpin 140s linear infinite;
-}
-
-.ls-spin-gold { animation-duration: 90s; animation-direction: reverse; }
-.ls-spin-hand { animation-duration: 12s; }
-.ls-spin-hub { animation-duration: 40s; animation-direction: reverse; }
-.ls-spin-mark { animation-duration: 12s; }
-.ls-planet-track.is-ccw { animation-direction: reverse; }
-
-@keyframes lsSpin {
-  to { transform: rotate(360deg); }
-}
-
-.ls-tick {
-  stroke: rgba(169, 176, 184, 0.28);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.ls-tick.is-major {
-  stroke: rgba(243, 244, 246, 0.7);
-  stroke-width: 2.5;
-}
-
-.ls-ring-gold {
-  fill: none;
-  stroke: rgba(217, 221, 226, 0.4);
-  stroke-width: 1.5;
-  stroke-dasharray: 2 12;
-  stroke-linecap: round;
-}
-
-.ls-ring,
-.ls-orbit {
-  fill: none;
-  stroke: rgba(169, 176, 184, 0.16);
-  stroke-width: 1;
-}
-
-.ls-orbit {
-  stroke-dasharray: 1 6;
-  stroke: rgba(169, 176, 184, 0.28);
-}
-
-.ls-hand {
-  stroke: rgba(242, 169, 59, 0.85);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-/* Day nodes: the sweep reaches node i at i * 2 s, so the lights follow the hand. */
-.ls-node {
-  fill: #1b1f24;
-  stroke: rgba(169, 176, 184, 0.55);
-  stroke-width: 1.5;
-}
-
-.ls-node-lit,
-.ls-node-ripple {
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  animation: lsNodeLit 12s linear infinite;
-  animation-delay: calc(var(--day) * 2s);
-}
-
-.ls-node-lit { fill: #f2a93b; }
-
-.ls-node-ripple {
-  fill: none;
-  stroke: rgba(242, 169, 59, 0.8);
-  stroke-width: 1.5;
-  animation-name: lsNodeRipple;
-}
-
-@keyframes lsNodeLit {
-  0% { opacity: 1; transform: scale(1.25); }
-  14% { opacity: 0; transform: scale(1); }
-  100% { opacity: 0; }
-}
-
-@keyframes lsNodeRipple {
-  0% { opacity: 0.9; transform: scale(0.35); }
-  10% { opacity: 0; transform: scale(1.15); }
-  100% { opacity: 0; }
-}
-
-.ls-day {
-  fill: rgba(217, 221, 226, 0.72);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
-
-/* Planets */
-.ls-trail {
-  fill: none;
-  stroke-width: 3;
-  stroke-linecap: round;
-  opacity: 0.45;
-}
-
-.ls-trail.is-lecture { stroke: #f3f4f6; }
-.ls-trail.is-tutorial { stroke: #a9b0b8; }
-.ls-trail.is-lab { stroke: #7c838d; }
-
-.ls-planet { stroke: #111418; stroke-width: 2; }
-.ls-planet.is-lecture { fill: #f3f4f6; }
-.ls-planet.is-tutorial { fill: #a9b0b8; }
-.ls-planet.is-lab { fill: #5a616b; }
-
-/* Hub */
-.ls-hub {
-  fill: #111418;
-  stroke: rgba(255, 255, 255, 0.14);
-  stroke-width: 1.5;
-}
-
-.ls-hub-ring {
-  fill: none;
-  stroke: rgba(217, 221, 226, 0.45);
-  stroke-width: 2.5;
-  stroke-dasharray: 5 6;
-  stroke-linecap: round;
-}
-
-.ls-mark-hand {
-  stroke: #ffffff;
-  stroke-width: 4;
-  stroke-linecap: round;
-  fill: none;
-}
-
-.ls-mark-hand.is-short {
-  stroke: rgba(255, 255, 255, 0.7);
-  stroke-width: 3.5;
-}
-
-.ls-mark-dot { fill: #f2a93b; }
-
-/* --- Floating chips ------------------------------------------ */
-.ls-chip {
-  position: absolute;
-  display: inline-flex;
+.week-heading-line, .week-caption {
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-full);
-  background: rgba(27, 31, 36, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
-  color: #f3f4f6;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  animation:
-    lsChipIn 700ms var(--ease-out) both,
-    lsFloat 7s ease-in-out 900ms infinite alternate;
+  gap: 12px;
 }
-
-/* Chips sit between weekday nodes so every day stays reachable. */
-.ls-chip-a { top: 38.5%; left: -8%; animation-delay: 500ms, 1.2s; }
-.ls-chip-b { top: -2%; right: -16%; animation-delay: 650ms, 2.4s; }
-
-.ls-chip-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.week-heading-line h3 {
+  font: 600 clamp(20px, 2vw, 26px)/1.2 var(--font-display);
+  color: var(--week-text);
+  letter-spacing: -.035em;
 }
-
-.ls-chip-dot.is-lecture { background: #f3f4f6; }
-.ls-chip-dot.is-tutorial { background: #a9b0b8; }
-
-.ls-chip-room {
-  padding: 0 0.35rem;
-  border-radius: var(--radius-xs);
-  background: rgba(255, 255, 255, 0.08);
-  color: #a9b0b8;
+.week-clock { display: grid; place-items: center; flex: none; border-radius: 50%; color: #949da9; cursor: pointer; }
+.week-dial { display: block; width: 48px; height: 48px; }
+.week-hand { transform-origin: 32px 32px; }
+.week-role {
+  margin-inline-start: -3px;
+  min-height: 26px;
+  background: transparent;
+  border: 0;
+  color: var(--week-muted);
+  font: 500 .85rem var(--font-ui);
+  cursor: pointer;
 }
-
-@keyframes lsChipIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.96); }
-  to { opacity: 1; transform: none; }
+.week-role option { background: #202429; color: var(--week-text); }
+.week-selector {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 12px;
+  border-bottom: 1px solid var(--week-rule);
 }
-
-@keyframes lsFloat {
-  from { transform: translateY(0); }
-  to { transform: translateY(-9px); }
-}
-
-/* --- Glass timetable card ------------------------------------ */
-.ls-card {
+.week-marker {
   position: absolute;
-  right: -8%;
-  bottom: 0;
-  width: 48%;
-  min-width: 220px;
+  width: calc(100% / 7);
+  inset: auto auto -1px 0;
+  height: 2px;
+  pointer-events: none;
 }
-
-.ls-card-inner {
-  padding: 0.85rem 0.9rem 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
-  background: rgba(27, 31, 36, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow:
-    0 24px 60px -20px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  animation:
-    lsCardIn 800ms var(--ease-out) 350ms both,
-    lsFloat 9s ease-in-out 1.4s infinite alternate-reverse;
+.week-marker::before {
+  content: '';
+  position: absolute;
+  inset: 0 4px;
+  background: var(--amber);
+  box-shadow: 0 -2px 12px #f2a93b45;
 }
-
-@keyframes lsCardIn {
-  from { opacity: 0; transform: translateY(18px) scale(0.97); }
-  to { opacity: 1; transform: none; }
+.week-selector button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 62px;
+  color: var(--week-muted);
+  font: 600 .9rem var(--font-ui);
 }
-
-.ls-card-head,
-.ls-card-foot {
+.week-selector button[aria-pressed="true"] { color: var(--amber); }
+.week-selector button small { font-size: .74rem; font-weight: 500; }
+.week-selector button > span:first-of-type { font: 600 1.1rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.week-load { display: flex; height: 3px; margin-top: 2px; gap: 2px; }
+.week-load i { width: clamp(3px, .38vw, 5px); height: 3px; background: currentColor; opacity: .18; border-radius: 1px; }
+.week-load .occupied { opacity: .9; }
+.week-load .deadline { background: var(--amber); opacity: 1; }
+.week-agenda { padding-top: 20px; }
+.week-caption { justify-content: space-between; }
+.week-caption h4 { font: 600 1.35rem/1.2 var(--font-display); color: var(--week-text); letter-spacing: -.03em; }
+.week-caption h4 small { display: block; padding-top: 3px; font: 500 .82rem/1.4 var(--font-ui); color: var(--week-muted); letter-spacing: normal; }
+.week-caption select {
+  border: 1px solid #5a626d;
+  border-radius: 6px;
+  padding: 6px;
+  min-height: 34px;
+  background: #202429;
+  color: var(--week-text);
+  font: 600 .84rem var(--font-ui);
+  cursor: pointer;
+}
+.week-agenda ol, .week-empty { list-style: none; margin: 12px 0 0; min-height: 180px; }
+.week-agenda li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 12px; }
+.week-agenda time { padding-top: 13px; font: .84rem/1.45 ui-monospace, monospace; color: var(--week-muted); }
+.week-course { position: relative; border-inline-start: 1px solid var(--week-rule); padding-left: 16px; }
+.week-course::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #adb5c0;
+  border-radius: 50%;
+  background: #15191e;
+  box-sizing: border-box;
+}
+.week-course[data-expanded="true"]::before { background: var(--amber); border-color: var(--amber); }
+.week-course[data-deadline="true"]::before { border-color: var(--amber); }
+.week-course button {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 8px;
+  padding: 9px 4px 10px;
+  text-align: left;
+  color: var(--week-text);
 }
-
-.ls-card-title {
-  color: #ffffff;
-  font-family: var(--font-display);
-  font-size: 0.86rem;
-  font-weight: 600;
-}
-
-.ls-card-term,
-.ls-card-hours {
-  color: #a9b0b8;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-}
-
-.ls-week {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: auto repeat(4, 20px);
-  gap: 4px;
-  margin: 0.65rem 0;
-}
-
-.ls-week-day {
-  grid-row: 1;
-  color: #7c838d;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  font-weight: 700;
-  text-align: center;
-}
-
-.ls-week-cell {
-  border-radius: 5px;
-  background: rgba(169, 176, 184, 0.07);
-}
-
-.ls-week-block {
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 5px;
-  color: #ffffff;
-  font-family: var(--font-mono);
-  font-size: 0.56rem;
-  font-weight: 700;
-  animation: lsBlock 10s var(--ease-out) infinite both;
-  animation-delay: calc(900ms + var(--i) * 250ms);
-}
-
-/* Monochrome session types: filled light, filled grey, outlined. */
-.ls-week-block.is-lecture { background: #f3f4f6; color: #111418; }
-.ls-week-block.is-tutorial { background: #7c838d; color: #ffffff; }
-.ls-week-block.is-lab { background: transparent; box-shadow: inset 0 0 0 1.5px #a9b0b8; color: #d9dde2; }
-
-@keyframes lsBlock {
-  0% { opacity: 0; transform: translateY(-6px) scale(0.9); }
-  5% { opacity: 1; transform: none; }
-  86% { opacity: 1; transform: none; }
-  92%, 100% { opacity: 0; transform: scale(0.96); }
-}
-
-.ls-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: #d9dde2;
-  font-size: 0.74rem;
-  font-weight: 600;
-}
-
-.ls-check-ring {
-  fill: rgba(255, 255, 255, 0.08);
-  stroke: rgba(217, 221, 226, 0.6);
-  stroke-width: 1.5;
-}
-
-.ls-check-path {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 14;
-  animation: lsCheck 10s var(--ease-out) 900ms infinite both;
-}
-
-/* Draws once every block has landed (~3 s into the cycle). */
-@keyframes lsCheck {
-  0%, 30% { stroke-dashoffset: 14; }
-  36%, 88% { stroke-dashoffset: 0; }
-  94%, 100% { stroke-dashoffset: 14; }
-}
-
-/* ============================================================
-   Interactions (pointer + touch)
-   Feedback: opacity/transform transitions 150-250 ms ease-out;
-   one-shot effects (ripple, hub spin, week rebuild) run once.
-   ============================================================ */
-.ls-stage { -webkit-tap-highlight-color: transparent; }
-.ls-dial text { user-select: none; -webkit-user-select: none; }
-
-.ls-hit { fill: transparent; }
-
-/* Hovering the dial pauses its motion so planets and days are easy to catch.
-   One-shot feedback keeps running. */
+.week-agenda li + li .week-course button { border-top: 1px solid #ffffff18; }
+.week-course svg { flex: none; color: var(--week-muted); }
+.week-course button[aria-expanded="true"] svg { transform: rotate(180deg); color: var(--amber); }
+.week-course strong, .week-course small, .week-details span { display: block; }
+.week-course strong { font-size: 1rem; line-height: 1.4; }
+.week-course small, .week-details { color: var(--week-muted); font-size: .84rem; line-height: 1.5; }
+.week-details { padding: 1px 4px 14px; }
+.week-details span:first-child { color: var(--week-text); }
+.week-deadline-link { width: 100%; display: flex; gap: 8px; align-items: center; min-height: 42px; border-top: 1px solid var(--week-rule); color: var(--week-muted); font-size: .8rem; }
+.week-deadline-link strong { margin-inline-start: auto; color: var(--week-text); }
+.week-deadline-link span:last-child { color: var(--amber); font-size: 1rem; }
+.week-empty { display: grid; align-content: center; justify-items: center; gap: 8px; font-size: .9rem; }
+.week-empty button { color: var(--week-text); text-decoration: underline; padding: 8px; }
+.week-preview :is(button, select):focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  .ls-dial-wrap:hover .ls-dial .ls-spin,
-  .ls-dial-wrap:hover .ls-dial .ls-node-lit,
-  .ls-dial-wrap:hover .ls-dial .ls-node-ripple {
-    animation-play-state: paused;
-  }
+  .week-clock:hover, .week-course button:hover strong, .week-selector button:hover { color: #ffda9b; }
 }
-
-/* Planets */
-.ls-planet-hit-group { cursor: pointer; }
-
-.ls-planet {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 220ms var(--ease-out);
+@media (prefers-reduced-motion: no-preference) {
+  .week-marker, .week-hand, .week-course svg { transition: transform 240ms var(--ease-out); }
+  .week-dial { animation: week-dial-arrive 480ms var(--ease-out) both; }
+  .week-agenda ol, .week-details:not([hidden]) { animation: agenda-reveal 200ms var(--ease-out); }
 }
-
-.ls-orbit-group.is-active .ls-planet { transform: scale(1.5); }
-.ls-orbit-group .ls-orbit { transition: stroke 200ms ease; }
-.ls-orbit-group.is-active .ls-orbit { stroke: rgba(243, 244, 246, 0.7); stroke-dasharray: none; }
-.ls-orbit-group.is-active .ls-trail { opacity: 0.85; }
-.ls-dial.has-orbit .ls-orbit-group:not(.is-active) { opacity: 0.45; }
-.ls-orbit-group { transition: opacity 200ms ease; }
-
-/* Days */
-.ls-day-group { cursor: pointer; }
-
-.ls-node-select {
-  fill: none;
-  stroke: #f2a93b;
-  stroke-width: 2;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0.5);
-  transition: opacity 180ms ease, transform 240ms var(--ease-out);
+@keyframes week-dial-arrive {
+  from { transform: rotate(-35deg); opacity: .35; }
+  to { transform: rotate(0); opacity: 1; }
 }
-
-.ls-day-group.is-active .ls-node-select { opacity: 1; transform: scale(1); }
-.ls-day-group.is-active .ls-node { fill: #f2a93b; stroke: #f7c97a; }
-.ls-day-group .ls-day { transition: fill 150ms ease; }
-.ls-day-group.is-active .ls-day { fill: #ffffff; }
-
-/* Hub */
-.ls-hub-group { cursor: pointer; }
-
-.ls-hub {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 160ms var(--ease-out), stroke 200ms ease;
-}
-
-.ls-hub-group:hover .ls-hub { stroke: rgba(242, 169, 59, 0.55); }
-.ls-hub-group:active .ls-hub { transform: scale(0.95); }
-
-.ls-mark-spin {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-  animation: lsHandSpin 1100ms var(--ease-out) both;
-}
-
-@keyframes lsHandSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(720deg); }
-}
-
-/* Readout pill under the hub */
-.ls-readout { pointer-events: none; animation: lsReadoutIn 220ms var(--ease-out) both; }
-
-.ls-readout-pill {
-  fill: rgba(27, 31, 36, 0.9);
-  stroke: rgba(242, 169, 59, 0.45);
-  stroke-width: 1;
-}
-
-.ls-readout-text {
-  fill: #ffffff;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
-@keyframes lsReadoutIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* Ripples */
-.ls-ripple {
-  fill: none;
-  stroke: rgba(242, 169, 59, 0.85);
-  stroke-width: 2;
-  pointer-events: none;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: lsRipple 900ms var(--ease-out) both;
-}
-
-@keyframes lsRipple {
-  from { opacity: 1; transform: scale(0.15); }
-  to { opacity: 0; transform: scale(1); }
-}
-
-/* Card: linked day column, lifting blocks, click to rebuild */
-.ls-card-inner { cursor: pointer; }
-
-.ls-week-cell,
-.ls-week-day { transition: background-color 180ms ease, color 180ms ease; }
-
-.ls-week-cell.is-active { background: rgba(242, 169, 59, 0.14); }
-.ls-week-day.is-active { color: #f2a93b; }
-
-.ls-week-block {
-  transition: scale 200ms var(--ease-out), filter 200ms ease, opacity 200ms ease;
-}
-
-/* `scale` (not `transform`) so it composes with the looping block animation. */
-.ls-week-block:hover {
-  scale: 1.18;
-  filter: brightness(1.15);
-  z-index: 2;
-}
-
-.ls-week.has-day .ls-week-block.is-dim { opacity: 0.35; }
-
-.ls-week.is-rebuilt .ls-week-block {
-  animation-delay: calc(var(--i) * 110ms);
-}
-
-.ls-card-inner:active .ls-week { scale: 0.98; }
-.ls-week { transition: scale 140ms var(--ease-out); }
-
-/* Compact card on smaller stages: shorter rows keep it below the Monday node. */
-@container (max-width: 440px) {
-  .ls-card { min-width: 180px; right: -6%; }
-  .ls-card-inner { padding: 0.6rem 0.7rem 0.55rem; border-radius: 14px; }
-  .ls-card-title { font-size: 0.78rem; }
-  .ls-card-term,
-  .ls-card-hours { font-size: 0.62rem; }
-  .ls-week { grid-template-rows: auto repeat(4, 14px); gap: 3px; margin: 0.45rem 0; }
-  .ls-week-day { font-size: 0.55rem; }
-  .ls-week-block { font-size: 0.5rem; border-radius: 4px; }
-  .ls-week-cell { border-radius: 4px; }
-  .ls-check { font-size: 0.68rem; }
-  .ls-chip { font-size: 0.66rem; padding: 0.3rem 0.55rem; }
-}
-
-/* --- Reduced motion: a complete, still frame ----------------- */
-@media (prefers-reduced-motion: reduce) {
-  .ls-aurora,
-  .ls-dial,
-  .ls-spin,
-  .ls-node-lit,
-  .ls-node-ripple,
-  .ls-chip,
-  .ls-card-inner,
-  .ls-week-block,
-  .ls-check-path {
-    animation: none;
-  }
-
-  .ls-check-path { stroke-dashoffset: 0; }
-  .ls-planet-track { transform: rotate(var(--rest, 0deg)); }
-  .ls-dial-wrap,
-  .ls-card { transition: none; }
+@keyframes agenda-reveal {
+  from { opacity: .7; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }

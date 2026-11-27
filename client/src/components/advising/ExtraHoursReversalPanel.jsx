@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   cancelUnpaidDeferredExtraHoursCharge,
   createSampleReversibleCharges,
   getReversibleFinancialRecords,
   refundPaidExtraHoursCharge,
 } from '../../services/extraHoursReversalService';
+import LoadingState from '../common/LoadingState';
+import ExtraHoursPagination from '../common/ExtraHoursPagination';
 import './ExtraHoursReversalPanel.css';
+
+const PAGE_SIZE = 5;
 
 // Req 102: Coordinator / Administrator refunds a paid extra-hours charge or cancels
 // an unpaid deferred charge for an eligible cancelled request.
@@ -38,11 +42,21 @@ const STATUS_TONE = {
 
 export default function ExtraHoursReversalPanel({ onReversed }) {
   const [records, setRecords] = useState([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [creatingSample, setCreatingSample] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const bannerRef = useRef(null);
+
+  const scrollToBanner = () => {
+    setTimeout(() => {
+      if (bannerRef.current && typeof bannerRef.current.scrollIntoView === 'function') {
+        bannerRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 50);
+  };
 
   const loadRecords = async () => {
     setLoading(true);
@@ -77,12 +91,14 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
       setSuccessMsg(
         `Refunded ${money(res.walletCredit?.creditedAmount, record.currency)} to ${record.student?.fullName}'s wallet (new balance: ${money(res.walletCredit?.resultingBalance, record.currency)}) and revoked ${res.revocation?.revokedHours} credit hour(s) (${(res.revocation?.revokedCourses || []).join(', ')}).`,
       );
+      scrollToBanner();
       if (onReversed) onReversed(res);
     } catch (err) {
       setError(
         err?.response?.data?.message ||
           'Could not refund this paid extra-hours charge.',
       );
+      scrollToBanner();
     } finally {
       setBusyId(null);
     }
@@ -101,12 +117,14 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
       setSuccessMsg(
         `Removed unpaid deferred charge (${record.reference}) from next installment without crediting the wallet and revoked ${res.revocation?.revokedHours} credit hour(s) (${(res.revocation?.revokedCourses || []).join(', ')}).`,
       );
+      scrollToBanner();
       if (onReversed) onReversed(res);
     } catch (err) {
       setError(
         err?.response?.data?.message ||
           'Could not cancel this unpaid deferred charge.',
       );
+      scrollToBanner();
     } finally {
       setBusyId(null);
     }
@@ -133,6 +151,10 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
     }
   };
 
+  const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRecords = records.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   return (
     <section
       className="ehrp-panel"
@@ -149,32 +171,24 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
             unapplied schedule additions while retaining reversal history.
           </p>
         </div>
-
-        <button
-          type="button"
-          className="btn-secondary ehrp-sample-btn"
-          onClick={handleCreateSample}
-          disabled={creatingSample}
-          data-testid="ehrp-sample-btn"
-        >
-          {creatingSample ? 'Creating…' : '+ Create Sample Paid & Deferred Records'}
-        </button>
       </header>
 
-      {error && (
-        <p className="ehrp-alert ehrp-alert--error" role="alert">
-          {error}
-        </p>
-      )}
+      <div ref={bannerRef}>
+        {error && (
+          <p className="ehrp-alert ehrp-alert--error" role="alert">
+            {error}
+          </p>
+        )}
 
-      {successMsg && (
-        <p className="ehrp-alert ehrp-alert--success" role="status">
-          {successMsg}
-        </p>
-      )}
+        {successMsg && (
+          <p className="ehrp-alert ehrp-alert--success" role="status">
+            {successMsg}
+          </p>
+        )}
+      </div>
 
       {loading ? (
-        <p className="ehrp-empty">Loading extra-hours financial records…</p>
+        <LoadingState as="p" className="ehrp-empty" label="Loading extra-hours financial records" />
       ) : records.length === 0 ? (
         <p className="ehrp-empty">No extra-hours financial records found.</p>
       ) : (
@@ -191,7 +205,7 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
               </tr>
             </thead>
             <tbody>
-              {records.map((rec) => {
+              {pagedRecords.map((rec) => {
                 const tone = STATUS_TONE[rec.status] || 'muted';
                 const courseSummary = (rec.courses || [])
                   .map((c) => `${c.code} (${c.creditHours} h)`)
@@ -296,6 +310,7 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
               })}
             </tbody>
           </table>
+          <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
         </div>
       )}
     </section>

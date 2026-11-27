@@ -277,7 +277,7 @@ export default function ExtraHoursGatewayRetryPanel({ request, onRequestUpdated 
                 </div>
 
                 <div className="ehgr-field">
-                  <label htmlFor={`retry-card-${request.id}`}>Sandbox Card Number</label>
+                  <label htmlFor={`retry-card-${request.id}`}>Card Number</label>
                   <input
                     id={`retry-card-${request.id}`}
                     type="text"

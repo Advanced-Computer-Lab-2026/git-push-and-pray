@@ -143,11 +143,11 @@ test('Req 127: exports payment and deferred-charge records matching Req 99 searc
     /^attachment; filename="extra-hours-financial-records-\d{4}-\d{2}-\d{2}\.csv"$/,
   );
   assert.ok(allForStudent.text.startsWith('\uFEFF'));
-  assert.equal(allForStudent.text.split('\r\n').length, 5);
+  assert.equal(allForStudent.text.split('\r\n').length, 4);
   assert.match(allForStudent.text, /"'=1\+1"/);
   assert.match(allForStudent.text, /"Pay Now".*"WLT-REQ127-001".*"Paid"/);
-  assert.match(allForStudent.text, /"Payment Gateway \(•••• 4242\)".*"GTW-REQ127-002".*"Failed"/);
   assert.match(allForStudent.text, /"Add to Next University Installment".*"DEF-REQ127-003".*"Deferred to Next Installment"/);
+  assert.doesNotMatch(allForStudent.text, /GTW-REQ127-002/);
 
   const byRequest = await asRole(
     'administrator',
@@ -155,7 +155,7 @@ test('Req 127: exports payment and deferred-charge records matching Req 99 searc
   );
   assert.equal(byRequest.status, 200, byRequest.text);
   assert.match(byRequest.text, /WLT-REQ127-001/);
-  assert.match(byRequest.text, /GTW-REQ127-002/);
+  assert.doesNotMatch(byRequest.text, /GTW-REQ127-002/);
   assert.doesNotMatch(byRequest.text, /DEF-REQ127-003/);
 
   const byTransaction = await asRole(
@@ -163,8 +163,8 @@ test('Req 127: exports payment and deferred-charge records matching Req 99 searc
     request(app).get(ENDPOINT).query({ search: 'GTW-REQ127-002' }),
   );
   assert.equal(byTransaction.status, 200, byTransaction.text);
-  assert.match(byTransaction.text, /GTW-REQ127-002/);
-  assert.doesNotMatch(byTransaction.text, /WLT-REQ127-001|DEF-REQ127-003/);
+  assert.match(byTransaction.text, /WLT-REQ127-001/);
+  assert.doesNotMatch(byTransaction.text, /DEF-REQ127-003/);
 
   const byDeferredReference = await asRole(
     'administrator',
@@ -172,7 +172,36 @@ test('Req 127: exports payment and deferred-charge records matching Req 99 searc
   );
   assert.equal(byDeferredReference.status, 200, byDeferredReference.text);
   assert.match(byDeferredReference.text, /DEF-REQ127-003/);
-  assert.doesNotMatch(byDeferredReference.text, /WLT-REQ127-001|GTW-REQ127-002/);
+  assert.doesNotMatch(byDeferredReference.text, /WLT-REQ127-001/);
+});
+
+test('Req 127: applies Records tab date, settlement, and status filters to the export', async () => {
+  const paidRecord = await asRole(
+    'coordinator',
+    request(app).get(ENDPOINT).query({
+      search: '58-60001',
+      from: '2026-10-12',
+      to: '2026-10-12',
+      settlementOption: 'pay_now',
+      status: 'Paid',
+    }),
+  );
+  assert.equal(paidRecord.status, 200, paidRecord.text);
+  assert.match(paidRecord.text, /WLT-REQ127-001/);
+  assert.doesNotMatch(paidRecord.text, /GTW-REQ127-002|DEF-REQ127-003/);
+
+  const deferredRecord = await asRole(
+    'administrator',
+    request(app).get(ENDPOINT).query({
+      from: '2026-10-11',
+      to: '2026-10-11',
+      settlementOption: 'next_installment',
+      status: 'Deferred to Next Installment',
+    }),
+  );
+  assert.equal(deferredRecord.status, 200, deferredRecord.text);
+  assert.match(deferredRecord.text, /DEF-REQ127-003/);
+  assert.doesNotMatch(deferredRecord.text, /WLT-REQ127-001|GTW-REQ127-002/);
 });
 
 test('Req 127: lists payment and deferred-charge records for Coordinators and Administrators', async () => {
@@ -189,6 +218,7 @@ test('Req 127: lists payment and deferred-charge records for Coordinators and Ad
 
 test('Req 127: validates search input and restricts export to Coordinators and Administrators', async () => {
   assert.equal((await asRole('coordinator', request(app).get(ENDPOINT).query({ search: 'x'.repeat(121) }))).status, 400);
+  assert.equal((await asRole('coordinator', request(app).get(ENDPOINT).query({ from: '2026-02-30' }))).status, 400);
   assert.equal((await request(app).get(ENDPOINT)).status, 401);
 
   for (const role of ['advisor', 'normal-student', 'advising-student']) {

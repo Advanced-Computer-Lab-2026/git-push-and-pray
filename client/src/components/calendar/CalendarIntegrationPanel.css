@@ -134,11 +134,6 @@
   color: var(--primary);
 }
 
-.calendar-provider-card.is-microsoft .calendar-provider-icon {
-  background: #f3f4f6;
-  color: #111418;
-}
-
 .calendar-provider-details {
   min-width: 0;
 }

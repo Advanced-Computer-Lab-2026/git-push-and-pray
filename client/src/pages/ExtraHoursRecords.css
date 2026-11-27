@@ -29,17 +29,29 @@
 }
 
 .extra-hours-records-filter-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
-  align-items: end;
-  gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.85rem 1rem;
   width: 100%;
+}
+
+.extra-hours-records-filter-row .student-directory-filter {
+  flex: 1 1 165px;
+  min-width: 165px;
 }
 
 .extra-hours-records-filter-row .filter-select {
   width: 100%;
   min-width: 0;
   max-width: none;
+  box-sizing: border-box;
+}
+
+.extra-hours-records-filter-row > .btn-sm,
+.extra-hours-records-search-actions .btn-sm {
+  min-height: 42px;
+  padding: 0 1.1rem;
 }
 
 @media (max-width: 900px) {
@@ -52,6 +64,15 @@
   .extra-hours-records-search-row,
   .extra-hours-records-filter-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .extra-hours-records-results-header {
+    align-items: flex-start;
+  }
+
+  .extra-hours-records-results-actions {
+    align-items: flex-end;
+    flex-direction: column-reverse;
   }
 }
 
@@ -89,6 +110,12 @@
   font-size: 0.8rem;
   font-weight: 550;
   white-space: nowrap;
+}
+
+.extra-hours-records-results-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .extra-hours-records-table-wrap {

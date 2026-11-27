@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { getMyExtraHoursFinancialHistory } from '../../services/extraHoursFinancialHistoryService';
+import LoadingState from '../common/LoadingState';
+import ExtraHoursPagination from '../common/ExtraHoursPagination';
 import './ExtraHoursFinancialHistorySection.css';
+
+const PAGE_SIZE = 5;
 
 // Req 97: View my extra-hours payment and deferred-charge history including each record's settlement option and status.
 
@@ -29,6 +33,7 @@ const STATUS_TONE = {
 
 export default function ExtraHoursFinancialHistorySection({ refreshTrigger = 0 }) {
   const [records, setRecords] = useState([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -55,6 +60,10 @@ export default function ExtraHoursFinancialHistorySection({ refreshTrigger = 0 }
     };
   }, [refreshTrigger]);
 
+  const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedRecords = records.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
   return (
     <section
       className="ehfh-section"
@@ -79,7 +88,7 @@ export default function ExtraHoursFinancialHistorySection({ refreshTrigger = 0 }
       )}
 
       {loading ? (
-        <p className="ehfh-empty">Loading payment and deferred-charge history…</p>
+        <LoadingState as="p" className="ehfh-empty" label="Loading payment and deferred-charge history" />
       ) : records.length === 0 ? (
         <div className="ehfh-empty">
           <p>No extra-hours payments or deferred charges have been recorded yet.</p>
@@ -100,7 +109,7 @@ export default function ExtraHoursFinancialHistorySection({ refreshTrigger = 0 }
               </tr>
             </thead>
             <tbody>
-              {records.map((rec) => {
+              {pagedRecords.map((rec) => {
                 const tone = STATUS_TONE[rec.status] || 'muted';
                 const coursesText =
                   rec.courses && rec.courses.length > 0
@@ -141,6 +150,7 @@ export default function ExtraHoursFinancialHistorySection({ refreshTrigger = 0 }
               })}
             </tbody>
           </table>
+          <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
         </div>
       )}
     </section>

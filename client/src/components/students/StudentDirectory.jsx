@@ -4,6 +4,11 @@ import { getStudents, setStudentAccountStatus } from '../../services/studentServ
 import StudentDetailsModal from './StudentDetailsModal';
 import './studentDirectory.css';
 import PageHero from '../common/PageHero';
+import StudentSearchFilters from './StudentSearchFilters';
+import LoadingState from '../common/LoadingState';
+import ExtraHoursPagination from '../common/ExtraHoursPagination';
+
+const PAGE_SIZE = 20;
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -43,12 +48,20 @@ const filterLabel = (student, key, value) => {
 
 // canChangeAccountStatus: only Administrators activate / deactivate accounts (Req 10).
 // canViewRecords: Coordinators may open advising students' academic records (Reqs 54-56).
-export default function StudentDirectory({ canChangeAccountStatus = false, canViewRecords = false }) {
+// canViewScheduleHistory: Coordinators and Administrators see recorded processing/reopening history (Req 123).
+export default function StudentDirectory({
+  canChangeAccountStatus = false,
+  canViewRecords = false,
+  canViewScheduleHistory = false,
+}) {
   const [searchParams] = useSearchParams();
   const openOnly = searchParams.get('openOnly') === 'true';
   const [students, setStudents] = useState([]);
-  const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({});
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState(() => searchParams.get('q') || '');
+  const [filters, setFilters] = useState(() => Object.fromEntries(filterFields.map(({ key }) =>
+    [key, searchParams.get(key) || ''],
+  )));
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -90,6 +103,17 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
     });
   }, [filters, openOnly, search, students]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [search, filters, openOnly]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredStudents.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedStudents = useMemo(
+    () => filteredStudents.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filteredStudents, safePage],
+  );
+
   const filterOptions = useMemo(() => Object.fromEntries(
     filterFields.map(({ key }) => {
       const options = new Map();
@@ -100,6 +124,14 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
       return [key, [...options.entries()].sort((first, second) => first[1].localeCompare(second[1]))];
     }),
   ), [students]);
+  const activeFilterCount = Object.values(filters).filter(Boolean).length + (search.trim() ? 1 : 0);
+  const returnParams = new URLSearchParams();
+  if (openOnly) returnParams.set('openOnly', 'true');
+  if (search.trim()) returnParams.set('q', search);
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) returnParams.set(key, value);
+  }
+  const profileSearch = returnParams.size ? '?' + returnParams.toString() : '';
 
   const updateFilter = (key, value) => {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -121,53 +153,38 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
   };
 
   return (
-    <section className="page students-page">
+    <section className="page students-page student-directory" aria-busy={loading}>
       {openOnly && <Link to="/dashboard" className="page-back-link">← Back to dashboard</Link>}
       <PageHero
         iconPath="/students"
         title="Student Directory"
-        subtitle="GUC students and their current scheduling workflow status."
       />
 
-      <div className="filters-bar">
-        <label className="student-search-label" htmlFor="student-directory-search">
-          Search students
-        </label>
-        <input
-          id="student-directory-search"
-          aria-label="Search students by student ID, full name, or GUC email"
-          className="search-input"
-          type="search"
-          placeholder="Search by student ID, full name, or GUC email"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        {filterFields.map(({ key, label }) => (
-          <label className="student-directory-filter" key={key}>
-            <span>{label}</span>
-            <select
-              aria-label={`Filter by ${label}`}
-              className="filter-select"
-              value={filters[key] || ''}
-              onChange={(event) => updateFilter(key, event.target.value)}
-            >
-              <option value="">All</option>
-              {filterOptions[key].map(([value, optionLabel]) => (
-                <option key={value} value={value}>{optionLabel}</option>
-              ))}
-            </select>
-          </label>
-        ))}
-        <button type="button" className="btn-secondary btn-sm" onClick={resetFilters}>
-          Reset
-        </button>
-      </div>
+      <StudentSearchFilters id="student-directory-search" value={search} onChange={setSearch}
+        onReset={resetFilters} activeCount={activeFilterCount} balanced>
+          {filterFields.map(({ key, label }) => (
+            <label className="advisee-field" key={key}>
+              <span>{label}</span>
+              <select
+                aria-label={`Filter by ${label}`}
+                className={filters[key] ? 'is-active' : 'student-filter-select'}
+                value={filters[key] || ''}
+                onChange={(event) => updateFilter(key, event.target.value)}
+              >
+                <option value="">All</option>
+                {filterOptions[key].map(([value, optionLabel]) => (
+                  <option key={value} value={value}>{optionLabel}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+      </StudentSearchFilters>
 
       {error && <p className="student-directory-message" role="alert">{error}</p>}
-      {loading && <p className="student-directory-message" role="status">Loading students…</p>}
+      {loading && <LoadingState className="student-directory-message" label="Loading student records" />}
 
       {!loading && !error && (
-        <div className="student-directory-table-wrap">
+        <div className="student-directory-table-wrap" role="region" aria-label="Student results" tabIndex={0}>
           <table className="student-directory-table">
             <caption className="student-directory-caption">
               {filteredStudents.length} {filteredStudents.length === 1 ? 'student' : 'students'}
@@ -188,17 +205,22 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
               </tr>
             </thead>
             <tbody>
-              {filteredStudents.map((student) => (
+              {pagedStudents.map((student) => (
                 <tr key={student.id}>
                   <td>
-                    <button
+                    {hasAdvisorField(student) ? (
+                      <Link className="student-directory-name"
+                        to={`/students/${encodeURIComponent(student.id || student.studentId)}${profileSearch}`}>
+                        {student.fullName || 'Student details'}
+                      </Link>
+                    ) : <button
                       type="button"
                       className="student-directory-name"
                       aria-label={`View details for ${student.fullName}`}
                       onClick={() => setSelectedStudent(student)}
                     >
                       {student.fullName || '—'}
-                    </button>
+                    </button>}
                   </td>
                   <td>{student.email || '—'}</td>
                   <td>{student.studentId || '—'}</td>
@@ -231,6 +253,9 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
               )}
             </tbody>
           </table>
+          {filteredStudents.length > 0 && (
+            <ExtraHoursPagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
+          )}
         </div>
       )}
       <StudentDetailsModal
@@ -238,6 +263,7 @@ export default function StudentDirectory({ canChangeAccountStatus = false, canVi
         onClose={() => setSelectedStudent(null)}
         onAccountStatusChange={canChangeAccountStatus ? updateAccountStatus : null}
         canViewRecords={canViewRecords}
+        canViewScheduleHistory={canViewScheduleHistory}
       />
     </section>
   );

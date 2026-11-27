@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getMyAdvisor } from '../../services/studentService';
+import LoadingState from '../common/LoadingState';
 import './MyAdvisorCard.css';
 
 /**
@@ -34,7 +35,7 @@ export default function MyAdvisorCard() {
       <p className="eyebrow">Assigned Academic Advisor</p>
       <h2 id="my-advisor-heading">My assigned advisor</h2>
 
-      {loading && <p className="muted" role="status">Loading your advisor…</p>}
+      {loading && <LoadingState as="p" compact className="muted" label="Loading your advisor" />}
 
       {!loading && error && (
         <div className="my-advisor-error" role="alert">

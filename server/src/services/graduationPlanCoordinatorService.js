@@ -2,10 +2,9 @@ import GraduationPlan from '../models/GraduationPlan.js';
 import StudentProfile from '../models/StudentProfile.js';
 import User from '../models/User.js';
 import { GRADUATION_PLAN_STATUSES } from '../constants/graduationPlan.js';
-import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
-import { dispatchStudentNotification } from './notificationService.js';
+import { safeDispatchNotification } from './notificationService.js';
 import {
   validateGraduationPlanDecisionBody,
   validateGraduationPlanId,
@@ -72,10 +71,7 @@ export async function searchSubmittedGraduationPlans(query = {}) {
     const regex = new RegExp(escapeRegex(search), 'i');
     const [matchingStudents, matchingAdvisors] = await Promise.all([
       StudentProfile.find({ studentId: regex }).select('_id').lean(),
-      User.find({
-        role: ROLES.ADVISOR,
-        $or: [{ fullName: regex }, { email: regex }],
-      })
+      User.find({ $or: [{ fullName: regex }, { email: regex }] })
         .select('_id')
         .lean(),
     ]);
@@ -140,14 +136,27 @@ async function decideGraduationPlan(planId, coordinatorId, decision, body) {
     throw new AppError('This graduation plan was already reviewed by another Coordinator.', 409);
   }
 
-  await dispatchStudentNotification({
-    eventType:
-      decision === 'Accepted'
-        ? NOTIFICATION_EVENT_TYPES.GRADUATION_PLAN_ACCEPTED
-        : NOTIFICATION_EVENT_TYPES.GRADUATION_PLAN_REJECTED,
-    recipientId: plan.student.user._id,
-    resourceId: plan._id,
-  });
+  const studentUserId = plan.student?.user?._id;
+  if (decision === 'Accepted') {
+    await safeDispatchNotification({
+      eventType: NOTIFICATION_EVENT_TYPES.GRADUATION_PLAN_ACCEPTED,
+      recipientId: studentUserId,
+      resourceId: plan._id,
+    });
+  } else {
+    // Req 117: the student is told about every graduation-plan decision; the Advisor also
+    // gets the plan back in their drafts.
+    await safeDispatchNotification({
+      eventType: NOTIFICATION_EVENT_TYPES.GRADUATION_PLAN_REJECTED,
+      recipientId: studentUserId,
+      resourceId: plan._id,
+    });
+    await safeDispatchNotification({
+      eventType: NOTIFICATION_EVENT_TYPES.ADVISOR_GRADUATION_PLAN_REJECTED,
+      recipientId: plan.advisor?._id,
+      resourceId: plan._id,
+    });
+  }
 
   return { plan: presentPlan(plan) };
 }
