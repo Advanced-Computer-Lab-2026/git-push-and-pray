@@ -91,7 +91,7 @@ export default function TermList({ terms, onEdit, onDelete, onAddNew }) {
                     <button
                       type="button"
                       className="btn-danger btn-sm"
-                      onClick={() => onDelete(term._id)}
+                      onClick={() => onDelete(term)}
                       title="Delete Term"
                     >
                       Delete

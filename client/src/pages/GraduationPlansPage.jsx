@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
+import DeleteConfirmation from '../components/common/DeleteConfirmation';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../constants/roles';
 import { getGraduationPlan, deleteGraduationPlan, listGraduationPlans } from '../services/graduationService';
@@ -63,6 +64,7 @@ export default function GraduationPlansPage() {
   const [submittedTo, setSubmittedTo] = useState('');
 
   const [detail, setDetail] = useState(null);
+  const [draftToDelete, setDraftToDelete] = useState(null);
 
   const fetchPlans = useCallback(async () => {
     setLoading(true);
@@ -102,16 +104,11 @@ export default function GraduationPlansPage() {
     }
   };
 
-  const handleDeleteDraft = async (plan) => {
-    if (!window.confirm(`Delete the draft graduation plan for ${plan.student?.studentId || 'this student'}?`)) return;
+  const handleDeleteDraft = async () => {
     setNotice('');
-    try {
-      await deleteGraduationPlan(plan.id);
-      setPlans((prev) => prev.filter((item) => item.id !== plan.id));
-      setNotice('Draft graduation plan deleted.');
-    } catch (err) {
-      setError(apiErrorMessage(err, 'Failed to delete the draft plan.'));
-    }
+    await deleteGraduationPlan(draftToDelete.id);
+    setPlans((prev) => prev.filter((item) => item.id !== draftToDelete.id));
+    setNotice('Draft graduation plan deleted.');
   };
 
   return (
@@ -229,7 +226,7 @@ export default function GraduationPlansPage() {
                         </Link>
                       )}
                       {!isCoordinator && plan.status === 'Draft' && (
-                        <button type="button" className="btn-sm btn-danger" onClick={() => handleDeleteDraft(plan)}>
+                        <button type="button" className="btn-sm btn-danger" onClick={() => setDraftToDelete(plan)}>
                           Delete
                         </button>
                       )}
@@ -240,6 +237,13 @@ export default function GraduationPlansPage() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {draftToDelete && (
+        <DeleteConfirmation title="Delete graduation draft" confirmLabel="Delete draft"
+          onCancel={() => setDraftToDelete(null)} onConfirm={handleDeleteDraft}>
+          Delete the private draft for <strong>{draftToDelete.student?.fullName || draftToDelete.student?.studentId || 'this student'}</strong>?
+        </DeleteConfirmation>
       )}
 
       <Modal isOpen={Boolean(detail)} onClose={() => setDetail(null)} title="Graduation plan details">
