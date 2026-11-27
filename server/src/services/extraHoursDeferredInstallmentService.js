@@ -13,7 +13,7 @@ import { AppError } from '../utils/AppError.js';
 import { applyApprovedHoursAndCourses } from './extraHoursPaymentNowService.js';
 import { presentApprovedRequest } from './extraHoursRequestService.js';
 import { NOTIFICATION_EVENT_TYPES } from '../constants/notificationEvents.js';
-import { dispatchStudentNotification } from './notificationService.js';
+import { safeDispatchNotification } from './notificationService.js';
 
 /**
  * Req 92: An Advising Student confirms that the approved extra-hours amount will be added
@@ -107,7 +107,7 @@ export async function confirmExtraHoursNextInstallment(userId, requestId, payloa
 
   const profile = await StudentProfile.findById(request.studentProfile).lean();
   const activation = await applyApprovedHoursAndCourses(request, profile);
-  await dispatchStudentNotification({
+  await safeDispatchNotification({
     eventType: NOTIFICATION_EVENT_TYPES.EXTRA_HOURS_DEFERRED,
     recipientId: userId,
     resourceId: request._id,

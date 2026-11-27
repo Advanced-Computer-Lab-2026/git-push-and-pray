@@ -4,7 +4,7 @@ import StudentProfile from '../models/StudentProfile.js';
 import User from '../models/User.js';
 import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
-import { sendMail } from './mailService.js';
+import { mailService } from './mailService.js';
 
 const STUDENT_EMAIL_DOMAIN = '@student.guc.edu.eg';
 
@@ -136,7 +136,7 @@ async function evaluateStudent(profile, user, term, orderedTerms) {
     }
 
     try {
-      const mail = await sendMail({
+      const mail = await mailService.sendMail({
         recipient: { user: user._id, email },
         sender: 'GUC Advising System',
         subject: 'Academic Probation Warning',
@@ -144,6 +144,7 @@ async function evaluateStudent(profile, user, term, orderedTerms) {
         type: 'probation_warning',
         triggeredBy: { fullName: 'GUC Advising System' },
         idempotencyKey: `probation-warning:${user._id}:${streak.startTerm}`,
+        deliverExternally: true,
       });
 
       if (nextStreakStart === String(streak.startTerm)) {

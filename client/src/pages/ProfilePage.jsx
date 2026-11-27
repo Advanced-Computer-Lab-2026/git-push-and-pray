@@ -80,8 +80,10 @@ export default function ProfilePage() {
   }
 
   const data = profile || authUser;
-  const isStudent = Boolean(data.isStudent);
-  const isAdvisingStudent = data.role === 'advising-student';
+  const isStudent = Boolean(
+    data?.isStudent || data?.role === 'normal-student' || data?.role === 'advising-student',
+  );
+  const isAdvisingStudent = data?.role === 'advising-student';
 
 
   return (
@@ -254,7 +256,7 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {data.isStudent && (
+      {isStudent && (
         <section id="calendar-sync" className="profile-section-card">
           <CalendarIntegrationPanel />
         </section>

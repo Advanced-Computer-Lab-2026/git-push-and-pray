@@ -104,6 +104,34 @@ test('Requirement 13: Mail system and Advisor notifications', async (t) => {
     await Mail.findByIdAndDelete(mail._id);
   });
 
+  await t.test('sendMail delivers externally through the configured transport', async () => {
+    let deliveredMessage;
+    const mail = await sendMail(
+      {
+        recipient: { user: advisorUser._id, email: advisorUser.email },
+        sender: 'GUC Advising System <test@example.com>',
+        subject: 'SMTP delivery test',
+        body: 'Test message',
+        type: 'probation_warning',
+        triggeredBy: { fullName: 'GUC Advising System' },
+        deliverExternally: true,
+      },
+      {
+        createTransport: () => ({
+          sendMail: async (message) => {
+            deliveredMessage = message;
+            return { messageId: 'test-message' };
+          },
+        }),
+      },
+    );
+
+    assert.equal(deliveredMessage.to, advisorEmail.toLowerCase());
+    assert.equal(deliveredMessage.subject, 'SMTP delivery test');
+    assert.ok(mail.emailDeliveredAt instanceof Date);
+    await Mail.findByIdAndDelete(mail._id);
+  });
+
   await t.test('Coordinator adding advisor sends added email and returns mailWarning: false', async () => {
     const res = await request(app)
       .post('/api/advisors')

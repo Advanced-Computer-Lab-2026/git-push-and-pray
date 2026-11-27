@@ -165,11 +165,6 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
         <div>
           <p className="ehrp-eyebrow">Financial Reversals</p>
           <h2 id="ehrp-heading">Refund Paid Charges &amp; Cancel Unpaid Deferred Charges</h2>
-          <p className="ehrp-subtitle">
-            Paid charges are refunded to the student&apos;s wallet and cannot be refunded twice. Unpaid deferred charges
-            are removed from the next installment without crediting the wallet. Both revoke the related extra hours and
-            unapplied schedule additions while retaining reversal history.
-          </p>
         </div>
       </header>
 
