@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getStudents, setStudentAccountStatus } from '../../services/studentService';
 import StudentDetailsModal from './StudentDetailsModal';
 import './studentDirectory.css';
@@ -54,6 +54,7 @@ export default function StudentDirectory({
   canViewRecords = false,
   canViewScheduleHistory = false,
 }) {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const openOnly = searchParams.get('openOnly') === 'true';
   const [students, setStudents] = useState([]);
@@ -205,43 +206,64 @@ export default function StudentDirectory({
               </tr>
             </thead>
             <tbody>
-              {pagedStudents.map((student) => (
-                <tr key={student.id}>
-                  <td>
-                    {hasAdvisorField(student) ? (
-                      <Link className="student-directory-name"
-                        to={`/students/${encodeURIComponent(student.id || student.studentId)}${profileSearch}`}>
-                        {student.fullName || 'Student details'}
-                      </Link>
-                    ) : <button
-                      type="button"
-                      className="student-directory-name"
-                      aria-label={`View details for ${student.fullName}`}
-                      onClick={() => setSelectedStudent(student)}
-                    >
-                      {student.fullName || '—'}
-                    </button>}
-                  </td>
-                  <td>{student.email || '—'}</td>
-                  <td>{student.studentId || '—'}</td>
-                  <td>{student.studentType || '—'}</td>
-                  <td>{student.major || '—'}</td>
-                  <td>{student.currentSemester ?? '—'}</td>
-                  <td>{hasAdvisorField(student) ? student.advisor || 'Unassigned' : ''}</td>
-                  <td>{student.workflowStatus || '—'}</td>
-                  <td>{student.blockingStep || '—'}</td>
-                  <td>
-                    <span className={`student-account-status student-account-status-${student.accountStatus || 'unknown'}`}>
-                      {student.accountStatus || 'Unknown'}
-                    </span>
-                  </td>
-                  <td>
-                    <time dateTime={student.lastUpdatedAt || undefined}>
-                      {formatDate(student.lastUpdatedAt)}
-                    </time>
-                  </td>
-                </tr>
-              ))}
+              {pagedStudents.map((student) => {
+                const openStudent = () => {
+                  if (hasAdvisorField(student)) {
+                    navigate(`/students/${encodeURIComponent(student.id || student.studentId)}${profileSearch}`);
+                  } else {
+                    setSelectedStudent(student);
+                  }
+                };
+                return (
+                  <tr
+                    key={student.id}
+                    className="student-directory-row"
+                    onClick={openStudent}
+                  >
+                    <td>
+                      {hasAdvisorField(student) ? (
+                        <Link
+                          className="student-directory-name"
+                          to={`/students/${encodeURIComponent(student.id || student.studentId)}${profileSearch}`}
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          {student.fullName || 'Student details'}
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          className="student-directory-name"
+                          aria-label={`View details for ${student.fullName}`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setSelectedStudent(student);
+                          }}
+                        >
+                          {student.fullName || '—'}
+                        </button>
+                      )}
+                    </td>
+                    <td>{student.email || '—'}</td>
+                    <td>{student.studentId || '—'}</td>
+                    <td>{student.studentType || '—'}</td>
+                    <td>{student.major || '—'}</td>
+                    <td>{student.currentSemester ?? '—'}</td>
+                    <td>{hasAdvisorField(student) ? student.advisor || 'Unassigned' : ''}</td>
+                    <td>{student.workflowStatus || '—'}</td>
+                    <td>{student.blockingStep || '—'}</td>
+                    <td>
+                      <span className={`student-account-status student-account-status-${student.accountStatus || 'unknown'}`}>
+                        {student.accountStatus || 'Unknown'}
+                      </span>
+                    </td>
+                    <td>
+                      <time dateTime={student.lastUpdatedAt || undefined}>
+                        {formatDate(student.lastUpdatedAt)}
+                      </time>
+                    </td>
+                  </tr>
+                );
+              })}
               {filteredStudents.length === 0 && (
                 <tr>
                   <td className="student-directory-empty" colSpan="11">

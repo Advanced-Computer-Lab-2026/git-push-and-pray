@@ -211,6 +211,10 @@ export async function forgotPassword(req, res, next) {
       success: true,
       message: 'A 6-digit one-time password (OTP) has been sent to your GUC inbox. Valid for 10 minutes.',
       expiresAt,
+      mailDispatch: {
+        recipient: normalizedEmail,
+        otp: rawOtp,
+      },
     });
   } catch (error) {
     return next(error);

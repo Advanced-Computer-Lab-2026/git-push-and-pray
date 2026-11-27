@@ -25,6 +25,7 @@ const STAFF = [
   { fullName: 'Hala Samir', email: 'seed.advisor3@guc.edu.eg', role: ROLES.ADVISOR },
   { fullName: 'Tarek Nabil', email: 'seed.advisor4@guc.edu.eg', role: ROLES.ADVISOR },
   { fullName: 'Rania Mostafa', email: 'seed.advisor5@guc.edu.eg', role: ROLES.ADVISOR },
+  { fullName: 'Hadwa Hassan', email: 'hadwa.hassan@guc.edu.eg', role: ROLES.ADVISOR, advisingStatus: 'pending' },
 ];
 
 const ADVISING_STUDENTS = [
@@ -42,6 +43,14 @@ const ADVISING_STUDENTS = [
   { fullName: 'Habiba Tamer', studentId: '55-10012', major: 'CS', currentSemester: 4, gpa: 2.0, reason: 'transfer from another major/university', advisor: null, status: 'Not Started', inactive: true },
   { fullName: 'Adham Wael', studentId: '52-10013', major: 'CS', currentSemester: 8, gpa: 3.3, reason: 'unattended courses', advisor: 1, status: 'Ready for Student Review' },
   { fullName: 'Jana Hesham', studentId: '49-10014', major: 'DMET', currentSemester: 10, gpa: 2.7, reason: 'more than two failed courses in a season', advisor: 2, status: 'Processed' },
+  { fullName: 'Adham Abdelkareem', email: 'adham.abdelkareem@student.guc.edu.eg', studentId: '52-10015', major: 'CS', currentSemester: 5, gpa: 3.3, reason: 'probation', advisor: null, status: 'Draft' },
+  { fullName: 'Omar Hamedaly', email: 'omar.hamedaly@student.guc.edu.eg', studentId: '52-10016', major: 'CS', currentSemester: 6, gpa: 1.8, reason: 'unattended courses', advisor: 1, status: 'Draft' },
+  { fullName: 'Ziad Eid', email: 'ziad.eid@student.guc.edu.eg', studentId: '52-10017', major: 'CS', currentSemester: 6, gpa: 1.7, reason: 'unattended courses', advisor: 2, status: 'Draft' },
+  { fullName: 'Rana Moharam', email: 'rana.moharam@student.guc.edu.eg', studentId: '52-10018', major: 'CS', currentSemester: 6, gpa: 1.5, reason: 'unattended courses', advisor: 1, status: 'Draft' },
+  { fullName: 'Jana Abdelaleem', email: 'jana.abdelaleem@student.guc.edu.eg', studentId: '52-10019', major: 'CS', currentSemester: 6, gpa: 1.9, reason: 'unattended courses', advisor: 2, status: 'Draft' },
+  { fullName: 'Haya Abdelrazek', email: 'haya.abdelrazek@student.guc.edu.eg', studentId: '52-10020', major: 'CS', currentSemester: 6, gpa: 1.6, reason: 'unattended courses', advisor: 3, status: 'Draft' },
+  { fullName: 'Ahmed Mounirmohamed', email: 'ahmed.mounirmohamed@student.guc.edu.eg', studentId: '52-10021', major: 'CS', currentSemester: 6, gpa: 2.0, reason: 'unattended courses', advisor: 4, status: 'Draft' },
+  { fullName: 'Nada Elbeheiry', email: 'nada.elbeheiry@student.guc.edu.eg', studentId: '52-10022', major: 'CS', currentSemester: 6, gpa: 1.4, reason: 'unattended courses', advisor: 5, status: 'Draft' },
 ];
 
 const NORMAL_STUDENTS = [
@@ -177,7 +186,7 @@ async function attempt(label, action) {
   }
 }
 
-async function seedUser({ fullName, email, role, inactive = false, advisor = null }, passwordHash) {
+async function seedUser({ fullName, email, role, inactive = false, advisor = null, advisingStatus }, passwordHash) {
   const wasCreated = await upsertByFilter(User, { email }, {
     fullName,
     email,
@@ -186,6 +195,7 @@ async function seedUser({ fullName, email, role, inactive = false, advisor = nul
     accountStatus: inactive ? 'inactive' : 'active',
     advisor: advisor?._id ?? null,
     advisorEmail: advisor?.email ?? null,
+    ...(advisingStatus ? { advisingStatus } : {}),
   });
   record(wasCreated, `user ${email}`);
   return User.findOne({ email });
@@ -198,7 +208,7 @@ async function seedStudent(student, studentType, role, advisors, passwordHash) {
   // Reqs 4, 14, 15: only advising students ever get an advisor.
   const advisor = role === ROLES.ADVISING_STUDENT && student.advisor ? advisors[student.advisor - 1] : null;
   const user = await seedUser(
-    { fullName: student.fullName, email: emailFor(student.fullName), role, inactive: student.inactive, advisor },
+    { fullName: student.fullName, email: student.email || emailFor(student.fullName), role, inactive: student.inactive, advisor },
     passwordHash,
   );
   const profile = {

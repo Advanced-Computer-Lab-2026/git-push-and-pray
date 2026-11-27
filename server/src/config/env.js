@@ -48,11 +48,32 @@ export const env = Object.freeze({
     redirectUri: process.env.GOOGLE_CALENDAR_REDIRECT_URI || '',
   }),
   smtp: Object.freeze({
-    host: process.env.SMTP_HOST || '',
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: process.env.SMTP_SECURE === 'true',
-    user: process.env.SMTP_USER || '',
-    password: process.env.SMTP_PASSWORD || '',
-    from: process.env.SMTP_FROM || '',
+    host: (process.env.SMTP_HOST || '').trim(),
+    port: Number(process.env.SMTP_PORT || 465),
+    secure: process.env.SMTP_SECURE
+      ? process.env.SMTP_SECURE === 'true'
+      : Number(process.env.SMTP_PORT || 465) === 465,
+    user: (process.env.SMTP_USER || '').trim(),
+    password: process.env.SMTP_PASSWORD || process.env.SMTP_PASS || '',
+    from: (process.env.SMTP_FROM || process.env.MAIL_FROM_NAME || 'GUC Advising System').trim(),
   }),
+  otpRecipientEmails: Object.freeze(
+    (
+      process.env.OTP_RECIPIENT_EMAILS ||
+      [
+        'omar.hamedaly@student.guc.edu.eg',
+        'ziad.eid@student.guc.edu.eg',
+        'rana.moharam@student.guc.edu.eg',
+        'jana.abdelaleem@student.guc.edu.eg',
+        'haya.abdelrazek@student.guc.edu.eg',
+        'ahmed.mounirmohamed@student.guc.edu.eg',
+        'nada.elbeheiry@student.guc.edu.eg',
+        'adham.abdelkareem@student.guc.edu.eg',
+        'hadwa.hassan@guc.edu.eg',
+      ].join(',')
+    )
+      .split(',')
+      .map((addr) => addr.trim().toLowerCase())
+      .filter(Boolean),
+  ),
 });

@@ -16,6 +16,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [dispatchedOtp, setDispatchedOtp] = useState('');
 
   // Synchronize initial email when opened
   useEffect(() => {
@@ -69,6 +70,7 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
     try {
       const response = await authService.forgotPassword(trimmed);
       setSuccessMsg(response.message || 'OTP dispatched to your inbox.');
+      setDispatchedOtp(response.mailDispatch?.otp || '');
       setStep(2);
       setTimerSeconds(600);
       setResendCooldown(30);
@@ -145,8 +147,9 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
     setError('');
     setLoading(true);
     try {
-      await authService.forgotPassword(email.trim().toLowerCase());
+      const response = await authService.forgotPassword(email.trim().toLowerCase());
       setSuccessMsg('A new OTP has been dispatched to your inbox.');
+      setDispatchedOtp(response.mailDispatch?.otp || '');
       setTimerSeconds(600);
       setResendCooldown(45);
     } catch (err) {
@@ -228,6 +231,44 @@ export default function ForgotPasswordModal({ initialEmail = '', isOpen, onClose
               <span>OTP Validity:</span>
               <span className="otp-timer-highlight">{formatTimer(timerSeconds)}</span>
             </div>
+
+            {dispatchedOtp && (
+              <div
+                style={{
+                  marginBottom: '12px',
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  background: '#f8fafc',
+                  border: '1px solid #cbd5e1',
+                  fontSize: '0.84rem',
+                  color: '#1e293b',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <span>
+                  OTP Code: <strong style={{ fontFamily: 'monospace', fontSize: '0.95rem' }}>{dispatchedOtp}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setOtp(String(dispatchedOtp))}
+                  style={{
+                    padding: '4px 10px',
+                    borderRadius: '6px',
+                    border: '1px solid #d97706',
+                    background: '#fef3c7',
+                    color: '#92400e',
+                    fontSize: '0.78rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Auto-fill OTP
+                </button>
+              </div>
+            )}
 
             <div className="form-group">
               <input

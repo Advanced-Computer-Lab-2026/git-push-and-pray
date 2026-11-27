@@ -1,4 +1,4 @@
-﻿.student-directory-name {
+.student-directory-name {
   color: var(--primary);
   font-weight: 700;
   text-align: left;
@@ -142,7 +142,8 @@
 
 .student-directory-table-wrap {
   width: 100%;
-  overflow: visible;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
@@ -150,34 +151,38 @@
 
 .student-directory-table {
   width: 100%;
-  min-width: 0;
-  table-layout: fixed;
+  min-width: 1180px;
+  table-layout: auto;
   border-collapse: collapse;
   text-align: left;
 }
 
 .student-directory-table th,
 .student-directory-table td {
-  padding: .55rem .45rem;
+  padding: .65rem .75rem;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .student-directory-table th {
   color: var(--text-muted);
   background: var(--bg-tint);
-  font-size: 0.64rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .student-directory-table td {
   color: var(--text-body);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   transition: background-color 0.15s ease;
+}
+
+.student-directory-row {
+  cursor: pointer;
 }
 
 .student-directory-table tbody tr:hover td {
