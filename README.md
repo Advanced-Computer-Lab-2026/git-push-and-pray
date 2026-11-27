@@ -38,16 +38,21 @@ Nazamly puts that whole loop in one system:
 
 ## Build Status
 
-The project builds and runs on the `main` branch, and the client test suite passes (38 files, 145 tests). It is not finished. These are the issues we know about:
+The project builds and runs on the `main` branch, and the client test suite passes (44 files, 174 tests). It is not finished. These are the issues we know about:
 
 - **Running the server tests needs a MongoDB connection.** Each test file creates and drops its own isolated `guc_test_*` database. On Windows, with VS Code's debugger "auto attach" turned on, some server test files have hung instead of finishing; run `npm test` from a plain terminal.
-- **Swap groups are view-only.** Normal students can see eligible swap groups, but requesting or performing a swap is not implemented.
-- **Slot-change decisions (Req 48) are not implemented.** Students can submit and withdraw requests, but Req 117 decision notifications need the missing Advisor/Coordinator decision workflow.
-- **Probation warning emails (Req 118) need SMTP settings.** Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and either `SMTP_FROM` or `SMTP_USER` in `server/.env`; set `SMTP_PASSWORD` when the provider requires authentication. Warnings are also kept in the in-app mailbox.
+- **Some server tests fail.** For example, the five "Advisor Students API" tests in `server/tests/advisor.test.js` fail, and several older requirement tests no longer match the current response shapes.
+- **`npm run lint` reports four errors** (unused sample-data helpers in `ExtraHoursReversalPanel.jsx` and `ExtraHoursWithdrawPanel.jsx`).
+- **Emails are printed, not sent, unless SMTP is configured.** Password-reset codes (Req 2), the advisor added/removed emails (Req 13) and probation warnings (Req 118) are printed in full in the server console. To send real email, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, and either `SMTP_FROM` or `SMTP_USER` in `server/.env`, plus `SMTP_PASSWORD` when the provider requires authentication.
+- **There is no in-app mailbox page.** Sent mails are stored and available through the `/api/mails` endpoints only.
+- **The Processing History page (Req 123) is empty until a schedule is processed or reopened.** Seed data alone does not create entries.
 - **Calendar sync (Req 116) needs Google OAuth credentials.** Configure the Google client ID, secret and callback URI in `server/.env` before using "Connect".
 - **Extra-hours payments use a sandbox gateway.** No real money moves, and card details are never stored.
 - **Some placeholder endpoints return `501 Not Implemented`** instead of pretending a write succeeded.
-- **Three of the login page's "Quick test accounts" buttons** (Advisor, Student / Alice, Normal Student) fill in email addresses that the seed scripts do not create. Use the accounts listed under [Installation](#installation) instead.
+- **Three of the login page's "Quick test accounts" buttons** (Advisor, Advising Student, Normal Student) fill in email addresses that the seed scripts do not create. Use the accounts listed under [Installation](#installation) instead.
+- **Some pages do not fit phone screens yet.** Pending Work and the Academic History table run off the right edge below about 400 px.
+- **The browser tab title only changes on the Dashboard and Import Courses pages.** Other pages keep the last title.
+- **Assign Students uses the browser's own confirmation dialog** instead of the app's modal.
 - **Some pages crash to a blank screen if the API returns data in an unexpected shape.** Only dialogs have an error boundary; pages do not yet.
 - **The Profile page shows a fixed location** ("Cairo, Egypt") rather than a stored value.
 - **The client is shipped as a single JavaScript bundle (over 500 kB).** Vite warns about it; routes are not code-split yet.
@@ -114,7 +119,7 @@ Captured from the running client with sample data.
 - Log in with a GUC email (`@guc.edu.eg` or `@student.guc.edu.eg`), with live domain checking.
 - Reset a forgotten password with a one-time code (OTP); log out.
 - A **role-specific dashboard** with an interactive animated scene, live unread counts and quick links.
-- **Notifications** (bell and inbox, mark one or all as read) and an in-app **Mails** inbox.
+- **Notifications** (bell and inbox, mark one or all as read).
 - A **profile** page with role details.
 - A sidebar grouped by section, and a consistent page header on every page; works on phones.
 
@@ -122,7 +127,8 @@ Captured from the running client with sample data.
 
 - Weekly schedule as a timetable, with **Print** and **Download PDF**.
 - Registered courses and course details (rooms, instructors, slots).
-- **Eligible swap groups**, compared day by day.
+- **Eligible swap groups**, each shown as a weekly timetable with its courses.
+- **Whole-schedule swap requests** before the term's swap deadline: request one or more desired groups (only one active request at a time), browse anonymous open requests that match your group and courses, complete one to swap groups instantly, follow your requests' statuses and withdraw an open request.
 - Processed schedule as a print-ready page.
 - **Calendar sync** of the processed schedule to Google Calendar.
 
@@ -130,6 +136,7 @@ Captured from the running client with sample data.
 
 - Review the draft schedule once it is *Ready for Student Review*, then see the processed schedule.
 - Submit **scheduling preferences** as priority cards for the next term.
+- **Slot-change requests:** while the schedule is *Ready for Student Review* and before the advising deadline, ask to change one lecture, tutorial or lab slot with an optional note, follow the status and response, and withdraw a pending request.
 - See the assigned advisor, the accepted **graduation plan** and **exit-exam request** results.
 - **Academic history** and **transcript** (with PDF).
 - **Wallet** balance and transactions.
@@ -144,7 +151,8 @@ Captured from the running client with sample data.
 - **Schedule validation** and workflow: *Ready for review*, *Process*, *Reopen* (with a reason).
 - **Graduation plans:** build a private draft, then submit it, with validation of course coverage, offering seasons, prerequisites and credit limits. Raise **exit-exam requests**.
 - Raise and withdraw **extra-hours requests**.
-- Notifications when a student is assigned, plus advising-deadline reminders.
+- **Slot-change requests** from assigned advisees: search, filter, open the details, compare alternative slots (capacity and clashes) and approve or reject with a note.
+- An email when added to or removed from the advising system, plus notifications when a student is assigned and advising-deadline reminders.
 
 ### Coordinator
 
@@ -154,6 +162,7 @@ Captured from the running client with sample data.
 - **Catalogue, terms and course offerings** with slots.
 - Review **mandatory-course removal requests**, **graduation plans** and **exit-exam requests** (accept or reject with a note).
 - Review and decide **extra-hours requests**; view and export **financial records** (CSV).
+- Review every advising student's **slot-change requests** with search and filters (status, advisor, course, dates), and approve one to move the student into the chosen slot, or reject it.
 - **Schedule activity history** with filters and search, plus a CSV export.
 - A **Pending Work** dashboard and advising-deadline reminders.
 
@@ -161,6 +170,8 @@ Captured from the running client with sample data.
 
 - Student Directory with **account activation and deactivation**.
 - **Catalogue and terms**, **bulk course import from CSV** (all-or-nothing, with row-level errors) and **offering duplication** from a past term.
+- **Academic terms with deadlines:** term and teaching dates, the advising deadline and the normal-student swap deadline; actions are blocked after their deadline.
+- **Publish or unpublish course offerings;** unpublishing is blocked while an active or processed schedule uses the offering.
 - Extra-hours hub and records: **refund** payments and **cancel** deferred charges.
 - Schedule activity history.
 
@@ -258,7 +269,7 @@ export async function recordScheduleActivity({ target, schedule, action, actorId
 
 ```js
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : 'http://localhost:5000/api'),
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
 });
@@ -407,6 +418,7 @@ Every account created by `seed:dev` uses the password **`password123`**.
 | `youssef.ali@student.guc.edu.eg` (`49-10005`) | Advising student, *Processed* |
 | `nour.ibrahim@student.guc.edu.eg` (`58-10004`) | Advising student with no advisor |
 | `seif.ashraf@student.guc.edu.eg` (`58-20001`) | Normal student |
+| Team members' GUC emails, e.g. `omar.hamedaly@student.guc.edu.eg` (`58-90001` to `58-90007`) | Normal students, for trying the password reset with a real inbox address |
 
 ### More test-data scripts
 
@@ -456,11 +468,22 @@ Content-Type: application/json
 | `POST` | `/auth/logout` | Logged in | End the session |
 | `GET` | `/users/profile/me` | Logged in | Profile with role-specific details |
 | `GET` | `/notifications` · `PATCH /notifications/:id/read` · `PATCH /notifications/mark-all-read` | Logged in | Notification inbox |
-| `GET` | `/mails` · `GET /mails/unread-count` · `PATCH /mails/:id/read` | Logged in | In-app mail |
+| `GET` | `/mails` · `GET /mails/unread-count` · `PATCH /mails/:id/read` | Logged in | Stored mails (API only; no inbox page) |
 | `GET` | `/weekly-schedules/me` | Students | Own weekly schedule (Req 31) |
 | `GET` | `/weekly-schedules/students/:id` | Staff | A student's weekly schedule |
 | `GET` | `/schedules/me/processed` (add `?format=pdf` for a PDF) | Students | Processed schedule (Req 49) |
 | `GET` | `/schedules/me/swap-groups` | Normal student | Eligible swap groups (Req 34) |
+| `POST` / `GET` | `/schedules/me/swap-requests` | Normal student | Submit a whole-schedule swap request / list own requests (Reqs 35, 38) |
+| `POST` | `/schedules/me/swap-requests/:id/withdraw` | Normal student | Withdraw an open swap request (Req 39) |
+| `GET` | `/schedules/swap-requests/open` | Normal student | Anonymous open requests the student may complete (Req 36) |
+| `POST` | `/schedules/swap-requests/:id/complete` | Normal student | Complete a swap; the first valid completion wins (Req 37) |
+| `POST` / `GET` | `/slot-change-requests/me` | Advising student | Request a slot change / list own requests and responses (Reqs 40, 41) |
+| `POST` | `/slot-change-requests/me/:id/withdraw` | Advising student | Withdraw a pending slot-change request (Req 42) |
+| `GET` | `/slot-change-requests?q=&status=&advisorId=&courseCode=&from=&to=` | Advisor, Coordinator | List, search and filter slot-change requests (Reqs 43-45) |
+| `GET` | `/slot-change-requests/:requestId` · `/slot-change-requests/:requestId/alternatives` | Advisor, Coordinator | Request details and alternative slots (Reqs 46, 47) |
+| `PATCH` | `/slot-change-requests/:requestId/decision` | Advisor, Coordinator | Approve (with `replacementSlotId`) or reject a request (Req 48) |
+| `POST` / `PUT` | `/terms` · `/terms/:id` | Administrator | Create or update an academic term and its deadlines (Reqs 16, 17) |
+| `PATCH` | `/offerings/:id/publication` | Administrator | Publish or unpublish a course offering (Req 27) |
 | `GET` | `/students` · `GET /students/:id` | Coordinator, Administrator | Student directory and details |
 | `PATCH` | `/students/:id/account-status` | Administrator | Activate or deactivate an account |
 | `PUT` | `/students/:id/advisor` | Coordinator | Assign or reassign an advisor (Req 14) |
@@ -499,8 +522,8 @@ npm test --workspace=@guc-schedule/client  # Vitest (no database needed)
 npm test --workspace=@guc-schedule/server  # node:test + supertest (needs MONGODB_URI)
 ```
 
-- **Client:** 38 test files and 145 tests with **Vitest** and **React Testing Library**. They render pages and components with mocked services and check what the user sees and can do.
-- **Server:** 66 test files with Node's built-in runner and **supertest**, calling the real Express app. Each file runs in its own `guc_test_<file>` database and refuses to run against any other database, so development data is never touched.
+- **Client:** 44 test files and 174 tests with **Vitest** and **React Testing Library**. They render pages and components with mocked services and check what the user sees and can do.
+- **Server:** 67 test files with Node's built-in runner and **supertest**, calling the real Express app. Each file runs in its own `guc_test_<file>` database and refuses to run against any other database, so development data is never touched.
 
 ### Examples of automated tests
 
@@ -549,16 +572,18 @@ Log in first with `POST /auth/login` and send the returned token as `Authorizati
    - **Advisor:** *Advisees* → open a student → *Draft courses* → *Manage slots* → *Validate schedule* → *Ready for review*.
    - **Advising student:** *My Schedule* to review the draft; *Preferences* to submit priorities; *Extra Hours* to pay or defer an approved request.
    - **Coordinator:** *Pending Work* or the dashboard's latest updates → review removal, graduation-plan, exit-exam or extra-hours requests → *Process* advising schedules; export history as CSV.
-   - **Normal student:** *My Schedule* → *Print* or *Download PDF*; *Swap Groups* to compare groups; *Profile* → *Calendar synchronization* to add the schedule to Google Calendar.
+   - **Normal student:** *My Schedule* → *Print* or *Download PDF*; *Swap Groups* to compare groups and request a swap; *Swap Requests* to complete an open swap or manage your own; *Profile* → *Calendar synchronization* to add the schedule to Google Calendar.
+   - **Advising student (slot changes):** *Slot Changes* → *Request change* on a slot, then follow the response under *My requests*.
    - **Administrator:** *Import Courses* to upload a catalogue CSV; *Students* to activate or deactivate accounts.
 
 ## Contribute
 
 Contributions are welcome, and the [Build Status](#build-status) list is a good place to start. Good first contributions:
 
-- implement swap requests and slot-change requests (Reqs 40/42);
+- fix the failing server tests and the four lint errors listed under Build Status;
+- make Pending Work and the Academic History table fit phone screens;
 - add an app-wide error boundary and code-split the routes;
-- configure SMTP delivery for probation warning emails;
+- add an in-app mailbox page and configure SMTP delivery for real email;
 - add more end-to-end tests.
 
 To contribute:
