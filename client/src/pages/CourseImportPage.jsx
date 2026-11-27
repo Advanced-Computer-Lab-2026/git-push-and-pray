@@ -144,7 +144,11 @@ export default function CourseImportPage() {
             onClick={() => setShowContract((isOpen) => !isOpen)}
             title={showContract ? 'Hide CSV contract' : 'Show CSV contract'}
           >
-            <span className="course-import-info-glyph" aria-hidden="true">i</span>
+            <svg className="course-import-info-glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
+              <path d="M12 11v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="12" cy="7.75" r="1" fill="currentColor" />
+            </svg>
           </button>
         )}
       />
@@ -157,7 +161,6 @@ export default function CourseImportPage() {
       >
         <div className="contract-panel-heading">
           <div>
-            <p className="contract-kicker">File format</p>
             <h2 id="csv-contract-heading">CSV contract</h2>
           </div>
           <button type="button" className="btn-secondary contract-close" onClick={closeContract}>

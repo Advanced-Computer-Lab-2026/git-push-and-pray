@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import CourseCard from './CourseCard';
-import Modal from '../common/Modal';
+import DeleteConfirmation from '../common/DeleteConfirmation';
 import ExtraHoursPagination from '../common/ExtraHoursPagination';
 
 const PAGE_SIZE = 12;
@@ -14,8 +14,6 @@ export default function CourseList({
   totalCount,
 }) {
   const [deleteCandidate, setDeleteCandidate] = useState(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState('');
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -28,22 +26,7 @@ export default function CourseList({
   const pagedCourses = safeCourses.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const handleDeletePrompt = (id, code) => {
-    setDeleteError('');
     setDeleteCandidate({ id, code });
-  };
-
-  const handleConfirmDelete = async () => {
-    if (!deleteCandidate) return;
-    try {
-      setIsDeleting(true);
-      setDeleteError('');
-      await onDelete(deleteCandidate.id);
-      setDeleteCandidate(null);
-    } catch (err) {
-      setDeleteError(err.response?.data?.message || err.message || 'Failed to delete course.');
-    } finally {
-      setIsDeleting(false);
-    }
   };
 
   return (
@@ -97,45 +80,12 @@ export default function CourseList({
         </>
       )}
 
-      {/* Delete Confirmation Modal */}
       {deleteCandidate && (
-        <Modal
-          isOpen={true}
-          onClose={() => setDeleteCandidate(null)}
-          title="Delete Course"
-          footer={
-            <>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setDeleteCandidate(null)}
-                disabled={isDeleting}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="btn-danger"
-                onClick={handleConfirmDelete}
-                disabled={isDeleting}
-              >
-                {isDeleting ? 'Deleting...' : 'Delete Permanently'}
-              </button>
-            </>
-          }
-        >
-          {deleteError && (
-            <div style={{ padding: '0.75rem', background: '#fbecef', color: '#c22f4a', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
-              {deleteError}
-            </div>
-          )}
-          <p style={{ fontSize: '0.95rem', color: 'var(--text-body)', lineHeight: 1.5 }}>
-            Are you sure you want to delete course <strong>{deleteCandidate.code}</strong> from the course catalogue?
-          </p>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-            Note: If other courses list this course as a prerequisite, the deletion will be prevented to protect curriculum integrity.
-          </p>
-        </Modal>
+        <DeleteConfirmation title="Delete course" confirmLabel="Delete permanently"
+          onCancel={() => setDeleteCandidate(null)} onConfirm={() => onDelete(deleteCandidate.id)}
+          detail="Courses used as prerequisites cannot be deleted.">
+          Remove <strong>{deleteCandidate.code}</strong> from the course catalogue?
+        </DeleteConfirmation>
       )}
     </div>
   );

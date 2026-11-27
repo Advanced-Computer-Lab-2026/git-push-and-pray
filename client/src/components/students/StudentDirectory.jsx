@@ -163,11 +163,11 @@ export default function StudentDirectory({
       <StudentSearchFilters id="student-directory-search" value={search} onChange={setSearch}
         onReset={resetFilters} activeCount={activeFilterCount} balanced>
           {filterFields.map(({ key, label }) => (
-            <label className="advisee-field" key={key}>
+            <label className="filter-field" key={key}>
               <span>{label}</span>
               <select
                 aria-label={`Filter by ${label}`}
-                className={filters[key] ? 'is-active' : 'student-filter-select'}
+                className={filters[key] ? 'filter-control is-active' : 'filter-control'}
                 value={filters[key] || ''}
                 onChange={(event) => updateFilter(key, event.target.value)}
               >

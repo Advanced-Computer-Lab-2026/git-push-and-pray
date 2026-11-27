@@ -62,30 +62,6 @@
   font-weight: 700;
 }
 
-.sah-page .sah-filter-field .form-control {
-  width: 100%;
-  min-width: 0;
-  min-height: 46px;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
-}
-
-.sah-page .sah-filter-field .form-control:focus-visible {
-  outline: none;
-  border-color: var(--primary);
-  background: var(--bg-surface);
-  box-shadow: var(--focus-ring);
-}
-
-.sah-page .sah-filter-field input::placeholder {
-  color: var(--text-muted);
-  opacity: 1;
-}
-
 .sah-filter-actions {
   display: flex;
   justify-content: flex-end;

@@ -11,6 +11,7 @@ import TermModal from '../components/terms/TermModal';
 import OfferingManagement from '../components/offerings/OfferingManagement';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import DeleteConfirmation from '../components/common/DeleteConfirmation';
 
 export default function CataloguePage() {
   const { user } = useAuth();
@@ -40,6 +41,7 @@ export default function CataloguePage() {
   const [termsLoading, setTermsLoading] = useState(true);
   const [termsError, setTermsError] = useState('');
   const [termToEdit, setTermToEdit] = useState(null);
+  const [termToDelete, setTermToDelete] = useState(null);
   const [isTermModalOpen, setIsTermModalOpen] = useState(false);
 
   // Fetch courses
@@ -147,11 +149,9 @@ export default function CataloguePage() {
     await fetchTerms();
   };
 
-  const handleDeleteTerm = async (termId) => {
-    if (window.confirm('Are you sure you want to delete this academic term?')) {
-      await termService.deleteTerm(termId);
-      await fetchTerms();
-    }
+  const handleDeleteTerm = async () => {
+    await termService.deleteTerm(termToDelete._id);
+    await fetchTerms();
   };
 
   const handleOpenEditTerm = (term) => {
@@ -259,7 +259,7 @@ export default function CataloguePage() {
             <TermList
               terms={terms}
               onEdit={canManageCourses ? handleOpenEditTerm : undefined}
-              onDelete={canManageCourses ? handleDeleteTerm : undefined}
+              onDelete={canManageCourses ? setTermToDelete : undefined}
               onAddNew={canManageCourses ? handleOpenAddTerm : undefined}
             />
           )}
@@ -292,6 +292,12 @@ export default function CataloguePage() {
         onSave={handleCreateOrUpdateTerm}
         termToEdit={termToEdit}
       />
+      {termToDelete && (
+        <DeleteConfirmation title="Delete academic term" confirmLabel="Delete term"
+          onCancel={() => setTermToDelete(null)} onConfirm={handleDeleteTerm}>
+          Delete <strong>{termToDelete.season} {termToDelete.academicYear}</strong> from the academic calendar?
+        </DeleteConfirmation>
+      )}
     </div>
   );
 }

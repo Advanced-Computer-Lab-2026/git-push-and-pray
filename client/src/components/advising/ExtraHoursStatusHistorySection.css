@@ -50,35 +50,6 @@
   flex-wrap: wrap;
 }
 
-.ehsh-search-input {
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-  background: var(--bg-tint);
-  color: var(--text-body);
-  font-size: 0.88rem;
-  font-family: var(--font-mono);
-  min-width: 220px;
-  outline: none;
-  transition: var(--transition-normal);
-}
-
-.ehsh-search-input::placeholder {
-  color: var(--text-muted);
-  opacity: 0.8;
-  font-family: var(--font-ui);
-}
-
-.ehsh-search-input:hover {
-  border-color: var(--border-strong);
-}
-
-.ehsh-search-input:focus {
-  border-color: var(--primary);
-  background: var(--bg-surface);
-  box-shadow: var(--focus-ring);
-}
-
 .ehsh-search-btn {
   padding: 0.48rem 0.85rem;
   font-size: 0.85rem;

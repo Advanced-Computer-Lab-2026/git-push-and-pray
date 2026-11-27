@@ -159,7 +159,7 @@ export default function CoordinatorGraduationPlans() {
           <label htmlFor="cgp-search">Search submitted plans</label>
           <input
             id="cgp-search"
-            className="form-control"
+            className="filter-control"
             type="search"
             value={searchInput}
             maxLength={120}

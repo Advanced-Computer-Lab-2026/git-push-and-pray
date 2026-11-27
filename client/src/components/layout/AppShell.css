@@ -39,7 +39,7 @@
 }
 
 .sidebar-toggle-btn {
-  display: none;
+  display: flex;
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
@@ -131,18 +131,6 @@
   font-weight: 700;
   flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-/* Unread-mail dot on the avatar (Mails now lives in the profile menu). */
-.topbar-avatar-dot {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--danger);
-  box-shadow: 0 0 0 2px var(--header-bg);
 }
 
 .topbar-user-text {
@@ -313,21 +301,6 @@
   transform: scale(0.98);
 }
 
-.profile-dropdown-badge {
-  margin-left: auto;
-  min-width: 1.35rem;
-  padding: 1px 7px;
-  border-radius: var(--radius-full);
-  background: var(--danger);
-  color: #ffffff;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.5;
-  text-align: center;
-}
-
 .profile-dropdown-signout-btn {
   width: 100%;
   display: flex;
@@ -369,6 +342,7 @@
   height: calc(100vh - 60px);
   overflow: hidden;
   z-index: 50;
+  transition: width 180ms var(--ease-out);
 }
 
 .sidebar-nav {
@@ -662,7 +636,40 @@
 }
 
 /* ============================================================
-   5. Mobile Off-Canvas Sidebar (<= 768px)
+   5. Desktop Collapsible Sidebar
+   ============================================================ */
+@media (min-width: 769px) {
+  .app-shell.is-sidebar-collapsed .app-sidebar {
+    width: 72px;
+  }
+
+  .app-shell.is-sidebar-collapsed .sidebar-nav {
+    align-items: center;
+  }
+
+  .app-shell.is-sidebar-collapsed .sidebar-section-toggle,
+  .app-shell.is-sidebar-collapsed .sidebar-section-label,
+  .app-shell.is-sidebar-collapsed .sidebar-section-count,
+  .app-shell.is-sidebar-collapsed .sidebar-section-chevron,
+  .app-shell.is-sidebar-collapsed .sidebar-section-body,
+  .app-shell.is-sidebar-collapsed .sidebar-footer,
+  .app-shell.is-sidebar-collapsed .sidebar-link-label {
+    display: none;
+  }
+
+  .app-shell.is-sidebar-collapsed .sidebar-nav-link {
+    width: 44px;
+    padding-inline: 7px;
+    justify-content: center;
+  }
+
+  .app-shell.is-sidebar-collapsed .sidebar-link-icon {
+    width: 30px;
+  }
+}
+
+/* ============================================================
+   6. Mobile Off-Canvas Sidebar (<= 768px)
    ============================================================ */
 @media (max-width: 768px) {
   .sidebar-toggle-btn {

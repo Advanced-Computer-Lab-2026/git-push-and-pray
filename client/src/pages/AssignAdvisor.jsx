@@ -1,697 +1,191 @@
-﻿import { useEffect, useState, useCallback, useMemo } from 'react';
-import { useNavigate, NavLink } from 'react-router-dom';
-import { listStudents, assignAdvisor } from '../services/studentService';
-import { listAdvisors } from '../services/advisorService';
-import PageHero from '../components/common/PageHero';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import LoadingState from '../components/common/LoadingState';
+import { listAdvisors } from '../services/advisorService';
+import { assignAdvisor, listStudents } from '../services/studentService';
+import { AdvisorWorkspace, Directory } from './AdvisorManagement';
+import PersonPicker, { advisorOption, matchesPerson } from './PersonPicker';
 
+const statuses = [['all', 'All statuses'], ['unassigned', 'Unassigned'], ['assigned', 'Assigned']];
 const apiMessage = (error, fallback) => error?.response?.data?.message || error?.message || fallback;
+const advisorName = student => student.assignedAdvisor?.fullName || student.advisor || (student.advisorId ? 'Assigned' : 'Unassigned');
+const studentOption = student => ({
+  id: student.id,
+  label: student.fullName || student.studentId,
+  detail: [student.studentId, student.email].filter(Boolean).join(' · '),
+  searchText: [student.fullName, student.studentId, student.email].filter(Boolean).join(' ').toLocaleLowerCase(),
+});
 
 export default function AssignAdvisor() {
-  const navigate = useNavigate();
-
-  // Data states
+  const advisorInput = useRef(null);
   const [students, setStudents] = useState([]);
   const [advisors, setAdvisors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState('');
-
-  // Selection states
-  const [selectedStudentId, setSelectedStudentId] = useState('');
-  const [selectedAdvisorId, setSelectedAdvisorId] = useState('');
+  const [studentId, setStudentId] = useState('');
+  const [advisorId, setAdvisorId] = useState('');
+  const [studentQuery, setStudentQuery] = useState('');
+  const [advisorQuery, setAdvisorQuery] = useState('');
   const [confirmed, setConfirmed] = useState(false);
-
-  // Form submission states
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [success, setSuccess] = useState('');
+  const [status, setStatus] = useState('all');
+  const student = students.find(entry => entry.id === studentId || entry.studentId === studentId);
+  const advisor = advisors.find(entry => entry._id === advisorId || entry.email === advisorId);
+  const alreadyAssigned = Boolean(student?.advisorId && advisor && String(student.advisorId) === String(advisor._id));
+  const reassigning = Boolean(student?.advisorId && advisor && !alreadyAssigned);
 
-  // Table filters & search
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterRole, setFilterRole] = useState('all'); // 'all', 'unassigned', 'assigned'
-
-  // Fetch both students and advisors
-  const fetchData = useCallback(async () => {
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setDataError('');
     try {
-      setLoading(true);
-      setDataError('');
-      // Req 14: advisors are assigned to advising students only, and only active advisors can be chosen.
-      const [studentsRes, advisorsRes] = await Promise.all([
+      const [studentResponse, advisorResponse] = await Promise.all([
         listStudents({ studentType: 'advising-student' }),
         listAdvisors(),
       ]);
-
-      setStudents((studentsRes?.data || []).filter((s) => s.studentType === 'Advising Student'));
-      setAdvisors(
-        (advisorsRes?.data || []).filter(
-          (a) => (a.advisingStatus || 'active') === 'active' && a.accountStatus !== 'inactive',
-        ),
-      );
-    } catch (err) {
-      setDataError(apiMessage(err, 'Failed to load students or advisors.'));
+      setStudents((studentResponse?.data || []).filter(entry => entry.studentType === 'Advising Student'));
+      setAdvisors((advisorResponse?.data || []).filter(entry =>
+        (entry.advisingStatus || 'active') === 'active' && entry.accountStatus !== 'inactive'));
+    } catch (error) {
+      setDataError(apiMessage(error, 'Could not load students or advisors.'));
     } finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  useEffect(() => { refresh(); }, [refresh]);
 
-  // Selected student object
-  const selectedStudent = useMemo(() => {
-    if (!selectedStudentId) return null;
-    return students.find((s) => s.id === selectedStudentId || s.studentId === selectedStudentId) || null;
-  }, [students, selectedStudentId]);
-
-  // Selected advisor object
-  const selectedAdvisor = useMemo(() => {
-    if (!selectedAdvisorId) return null;
-    return advisors.find(
-      (a) => a._id === selectedAdvisorId || a.email === selectedAdvisorId
-    ) || null;
-  }, [advisors, selectedAdvisorId]);
-
-  // Reassignment logic checks
-  const isAlreadyAssigned = useMemo(() => {
-    if (!selectedStudent || !selectedAdvisor) return false;
-    const currentAdvisorId = selectedStudent.advisorId;
-    return Boolean(currentAdvisorId) && String(currentAdvisorId) === String(selectedAdvisor._id);
-  }, [selectedStudent, selectedAdvisor]);
-
-  const isReassigning = useMemo(() => {
-    if (!selectedStudent || !selectedAdvisor) return false;
-    return Boolean(selectedStudent.advisorId) && !isAlreadyAssigned;
-  }, [selectedStudent, selectedAdvisor, isAlreadyAssigned]);
-
-  // Filtered student list for directory table
-  const filteredStudents = useMemo(() => {
-    return students.filter((s) => {
-      const name = (s.fullName || '').toLowerCase();
-      const email = (s.email || '').toLowerCase();
-      const id = (s.studentId || '').toLowerCase();
-      const query = searchTerm.trim().toLowerCase();
-
-      const matchesSearch = !query || name.includes(query) || email.includes(query) || id.includes(query);
-      if (!matchesSearch) return false;
-
-      const hasAdvisor = Boolean(s.advisorId);
-
-      if (filterRole === 'unassigned') return !hasAdvisor;
-      if (filterRole === 'assigned') return hasAdvisor;
-
-      return true;
-    });
-  }, [students, searchTerm, filterRole]);
-
-  // Handle student quick select from directory
-  const handleSelectStudent = (student) => {
-    setSelectedStudentId(student.id);
-    setSelectedAdvisorId('');
+  function resetFeedback() {
     setConfirmed(false);
     setSubmitError('');
-    setSuccessMessage('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    setSuccess('');
+  }
 
-  // Submit assignment / reassignment
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!selectedStudent || !selectedAdvisor || !confirmed || isAlreadyAssigned) return;
+  function selectStudent(id) {
+    setStudentId(id);
+    setStudentQuery('');
+    setAdvisorId('');
+    setAdvisorQuery('');
+    resetFeedback();
+  }
 
+  const matchesStatus = entry => status === 'all' || Boolean(entry.advisorId) === (status === 'assigned');
+
+  function matchesStudent(entry, term) {
+    return matchesStatus(entry) && matchesPerson(studentOption(entry), term);
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!student || !advisor || !confirmed || alreadyAssigned || submitting || loading) return;
     setSubmitting(true);
-    setSubmitError('');
-    setSuccessMessage('');
-
+    resetFeedback();
     try {
-      const targetId = selectedStudent.id;
-      const res = await assignAdvisor(targetId, {
-        advisorId: selectedAdvisor._id,
-        advisorEmail: selectedAdvisor.email,
-      });
-
-      const studentName = selectedStudent.fullName || selectedStudent.studentId;
-      const advisorName = selectedAdvisor.fullName || selectedAdvisor.email;
-
-      setSuccessMessage(
-        isReassigning
-          ? `Successfully reassigned ${studentName} to Advisor ${advisorName}.`
-          : `Successfully assigned ${advisorName} as advisor for ${studentName}.`
-      );
-
-      // Reset selection and reload list
-      setSelectedAdvisorId('');
-      setConfirmed(false);
-      await fetchData();
-
-      // Keep student selected to show updated advisor status
-      if (res.data) {
-        setSelectedStudentId(res.data._id);
-      }
-    } catch (err) {
-      setSubmitError(apiMessage(err, 'Failed to assign advisor to student.'));
+      await assignAdvisor(student.id, { advisorId: advisor._id, advisorEmail: advisor.email });
+      const name = student.fullName || student.studentId;
+      setSuccess(`${name} was ${reassigning ? 'reassigned' : 'assigned'} to ${advisor.fullName || advisor.email}.`);
+      setAdvisorId('');
+      setStudentId(student.id);
+      await refresh();
+    } catch (error) {
+      setConfirmed(true);
+      setSubmitError(apiMessage(error, 'Could not assign this advisor.'));
     } finally {
       setSubmitting(false);
     }
-  };
+  }
 
   return (
-    <section className="page" style={{ padding: '2rem', maxWidth: 1040, margin: '0 auto' }}>
-      {/* Top Navigation & Subnav */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="page-nav-control"
-        >
-          ← Back
-        </button>
-
-        <nav style={{ display: 'flex', gap: '0.5rem' }}>
-          <NavLink
-            to="/add-advisor"
-            style={({ isActive }) => ({
-              padding: '0.45rem 0.9rem',
-              borderRadius: 6,
-              fontSize: '0.9rem',
-              fontWeight: 500,
-              textDecoration: 'none',
-              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated, #f3f4f6)',
-              color: isActive ? '#ffffff' : 'var(--text-body, #3a4048)',
-            })}
-          >
-            Add Advisor
-          </NavLink>
-          <NavLink
-            to="/remove-advisor"
-            style={({ isActive }) => ({
-              padding: '0.45rem 0.9rem',
-              borderRadius: 6,
-              fontSize: '0.9rem',
-              fontWeight: 500,
-              textDecoration: 'none',
-              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
-              color: isActive ? '#ffffff' : 'var(--text-body)',
-            })}
-          >
-            Remove Advisor
-          </NavLink>
-          <NavLink
-            to="/assign-advisor"
-            style={({ isActive }) => ({
-              padding: '0.45rem 0.9rem',
-              borderRadius: 6,
-              fontSize: '0.9rem',
-              fontWeight: 600,
-              textDecoration: 'none',
-              background: isActive ? 'var(--primary)' : 'var(--bg-surface-elevated)',
-              color: isActive ? '#ffffff' : 'var(--text-body)',
-            })}
-          >
-            Assign Advisor
-          </NavLink>
-        </nav>
-      </div>
-
-      {/* Page Header */}
-      <PageHero
-        title="Assign or Reassign Advisor"
-        subtitle="Choose a student and an active advisor. Reassignments appear in the student’s advising history."
-      />
-
-      {/* Global Data Error */}
-      {dataError && (
-        <div style={{ padding: '1rem', background: '#fbecef', border: '1px solid #f1c3cc', borderRadius: 8, color: '#a8273f', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span>{dataError}</span>
-          <button
-            type="button"
-            onClick={fetchData}
-            style={{ padding: '0.35rem 0.75rem', background: '#c22f4a', color: '#fff', borderRadius: 6, fontWeight: 600, fontSize: '0.85rem' }}
-          >
-            Retry
-          </button>
+    <AdvisorWorkspace task="assign">
+      <section className="am-surface am-task" aria-labelledby="am-task-title">
+        <div className="am-task-heading">
+          <h2 id="am-task-title">Assign an advisor</h2>
         </div>
-      )}
-
-      {/* Success Notification */}
-      {successMessage && (
-        <div style={{ padding: '1rem', background: '#e7f4ee', border: '1px solid #b7dfcc', borderRadius: 8, color: '#0f8a5f', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 600 }}>
-          <span>{successMessage}</span>
-        </div>
-      )}
-
-      {/* Main Assignment Form Card */}
-      <div
-        className="card"
-        style={{
-          background: 'var(--bg-surface, #ffffff)',
-          border: '1px solid var(--border-color)',
-          borderRadius: 12,
-          padding: '1.75rem',
-          boxShadow: 'var(--shadow-sm)',
-          marginBottom: '2.5rem',
-        }}
-      >
-        <h2 style={{ fontSize: '1.15rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '1.25rem' }}>
-          Assignment Workspace
-        </h2>
-
-        {loading ? (
-          <LoadingState label="Loading students and active advisors" />
-        ) : (
-          <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1.5rem' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
-              
-              {/* Step 1: Select Student */}
-              <div>
-                <label htmlFor="student-select" style={{ display: 'block', fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.45rem', color: 'var(--text-primary)' }}>
-                  Step 1: Select Student <span style={{ color: '#c22f4a' }}>*</span>
-                </label>
-                <select
-                  id="student-select"
-                  className="form-control"
-                  value={selectedStudentId}
-                  onChange={(e) => {
-                    setSelectedStudentId(e.target.value);
-                    setConfirmed(false);
-                    setSubmitError('');
-                  }}
-                  style={{
-                    width: '100%',
-                    padding: '0.65rem',
-                    borderRadius: 8,
-                    border: '1px solid var(--border-color, #d9dde2)',
-                    background: 'var(--bg-surface-elevated, #ffffff)',
-                    color: 'var(--text-body)',
-                  }}
-                >
-                  <option value="">-- Choose an advising student --</option>
-                  {students.map((s) => {
-                    const currentAdv = s.assignedAdvisor?.fullName ? `(Advisor: ${s.assignedAdvisor.fullName})` : '(Unassigned)';
-                    return (
-                      <option key={s.id} value={s.id}>
-                        {s.studentId} - {s.fullName} {currentAdv}
-                      </option>
-                    );
-                  })}
-                </select>
-
-                {/* Selected Student Card */}
-                {selectedStudent ? (
-                  <div
-                    style={{
-                      marginTop: '0.85rem',
-                      padding: '1rem',
-                      background: 'var(--bg-primary, #f7f8f9)',
-                      borderRadius: 8,
-                      border: '1px solid var(--border-subtle, #d9dde2)',
-                      fontSize: '0.88rem',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-                      <strong style={{ fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                        {selectedStudent.fullName || 'Student'}
-                      </strong>
-                      <span
-                        className="badge"
-                        style={{
-                          background: '#f3f4f6',
-                          color: 'var(--primary-dark)',
-                          border: '1px solid #d9dde2',
-                          padding: '0.2rem 0.5rem',
-                          borderRadius: 4,
-                          fontSize: '0.75rem',
-                          fontWeight: 600,
-                        }}
-                      >
-                        Advising Student
-                      </span>
-                    </div>
-
-                    <div style={{ color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
-                      <strong>ID:</strong> {selectedStudent.studentId} • <strong>Email:</strong> {selectedStudent.email || 'N/A'}
-                    </div>
-
-                    {selectedStudent.major && (
-                      <div style={{ color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
-                        <strong>Major:</strong> {selectedStudent.major}
-                        {selectedStudent.currentSemester ? ` • Semester ${selectedStudent.currentSemester}` : ''}
-                      </div>
-                    )}
-
-                    <div style={{ marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed var(--border-subtle, #d9dde2)' }}>
-                      <strong>Current Advisor: </strong>
-                      {selectedStudent.assignedAdvisor ? (
-                        <span style={{ color: '#0f8a5f', fontWeight: 600 }}>
-                          {selectedStudent.assignedAdvisor.fullName} ({selectedStudent.assignedAdvisor.email})
-                        </span>
-                      ) : (
-                        <span style={{ color: '#8a5a12', fontWeight: 600 }}>
-                          Unassigned (No advisor)
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <p style={{ marginTop: '0.5rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                    Pick an advising student or choose one from the list below.
-                  </p>
-                )}
-              </div>
-
-              {/* Step 2: Select Advisor */}
-              <div>
-                <label htmlFor="advisor-select" style={{ display: 'block', fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.45rem', color: 'var(--text-primary)' }}>
-                  Step 2: Select Advisor <span style={{ color: '#c22f4a' }}>*</span>
-                </label>
-                <select
-                  id="advisor-select"
-                  className="form-control"
-                  value={selectedAdvisorId}
-                  onChange={(e) => {
-                    setSelectedAdvisorId(e.target.value);
-                    setConfirmed(false);
-                    setSubmitError('');
-                  }}
-                  disabled={!selectedStudent}
-                  style={{
-                    width: '100%',
-                    padding: '0.65rem',
-                    borderRadius: 8,
-                    border: '1px solid var(--border-color, #d9dde2)',
-                    background: 'var(--bg-surface-elevated, #ffffff)',
-                    color: 'var(--text-body)',
-                    opacity: !selectedStudent ? 0.6 : 1,
-                  }}
-                >
-                  <option value="">-- Choose an active advisor --</option>
-                  {advisors.map((adv) => (
-                    <option key={adv._id} value={adv._id}>
-                      {adv.fullName} ({adv.email})
-                    </option>
-                  ))}
-                </select>
-
-                {/* Selected Advisor Card */}
-                {selectedAdvisor ? (
-                  <div
-                    style={{
-                      marginTop: '0.85rem',
-                      padding: '1rem',
-                      background: 'var(--bg-primary, #f7f8f9)',
-                      borderRadius: 8,
-                      border: '1px solid var(--border-subtle, #d9dde2)',
-                      fontSize: '0.88rem',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-                      <strong style={{ fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                        {selectedAdvisor.fullName}
-                      </strong>
-                      <span
-                        className="badge"
-                        style={{
-                          background: '#e7f4ee',
-                          color: '#0f8a5f',
-                          border: '1px solid #b7dfcc',
-                          padding: '0.2rem 0.5rem',
-                          borderRadius: 4,
-                          fontSize: '0.75rem',
-                          fontWeight: 600,
-                        }}
-                      >
-                        Active Advisor
-                      </span>
-                    </div>
-
-                    <div style={{ color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
-                      <strong>Email:</strong> {selectedAdvisor.email}
-                    </div>
-
-                    {/* Reassignment vs Initial Assignment status notice */}
-                    {isAlreadyAssigned ? (
-                      <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#fdf2df', border: '1px solid #f3cf92', borderRadius: 6, color: '#8a5a12', fontSize: '0.82rem' }}>
-                        This advisor is <strong>already assigned</strong> to the selected student.
-                      </div>
-                    ) : isReassigning ? (
-                      <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: '#fdf2df', border: '1px solid #f3cf92', borderRadius: 6, color: '#8a5a12', fontSize: '0.82rem' }}>
-                        <strong>Reassignment:</strong> This will replace <em>{selectedStudent.assignedAdvisor?.fullName || 'the current advisor'}</em> with <em>{selectedAdvisor.fullName}</em> and log the transition in student history.
-                      </div>
-                    ) : (
-                      <div style={{ marginTop: '0.5rem', padding: '0.5rem', background: 'var(--primary-light)', border: '1px solid var(--border-subtle)', borderRadius: 6, color: 'var(--primary-dark)', fontSize: '0.82rem' }}>
-                        <strong>New Assignment:</strong> <em>{selectedAdvisor.fullName}</em> will be designated as the academic advisor.
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <p style={{ marginTop: '0.5rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                    Active advisors list loaded from GUC staff directory.
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Error Message */}
-            {submitError && (
-              <div style={{ padding: '0.85rem', background: '#fbecef', border: '1px solid #f1c3cc', borderRadius: 6, color: '#a8273f', fontSize: '0.9rem' }}>
-                {submitError}
-              </div>
-            )}
-
-            {/* Step 3: Confirmation and Submit */}
-            <div style={{ paddingTop: '1rem', borderTop: '1px solid var(--border-subtle, #d9dde2)', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.9rem', cursor: 'pointer', color: 'var(--text-body)' }}>
-                <input
-                  type="checkbox"
-                  id="confirm-assignment"
-                  checked={confirmed}
-                  disabled={!selectedStudent || !selectedAdvisor || isAlreadyAssigned}
-                  onChange={(e) => setConfirmed(e.target.checked)}
-                  style={{ width: 17, height: 17, cursor: 'pointer' }}
-                />
-                <span>
-                  I confirm {isReassigning ? 'reassigning' : 'assigning'} advisor{' '}
-                  <strong>{selectedAdvisor?.fullName || 'selected advisor'}</strong> to{' '}
-                  <strong>{selectedStudent?.fullName || selectedStudent?.studentId || 'selected student'}</strong>.
-                </span>
-              </label>
-
-              <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                <button
-                  type="submit"
-                  id="submit-assign-advisor"
-                  className="btn-primary"
-                  disabled={!selectedStudent || !selectedAdvisor || !confirmed || submitting || isAlreadyAssigned}
-                  style={{
-                    padding: '0.7rem 1.5rem',
-                    fontSize: '0.95rem',
-                    fontWeight: 700,
-                    opacity: (!selectedStudent || !selectedAdvisor || !confirmed || submitting || isAlreadyAssigned) ? 0.6 : 1,
-                    cursor: (!selectedStudent || !selectedAdvisor || !confirmed || submitting || isAlreadyAssigned) ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  {submitting ? 'Updating...' : isReassigning ? 'Reassign Advisor' : 'Assign Advisor'}
-                </button>
-
-                {(selectedStudent || selectedAdvisor) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedStudentId('');
-                      setSelectedAdvisorId('');
-                      setConfirmed(false);
-                      setSubmitError('');
-                      setSuccessMessage('');
-                    }}
-                    style={{
-                      padding: '0.7rem 1.1rem',
-                      background: 'none',
-                      border: '1px solid var(--border-color, #d9dde2)',
-                      borderRadius: 8,
-                      color: 'var(--text-muted)',
-                      fontSize: '0.9rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Clear Selection
-                  </button>
-                )}
-              </div>
-            </div>
-          </form>
-        )}
-      </div>
-
-      {/* Student Directory Table & Quick Action Panel */}
-      <div style={{ marginTop: '2.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <div>
-            <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-              Advising Students & Current Advisors
-            </h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-              Showing {filteredStudents.length} of {students.length} advising students. Click &quot;Assign&quot; or &quot;Reassign&quot; to quickly update any student.
-            </p>
+        <form className="am-task-form am-assignment-form" onSubmit={submit}>
+          <div className="am-assignment-fields">
+            <PersonPicker id="student-select" label="Student" placeholder="Name, ID or email"
+              options={students.filter(matchesStatus).map(studentOption)} selected={student && studentOption(student)}
+              inputValue={studentQuery} disabled={submitting || loading} onSelect={option => selectStudent(option.id)}
+              onQueryChange={query => { selectStudent(''); setStudentQuery(query); }} />
+            <PersonPicker id="advisor-select" inputRef={advisorInput} label="Advisor" placeholder="Name or email"
+              options={advisors.map(advisorOption)} selected={advisor && advisorOption(advisor)}
+              inputValue={advisorQuery} disabled={!student || submitting || loading}
+              onSelect={option => { setAdvisorId(option.id); setAdvisorQuery(''); resetFeedback(); }}
+              onQueryChange={query => { setAdvisorId(''); setAdvisorQuery(query); resetFeedback(); }} />
           </div>
 
-          <button
-            type="button"
-            onClick={fetchData}
-            style={{
-              padding: '0.45rem 0.85rem',
-              borderRadius: 6,
-              border: '1px solid var(--border-color, #d9dde2)',
-              background: 'var(--bg-surface, #ffffff)',
-              color: 'var(--text-body)',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Refresh Data
-          </button>
-        </div>
-
-        {/* Filters and Search Bar */}
-        <div
-          style={{
-            display: 'flex',
-            gap: '0.75rem',
-            marginBottom: '1rem',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            background: 'var(--bg-surface, #ffffff)',
-            padding: '0.75rem',
-            borderRadius: 8,
-            border: '1px solid var(--border-subtle, #d9dde2)',
-          }}
-        >
-          <input
-            type="text"
-            placeholder="Search by name, ID, or email..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{
-              flex: 1,
-              minWidth: 200,
-              padding: '0.5rem 0.8rem',
-              borderRadius: 6,
-              border: '1px solid var(--border-color, #d9dde2)',
-              background: 'var(--bg-surface-elevated, #ffffff)',
-              color: 'var(--text-body)',
-            }}
-          />
-
-          <div style={{ display: 'flex', gap: '0.35rem' }}>
-            {[
-              { id: 'all', label: 'All' },
-              { id: 'unassigned', label: 'Unassigned' },
-              { id: 'assigned', label: 'Assigned' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilterRole(tab.id)}
-                style={{
-                  padding: '0.45rem 0.75rem',
-                  borderRadius: 6,
-                  fontSize: '0.82rem',
-                  fontWeight: filterRole === tab.id ? 700 : 500,
-                  background: filterRole === tab.id ? 'var(--primary)' : 'transparent',
-                  color: filterRole === tab.id ? '#ffffff' : 'var(--text-body)',
-                  border: filterRole === tab.id ? 'none' : '1px solid var(--border-subtle, #d9dde2)',
-                  cursor: 'pointer',
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Table */}
-        <div style={{ overflowX: 'auto', background: 'var(--bg-surface, #ffffff)', borderRadius: 10, border: '1px solid var(--border-subtle, #d9dde2)', boxShadow: 'var(--shadow-sm)' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
-            <thead>
-              <tr style={{ background: 'var(--bg-primary, #f7f8f9)', borderBottom: '2px solid var(--border-subtle, #d9dde2)' }}>
-                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Student ID</th>
-                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Full Name</th>
-                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Major</th>
-                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Current Advisor</th>
-                <th style={{ padding: '0.75rem 1rem', color: 'var(--text-primary)' }}>Semester</th>
-                <th style={{ padding: '0.75rem 1rem', textAlign: 'right', color: 'var(--text-primary)' }}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredStudents.length === 0 ? (
-                <tr>
-                  <td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                    No advising students found matching your search and filter criteria.
-                  </td>
-                </tr>
-              ) : (
-                filteredStudents.map((s) => {
-                  const isSelected = selectedStudentId === s.id;
-                  const hasAdvisor = Boolean(s.advisorId);
-                  return (
-                    <tr
-                      key={s.id}
-                      style={{
-                        borderBottom: '1px solid var(--border-subtle, #d9dde2)',
-                        background: isSelected ? 'var(--primary-light)' : 'transparent',
-                        transition: 'background 0.15s ease',
-                      }}
-                    >
-                      <td style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>
-                        {s.studentId}
-                      </td>
-                      <td style={{ padding: '0.75rem 1rem' }}>
-                        <div>{s.fullName || 'N/A'}</div>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{s.email || ''}</div>
-                      </td>
-                      <td style={{ padding: '0.75rem 1rem' }}>
-                        {s.major || '—'}
-                      </td>
-                      <td style={{ padding: '0.75rem 1rem' }}>
-                        {hasAdvisor ? (
-                          <span style={{ color: '#0f8a5f', fontWeight: 600 }}>
-                            {s.assignedAdvisor?.fullName || s.advisor || 'Assigned'}
-                          </span>
-                        ) : (
-                          <span style={{ color: '#8a5a12', fontWeight: 500 }}>
-                            Unassigned
-                          </span>
-                        )}
-                      </td>
-                      <td style={{ padding: '0.75rem 1rem', color: 'var(--text-muted)' }}>
-                        {s.currentSemester ?? '—'}
-                      </td>
-                      <td style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          onClick={() => handleSelectStudent(s)}
-                          style={{
-                            padding: '0.35rem 0.75rem',
-                            borderRadius: 6,
-                            fontSize: '0.8rem',
-                            fontWeight: 600,
-                            border: hasAdvisor ? '1px solid var(--border-subtle)' : '1px solid #e7f4ee',
-                            background: hasAdvisor ? 'var(--primary-light)' : '#e7f4ee',
-                            color: hasAdvisor ? 'var(--primary-dark)' : '#0f8a5f',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {hasAdvisor ? 'Reassign' : 'Assign'}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
+          {loading && students.length === 0 && <LoadingState as="p" compact label="Loading students and advisors" />}
+          {student && (
+            <div className="am-review am-assignment-review">
+              <div className="am-person">
+                <strong>{student.fullName || student.studentId}</strong>
+                <span>{[student.studentId, student.major, student.currentSemester != null && `Semester ${student.currentSemester}`].filter(Boolean).join(' · ')}</span>
+                {student.email && <span>{student.email}</span>}
+              </div>
+              <div className="am-person">
+                <strong>Current advisor</strong>
+                <span>{advisorName(student)}</span>
+                {student.assignedAdvisor?.email && <span>{student.assignedAdvisor.email}</span>}
+              </div>
+              {advisor && (
+                <div className="am-assignment-confirm">
+                  {alreadyAssigned ? <p role="status">This advisor is already assigned to the student.</p> : (
+                    <>
+                      {reassigning && <p>The current advisor will be replaced. The change will appear in the student’s advising history.</p>}
+                      <label className="am-check">
+                        <input type="checkbox" checked={confirmed} disabled={submitting}
+                          onChange={event => setConfirmed(event.target.checked)} />
+                        <span>Confirm {reassigning ? 'reassignment' : 'assignment'} to <strong>{advisor.fullName || advisor.email}</strong></span>
+                      </label>
+                    </>
+                  )}
+                </div>
               )}
+            </div>
+          )}
+          <div className="am-task-actions">
+            <button type="submit" id="submit-assign-advisor" className="am-button am-primary"
+              disabled={!student || !advisor || !confirmed || alreadyAssigned || submitting || loading}>
+              {submitting ? 'Saving…' : reassigning ? 'Reassign Advisor' : 'Assign Advisor'}
+            </button>
+            {(student || advisor) && <button type="button" className="am-button" disabled={submitting}
+              onClick={() => selectStudent('')}>Clear selection</button>}
+          </div>
+          {submitError && <p role="alert" className="am-error">{submitError}</p>}
+          {success && <p role="status" className="am-success">{success}</p>}
+        </form>
+      </section>
+
+      <Directory key={studentQuery} title="Advising students" entries={students}
+        matches={matchesStudent} externalQuery={studentQuery}
+        statusFilter={{ value: status, options: statuses, onChange: setStatus }}
+        loading={loading} error={dataError} onRefresh={refresh} refreshDisabled={submitting}>
+        {rows => (
+          <table className="am-student-table" role="table" aria-label="Advising students and their current advisors">
+            <thead role="rowgroup">
+              <tr role="row"><th scope="col" role="columnheader">Student</th><th scope="col" role="columnheader">Student ID</th><th scope="col" role="columnheader">Current advisor</th>
+                <th scope="col" role="columnheader">Major</th><th scope="col" role="columnheader">Semester</th><th scope="col" role="columnheader"><span className="am-sr-only">Action</span></th></tr>
+            </thead>
+            <tbody role="rowgroup">
+              {rows.map(entry => (
+                <tr role="row" key={entry.id} className={entry.id === studentId ? 'am-selected' : undefined}>
+                  <td role="cell" className="am-student-name"><div className="am-person"><strong>{entry.fullName || 'Unnamed student'}</strong><span>{entry.email}</span></div></td>
+                  <td role="cell" className="am-student-id">{entry.studentId}</td>
+                  <td role="cell" className="am-current-advisor"><span className="am-narrow-label" aria-hidden="true">Advisor </span>{advisorName(entry)}</td>
+                  <td role="cell" className="am-student-major"><span className="am-narrow-label" aria-hidden="true">Major </span>{entry.major || '—'}</td>
+                  <td role="cell" className="am-student-semester"><span className="am-narrow-label" aria-hidden="true">Semester </span>{entry.currentSemester ?? '—'}</td>
+                  <td role="cell" className="am-student-action"><button type="button" className="am-button am-row-button" disabled={submitting || loading}
+                    aria-label={`${entry.advisorId ? 'Reassign' : 'Assign'} ${entry.fullName || entry.studentId}`}
+                    onClick={() => { selectStudent(entry.id); advisorInput.current?.scrollIntoView({ block: 'center' });
+                      requestAnimationFrame(() => advisorInput.current?.focus({ preventScroll: true })); }}>
+                    {entry.advisorId ? 'Reassign' : 'Assign'}
+                  </button></td>
+                </tr>
+              ))}
             </tbody>
           </table>
-        </div>
-      </div>
-    </section>
+        )}
+      </Directory>
+    </AdvisorWorkspace>
   );
 }
