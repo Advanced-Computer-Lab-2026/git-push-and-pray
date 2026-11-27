@@ -361,6 +361,9 @@ export default function AppShell() {
   const role = user?.role?.toLowerCase();
   const roleLabel = distinctRoleLabel(user?.fullName, role);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isDesktopSidebarCollapsed, setIsDesktopSidebarCollapsed] = useState(() =>
+    localStorage.getItem('nazamly-sidebar-collapsed') !== 'false'
+  );
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [collapsedSections, setCollapsedSections] = useState(() => Object.fromEntries(
     getNavigationSections(role)
@@ -425,10 +428,23 @@ export default function AppShell() {
     navigate('/login', { replace: true });
   };
 
+  const toggleSidebar = () => {
+    if (compact) {
+      setIsSidebarOpen((current) => !current);
+      return;
+    }
+
+    setIsDesktopSidebarCollapsed((current) => {
+      const next = !current;
+      localStorage.setItem('nazamly-sidebar-collapsed', String(next));
+      return next;
+    });
+  };
+
   return (
     <NotificationProvider>
       <MailProvider>
-        <div className="app-shell">
+        <div className={`app-shell${isDesktopSidebarCollapsed && !compact ? ' is-sidebar-collapsed' : ''}`}>
           <a className="shell-skip" href="#workspace-content">Skip to content</a>
           {/* Topbar: University Branding on Left, Notifications & Profile as Top-Right Icons */}
           <header className="app-topbar">
@@ -438,9 +454,9 @@ export default function AppShell() {
                 className="sidebar-toggle-btn"
                 ref={sidebarToggleRef}
                 aria-controls="workspace-sidebar"
-                aria-label={isSidebarOpen ? 'Close sidebar menu' : 'Open sidebar menu'}
-                aria-expanded={isSidebarOpen}
-                onClick={() => setIsSidebarOpen((prev) => !prev)}
+                aria-label={compact ? (isSidebarOpen ? 'Close sidebar menu' : 'Open sidebar menu') : (isDesktopSidebarCollapsed ? 'Open sidebar' : 'Close sidebar')}
+                aria-expanded={compact ? isSidebarOpen : !isDesktopSidebarCollapsed}
+                onClick={toggleSidebar}
               >
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <line x1="3" y1="12" x2="21" y2="12" />
@@ -598,6 +614,7 @@ export default function AppShell() {
                         className={`sidebar-nav-link ${active ? 'active' : ''}`}
                         aria-current={active ? 'page' : undefined}
                         onClick={() => setIsSidebarOpen(false)}
+                        title={link.label}
                       >
                         <span className="sidebar-link-icon" aria-hidden="true">
                           {getNavLinkIcon(link.to, link.label)}
