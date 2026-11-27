@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import Badge from '../common/Badge';
 import LoadingState from '../common/LoadingState';
 import Modal from '../common/Modal';
+import DeleteConfirmation from '../common/DeleteConfirmation';
 import ExtraHoursPagination from '../common/ExtraHoursPagination';
 import CreateOfferingForm from './CreateOfferingForm';
 
@@ -384,13 +385,9 @@ export default function OfferingManagement({ terms, termsLoading }) {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [showDuplicateForm, setShowDuplicateForm] = useState(false);
   const [deleteCandidate, setDeleteCandidate] = useState(null);
-  const [deleteError, setDeleteError] = useState('');
   const [slotDeleteCandidate, setSlotDeleteCandidate] = useState(null);
-  const [slotDeleteError, setSlotDeleteError] = useState('');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [deletingSlot, setDeletingSlot] = useState(false);
   const [error, setError] = useState('');
   const [editorError, setEditorError] = useState('');
 
@@ -508,40 +505,15 @@ export default function OfferingManagement({ terms, termsLoading }) {
   }
 
   async function handleDeleteOffering() {
-    if (!deleteCandidate) return;
-
-    setDeleting(true);
-    setDeleteError('');
-    try {
-      await offeringService.deleteOffering(deleteCandidate._id);
-      setDeleteCandidate(null);
-      if (selectedOffering?._id === deleteCandidate._id) setSelectedOffering(null);
-      await loadOfferings();
-    } catch (deleteOfferingError) {
-      setDeleteError(getErrorMessage(deleteOfferingError, 'Failed to delete course offering.'));
-    } finally {
-      setDeleting(false);
-    }
+    await offeringService.deleteOffering(deleteCandidate._id);
+    if (selectedOffering?._id === deleteCandidate._id) setSelectedOffering(null);
+    await loadOfferings();
   }
 
   async function handleDeleteSlot() {
-    if (!slotDeleteCandidate) return;
-
-    setDeletingSlot(true);
-    setSlotDeleteError('');
-    try {
-      await offeringService.deleteSlot(
-        slotDeleteCandidate.offeringId,
-        slotDeleteCandidate.slot._id,
-      );
-      const offeringId = slotDeleteCandidate.offeringId;
-      setSlotDeleteCandidate(null);
-      await Promise.all([loadOfferings(), loadOfferingDetails(offeringId)]);
-    } catch (deleteSlotError) {
-      setSlotDeleteError(getErrorMessage(deleteSlotError, 'Failed to delete teaching group.'));
-    } finally {
-      setDeletingSlot(false);
-    }
+    const { offeringId, slot } = slotDeleteCandidate;
+    await offeringService.deleteSlot(offeringId, slot._id);
+    await Promise.all([loadOfferings(), loadOfferingDetails(offeringId)]);
   }
 
   useEffect(() => {
@@ -711,7 +683,6 @@ export default function OfferingManagement({ terms, termsLoading }) {
                           className="btn-danger btn-sm"
                           aria-label={`Delete ${offering.course?.code || 'course offering'} offering`}
                           onClick={() => {
-                            setDeleteError('');
                             setDeleteCandidate(offering);
                           }}
                         >
@@ -844,7 +815,6 @@ export default function OfferingManagement({ terms, termsLoading }) {
                           className="btn-danger btn-sm"
                           aria-label={`Delete ${slot.componentType} group ${slot.groupNumber}`}
                           onClick={() => {
-                            setSlotDeleteError('');
                             setSlotDeleteCandidate({ offeringId: selectedOffering._id, slot });
                           }}
                         >
@@ -887,89 +857,25 @@ export default function OfferingManagement({ terms, termsLoading }) {
         />
       </Modal>
 
-      <Modal
-        isOpen={Boolean(slotDeleteCandidate)}
-        onClose={() => {
-          if (!deletingSlot) setSlotDeleteCandidate(null);
-        }}
-        title={`Delete ${slotDeleteCandidate?.slot.componentType || 'teaching'} group`}
-        footer={
-          <>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setSlotDeleteCandidate(null)}
-              disabled={deletingSlot}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="btn-danger"
-              onClick={handleDeleteSlot}
-              disabled={deletingSlot}
-            >
-              {deletingSlot ? 'Deleting…' : 'Delete group'}
-            </button>
-          </>
-        }
-      >
-        {slotDeleteError && (
-          <div className="offering-alert" role="alert">
-            {slotDeleteError}
-          </div>
-        )}
-        <p>
-          Delete the {slotDeleteCandidate?.slot.componentType} group{' '}
-          <strong>{slotDeleteCandidate?.slot.groupNumber}</strong> from{' '}
-          <strong>{selectedOffering?.course?.code || 'this offering'}</strong>?
-        </p>
-        <p className="offering-delete-warning">
-          A group cannot be deleted while students are assigned to it or have it in their schedules.
-        </p>
-      </Modal>
+      {slotDeleteCandidate && (
+        <DeleteConfirmation
+          title={`Delete ${slotDeleteCandidate.slot.componentType || 'teaching'} group`}
+          confirmLabel="Delete group"
+          detail="Groups in use by student schedules or assignments cannot be deleted."
+          onCancel={() => setSlotDeleteCandidate(null)}
+          onConfirm={handleDeleteSlot}
+        >
+          Remove group <strong>{slotDeleteCandidate.slot.groupNumber}</strong> from <strong>{selectedOffering?.course?.code || 'this offering'}</strong>?
+        </DeleteConfirmation>
+      )}
 
-      <Modal
-        isOpen={Boolean(deleteCandidate)}
-        onClose={() => {
-          if (!deleting) setDeleteCandidate(null);
-        }}
-        title="Delete course offering"
-        footer={
-          <>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setDeleteCandidate(null)}
-              disabled={deleting}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="btn-danger"
-              onClick={handleDeleteOffering}
-              disabled={deleting}
-            >
-              {deleting ? 'Deleting…' : 'Delete permanently'}
-            </button>
-          </>
-        }
-      >
-        {deleteError && (
-          <div className="offering-alert" role="alert">
-            {deleteError}
-          </div>
-        )}
-        <p>
-          Delete the offering for{' '}
-          <strong>{deleteCandidate?.course?.code || 'this course'}?</strong>
-        </p>
-        <p className="offering-delete-warning">
-          Offerings cannot be deleted while students are assigned to their groups or have them in
-          their schedules.
-        </p>
-      </Modal>
+      {deleteCandidate && (
+        <DeleteConfirmation title="Delete course offering" confirmLabel="Delete permanently"
+          detail="Offerings in use by student schedules or assignments cannot be deleted."
+          onCancel={() => setDeleteCandidate(null)} onConfirm={handleDeleteOffering}>
+          Remove the offering for <strong>{deleteCandidate.course?.code || 'this course'}</strong>?
+        </DeleteConfirmation>
+      )}
 
       <Modal
         isOpen={Boolean(editingOffering)}
