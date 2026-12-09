@@ -179,6 +179,7 @@ const RULES = [
   [(p) => p.includes('notification'), 'bell'],
   [(p) => p.includes('course') || p.includes('catalogue'), 'book'],
   [(p) => p.includes('advising'), 'compass'],
+  [(p) => p.includes('risk-radar'), 'activity'],
   [(p) => p.includes('roadmap'), 'compass'],
   [(p) => p.includes('academic') || p.includes('transcript'), 'file'],
   [(p) => p.includes('wallet'), 'wallet'],

@@ -26,6 +26,7 @@ import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_
 import AcademicHistoryPage from '../pages/AcademicHistory';
 import TranscriptPage from '../pages/TranscriptPage';
 import RoadmapPage from '../pages/RoadmapPage';
+import RiskRadarPage from '../pages/RiskRadarPage';
 import SwapGroups from '../pages/SwapGroups';
 import SwapRequests from '../pages/SwapRequests';
 import SlotChangeRequests from '../pages/SlotChangeRequests';
@@ -99,6 +100,11 @@ export default function AppRoutes() {
           {/* Requirements 95, 96, 102: extra-hours status/decision history, withdrawal, and financial reversals */}
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT, ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
             <Route path="/extra-hours-history" element={<ExtraHoursStatusHistoryPage />} />
+          </Route>
+
+          {/* Feature 4: Student Risk Radar (Advisor, Coordinator, read-only Administrator) */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/risk-radar" element={<RiskRadarPage />} />
           </Route>
 
           {/* Requirement 57: advising students submit scheduling preferences */}
