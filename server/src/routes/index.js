@@ -47,6 +47,7 @@ import coordinatorPendingWorkRoutes from './coordinatorPendingWorkRoutes.js';
 import advisingDeadlineReminderRoutes from './advisingDeadlineReminderRoutes.js';
 import slotChangeRequestRoutes from './slotChangeRequestRoutes.js';
 import swapRequestRoutes from './swapRequestRoutes.js';
+import roadmapRoutes from './roadmapRoutes.js';
 
 const router = Router();
 
@@ -122,6 +123,7 @@ router.use('/extra-hours-requests', extraHoursRequestRoutes);
 // Requirements 103-111: graduation plans and exit-exam requests
 router.use('/graduation', graduationRoutes);
 
+router.use('/roadmap', roadmapRoutes);
 router.use(academicRecordsRoutes);
 
 export default router;
