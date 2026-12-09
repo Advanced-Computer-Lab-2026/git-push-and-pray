@@ -1,5 +1,5 @@
 .ab-modal.modal-content {
-  width: min(1080px, 95vw);
+  width: min(1280px, 96vw);
   max-height: 92vh;
 }
 
@@ -157,6 +157,84 @@
   font-weight: 500;
 }
 
+.ab-calendar-wrap .weekly-grid-scroll {
+  --weekly-day-width: 6.4rem;
+}
+
+.ab-calendar-wrap .weekly-grid {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 960px;
+}
+
+.ab-calendar-wrap .weekly-day-label span {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.ab-calendar-wrap .weekly-slot-cell {
+  padding: 0.45rem;
+}
+
+.ab-calendar-wrap .weekly-session {
+  padding: 0.55rem 0.65rem 0.6rem 0.8rem;
+  gap: 0.35rem;
+  overflow-wrap: break-word;
+  word-break: normal;
+  box-shadow: 0 1px 2px rgba(17, 20, 24, 0.04);
+}
+
+.ab-calendar-wrap .weekly-name {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.28;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.ab-session-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.ab-session-head .weekly-code {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.ab-session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  padding-top: 0.35rem;
+  margin-top: 0.05rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 0.73rem;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.ab-room-pill {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: normal;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.08rem 0.38rem;
+  color: var(--text-primary, #111418);
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
 .ab-draggable-session {
   cursor: grab;
   position: relative;
@@ -172,15 +250,17 @@
 }
 
 .ab-move-btn {
-  margin-top: 0.28rem;
-  padding: 0.14rem 0.45rem;
+  flex-shrink: 0;
+  padding: 0.12rem 0.48rem;
   border-radius: var(--radius-sm, 6px);
-  border: 1px solid rgba(17, 20, 24, 0.2);
-  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(17, 20, 24, 0.18);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--ink, #111418);
-  font-size: 0.72rem;
+  font-size: 0.69rem;
   font-weight: 700;
+  line-height: 1.35;
   cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .ab-move-btn:hover {

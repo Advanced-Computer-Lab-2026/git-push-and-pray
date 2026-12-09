@@ -170,37 +170,42 @@ export default function AutoBuilderCalendar({
                               }}
                               onDragEnd={() => setDragging(null)}
                             >
-                              <header className="weekly-slot-heading">
-                                <h3 className="weekly-name">{session.courseName || session.courseCode}</h3>
+                              <header className="ab-session-head">
                                 <span className="weekly-code">{session.courseCode}</span>
+                                {canMove && !disabled && (
+                                  <button
+                                    type="button"
+                                    className="ab-move-btn"
+                                    title="Drag to move or click to pick an available slot"
+                                    onClick={() =>
+                                      setDragging(
+                                        isBeingMoved
+                                          ? null
+                                          : {
+                                              offeringId: session.offeringId,
+                                              type: session.type,
+                                              slotId: session.slotId,
+                                              courseCode: session.courseCode,
+                                            },
+                                      )
+                                    }
+                                  >
+                                    {isBeingMoved ? 'Cancel' : 'Move'}
+                                  </button>
+                                )}
                               </header>
-                              <div className="weekly-slot-details">
+                              <h3 className="weekly-name">{session.courseName || session.courseCode}</h3>
+                              <div className="ab-session-meta">
                                 <span className="weekly-type">
                                   {session.type}
                                   {session.groupNumber && ` · ${session.groupNumber}`}
                                 </span>
-                                {session.room && <span className="weekly-slot-line">{session.room}</span>}
+                                {session.room && (
+                                  <span className="weekly-room ab-room-pill" title={session.room}>
+                                    {session.room}
+                                  </span>
+                                )}
                               </div>
-                              {canMove && !disabled && (
-                                <button
-                                  type="button"
-                                  className="ab-move-btn"
-                                  onClick={() =>
-                                    setDragging(
-                                      isBeingMoved
-                                        ? null
-                                        : {
-                                            offeringId: session.offeringId,
-                                            type: session.type,
-                                            slotId: session.slotId,
-                                            courseCode: session.courseCode,
-                                          },
-                                    )
-                                  }
-                                >
-                                  {isBeingMoved ? 'Cancel' : 'Move'}
-                                </button>
-                              )}
                             </article>
                           );
                         })}
