@@ -55,6 +55,7 @@ import ScheduleActivityHistory from '../pages/ScheduleActivityHistory';
 import ExtraHoursHubPage from '../pages/ExtraHoursHubPage';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
 import AutoBuilderPage from '../pages/AutoBuilderPage';
+import AnalyticsPage from '../pages/AnalyticsPage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -180,6 +181,7 @@ export default function AppRoutes() {
             <Route path="/coordinator/pending-work" element={<CoordinatorPendingWork />} />
           </Route>
           <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/schedule-history" element={<ScheduleActivityHistoryPage />} />
           </Route>
 

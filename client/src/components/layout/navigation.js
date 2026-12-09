@@ -38,6 +38,7 @@ export const ROLE_LINKS = {
   [ROLES.COORDINATOR]: [
     { to: '/students', label: 'Students', group: 'People', match: ['/students', '/academic-history', '/transcript', '/roadmap'] },
     { to: '/risk-radar', label: 'Risk Radar', group: 'People' },
+    { to: '/analytics', label: 'Analytics', group: 'Scheduling' },
     { to: '/schedules', label: 'Schedules', group: 'Scheduling' },
     { to: '/catalogue', label: 'Catalogue', group: 'Courses', exclude: ['/catalogue/templates'] },
     { to: '/catalogue/templates', label: 'Schedule Templates', group: 'Scheduling' },
@@ -75,6 +76,7 @@ export const ROLE_LINKS = {
   [ROLES.ADMINISTRATOR]: [
     { to: '/students', label: 'Students', group: 'Scheduling' },
     { to: '/risk-radar', label: 'Risk Radar', group: 'Scheduling' },
+    { to: '/analytics', label: 'Analytics', group: 'Scheduling' },
     { to: '/schedules', label: 'Schedules', group: 'Scheduling' },
     { to: '/schedule-activity-history', label: 'Activity History', group: 'Scheduling' },
     { to: '/schedule-history', label: 'Processing History', group: 'Scheduling' },
