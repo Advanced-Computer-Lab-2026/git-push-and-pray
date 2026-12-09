@@ -50,6 +50,7 @@ import swapRequestRoutes from './swapRequestRoutes.js';
 import roadmapRoutes from './roadmapRoutes.js';
 import riskRoutes from './riskRoutes.js';
 import autoBuilderRoutes from './autoBuilderRoutes.js';
+import analyticsRoutes from './analyticsRoutes.js';
 
 const router = Router();
 
@@ -128,6 +129,7 @@ router.use('/graduation', graduationRoutes);
 router.use('/roadmap', roadmapRoutes);
 router.use('/risk', riskRoutes);
 router.use('/auto-builder', autoBuilderRoutes);
+router.use('/analytics', analyticsRoutes);
 router.use(academicRecordsRoutes);
 
 export default router;

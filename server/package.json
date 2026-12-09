@@ -18,7 +18,8 @@
     "seed:removal-requests": "node scripts/seedMandatoryRemovalRequests.mjs",
     "seed:roadmap": "node scripts/seedRoadmapScenarios.mjs",
     "seed:risk": "node scripts/seedRiskRadarScenarios.mjs",
-    "seed:autobuilder": "node scripts/seedAutoBuilderScenarios.mjs"
+    "seed:autobuilder": "node scripts/seedAutoBuilderScenarios.mjs",
+    "seed:analytics": "node scripts/seedAnalyticsScenarios.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -1,4 +1,5 @@
-import { expect, test } from 'vitest';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   buildFillRateStats,
   buildRecommendations,
@@ -9,29 +10,29 @@ import {
 import { formatCsv } from '../src/utils/csv.js';
 
 test('extractBuildingFromRoom parses GUC room codes consistently', () => {
-  expect(extractBuildingFromRoom('C7.202')).toBe('C7');
-  expect(extractBuildingFromRoom('H.MATH301.L1.1')).toBe('H');
-  expect(extractBuildingFromRoom('B4-Lab1')).toBe('B4');
-  expect(extractBuildingFromRoom('')).toBe('Unassigned');
+  assert.equal(extractBuildingFromRoom('C7.202'), 'C7');
+  assert.equal(extractBuildingFromRoom('H.MATH301.L1.1'), 'H');
+  assert.equal(extractBuildingFromRoom('B4-Lab1'), 'B4');
+  assert.equal(extractBuildingFromRoom(''), 'Unassigned');
 });
 
 test('classifyFillRate categorizes Full, Almost full (>=90%), Underused (<30%), and Balanced', () => {
-  expect(classifyFillRate(60, 60)).toEqual({
+  assert.deepEqual(classifyFillRate(60, 60), {
     utilizationPercent: 100,
     status: 'full',
     statusLabel: 'Full',
   });
-  expect(classifyFillRate(54, 60)).toEqual({
+  assert.deepEqual(classifyFillRate(54, 60), {
     utilizationPercent: 90,
     status: 'almost_full',
     statusLabel: 'Almost full',
   });
-  expect(classifyFillRate(17, 60)).toEqual({
+  assert.deepEqual(classifyFillRate(17, 60), {
     utilizationPercent: 28.3,
     status: 'underused',
     statusLabel: 'Underused',
   });
-  expect(classifyFillRate(30, 60)).toEqual({
+  assert.deepEqual(classifyFillRate(30, 60), {
     utilizationPercent: 50,
     status: 'balanced',
     statusLabel: 'Balanced',
@@ -48,14 +49,14 @@ test('buildRoomUtilizationHeatmap calculates exact percentages and filters by bu
 
   const fullMap = buildRoomUtilizationHeatmap({ slotRows, allRooms });
   const satSlot1 = fullMap.cells.find((c) => c.day === 'Saturday' && c.startTime === '08:30');
-  expect(satSlot1.roomsInUseCount).toBe(2);
-  expect(satSlot1.totalRoomsCount).toBe(4);
-  expect(satSlot1.utilizationPercent).toBe(50);
+  assert.equal(satSlot1.roomsInUseCount, 2);
+  assert.equal(satSlot1.totalRoomsCount, 4);
+  assert.equal(satSlot1.utilizationPercent, 50);
 
   const c7Only = buildRoomUtilizationHeatmap({ slotRows, allRooms, buildingFilter: 'c7' });
-  expect(c7Only.totalRoomsCount).toBe(2);
+  assert.equal(c7Only.totalRoomsCount, 2);
   const satC7 = c7Only.cells.find((c) => c.day === 'Saturday' && c.startTime === '08:30');
-  expect(satC7.utilizationPercent).toBe(100);
+  assert.equal(satC7.utilizationPercent, 100);
 });
 
 test('buildFillRateStats and buildRecommendations produce supporting numbers for shortages, imbalances, and idle rooms', () => {
@@ -64,8 +65,8 @@ test('buildFillRateStats and buildRecommendations produce supporting numbers for
     { offeringId: 'o1', courseId: 'c1', courseCode: 'CSEN 301', courseName: 'Data Structures', componentType: 'tutorial', groupNumber: 'T2', day: 'Thursday', startTime: '10:15', endTime: '11:45', room: 'C7.201', capacity: 60, assigned: 12 },
   ]);
 
-  expect(fillRates.groups[0].status).toBe('almost_full');
-  expect(fillRates.groups[1].status).toBe('underused');
+  assert.equal(fillRates.groups[0].status, 'almost_full');
+  assert.equal(fillRates.groups[1].status, 'underused');
 
   const heatmap = buildRoomUtilizationHeatmap({
     slotRows: [
@@ -95,10 +96,10 @@ test('buildFillRateStats and buildRecommendations produce supporting numbers for
   };
 
   const recs = buildRecommendations({ demandSupply, fillRates, heatmap, hotspots });
-  expect(recs.some((r) => r.category === 'shortage' && r.detail.includes('140') && r.detail.includes('90') && r.detail.includes('50'))).toBe(true);
-  expect(recs.some((r) => r.category === 'rebalance' && r.detail.includes('98.3%') && r.detail.includes('20%'))).toBe(true);
-  expect(recs.some((r) => r.category === 'rooms' && r.detail.includes('Thursday') && r.detail.includes('H9'))).toBe(true);
-  expect(recs.some((r) => r.category === 'hotspot' && r.detail.includes('5'))).toBe(true);
+  assert.ok(recs.some((r) => r.category === 'shortage' && r.detail.includes('140') && r.detail.includes('90') && r.detail.includes('50')));
+  assert.ok(recs.some((r) => r.category === 'rebalance' && r.detail.includes('98.3%') && r.detail.includes('20%')));
+  assert.ok(recs.some((r) => r.category === 'rooms' && r.detail.includes('Thursday') && r.detail.includes('H9')));
+  assert.ok(recs.some((r) => r.category === 'hotspot' && r.detail.includes('5')));
 });
 
 test('formatCsv protects against spreadsheet formulas and preserves UTF-8 BOM', () => {
@@ -106,6 +107,6 @@ test('formatCsv protects against spreadsheet formulas and preserves UTF-8 BOM', 
     headers: ['Course', 'Notes'],
     rows: [['CSEN 301', '=SUM(A1:A2)']],
   });
-  expect(csv.startsWith('\uFEFF"Course","Notes"\r\n')).toBe(true);
-  expect(csv).toContain('"\'=SUM(A1:A2)"');
+  assert.ok(csv.startsWith('\uFEFF"Course","Notes"\r\n'));
+  assert.ok(csv.includes('"\'=SUM(A1:A2)"'));
 });
