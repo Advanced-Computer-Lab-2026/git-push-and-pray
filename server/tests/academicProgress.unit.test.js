@@ -164,3 +164,44 @@ test('computeCriticalPath computes longest prerequisite chain respecting offerin
   assert.equal(done.minTermsRequired, 0);
   assert.deepEqual(done.chain, []);
 });
+
+test('computeStudentProgressFromData orders retakes chronologically and self-prerequisites do not lock courses', () => {
+  const selfLoopCourse = {
+    _id: 'c_self',
+    code: 'SELF 101',
+    name: 'Self Loop Course',
+    creditHours: 4,
+    courseType: 'core',
+    major: 'CS',
+    recommendedSemester: 1,
+    offeringSeasons: ['Spring'],
+    prerequisites: ['SELF 101'],
+  };
+  const courses = [...sampleCourses, selfLoopCourse];
+  const graph = buildCourseGraphFromCourses(courses, 'CS');
+  assert.ok(graph.dataWarnings.some((w) => w.type === 'self_prerequisite' && w.courseCode === 'SELF 101'));
+
+  const profile = {
+    _id: 'prof2',
+    user: 'user2',
+    studentId: '58-10002',
+    major: 'CS',
+    faculty: 'MET',
+    currentSemester: 5,
+    gpa: 1.7,
+    academicStanding: 'Good Standing',
+  };
+  const term = { _id: 't1', season: 'Spring', academicYear: '2026/2027' };
+
+  // Newer passing retake listed before older passing/failing attempt -> latest term wins.
+  const results = [
+    { course: sampleCourses[0], passed: true, grade: 'A', term: 'Spring 2025/2026', season: 'Spring', academicYear: '2025/2026' },
+    { course: sampleCourses[0], passed: true, grade: 'C', term: 'Winter 2025/2026', season: 'Winter', academicYear: '2025/2026' },
+  ];
+  const progress = computeStudentProgressFromData({ profile, results, majorCourses: courses });
+  assert.equal(progress.completedCourses[0].grade, 'A');
+  assert.equal(progress.completedCourses[0].gradePoint, 1.0);
+
+  const statuses = computeCourseStatusesFromData({ graph, progress, profile, term });
+  assert.equal(statuses.byCode.get('SELF 101').status, 'available');
+});

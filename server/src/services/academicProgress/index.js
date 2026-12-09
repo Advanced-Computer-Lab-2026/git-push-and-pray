@@ -6,7 +6,7 @@ import StudentProfile from '../../models/StudentProfile.js';
 import User from '../../models/User.js';
 import { AppError } from '../../utils/AppError.js';
 import { calculateCreditAllowance, isProbationStudent } from '../../utils/creditHours.js';
-import { loadCompletedResults } from '../../utils/transcript.js';
+import { loadCompletedResults, SEASONS_ORDER } from '../../utils/transcript.js';
 import { toCodeKey } from '../courseImportService.js';
 import { isEligibleCourse } from '../mandatoryCourseSelectionService.js';
 import { findProcessedScheduleForStudent } from '../scheduleReadService.js';
@@ -104,10 +104,20 @@ export function computeStudentProgressFromData({
   mandatoryCandidates = [],
   majorCourses = [],
 }) {
+  const seasonRank = (season) => {
+    const idx = SEASONS_ORDER.indexOf(season);
+    return idx >= 0 ? idx : SEASONS_ORDER.length;
+  };
+  const orderedResults = [...results].sort((a, b) => {
+    const yearCmp = String(a?.academicYear || '').localeCompare(String(b?.academicYear || ''));
+    if (yearCmp !== 0) return yearCmp;
+    return seasonRank(a?.season) - seasonRank(b?.season);
+  });
+
   const passedByKey = new Map();
   const failedAttemptByKey = new Map();
 
-  for (const result of results) {
+  for (const result of orderedResults) {
     if (!result?.course?.code) continue;
     const key = codeKey(result.course.code);
     if (result.passed) {
@@ -117,6 +127,7 @@ export function computeStudentProgressFromData({
         name: result.course.name || result.course.code,
         creditHours: Number(result.course.creditHours) || 0,
         grade: result.grade || '',
+        gradePoint: gradeToPoint(result.grade),
         term: result.term || '',
         season: result.season || '',
         academicYear: result.academicYear || '',
@@ -370,6 +381,12 @@ export function computeCourseStatusesFromData({ graph, progress, profile, term }
       status = 'in_progress';
     } else if (failedSet.has(key)) {
       status = 'failed';
+      eligibleThisSemester = isEligibleCourse(
+        courseForEligibility,
+        profile,
+        term,
+        passedLookup,
+      );
     } else {
       missingPrereqs = node.rawPrerequisites
         .map((ref) => {
@@ -380,6 +397,7 @@ export function computeCourseStatusesFromData({ graph, progress, profile, term }
             codeByRef.get(codeKey(refStr)) ||
             codeByRef.get(compactKey(refStr)) ||
             refStr;
+          if (resolvedCode === node.code) return null;
           const met =
             passedLookup.has(refStr) ||
             passedLookup.has(codeKey(resolvedCode));

@@ -292,6 +292,27 @@ function advanceTerm(startTerm, offset, seasonsOrder = PLAN_SEASONS) {
   };
 }
 
+function totalSeasonSlots(chain, graph, seasonsOrder) {
+  return chain.reduce((sum, code) => {
+    const seasons = graph.nodeByCode.get(code)?.offeringSeasons || [];
+    const validCount = seasons.filter((s) => seasonsOrder.includes(s)).length;
+    return sum + (validCount > 0 ? validCount : seasonsOrder.length);
+  }, 0);
+}
+
+function isBetterCriticalChain(candOffset, candChain, bestOffset, bestChain, graph, seasonsOrder) {
+  if (candOffset !== bestOffset) return candOffset > bestOffset;
+  if (candChain.length !== bestChain.length) return candChain.length > bestChain.length;
+  if (candChain.length === 0) return false;
+  const candSlots = totalSeasonSlots(candChain, graph, seasonsOrder);
+  const bestSlots = totalSeasonSlots(bestChain, graph, seasonsOrder);
+  if (candSlots !== bestSlots) return candSlots < bestSlots;
+  const candSem = graph.nodeByCode.get(candChain[candChain.length - 1])?.semester ?? -1;
+  const bestSem = graph.nodeByCode.get(bestChain[bestChain.length - 1])?.semester ?? -1;
+  if (candSem !== bestSem) return candSem > bestSem;
+  return candChain.join('|') < bestChain.join('|');
+}
+
 /**
  * Computes the longest prerequisite chain of remaining courses and the minimum
  * number of terms required taking offering seasons into account.
@@ -370,10 +391,7 @@ export function computeCriticalPath({
     for (const p of preds) {
       const candidateOffset = (termOffset.get(p) ?? 0) + 1;
       const pChain = bestChain.get(p) || [];
-      if (
-        candidateOffset > minOffset ||
-        (candidateOffset === minOffset && pChain.length > bestPredChain.length)
-      ) {
+      if (isBetterCriticalChain(candidateOffset, pChain, minOffset, bestPredChain, graph, seasonsOrder)) {
         minOffset = candidateOffset;
         bestPredChain = pChain;
       }
@@ -411,22 +429,10 @@ export function computeCriticalPath({
   for (const code of topo) {
     const off = termOffset.get(code) ?? 0;
     const ch = bestChain.get(code) || [code];
-    if (
-      off > maxOffset ||
-      (off === maxOffset && ch.length > longestChain.length)
-    ) {
+    if (isBetterCriticalChain(off, ch, maxOffset, longestChain, graph, seasonsOrder)) {
       maxOffset = off;
       criticalCourse = code;
       longestChain = ch;
-    }
-  }
-
-  // Also check if another path has strictly more prerequisite hops even if offset tied.
-  for (const code of topo) {
-    const ch = bestChain.get(code) || [];
-    if (ch.length > longestChain.length && (termOffset.get(code) ?? 0) === maxOffset) {
-      longestChain = ch;
-      criticalCourse = code;
     }
   }
 
