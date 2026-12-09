@@ -96,6 +96,25 @@ it('renders preference match gauge, drag/move calendar preview, regenerate, and 
   });
   expect(screen.getByText('70%')).toBeInTheDocument();
 
+  // Drag & Drop directly from Sunday L2 -> Saturday Slot 1 triggers move as well
+  const lectureCard = screen.getByText('CSEN 301').closest('article');
+  const saturdaySlotCell = screen.getAllByRole('cell')[0];
+  const dataTransfer = {
+    data: {},
+    effectAllowed: 'none',
+    dropEffect: 'none',
+    setData(type, val) { this.data[type] = val; },
+    getData(type) { return this.data[type] || ''; },
+  };
+  fireEvent.dragStart(lectureCard, { dataTransfer });
+  fireEvent.dragEnter(saturdaySlotCell, { dataTransfer });
+  fireEvent.dragOver(saturdaySlotCell, { dataTransfer });
+  fireEvent.drop(saturdaySlotCell, { dataTransfer });
+  expect(dataTransfer.dropEffect).toBe('move');
+  await waitFor(() => {
+    expect(moveSpy).toHaveBeenCalledTimes(2);
+  });
+
   fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
   await waitFor(() => {
     expect(proposeSpy).toHaveBeenCalledTimes(2);

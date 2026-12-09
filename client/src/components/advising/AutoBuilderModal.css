@@ -238,6 +238,13 @@
 .ab-draggable-session {
   cursor: grab;
   position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ab-calendar-wrap.is-native-dragging .ab-drop-target-btn,
+.ab-calendar-wrap.is-native-dragging .ab-clash-label {
+  pointer-events: none;
 }
 
 .ab-draggable-session:active {
