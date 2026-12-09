@@ -17,7 +17,8 @@
     "seed:validation-scenarios": "node scripts/seedValidationWorkflowScenarios.mjs",
     "seed:removal-requests": "node scripts/seedMandatoryRemovalRequests.mjs",
     "seed:roadmap": "node scripts/seedRoadmapScenarios.mjs",
-    "seed:risk": "node scripts/seedRiskRadarScenarios.mjs"
+    "seed:risk": "node scripts/seedRiskRadarScenarios.mjs",
+    "seed:autobuilder": "node scripts/seedAutoBuilderScenarios.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
