@@ -20,11 +20,12 @@ export const ROLE_LINKS = {
     { to: '/my-exit-exam-requests', label: 'Exit-Exam Requests', group: 'Advising' },
     { to: '/academic-history', label: 'Academic History', group: 'Records' },
     { to: '/transcript', label: 'Transcript', group: 'Records' },
+    { to: '/roadmap', label: 'Degree Roadmap', group: 'Records' },
     { to: '/wallet', label: 'My Wallet', group: 'Finance' },
     { to: '/extra-hours', label: 'Extra Hours', group: 'Finance' },
   ],
   [ROLES.ADVISOR]: [
-    { to: '/advisor/students', label: 'Advisees', group: 'Students', match: ['/advisor/students', '/academic-history', '/transcript'] },
+    { to: '/advisor/students', label: 'Advisees', group: 'Students', match: ['/advisor/students', '/academic-history', '/transcript', '/roadmap'] },
     { to: '/schedules', label: 'Schedules', group: 'Scheduling' },
     { to: '/advising', label: 'Advising', group: 'Students' },
     { to: '/slot-change-requests', label: 'Slot Changes', group: 'Students' },
@@ -34,7 +35,7 @@ export const ROLE_LINKS = {
     { to: '/extra-hours-history', label: 'Extra Hours', group: 'Finance' },
   ],
   [ROLES.COORDINATOR]: [
-    { to: '/students', label: 'Students', group: 'People', match: ['/students', '/academic-history', '/transcript'] },
+    { to: '/students', label: 'Students', group: 'People', match: ['/students', '/academic-history', '/transcript', '/roadmap'] },
     { to: '/schedules', label: 'Schedules', group: 'Scheduling' },
     { to: '/catalogue', label: 'Catalogue', group: 'Courses', exclude: ['/catalogue/templates'] },
     { to: '/catalogue/templates', label: 'Schedule Templates', group: 'Scheduling' },

@@ -25,6 +25,7 @@ import ViewAdvisorWalletBalTrans from '../pages/view_advisor_wallet_bal_trans';
 import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
 import AcademicHistoryPage from '../pages/AcademicHistory';
 import TranscriptPage from '../pages/TranscriptPage';
+import RoadmapPage from '../pages/RoadmapPage';
 import SwapGroups from '../pages/SwapGroups';
 import SwapRequests from '../pages/SwapRequests';
 import SlotChangeRequests from '../pages/SlotChangeRequests';
@@ -91,6 +92,8 @@ export default function AppRoutes() {
             <Route path="/academic-history/:studentId" element={<AcademicHistoryPage />} />
             <Route path="/transcript" element={<TranscriptPage />} />
             <Route path="/transcript/:studentId" element={<TranscriptPage />} />
+            <Route path="/roadmap" element={<RoadmapPage />} />
+            <Route path="/roadmap/:studentId" element={<RoadmapPage />} />
           </Route>
 
           {/* Requirements 95, 96, 102: extra-hours status/decision history, withdrawal, and financial reversals */}
