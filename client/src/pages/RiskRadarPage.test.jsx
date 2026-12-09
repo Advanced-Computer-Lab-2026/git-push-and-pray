@@ -72,7 +72,7 @@ it('renders summary, ranked list, detail drawer deep-links, and submits advisor 
 
   fireEvent.click(screen.getByText('Omar Critical'));
   expect(screen.getByRole('link', { name: 'View roadmap' })).toHaveAttribute('href', '/roadmap/u1');
-  expect(screen.getByRole('link', { name: 'Auto-build schedule' })).toHaveAttribute('href', '/draft-courses/u1?autobuild=1');
+  expect(screen.getByRole('link', { name: 'Auto-build schedule' })).toHaveAttribute('href', '/auto-builder/u1');
 
   fireEvent.change(screen.getByPlaceholderText(/Add review note/i), { target: { value: 'Met student' } });
   fireEvent.click(screen.getByRole('button', { name: 'Mark reviewed' }));

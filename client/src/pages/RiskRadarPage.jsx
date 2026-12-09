@@ -425,7 +425,7 @@ export default function RiskRadarPage() {
                   <Link to={`/draft-courses/${selected.student.id}`} className="btn-secondary">
                     Open draft schedule
                   </Link>
-                  <Link to={`/draft-courses/${selected.student.id}?autobuild=1`} className="btn-secondary">
+                  <Link to={`/auto-builder/${selected.student.id}`} className="btn-secondary">
                     Auto-build schedule
                   </Link>
                   <Link to={`/roadmap/${selected.student.id}`} className="btn-secondary">

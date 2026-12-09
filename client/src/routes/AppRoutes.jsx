@@ -54,6 +54,7 @@ import MyExitExamRequests from '../pages/MyExitExamRequests';
 import ScheduleActivityHistory from '../pages/ScheduleActivityHistory';
 import ExtraHoursHubPage from '../pages/ExtraHoursHubPage';
 import DraftCourseSelection from '../pages/DraftCourseSelection';
+import AutoBuilderPage from '../pages/AutoBuilderPage';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
@@ -188,6 +189,8 @@ export default function AppRoutes() {
             {/* Requirement 63: select mandatory courses and manage draft schedule courses */}
             <Route path="/draft-courses" element={<DraftCourseSelection />} />
             <Route path="/draft-courses/:studentId" element={<DraftCourseSelection />} />
+            {/* Feature 1: Smart Schedule Auto-Builder */}
+            <Route path="/auto-builder/:studentId" element={<AutoBuilderPage />} />
             {/* Requirements 75-78: slot management in a student's draft schedule */}
             <Route path="/slot-management/:studentId" element={<SlotManagement />} />
             {/* Requirements 79-82: validation and status workflow of a draft schedule */}

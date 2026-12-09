@@ -1,13 +1,16 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
-import AutoBuilderModal from './AutoBuilderModal';
-import * as autoBuilderService from '../../services/autoBuilderService';
+import AutoBuilderPage from './AutoBuilderPage';
+import * as autoBuilderService from '../services/autoBuilderService';
 
 const sampleProposal = {
   proposalId: 'prop-1',
   complete: true,
   signature: 'off1:s1',
+  student: { id: 'sp1', userId: 'u1', fullName: 'Omar Khaled', studentId: '55-10003' },
+  term: { id: 't1', label: 'Spring 2026/2027', season: 'Spring', academicYear: '2026/2027' },
   matchScore: 94,
   totalCreditHours: 12,
   maxAllowedHours: 30,
@@ -52,7 +55,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('renders preference match gauge, drag/move calendar preview, regenerate, and accept flow', async () => {
+it('renders full-page Auto-Builder with preference gauge, drag/drop move, regenerate, and accept', async () => {
   const proposeSpy = vi.spyOn(autoBuilderService, 'proposeAutoSchedule').mockResolvedValue(sampleProposal);
   const moveSpy = vi.spyOn(autoBuilderService, 'moveAutoScheduleSlot').mockResolvedValue({
     ...sampleProposal,
@@ -65,25 +68,22 @@ it('renders preference match gauge, drag/move calendar preview, regenerate, and 
     proposalId: 'prop-1',
     validation: { valid: true, blockingCount: 0 },
   });
-  const onAccepted = vi.fn();
-  const onClose = vi.fn();
 
   render(
-    <AutoBuilderModal
-      isOpen
-      onClose={onClose}
-      studentId="u1"
-      termId="t1"
-      onAccepted={onAccepted}
-    />,
+    <MemoryRouter initialEntries={['/auto-builder/u1?termId=t1']}>
+      <Routes>
+        <Route path="/auto-builder/:studentId" element={<AutoBuilderPage />} />
+      </Routes>
+    </MemoryRouter>,
   );
 
   await waitFor(() => {
     expect(screen.getByText('94%')).toBeInTheDocument();
   });
-  expect(screen.getByText(/Day off: Saturday/)).toBeInTheDocument();
+  expect(screen.getByText(/Omar Khaled/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Back to draft courses/i })).toHaveAttribute('href', '/draft-courses/u1?termId=t1');
 
-  // Click Move -> shows valid Saturday L1 drop target -> drop updates score to 70%
+  // Click Move -> shows valid Saturday L1 drop target -> updates score to 70%
   fireEvent.click(screen.getByRole('button', { name: 'Move' }));
   fireEvent.click(screen.getByRole('button', { name: /Drop here → L1/i }));
   await waitFor(() => {
@@ -96,7 +96,7 @@ it('renders preference match gauge, drag/move calendar preview, regenerate, and 
   });
   expect(screen.getByText('70%')).toBeInTheDocument();
 
-  // Drag & Drop directly from Sunday L2 -> Saturday Slot 1 triggers move as well
+  // Drag & drop directly onto Saturday Slot 1 triggers move as well
   const lectureCard = screen.getByText('CSEN 301').closest('article');
   const saturdaySlotCell = screen.getAllByRole('cell')[0];
   const dataTransfer = {
@@ -124,6 +124,5 @@ it('renders preference match gauge, drag/move calendar preview, regenerate, and 
   await waitFor(() => {
     expect(acceptSpy).toHaveBeenCalledWith('u1', 'prop-1');
   });
-  expect(onAccepted).toHaveBeenCalled();
-  expect(onClose).toHaveBeenCalled();
+  expect(screen.getByText(/Auto-built schedule saved/i)).toBeInTheDocument();
 });
