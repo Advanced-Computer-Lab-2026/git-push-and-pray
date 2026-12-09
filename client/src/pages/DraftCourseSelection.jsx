@@ -15,6 +15,7 @@ import './DraftCourseSelection.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
 import SuccessToast from '../components/common/SuccessToast';
+import AutoBuilderModal from '../components/advising/AutoBuilderModal';
 
 // Req 63: Advisor / Coordinator selects mandatory courses (and checks credit-hour allowance)
 // for an advising student's draft schedule.
@@ -37,6 +38,7 @@ export default function DraftCourseSelection() {
   const [busyAction, setBusyAction] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [autoBuildOpen, setAutoBuildOpen] = useState(params.get('autobuild') === '1');
 
   const backTarget = location.state?.back?.to || '/advisors/courses';
   const backLabel = location.state?.back?.label || '← Back to Mandatory Courses';
@@ -381,6 +383,14 @@ export default function DraftCourseSelection() {
                 )}
                 {data.student.userId && (
                   <>
+                    <button
+                      type="button"
+                      className="btn-primary btn-sm"
+                      disabled={!editable || Boolean(busyAction) || !data.term}
+                      onClick={() => setAutoBuildOpen(true)}
+                    >
+                      Auto-build schedule
+                    </button>
                     <Link to={`/slot-management/${data.student.userId}${data.term ? "?termId=" + data.term.id : ""}`} className="dcs-nav-link btn-sm">
                       Manage slots
                     </Link>
@@ -617,6 +627,16 @@ export default function DraftCourseSelection() {
           </section>
         </div>
       )}
+      <AutoBuilderModal
+        isOpen={Boolean(autoBuildOpen && data?.student?.userId)}
+        onClose={() => setAutoBuildOpen(false)}
+        studentId={data?.student?.userId}
+        termId={data?.term?.id || null}
+        onAccepted={async () => {
+          await loadSelection();
+          setNotice('Auto-built schedule saved to draft.');
+        }}
+      />
     </section>
   );
 }

@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Modal from '../components/common/Modal';
 import Badge from '../components/common/Badge';
@@ -12,6 +12,7 @@ import {
 import './SlotManagement.css';
 import PageHero from '../components/common/PageHero';
 import LoadingState from '../components/common/LoadingState';
+import AutoBuilderModal from '../components/advising/AutoBuilderModal';
 
 // Reqs 75-78: view, assign, change and remove lecture/tutorial/lab slots in a student's draft schedule.
 const SLOT_TYPES = ['lecture', 'tutorial', 'lab'];
@@ -38,6 +39,16 @@ export default function SlotManagement() {
   const [slotsError, setSlotsError] = useState('');
   const [notice, setNotice] = useState('');
   const [confirm, setConfirm] = useState(null); // { action: 'change' | 'remove', current, next }
+  const [autoBuildOpen, setAutoBuildOpen] = useState(params.get('autobuild') === '1');
+
+  const refreshDraft = useCallback(() => {
+    setLoading(true);
+    setError('');
+    (termId ? getDraftSchedule(studentId, termId) : getDraftSchedule(studentId))
+      .then((response) => setDraft(response.data))
+      .catch((requestError) => setError(errorMessage(requestError)))
+      .finally(() => setLoading(false));
+  }, [studentId, termId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -126,6 +137,14 @@ export default function SlotManagement() {
         subtitle={draft ? `Draft schedule of ${draft.student.fullName}` : 'Assign, change or remove lecture, tutorial and lab slots.'}
         actions={draft ? (
           <>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={!draft?.schedule?.editable || busy}
+              onClick={() => setAutoBuildOpen(true)}
+            >
+              Auto-build schedule
+            </button>
             <Link to={`/draft-courses/${studentId}${termSearch}`} className="btn-secondary">
               Draft courses
             </Link>
@@ -297,6 +316,18 @@ export default function SlotManagement() {
           )
         )}
       </Modal>
+
+      <AutoBuilderModal
+        isOpen={Boolean(autoBuildOpen && studentId)}
+        onClose={() => setAutoBuildOpen(false)}
+        studentId={studentId}
+        termId={termId}
+        onAccepted={async () => {
+          refreshDraft();
+          if (offeringId) await loadCourse(offeringId);
+          setNotice('Auto-built schedule saved to draft.');
+        }}
+      />
     </div>
   );
 }

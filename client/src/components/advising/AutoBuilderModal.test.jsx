@@ -1,0 +1,85 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import AutoBuilderModal from './AutoBuilderModal';
+import * as autoBuilderService from '../../services/autoBuilderService';
+
+const sampleProposal = {
+  proposalId: 'prop-1',
+  complete: true,
+  signature: 'off1:s1',
+  matchScore: 94,
+  totalCreditHours: 12,
+  maxAllowedHours: 30,
+  preferenceResults: [
+    { priority: 1, label: 'Day off: Saturday', status: 'satisfied', detail: 'Saturday is completely free.' },
+  ],
+  metrics: { daysOnCampus: 2, daysOff: ['Saturday', 'Tuesday', 'Wednesday', 'Thursday'] },
+  assignments: [
+    {
+      courseId: 'c1',
+      offeringId: 'off1',
+      code: 'CSEN 301',
+      name: 'Data Structures',
+      slots: [{ slotId: 's1', day: 'Sunday', startTime: '10:15', endTime: '11:45', componentType: 'lecture', groupNumber: 'L2' }],
+    },
+  ],
+  calendarPreview: {
+    term: { season: 'Spring', academicYear: '2026/2027' },
+    status: 'Draft Proposal',
+    totalCreditHours: 12,
+    daysOff: ['Saturday', 'Tuesday', 'Wednesday', 'Thursday'],
+    week: [
+      { day: 'Saturday', sessions: [] },
+      { day: 'Sunday', sessions: [{ courseCode: 'CSEN 301', courseName: 'Data Structures', type: 'lecture', groupNumber: 'L2', startTime: '10:15', endTime: '11:45', room: 'H2' }] },
+      { day: 'Monday', sessions: [] },
+      { day: 'Tuesday', sessions: [] },
+      { day: 'Wednesday', sessions: [] },
+      { day: 'Thursday', sessions: [] },
+    ],
+  },
+  warnings: [],
+};
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+it('renders preference match gauge, calendar preview, regenerate, and accept flow', async () => {
+  const proposeSpy = vi.spyOn(autoBuilderService, 'proposeAutoSchedule').mockResolvedValue(sampleProposal);
+  const acceptSpy = vi.spyOn(autoBuilderService, 'acceptAutoSchedule').mockResolvedValue({
+    proposalId: 'prop-1',
+    validation: { valid: true, blockingCount: 0 },
+  });
+  const onAccepted = vi.fn();
+  const onClose = vi.fn();
+
+  render(
+    <AutoBuilderModal
+      isOpen
+      onClose={onClose}
+      studentId="u1"
+      termId="t1"
+      onAccepted={onAccepted}
+    />,
+  );
+
+  await waitFor(() => {
+    expect(screen.getByText('94%')).toBeInTheDocument();
+  });
+  expect(screen.getByText(/Day off: Saturday/)).toBeInTheDocument();
+  expect(screen.getAllByText(/Data Structures/).length).toBeGreaterThanOrEqual(1);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
+  await waitFor(() => {
+    expect(proposeSpy).toHaveBeenCalledTimes(2);
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Accept & save draft' }));
+  await waitFor(() => {
+    expect(acceptSpy).toHaveBeenCalledWith('u1', 'prop-1');
+  });
+  expect(onAccepted).toHaveBeenCalled();
+  expect(onClose).toHaveBeenCalled();
+});
