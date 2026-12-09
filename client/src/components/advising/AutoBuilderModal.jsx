@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import LoadingState from '../common/LoadingState';
 import Modal from '../common/Modal';
-import WeeklySchedule from '../schedules/WeeklySchedule';
-import { acceptAutoSchedule, proposeAutoSchedule } from '../../services/autoBuilderService';
+import AutoBuilderCalendar from './AutoBuilderCalendar';
+import {
+  acceptAutoSchedule,
+  moveAutoScheduleSlot,
+  proposeAutoSchedule,
+} from '../../services/autoBuilderService';
 import './AutoBuilderModal.css';
 
 const PREF_STATUS = {
@@ -22,6 +26,7 @@ export default function AutoBuilderModal({
   const [excludedSignatures, setExcludedSignatures] = useState([]);
   const [proposal, setProposal] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [accepting, setAccepting] = useState(false);
   const [error, setError] = useState('');
 
@@ -77,6 +82,25 @@ export default function AutoBuilderModal({
     }
   };
 
+  const handleMoveSlot = async ({ offeringId, componentType, targetSlotId }) => {
+    if (!proposal?.proposalId) return;
+    setMoving(true);
+    setError('');
+    try {
+      const updated = await moveAutoScheduleSlot(studentId, {
+        proposalId: proposal.proposalId,
+        offeringId,
+        componentType,
+        targetSlotId,
+      });
+      setProposal(updated);
+    } catch (err) {
+      setError(err.message || 'Could not move slot.');
+    } finally {
+      setMoving(false);
+    }
+  };
+
   return (
     <Modal
       isOpen={isOpen}
@@ -100,7 +124,7 @@ export default function AutoBuilderModal({
             type="button"
             className="btn-primary"
             onClick={handleAccept}
-            disabled={loading || accepting || !proposal?.proposalId || (proposal?.assignments || []).every((a) => a.slots.length === 0)}
+            disabled={loading || moving || accepting || !proposal?.proposalId || (proposal?.assignments || []).every((a) => a.slots.length === 0)}
           >
             {accepting ? 'Saving draft…' : 'Accept & save draft'}
           </button>
@@ -192,7 +216,7 @@ export default function AutoBuilderModal({
           </div>
 
           {proposal.calendarPreview && (
-            <WeeklySchedule
+            <AutoBuilderCalendar
               schedule={{
                 courses: (proposal.assignments || []).map((a) => ({
                   courseCode: a.code,
@@ -201,6 +225,9 @@ export default function AutoBuilderModal({
                 })),
                 ...proposal.calendarPreview,
               }}
+              availableOptions={proposal.availableOptions || {}}
+              disabled={loading || moving || accepting}
+              onMoveSlot={handleMoveSlot}
             />
           )}
         </>

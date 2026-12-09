@@ -163,6 +163,37 @@ test('POST /api/auto-builder/:studentId/propose returns preview without reservin
   assert.ok(freshOff.slots.every((s) => s.assignedStudentsCount === 0));
 });
 
+test('POST /api/auto-builder/:studentId/move-slot allows clash-free edits, rejects clashes, and recalculates matchScore', async () => {
+  const staff = asUser({ _id: String(db.advisor._id), role: 'advisor', accountStatus: 'active', advisingStatus: 'active' });
+  const propRes = await staff(request(app).post(`/api/auto-builder/${db.student._id}/propose`)).send({});
+  assert.equal(propRes.status, 200);
+  const prop = propRes.body.data;
+  const initialScore = prop.matchScore;
+
+  // Attempt to move CSEN 501 lecture to Sunday 10:15-11:45 (clashes with CSEN 301 lecture L2) -> 409
+  const sun501 = db.off501.slots.find((s) => s.groupNumber === 'L1');
+  const clashRes = await staff(request(app).post(`/api/auto-builder/${db.student._id}/move-slot`)).send({
+    proposalId: prop.proposalId,
+    offeringId: String(db.off501._id),
+    componentType: 'lecture',
+    targetSlotId: String(sun501._id),
+  });
+  assert.equal(clashRes.status, 409);
+  assert.match(clashRes.body.message, /clashes with CSEN 301/i);
+
+  // Move CSEN 301 lecture from Sunday L2 to Saturday L1 (no clash, but breaks Saturday-off preference -> lower matchScore)
+  const sat301 = db.off301.slots.find((s) => s.groupNumber === 'L1');
+  const movedRes = await staff(request(app).post(`/api/auto-builder/${db.student._id}/move-slot`)).send({
+    proposalId: prop.proposalId,
+    offeringId: String(db.off301._id),
+    componentType: 'lecture',
+    targetSlotId: String(sat301._id),
+  });
+  assert.equal(movedRes.status, 200);
+  assert.ok(movedRes.body.data.matchScore < initialScore);
+  assert.ok(movedRes.body.data.preferenceResults.some((p) => p.label.includes('Saturday') && p.status === 'not_satisfied'));
+});
+
 test('POST /api/auto-builder/:studentId/propose supports includeSuggestedCourses within credit allowance', async () => {
   const coord = asUser({ _id: String(db.coord._id), role: 'coordinator', accountStatus: 'active' });
   const res = await coord(request(app).post(`/api/auto-builder/${db.student._id}/propose`)).send({

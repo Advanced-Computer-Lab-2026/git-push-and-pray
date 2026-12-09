@@ -1,4 +1,8 @@
-import { acceptAutoScheduleProposal, proposeAutoSchedule } from '../services/autoBuilderService.js';
+import {
+  acceptAutoScheduleProposal,
+  moveAutoScheduleSlot,
+  proposeAutoSchedule,
+} from '../services/autoBuilderService.js';
 import { success } from '../utils/apiResponse.js';
 
 export async function postProposeAutoSchedule(req, res, next) {
@@ -17,6 +21,21 @@ export async function postProposeAutoSchedule(req, res, next) {
       randomizeTieBreaks: Boolean(randomizeTieBreaks),
     });
     return success(res, data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function postMoveProposalSlot(req, res, next) {
+  try {
+    const { proposalId, offeringId, componentType, targetSlotId } = req.body || {};
+    const data = await moveAutoScheduleSlot(req.params.studentId, {
+      proposalId,
+      offeringId,
+      componentType,
+      targetSlotId,
+    });
+    return success(res, data, 'Slot updated in proposal.');
   } catch (error) {
     return next(error);
   }

@@ -151,6 +151,82 @@
   width: 100%;
 }
 
+.ab-drag-hint {
+  font-size: 0.82rem;
+  color: var(--slate, #5a616b);
+  font-weight: 500;
+}
+
+.ab-draggable-session {
+  cursor: grab;
+  position: relative;
+}
+
+.ab-draggable-session:active {
+  cursor: grabbing;
+}
+
+.ab-draggable-session.is-moving {
+  outline: 2px dashed var(--ink, #111418);
+  opacity: 0.72;
+}
+
+.ab-move-btn {
+  margin-top: 0.28rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid rgba(17, 20, 24, 0.2);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink, #111418);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ab-move-btn:hover {
+  background: #ffffff;
+  border-color: var(--ink, #111418);
+}
+
+.ab-drop-valid {
+  background: #eaf8f0 !important;
+  outline: 2px dashed #0f8a5f;
+  outline-offset: -3px;
+}
+
+.ab-drop-clash {
+  background: #fdeff2 !important;
+}
+
+.ab-drop-target-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm, 6px);
+  background: rgba(15, 138, 95, 0.12);
+  color: #0b6b49;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  cursor: pointer;
+}
+
+.ab-drop-target-btn:hover {
+  background: rgba(15, 138, 95, 0.24);
+}
+
+.ab-clash-label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #a81c36;
+  text-align: center;
+}
+
 @media (max-width: 760px) {
   .ab-overview-grid {
     grid-template-columns: 1fr;

@@ -8,7 +8,7 @@ import { AppError } from '../utils/AppError.js';
 import { DAYS } from '../utils/scheduleSchemas.js';
 import { createOpenDraft, getDraftCourseSelection } from './mandatoryCourseSelectionService.js';
 import { validateSchedule } from './scheduleValidationService.js';
-import { solveAutoSchedule } from './autoBuilderAlgorithm.js';
+import { scoreScheduleProposal, slotsClash, solveAutoSchedule } from './autoBuilderAlgorithm.js';
 
 const PROPOSAL_TTL_MS = 15 * 60 * 1000;
 const proposals = new Map();
@@ -59,6 +59,8 @@ function buildWeeklyPreview(slots = [], term = null, totalCreditHours = 0, cours
     const arr = sessionsByDay.get(slot.day);
     if (!arr) continue;
     arr.push({
+      offeringId: slot.offeringId,
+      slotId: slot.slotId,
       courseCode: slot.courseCode,
       courseName: slot.courseName,
       type: slot.componentType,
@@ -229,6 +231,11 @@ export async function proposeAutoSchedule(
   const totalCreditHours = courseEntriesMeta.reduce((sum, item) => sum + item.creditHours, 0);
   const proposalId = crypto.randomUUID();
 
+  const availableOptions = {};
+  for (const comp of components) {
+    availableOptions[`${comp.offeringId}:${comp.componentType}`] = comp.candidates.filter((c) => c.remaining > 0);
+  }
+
   // Map assignments by offeringId
   const slotsByOffering = new Map();
   for (const slot of solved.slots) {
@@ -246,7 +253,15 @@ export async function proposeAutoSchedule(
     proposalId,
     studentProfileId: selection.student.id,
     studentUserId: selection.student.userId,
+    student: selection.student,
+    term: selection.term,
     termId: selection.term.id,
+    preferences,
+    courseEntriesMeta,
+    totalCreditHours,
+    maxAllowedHours: maxAllowed,
+    warnings: combinedWarnings,
+    availableOptions,
     signature: solved.signature,
     complete: solved.complete,
     assignments,
@@ -267,8 +282,111 @@ export async function proposeAutoSchedule(
     totalCreditHours,
     maxAllowedHours: maxAllowed,
     assignments,
+    availableOptions,
     calendarPreview: buildWeeklyPreview(solved.slots, selection.term, totalCreditHours, courseEntriesMeta),
     warnings: combinedWarnings,
+  };
+}
+
+/**
+ * Moves a slot inside an unaccepted Auto-Builder proposal to another open slot
+ * of the same (offeringId, componentType), checking clashes & recalculating
+ * the preference score dynamically without reserving DB seats yet.
+ */
+export async function moveAutoScheduleSlot(studentIdentifier, { proposalId, offeringId, componentType, targetSlotId }) {
+  pruneExpiredProposals();
+  const selection = await getDraftCourseSelection(studentIdentifier);
+  const proposal = proposals.get(String(proposalId || '').trim());
+
+  if (!proposal || proposal.studentProfileId !== selection.student.id) {
+    throw new AppError('Proposal not found or expired. Generate a new schedule proposal.', 404);
+  }
+  if (proposal.accepted) {
+    throw new AppError('This proposal has already been accepted.', 409);
+  }
+
+  const key = `${String(offeringId || '')}:${String(componentType || '')}`;
+  const candidates = proposal.availableOptions?.[key] || [];
+  const chosenMeta = proposal.courseEntriesMeta.find((c) => c.offeringId === String(offeringId));
+  if (!chosenMeta || candidates.length === 0) {
+    throw new AppError('Course component not found in this proposal.', 404);
+  }
+
+  // Re-verify fresh capacity in DB so full slots cannot be selected.
+  const offeringDoc = await CourseOffering.findOne({ _id: offeringId, published: true }).lean();
+  const dbSlot = (offeringDoc?.slots || []).find(
+    (s) => String(s._id) === String(targetSlotId) && s.componentType === componentType,
+  );
+  if (!dbSlot) {
+    throw new AppError('Target slot not found in this published offering.', 404);
+  }
+  const remaining = Math.max(0, (Number(dbSlot.capacity) || 0) - (Number(dbSlot.assignedStudentsCount) || 0));
+  if (remaining <= 0) {
+    throw new AppError(`${chosenMeta.code} ${componentType} (${dbSlot.groupNumber || dbSlot.day}) has no seats left.`, 409);
+  }
+
+  const replacementSlot = {
+    slotId: String(dbSlot._id),
+    day: dbSlot.day,
+    startTime: dbSlot.startTime,
+    endTime: dbSlot.endTime,
+    groupNumber: dbSlot.groupNumber || '',
+    location: dbSlot.location || '',
+    capacity: Number(dbSlot.capacity) || 0,
+    remaining,
+    offeringId: String(offeringId),
+    courseCode: chosenMeta.code,
+    courseName: chosenMeta.name,
+    componentType,
+  };
+
+  // Enforce no timetable clashes against all other slots in the proposal.
+  const otherSlots = proposal.slots.filter(
+    (s) => !(s.offeringId === replacementSlot.offeringId && s.componentType === replacementSlot.componentType),
+  );
+  const clash = otherSlots.find((s) => slotsClash(s, replacementSlot));
+  if (clash) {
+    throw new AppError(
+      `Cannot move ${chosenMeta.code} ${componentType} to ${replacementSlot.day} ${replacementSlot.startTime}–${replacementSlot.endTime}: clashes with ${clash.courseCode} ${clash.componentType}.`,
+      409,
+    );
+  }
+
+  const nextSlots = [...otherSlots, replacementSlot];
+  const scored = scoreScheduleProposal(nextSlots, proposal.preferences);
+  const nextSignature = [...nextSlots].map((s) => `${s.offeringId}:${s.slotId}`).sort().join('|');
+
+  const slotsByOffering = new Map();
+  for (const slot of nextSlots) {
+    const arr = slotsByOffering.get(slot.offeringId) || [];
+    arr.push(slot);
+    slotsByOffering.set(slot.offeringId, arr);
+  }
+  const nextAssignments = proposal.courseEntriesMeta.map((meta) => ({
+    ...meta,
+    slots: slotsByOffering.get(meta.offeringId) || [],
+  }));
+
+  proposal.slots = nextSlots;
+  proposal.assignments = nextAssignments;
+  proposal.signature = nextSignature;
+  proposal.createdAt = Date.now();
+
+  return {
+    proposalId: proposal.proposalId,
+    student: proposal.student,
+    term: proposal.term,
+    complete: proposal.complete,
+    signature: nextSignature,
+    matchScore: scored.matchScore,
+    preferenceResults: scored.preferenceResults,
+    metrics: scored.metrics,
+    totalCreditHours: proposal.totalCreditHours,
+    maxAllowedHours: proposal.maxAllowedHours,
+    assignments: nextAssignments,
+    availableOptions: proposal.availableOptions,
+    calendarPreview: buildWeeklyPreview(nextSlots, proposal.term, proposal.totalCreditHours, proposal.courseEntriesMeta),
+    warnings: proposal.warnings,
   };
 }
 

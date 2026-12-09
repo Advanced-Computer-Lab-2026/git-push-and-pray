@@ -24,6 +24,12 @@ const sampleProposal = {
       slots: [{ slotId: 's1', day: 'Sunday', startTime: '10:15', endTime: '11:45', componentType: 'lecture', groupNumber: 'L2' }],
     },
   ],
+  availableOptions: {
+    'off1:lecture': [
+      { slotId: 's1', day: 'Sunday', startTime: '10:15', endTime: '11:45', groupNumber: 'L2', remaining: 10 },
+      { slotId: 's2', day: 'Saturday', startTime: '08:30', endTime: '10:00', groupNumber: 'L1', remaining: 8 },
+    ],
+  },
   calendarPreview: {
     term: { season: 'Spring', academicYear: '2026/2027' },
     status: 'Draft Proposal',
@@ -31,7 +37,7 @@ const sampleProposal = {
     daysOff: ['Saturday', 'Tuesday', 'Wednesday', 'Thursday'],
     week: [
       { day: 'Saturday', sessions: [] },
-      { day: 'Sunday', sessions: [{ courseCode: 'CSEN 301', courseName: 'Data Structures', type: 'lecture', groupNumber: 'L2', startTime: '10:15', endTime: '11:45', room: 'H2' }] },
+      { day: 'Sunday', sessions: [{ offeringId: 'off1', slotId: 's1', courseCode: 'CSEN 301', courseName: 'Data Structures', type: 'lecture', groupNumber: 'L2', startTime: '10:15', endTime: '11:45', room: 'H2' }] },
       { day: 'Monday', sessions: [] },
       { day: 'Tuesday', sessions: [] },
       { day: 'Wednesday', sessions: [] },
@@ -46,8 +52,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('renders preference match gauge, calendar preview, regenerate, and accept flow', async () => {
+it('renders preference match gauge, drag/move calendar preview, regenerate, and accept flow', async () => {
   const proposeSpy = vi.spyOn(autoBuilderService, 'proposeAutoSchedule').mockResolvedValue(sampleProposal);
+  const moveSpy = vi.spyOn(autoBuilderService, 'moveAutoScheduleSlot').mockResolvedValue({
+    ...sampleProposal,
+    matchScore: 70,
+    preferenceResults: [
+      { priority: 1, label: 'Day off: Saturday', status: 'not_satisfied', detail: '1 class(es) placed on Saturday.' },
+    ],
+  });
   const acceptSpy = vi.spyOn(autoBuilderService, 'acceptAutoSchedule').mockResolvedValue({
     proposalId: 'prop-1',
     validation: { valid: true, blockingCount: 0 },
@@ -69,7 +82,19 @@ it('renders preference match gauge, calendar preview, regenerate, and accept flo
     expect(screen.getByText('94%')).toBeInTheDocument();
   });
   expect(screen.getByText(/Day off: Saturday/)).toBeInTheDocument();
-  expect(screen.getAllByText(/Data Structures/).length).toBeGreaterThanOrEqual(1);
+
+  // Click Move -> shows valid Saturday L1 drop target -> drop updates score to 70%
+  fireEvent.click(screen.getByRole('button', { name: 'Move' }));
+  fireEvent.click(screen.getByRole('button', { name: /Drop here → L1/i }));
+  await waitFor(() => {
+    expect(moveSpy).toHaveBeenCalledWith('u1', {
+      proposalId: 'prop-1',
+      offeringId: 'off1',
+      componentType: 'lecture',
+      targetSlotId: 's2',
+    });
+  });
+  expect(screen.getByText('70%')).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
   await waitFor(() => {
