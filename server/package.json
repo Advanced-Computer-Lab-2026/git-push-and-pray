@@ -16,7 +16,8 @@
     "seed:advising-drafts": "node scripts/seedAdvisingDraftSchedules.mjs",
     "seed:validation-scenarios": "node scripts/seedValidationWorkflowScenarios.mjs",
     "seed:removal-requests": "node scripts/seedMandatoryRemovalRequests.mjs",
-    "seed:roadmap": "node scripts/seedRoadmapScenarios.mjs"
+    "seed:roadmap": "node scripts/seedRoadmapScenarios.mjs",
+    "seed:chatbot": "node scripts/seedChatbotDemo.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -141,6 +141,7 @@ Captured from the running client with sample data.
 - **Academic history** and **transcript** (with PDF).
 - **Wallet** balance and transactions.
 - **Extra hours:** view approved requests, choose to pay now (wallet or sandbox gateway) or defer to the next installment, retry a failed payment, view receipts and the full status and payment history.
+- **Ask the Advisor (Sprint 3, Feature 2):** a floating chat that answers questions about the student's own records (GPA, history, course eligibility, what a course unlocks, schedule status) and plans the grades needed for a target GPA, readjusting as the student adds caps ("I can't get above a C in Compilers"). It runs on a free local model through [Ollama](https://ollama.com); see [Ask the Advisor chatbot](#ask-the-advisor-chatbot-prefix-apichat).
 
 ### Advisor
 
@@ -359,6 +360,11 @@ Then edit `server/.env`:
 | `MONGODB_DNS_SERVERS` | no | DNS servers for Atlas SRV lookups, if your network blocks them |
 | `CALENDAR_TOKEN_ENCRYPTION_KEY` | only for calendar sync | Base64-encoded 32-byte key used to encrypt saved tokens; generate with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` |
 | `GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`, `GOOGLE_CALENDAR_REDIRECT_URI` | only for calendar sync | Google OAuth web application credentials; register the redirect URI exactly in Google Cloud |
+| `OLLAMA_BASE_URL` | no | Local Ollama server for the chatbot (default `http://127.0.0.1:11434`) |
+| `OLLAMA_MODEL` | no | Ollama model name (default `qwen2.5:3b`) |
+| `OLLAMA_TIMEOUT_MS` | no | How long to wait for the model before answering without it (default `45000`) |
+| `OLLAMA_ENABLED` | no | Set to `false` to always use the built-in answers without a model |
+| `CHAT_RATE_LIMIT_PER_MIN` | no | Chat messages allowed per student per minute (default `10`) |
 
 During development, Vite proxies `/api` and `/health` requests to the API's `PORT` (default `5000`), so the browser uses the web app's port for both. Set `VITE_API_URL` only when the production client should call a different API URL.
 
@@ -404,6 +410,17 @@ Choose different unused port pairs for additional teammates. If each teammate ru
 
 For Google OAuth on a non-default web port, also set `GOOGLE_CALENDAR_REDIRECT_URI` to `http://localhost:<VITE_PORT>/api/calendar-integrations/providers/google/callback` and register that exact URI in Google Cloud.
 
+### Optional: local AI model for the chatbot
+
+The "Ask the Advisor" chatbot uses a free, open-source model run locally by [Ollama](https://ollama.com). No API key and no internet connection are needed once the model is downloaded. Without Ollama the chatbot still works: it answers with built-in sentences made from the same data, and its header shows "AI offline: basic answers".
+
+```powershell
+winget install Ollama.Ollama    # or download the installer from https://ollama.com/download
+ollama pull qwen2.5:3b          # about 2 GB, runs on a laptop with 8 GB of RAM
+```
+
+Ollama starts in the background after installation. On a machine with 16 GB of RAM or more, `qwen2.5:7b` or `llama3.1:8b` gives better wording: pull it and set `OLLAMA_MODEL` in `server/.env`. The first answer after a restart takes longer while the model loads; opening the chat window starts loading it.
+
 ### Seeded accounts
 
 Every account created by `seed:dev` uses the password **`password123`**.
@@ -433,6 +450,7 @@ Run from the repository root. Each script is safe to re-run (no duplicates) and 
 | `npm run seed:advising-drafts --workspace=@guc-schedule/server` | Draft schedules for advising students. |
 | `npm run seed:validation-scenarios --workspace=@guc-schedule/server` | Draft schedules that trigger each validation issue (Reqs 79-82). |
 | `npm run seed:removal-requests --workspace=@guc-schedule/server` | Sample mandatory-course removal requests. |
+| `npm run seed:chatbot --workspace=@guc-schedule/server` | Feature 2: chatbot demo student `demo.seed.chatbot@student.guc.edu.eg` (`55-77001`, password `Password123!` or `SEED_DEFAULT_PASSWORD`): GPA 2.9, 103 completed hours and five current courses including CSEN 1003 Compiler. Needs the curriculum and an Active or Upcoming term. |
 | `npm run cleanup:normal-advisors --workspace=@guc-schedule/server` | Lists normal students wrongly linked to an advisor. Dry run unless `-- --apply`. |
 
 ## API References
@@ -514,6 +532,26 @@ Content-Type: application/json
 | 108 | `POST /students/:studentId/exit-exam-requests` | Advisor | Allowed only when exactly one failed course remains. |
 | 109 | `GET /exit-exam-requests`, `POST /exit-exam-requests/:id/approve` or `/reject` | Coordinator | Decisions require a `responseNote`. |
 | 110/111 | `GET /plans?status=&advisorId=&submittedFrom=&submittedTo=`, `GET /plans/:id` | Advisor / Coordinator | Advisors see their own plans; the coordinator sees every non-draft plan, with filters. |
+
+### Ask the Advisor chatbot (prefix `/api/chat`)
+
+Advising students only (`401` without a session, `403` for every other role). Every answer is about the logged-in student; no route accepts a student id.
+
+| Method | Endpoint | Body | Response `data` |
+| --- | --- | --- | --- |
+| `POST` | `/` | `{ "message": "…", "sessionId": "<optional>" }` (1-1000 characters) | `{ sessionId, reply, mode, plan, links }`. `mode` is `llm` (worded by the model), `fallback` (built-in wording), `rules` (fixed reply) or `guardrail` (refused). `plan` is set when a GPA plan was made: `{ status, targetGpa, currentGpa, projectedGpa, termsUsed, minTermsNeeded, slack, rows: [{ code, name, creditHours, targetGrade, letter, cap, locked }], assumptions, warnings }`. `links` are in-app links such as `/roadmap?highlight=CSEN%20301`. Limited to `CHAT_RATE_LIMIT_PER_MIN` messages a minute (`429` with `Retry-After`). |
+| `GET` | `/status` | | `{ provider, model, available, reason, mode }`; also starts loading the model. |
+| `GET` | `/:sessionId` | | `{ sessionId, messages, plannerState }` for the caller's own session (`404` otherwise). |
+| `DELETE` | `/:sessionId` | | Deletes the caller's own session (`404` otherwise). |
+
+How it works: the backend calculates and the model only words the answer.
+
+1. Fixed rules refuse questions about another student (another student ID, an email address, "my friend's GPA") before the model sees them.
+2. A parser recognises common questions (course codes and names, target GPA, grade caps such as "Networks max B") and runs the matching tools. For other messages the model picks tools through Ollama's tool calling.
+3. The tools are `get_my_profile`, `get_my_academic_history`, `check_course_eligibility`, `get_course_unlocks`, `get_my_schedule_status` and `plan_gpa`. All of them are read-only and built on the shared `services/academicProgress` module. None of them returns the staff-only Risk Radar score.
+4. A draft answer is built from the tool results. The model rewords it, and if the model adds a number or course code that is not in the draft, or is offline, the draft is sent instead.
+
+The GPA planner (`server/src/services/chat/gpaPlanner.js`) is a pure function on the German scale (lower is better). For one term, the grade-point budget is `B = T × (H + Σh) − G × H`. If even the best allowed grades exceed `B`, it adds later terms (the student's credit-hour allowance at an assumed 1.7 average) until the target fits, up to 8 terms. Otherwise it finds the easiest uniform grade that fits by bisection, keeps capped courses at their cap, snaps to real grades, and then improves the worst targets first until the budget holds. Caps accumulate across the conversation in the `chatsessions` collection, which expires 24 hours after the last message. The repeated-course rule (a retake replaces the old grade) lives in `applyRetakeRuleToBase`.
 
 ## Tests
 
