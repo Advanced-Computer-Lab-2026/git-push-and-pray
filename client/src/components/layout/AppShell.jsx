@@ -1,7 +1,8 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { distinctRoleLabel } from '../../constants/roles';
+import { distinctRoleLabel, ROLES } from '../../constants/roles';
+import ChatWidget from '../chat/ChatWidget';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
 import NotificationBell from '../notifications/NotificationBell';
@@ -645,6 +646,8 @@ export default function AppShell() {
           </div>
           <GlobalSelectDropdown />
           <GlobalDateDropdown />
+          {/* Feature 2: "Ask the Advisor" chatbot, advising students only */}
+          {role === ROLES.ADVISING_STUDENT && <ChatWidget userId={user?._id ?? user?.id} />}
       </div>
     </NotificationProvider>
   );
