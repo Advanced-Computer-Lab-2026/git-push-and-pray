@@ -48,12 +48,15 @@ import advisingDeadlineReminderRoutes from './advisingDeadlineReminderRoutes.js'
 import slotChangeRequestRoutes from './slotChangeRequestRoutes.js';
 import swapRequestRoutes from './swapRequestRoutes.js';
 import roadmapRoutes from './roadmapRoutes.js';
+import chatRoutes from './chatRoutes.js';
 
 const router = Router();
 
 router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
+// Feature 2: "Ask the Advisor" AI chatbot with GPA planner (local Ollama model)
+router.use('/chat', chatRoutes);
 router.use('/slot-change-requests', slotChangeRequestRoutes);
 // Requirement 123: recorded schedule history (per student and global)
 router.use('/schedule-history', scheduleHistoryRoutes);
