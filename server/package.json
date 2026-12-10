@@ -7,7 +7,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "lint": "eslint src tests",
-    "test": "node --test",
+    "test": "node --test --test-force-exit --test-timeout=120000",
     "seed:dev": "node src/utils/seedDevData.js",
     "seed:records": "node scripts/seedAcademicRecords.mjs",
     "seed:notifications": "node scripts/seedDummyNotifications.mjs",
