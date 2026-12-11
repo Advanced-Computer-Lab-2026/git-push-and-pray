@@ -21,6 +21,19 @@ import {
   weakTopicsForPairing,
 } from '../services/peerTutor/pairingService.js';
 import { programResults } from '../services/peerTutor/rewardService.js';
+import { extractPdfText } from '../services/peerTutor/pdfText.js';
+import {
+  approveTest,
+  createMaterial,
+  getReport,
+  getTest,
+  listMaterials,
+  listMyAttempts,
+  listTests,
+  startGeneration,
+  submitAttempt,
+  updateTestQuestions,
+} from '../services/peerTutor/testService.js';
 import { confirmSession, listMessages, listSessions, scheduleSession, sendMessage } from '../services/peerTutor/sessionService.js';
 import {
   pageParams,
@@ -92,7 +105,7 @@ export const decideTutors = handle(async (req) => ok(await decideTutorProfiles(
 
 // ---- Find a tutor / pairings ----
 export const readTutorCourses = handle(async (req) =>
-  ok(await searchTutorCourses(String(req.query.q || '').trim().slice(0, 60), pageParams(req.query))));
+  ok(await searchTutorCourses(String(req.query.q || '').trim().slice(0, 60), pageParams(req.query), { all: req.query.all === '1' })));
 
 export const readCourseTutors = handle(async (req) =>
   ok(await listCourseTutors(requireObjectId(req.params.courseId, 'courseId'), userIdOf(req.user), pageParams(req.query))));
@@ -158,3 +171,80 @@ export const postMessage = handle(async (req) => {
   const pairing = await getPairingForUser(requireObjectId(req.params.id, 'id'), req.user);
   return ok(await sendMessage(pairing, req.user, requireText(req.body?.text, 'text')), 'Message sent.', 201);
 });
+
+// ---- Material, AI practice tests, attempts and reports ----
+const isAdvisor = (user) => user.role === ROLES.ADVISOR;
+
+function parseTopics(value) {
+  const list = Array.isArray(value) ? value : String(value || '').split(',');
+  const topics = [...new Set(list.map((t) => String(t).trim()).filter(Boolean))];
+  if (topics.length === 0 || topics.length > 20 || topics.some((t) => t.length > 80)) {
+    throw new AppError('topics must list 1 to 20 topics (up to 80 characters each).', 400);
+  }
+  return topics;
+}
+
+function materialInput(body, text) {
+  return {
+    courseId: requireObjectId(body?.courseId, 'courseId'),
+    title: requireText(body?.title, 'title', { max: 160 }),
+    text: requireText(text, 'text', { min: 50, max: 60000 }),
+    topics: parseTopics(body?.topics),
+  };
+}
+
+export const uploadMaterial = handle(async (req) =>
+  ok(await createMaterial(userIdOf(req.user), materialInput(req.body, req.body?.text)), 'Material uploaded.', 201));
+
+export const uploadMaterialPdf = handle(async (req) => {
+  if (!req.file) throw new AppError('Attach a PDF file.', 400);
+  let text;
+  try {
+    text = extractPdfText(req.file.buffer);
+  } catch (error) {
+    throw new AppError(error.message, 400);
+  }
+  if (text.length < 50) throw new AppError('Could not read enough text from this PDF. Paste the text instead.', 422);
+  return ok(await createMaterial(userIdOf(req.user), materialInput(req.body, text)), 'Material uploaded.', 201);
+});
+
+export const readMaterials = handle(async (req) => ok(await listMaterials(
+  req.query.courseId ? requireObjectId(req.query.courseId, 'courseId') : null,
+  pageParams(req.query),
+)));
+
+export const generateTest = handle(async (req) =>
+  ok(await startGeneration(requireObjectId(req.params.id, 'id')), 'Generation started.', 202));
+
+export const readTests = handle(async (req) => ok(await listTests({
+  courseId: req.query.courseId ? requireObjectId(req.query.courseId, 'courseId') : null,
+  isAdvisor: isAdvisor(req.user),
+}, pageParams(req.query))));
+
+export const readTest = handle(async (req) =>
+  ok(await getTest(requireObjectId(req.params.id, 'id'), { isAdvisor: isAdvisor(req.user) })));
+
+export const editTest = handle(async (req) =>
+  ok(await updateTestQuestions(requireObjectId(req.params.id, 'id'), req.body?.questions), 'Test saved.'));
+
+export const approveDraftTest = handle(async (req) =>
+  ok(await approveTest(requireObjectId(req.params.id, 'id')), 'Test approved.'));
+
+export const createAttempt = handle(async (req) => {
+  const answers = req.body?.answers;
+  if (!Array.isArray(answers) || answers.length > 100 || !answers.every((a) => Number.isInteger(a) && a >= -1 && a < 10)) {
+    throw new AppError('answers must be a list of option indexes (-1 for unanswered).', 400);
+  }
+  return ok(await submitAttempt(userIdOf(req.user), requireObjectId(req.params.id, 'id'), {
+    kind: requireEnum(req.body?.kind, ['pre', 'post'], 'kind'),
+    answers,
+    pairingId: req.body?.pairingId ? requireObjectId(req.body.pairingId, 'pairingId') : null,
+  }), 'Answers submitted.', 201);
+});
+
+export const readMyAttempts = handle(async (req) => ok(await listMyAttempts(userIdOf(req.user), pageParams(req.query))));
+
+export const readReport = handle(async (req) => ok(await getReport(requireObjectId(req.params.id, 'id'), {
+  studentId: userIdOf(req.user),
+  isAdvisor: isAdvisor(req.user),
+})));

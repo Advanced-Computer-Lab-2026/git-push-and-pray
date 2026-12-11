@@ -1,0 +1,12 @@
+{
+  "questions": [
+    { "q": "What is the time complexity of searching a balanced binary search tree with n nodes?", "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "answer": 1, "topic": "Trees" },
+    { "q": "Which traversal of a binary search tree visits keys in sorted order?", "options": ["Pre-order", "Post-order", "In-order", "Level-order"], "answer": 2, "topic": "Trees" },
+    { "q": "Which data structure follows last-in, first-out order?", "options": ["Queue", "Stack", "Heap", "Linked list"], "answer": 1, "topic": "Stacks and Queues" },
+    { "q": "A queue implemented with a circular array supports enqueue in:", "options": ["O(1) time", "O(log n) time", "O(n) time", "O(n^2) time"], "answer": 0, "topic": "Stacks and Queues" },
+    { "q": "What does a hash table use to map a key to a bucket?", "options": ["A comparator", "A hash function", "A priority", "A pointer chain"], "answer": 1, "topic": "Hashing" },
+    { "q": "Which technique resolves collisions by storing colliding keys in a list per bucket?", "options": ["Linear probing", "Double hashing", "Separate chaining", "Rehashing"], "answer": 2, "topic": "Hashing" },
+    { "q": "What is the worst-case time to insert into a binary min-heap of n elements?", "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "answer": 1, "topic": "Heaps" },
+    { "q": "In an array-based heap, the parent of the node at index i (0-based) is at:", "options": ["2i + 1", "2i + 2", "(i - 1) / 2 rounded down", "i / 3"], "answer": 2, "topic": "Heaps" }
+  ]
+}

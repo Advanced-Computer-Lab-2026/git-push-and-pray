@@ -1,3 +1,4 @@
+import { createElement, lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import PlaceholderPage from '../components/common/PlaceholderPage';
@@ -56,6 +57,18 @@ import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
 import SlotChangeRequestDetails from '../pages/SlotChangeRequestDetails';
+import LoadingState from '../components/common/LoadingState';
+
+// Peer Tutor Program pages are lazy-loaded so they do not grow the main bundle.
+const TutorProfilePage = lazy(() => import('../pages/peerTutor/TutorProfilePage'));
+const FindTutorPage = lazy(() => import('../pages/peerTutor/FindTutorPage'));
+const TutorSessionsPage = lazy(() => import('../pages/peerTutor/SessionsPage'));
+const TutorTestsPage = lazy(() => import('../pages/peerTutor/TestsPage'));
+const PeerTutorApprovalsPage = lazy(() => import('../pages/peerTutor/AdvisorApprovalsPage'));
+const PeerTutorMaterialPage = lazy(() => import('../pages/peerTutor/AdvisorMaterialPage'));
+const PeerTutorPairingsPage = lazy(() => import('../pages/peerTutor/AdvisorPairingsPage'));
+const PeerTutorPolicyPage = lazy(() => import('../pages/peerTutor/AdminPolicyPage'));
+const lazyPage = (page) => <Suspense fallback={<LoadingState label="Loading page" />}>{createElement(page)}</Suspense>;
 
 export default function AppRoutes() {
   return (
@@ -131,6 +144,22 @@ export default function AppRoutes() {
           <Route path="/schedules" element={<WeeklySchedulePage />} />
           <Route path="/schedules/courses" element={<Navigate to="/schedules" replace />} />
           <Route path="/profile" element={<ProfilePage />} />
+
+          {/* Peer Tutor Program */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
+            <Route path="/peer-tutor" element={lazyPage(TutorProfilePage)} />
+            <Route path="/peer-tutor/find" element={lazyPage(FindTutorPage)} />
+            <Route path="/peer-tutor/sessions" element={lazyPage(TutorSessionsPage)} />
+            <Route path="/peer-tutor/tests" element={lazyPage(TutorTestsPage)} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR]} />}>
+            <Route path="/peer-tutor/advisor/approvals" element={lazyPage(PeerTutorApprovalsPage)} />
+            <Route path="/peer-tutor/advisor/material" element={lazyPage(PeerTutorMaterialPage)} />
+            <Route path="/peer-tutor/advisor/pairings" element={lazyPage(PeerTutorPairingsPage)} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
+            <Route path="/peer-tutor/admin" element={lazyPage(PeerTutorPolicyPage)} />
+          </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
             <Route path="/catalogue/offerings/new" element={<CreateCourseOffering />} />

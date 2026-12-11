@@ -1,0 +1,25 @@
+/* Peer Tutor Program pages: layout on top of the global page, card, form and button styles. */
+.pt-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
+.pt-section { display: flex; flex-direction: column; gap: 0.85rem; }
+.pt-section h2 { margin: 0; font-size: 1.05rem; }
+.pt-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.pt-muted { color: var(--text-secondary, #6b7280); font-size: 0.9rem; margin: 0; }
+.pt-error { color: var(--danger, #b91c1c); margin: 0; }
+.pt-table-wrap { overflow-x: auto; }
+.pt-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.pt-table th, .pt-table td { padding: 0.55rem 0.6rem; text-align: left; border-bottom: 1px solid var(--border-color, #e5e7eb); vertical-align: top; }
+.pt-table th { font-weight: 600; color: var(--text-secondary, #6b7280); }
+.pt-table tr.is-selected { background: var(--surface-muted, #f3f4f6); }
+.pt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.pt-chip { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--surface-muted, #f3f4f6); font-size: 0.82rem; }
+.pt-chip.is-weak { background: #fdecec; color: #9f1d1d; }
+.pt-chip.is-good { background: #e8f6ee; color: #17643a; }
+.pt-note { border-left: 3px solid var(--primary, #b91c1c); padding: 0.5rem 0.75rem; background: var(--surface-muted, #f8f8f8); font-size: 0.88rem; }
+.pt-messages { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.4rem; }
+.pt-message { padding: 0.45rem 0.65rem; border-radius: 8px; background: var(--surface-muted, #f3f4f6); }
+.pt-message strong { display: block; font-size: 0.8rem; }
+.pt-question { border: 1px solid var(--border-color, #e5e7eb); border-radius: 10px; padding: 0.8rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.pt-question label { display: flex; gap: 0.5rem; align-items: center; }
+.pt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
+.pt-stat { padding: 0.9rem; border-radius: 10px; background: var(--surface-muted, #f3f4f6); }
+.pt-stat strong { display: block; font-size: 1.4rem; }
