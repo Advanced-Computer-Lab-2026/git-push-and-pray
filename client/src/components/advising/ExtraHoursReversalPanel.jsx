@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   cancelUnpaidDeferredExtraHoursCharge,
-  createSampleReversibleCharges,
   getReversibleFinancialRecords,
   refundPaidExtraHoursCharge,
 } from '../../services/extraHoursReversalService';
@@ -45,7 +44,6 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
-  const [creatingSample, setCreatingSample] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const bannerRef = useRef(null);
@@ -127,27 +125,6 @@ export default function ExtraHoursReversalPanel({ onReversed }) {
       scrollToBanner();
     } finally {
       setBusyId(null);
-    }
-  };
-
-  const handleCreateSample = async () => {
-    setCreatingSample(true);
-    setError('');
-    setSuccessMsg('');
-    try {
-      const updated = await createSampleReversibleCharges();
-      setRecords(updated || []);
-      setSuccessMsg(
-        'Created a sample Paid charge and a sample Unpaid Deferred charge ready for reversal testing.',
-      );
-      if (onReversed) onReversed();
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          'Could not create sample financial records.',
-      );
-    } finally {
-      setCreatingSample(false);
     }
   };
 

@@ -47,6 +47,16 @@ export const env = Object.freeze({
     clientSecret: process.env.GOOGLE_CALENDAR_CLIENT_SECRET || '',
     redirectUri: process.env.GOOGLE_CALENDAR_REDIRECT_URI || '',
   }),
+  // Feature 2 chatbot: a local Ollama server, no API key.
+  ollama: Object.freeze({
+    enabled: process.env.OLLAMA_ENABLED !== 'false',
+    baseUrl: (process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434').replace(/\/+$/, ''),
+    model: process.env.OLLAMA_MODEL || 'qwen2.5:3b',
+    timeoutMs: Number(process.env.OLLAMA_TIMEOUT_MS || 45000),
+  }),
+  chat: Object.freeze({
+    rateLimitPerMinute: Number(process.env.CHAT_RATE_LIMIT_PER_MIN || 10),
+  }),
   smtp: Object.freeze({
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT || 587),

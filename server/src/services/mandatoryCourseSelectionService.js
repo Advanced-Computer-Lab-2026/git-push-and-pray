@@ -78,7 +78,7 @@ export async function getDraftCreditAllowance(profile, termId) {
 const courseFields = 'code name creditHours courseType major recommendedSemester additionalCohorts prerequisites offeringSeason offeringSeasons';
 const courseKey = (value) => toCodeKey(String(value));
 
-function isEligibleCourse(course, profile, term, passed) {
+export function isEligibleCourse(course, profile, term, passed) {
   if (passed.has(String(course._id)) || passed.has(courseKey(course.code))) return false;
   const semester = curriculumSemester(course, profile.major);
   if (semester === null || semester > profile.currentSemester) return false;

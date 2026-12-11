@@ -14,7 +14,7 @@ const DEMO_ACCOUNTS = [
   { label: 'Advising Student', email: 'alice@student.guc.edu.eg', tone: 'advising', role: ROLES.ADVISING_STUDENT },
   { label: 'Normal Student', email: 'normal@student.guc.edu.eg', tone: 'student', role: ROLES.NORMAL_STUDENT },
 ];
-const DEMO_PASSWORD = 'password123';
+const DEMO_PASSWORD = 'Password123';
 
 const MailIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

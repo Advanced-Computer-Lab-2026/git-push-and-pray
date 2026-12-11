@@ -7,7 +7,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "lint": "eslint src tests",
-    "test": "node --test",
+    "test": "node --test --test-force-exit --test-timeout=120000",
     "seed:dev": "node src/utils/seedDevData.js",
     "seed:records": "node scripts/seedAcademicRecords.mjs",
     "seed:notifications": "node scripts/seedDummyNotifications.mjs",
@@ -16,6 +16,8 @@
     "seed:advising-drafts": "node scripts/seedAdvisingDraftSchedules.mjs",
     "seed:validation-scenarios": "node scripts/seedValidationWorkflowScenarios.mjs",
     "seed:removal-requests": "node scripts/seedMandatoryRemovalRequests.mjs",
+    "seed:roadmap": "node scripts/seedRoadmapScenarios.mjs",
+    "seed:chatbot": "node scripts/seedChatbotDemo.mjs",
     "seed:peer-tutor": "node scripts/seedPeerTutor.mjs"
   },
   "dependencies": {
