@@ -47,12 +47,15 @@ import coordinatorPendingWorkRoutes from './coordinatorPendingWorkRoutes.js';
 import advisingDeadlineReminderRoutes from './advisingDeadlineReminderRoutes.js';
 import slotChangeRequestRoutes from './slotChangeRequestRoutes.js';
 import swapRequestRoutes from './swapRequestRoutes.js';
+import peerTutorRoutes from './peerTutorRoutes.js';
 
 const router = Router();
 
 router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
+// Peer Tutor Program: tutoring pairings, AI practice tests and rewards
+router.use('/peer-tutor', peerTutorRoutes);
 router.use('/slot-change-requests', slotChangeRequestRoutes);
 // Requirement 123: recorded schedule history (per student and global)
 router.use('/schedule-history', scheduleHistoryRoutes);

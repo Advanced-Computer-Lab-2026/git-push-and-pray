@@ -24,6 +24,7 @@ function formatDate(value) {
 }
 
 function getTransactionLabel(type) {
+  if (type === 'tutor_reward_credit') return 'Peer tutor reward';
   return type === 'refund_credit' ? 'Refund credit' : 'Payment debit';
 }
 
@@ -151,7 +152,7 @@ export default function ViewAdvisorWalletBalanceTransactions() {
                 </thead>
                 <tbody>
                   {transactions.map((transaction) => {
-                    const isCredit = transaction.type === 'refund_credit';
+                    const isCredit = transaction.type !== 'payment_debit';
                     return (
                       <tr key={transaction.id}>
                         <td>
