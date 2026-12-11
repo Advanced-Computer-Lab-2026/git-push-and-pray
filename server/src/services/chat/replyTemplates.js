@@ -110,9 +110,23 @@ function formatPlan(r) {
       );
       break;
     case 'infeasible': {
-      lines.push(`With these caps, a GPA of ${r.targetGpa} is not reachable within ${r.maxTermsChecked} terms; the best you can reach this term is about ${r.bestCaseGpa}.`);
+      const laterAtTarget = r.assumedFutureTermAverage === r.targetGpa;
+      lines.push(`A GPA of ${r.targetGpa} is not reachable this term: even your best grades give about ${r.bestCaseGpa}.`);
       if (r.bindingConstraints.length) {
-        lines.push(`The cap on ${r.bindingConstraints.map((c) => `${c.courseCode} (${grade(c.cap)})`).join(' and ')} is what blocks it.`);
+        lines.push(
+          `The cap on ${r.bindingConstraints.map((c) => `${c.courseCode} (${grade(c.cap)})`).join(' and ')} is what blocks it: ` +
+            `your other courses cannot make up the difference, because ${grade(0.7)} is the best grade.`,
+        );
+      }
+      if (r.requiredLaterAverage !== null && r.numTermsRequested > 1) {
+        lines.push(
+          `With your best grades this term, you could still reach ${r.targetGpa} within ${r.numTermsRequested} terms ` +
+            `by averaging ${r.requiredLaterAverage} or better in every later term.`,
+        );
+      } else {
+        lines.push(
+          `It is not reachable within ${r.maxTermsChecked} terms either${laterAtTarget ? ` if later terms average ${r.targetGpa}` : ''}.`,
+        );
       }
       lines.push('Options: relax a cap, choose a less ambitious target, or plan over more terms.');
       break;

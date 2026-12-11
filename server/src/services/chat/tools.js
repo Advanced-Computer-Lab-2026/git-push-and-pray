@@ -12,8 +12,10 @@ import {
   resolveStudentProfile,
 } from '../academicProgress/index.js';
 import { DEFAULT_GERMAN_GRADE_SCALE } from '../academicProgress/gradeScale.js';
-import { mergeConstraints, planGpa } from './gpaPlanner.js';
+import { GPA_PLANNER_DEFAULTS, mergeConstraints, planGpa } from './gpaPlanner.js';
 import { resolveCourseRef } from './intentParser.js';
+
+const MAX_PLAN_TERMS = GPA_PLANNER_DEFAULTS.maxTerms;
 
 /**
  * Feature 2: the chatbot's server-side tools. Every tool is read-only and always works on
@@ -252,14 +254,17 @@ async function planMyGpa(ctx, args = {}) {
   if (numTerms === null && args.byGraduation) {
     const remainingHours = progress.remainingCourses.reduce((sum, c) => sum + (Number(c.creditHours) || 0), 0);
     numTerms = 1 + Math.ceil(remainingHours / Math.max(1, futureTermHours));
-    horizonNote = `"By graduation" is taken as ${numTerms} terms from your ${remainingHours} remaining credit hours.`;
+    horizonNote =
+      numTerms > MAX_PLAN_TERMS
+        ? `Graduation is about ${numTerms} terms away (${remainingHours} remaining credit hours); I planned over ${MAX_PLAN_TERMS} terms, the furthest I look ahead.`
+        : `"By graduation" is taken as ${numTerms} terms from your ${remainingHours} remaining credit hours.`;
   }
   if (numTerms === null && newTarget) {
     numTerms = 1;
     horizonNote = 'I planned for the end of this term. Say "in 2 terms" or "by graduation" to plan over a longer period.';
   }
   if (numTerms === null) numTerms = state.numTerms || 1;
-  numTerms = Math.min(8, Math.max(1, numTerms));
+  numTerms = Math.min(MAX_PLAN_TERMS, Math.max(1, numTerms));
 
   const incoming = (Array.isArray(args.constraints) ? args.constraints : [])
     .slice(0, 10)

@@ -5,6 +5,8 @@
  * Pure functions: no database access.
  */
 
+import { DEFAULT_GERMAN_GRADE_SCALE, gradeToPoint } from '../academicProgress/gradeScale.js';
+
 const STOP_WORDS = new Set(['and', 'of', 'the', 'to', 'in', 'for', 'introduction', 'intro', 'i', 'ii', 'iii']);
 const GENERIC_WORDS = new Set([
   'course', 'project', 'bachelor', 'seminar', 'special', 'topic', 'advanced', 'applied', 'principle',
@@ -13,7 +15,12 @@ const GENERIC_WORDS = new Set([
 const COURSE_CODE =/\b([A-Za-z]{2,5})\s?-?(\d{3,4})\b/g;
 const STUDENT_ID = /\b\d{2}-\d{4,5}\b/g;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const LETTER_GRADE = /(?<![A-Za-z])(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D|F)(?![A-Za-z+-])/;
+const LETTER_GRADE = /(?<![A-Za-z'’])(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D|F)(?![A-Za-z+-])/;
+const LOWERCASE_GRADE = /(?<![A-Za-z'’])(a\+|a-|a|b\+|b-|b|c\+|c-|c|d\+|d|f)(?![A-Za-z+-])/g;
+// "I can't get an A": the best possible grade is one step worse than the grade named.
+// "I can't get above a C", "max B" and "I can only get a B" name the best grade itself.
+const CANNOT_GET = /\b(?:can'?t|cannot|can not|won'?t|couldn'?t|unable to|not able to)\s+(?:get|score|achieve|reach|make|manage|do)\b/i;
+const INCLUSIVE_LIMIT = /\b(?:above|better|higher|more|over)\b/i;
 const NUMERIC_GRADE = /(?<![\d.])([0-4]\.\d{1,2}|5\.0|5)(?![\d.])/;
 const WORD_NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
 
@@ -117,10 +124,24 @@ export function resolveCourseRef(text, catalog = []) {
   return findCourseRefs(text, catalog)[0] ?? null;
 }
 
+/**
+ * Lowercase "a" is usually the article ("get a B", "a pass"). It counts as the grade A only
+ * after "an" ("an a") or right before "in"/"for"/"on" or the end of the clause ("max a in DS").
+ */
+function isGradeA(text, index) {
+  const before = text.slice(0, index);
+  const after = text.slice(index + 1);
+  return /\ban\s+$/i.test(before) || /^\s*(?:in|for|on|at|this|next|$)/i.test(after);
+}
+
 function parseGrade(clause) {
   const withoutCodes = clause.replace(COURSE_CODE, ' ');
   const letter = withoutCodes.match(LETTER_GRADE);
   if (letter) return letter[1];
+  for (const match of withoutCodes.matchAll(LOWERCASE_GRADE)) {
+    if (match[1] === 'a' && !isGradeA(withoutCodes, match.index)) continue;
+    return match[1].toUpperCase();
+  }
   const numeric = withoutCodes.match(NUMERIC_GRADE);
   if (numeric) {
     const value = Number(numeric[1]);
@@ -143,9 +164,21 @@ export function extractConstraints(text, courses = []) {
     if (!CAP_WORDS.test(clause)) continue;
     const course = resolveCourseRef(clause, courses);
     const grade = parseGrade(clause);
-    if (course && grade !== null) constraints.push({ courseCode: course.code, bestPossibleGrade: grade });
+    if (!course || grade === null) continue;
+    const excludesGrade = CANNOT_GET.test(clause) && !INCLUSIVE_LIMIT.test(clause);
+    constraints.push({ courseCode: course.code, bestPossibleGrade: excludesGrade ? oneGradeWorse(grade) : grade });
   }
   return constraints;
+}
+
+/** The next grade down the scale: "A" becomes "A-". Returns the grade unchanged at the bottom. */
+function oneGradeWorse(grade) {
+  const point = gradeToPoint(grade, DEFAULT_GERMAN_GRADE_SCALE);
+  if (point === null) return grade;
+  const next = [...DEFAULT_GERMAN_GRADE_SCALE]
+    .sort((a, b) => a.point - b.point)
+    .find((entry) => entry.point > point + 1e-9);
+  return next ? next.letter : grade;
 }
 
 function parseTargetGpa(text) {

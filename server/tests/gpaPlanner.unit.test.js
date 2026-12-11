@@ -171,3 +171,24 @@ test('a target better than the usual 1.7 assumption stays reachable over a long 
   assert.equal(hard.status, 'infeasible');
   assert.ok(hard.bestCaseThisTermGpa > 1.3);
 });
+
+test('a cap is made up in the other courses, and an impossible term reports the later average needed', () => {
+  const courses = [
+    { code: 'EVAL 701', creditHours: 6 },
+    { code: 'EVAL 702', creditHours: 3 },
+    { code: 'EVAL 707', creditHours: 12 },
+  ];
+  const alice = { currentGpa: 2, completedHours: 0, courses, targetGpa: 1.0, numTerms: 8, futureTermHours: 30 };
+
+  const capA = planGpa({ ...alice, constraints: [{ courseCode: 'EVAL 701', bestPossibleGrade: 'A-' }] });
+  assert.equal(capA.status, 'feasible');
+  assert.equal(rowOf(capA, 'EVAL 701').targetGrade, 1.3);
+  assert.equal(rowOf(capA, 'EVAL 707').targetGrade, 0.7, 'the largest course makes up for the cap');
+  assert.ok(capA.projectedGpa <= 1.0 + 1e-9);
+
+  // 6 h at B (2.0) plus 15 h at A+ (0.7) is 22.5 points against a budget of 21: impossible this term.
+  const capB = planGpa({ ...alice, constraints: [{ courseCode: 'EVAL 701', bestPossibleGrade: 'B' }] });
+  assert.equal(capB.status, 'infeasible');
+  assert.deepEqual(capB.bindingConstraints.map((c) => c.courseCode), ['EVAL 701']);
+  assert.equal(capB.requiredLaterAverage, 0.99);
+});

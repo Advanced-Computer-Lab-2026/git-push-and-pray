@@ -89,3 +89,15 @@ test('reads a bare target from a short answer, ignoring horizon numbers', () => 
   assert.equal(parseBareTarget('by graduation'), null);
   assert.equal(parseBareTarget('in 3 terms'), null);
 });
+
+test('reads caps written in lowercase and "can\'t get an A" as one grade below', () => {
+  const courses = [{ code: 'EVAL 701', name: 'Evaluation One' }, { code: 'CSEN 1003', name: 'Compiler' }];
+  const cap = (text) => extractConstraints(text, courses)[0]?.bestPossibleGrade ?? null;
+  assert.equal(cap('I cant get an a in eval 701'), 'A-');
+  assert.equal(cap("I can't get an A+ in EVAL 701"), 'A');
+  assert.equal(cap('i can only get a b in eval 701'), 'B');
+  assert.equal(cap("I can't get above a C in Compilers"), 'C');
+  assert.equal(cap("I can't get better than a B in eval 701"), 'B');
+  assert.equal(cap('max a in eval 701'), 'A');
+  assert.equal(cap('at best a pass in eval 701'), null, 'the article "a" is not the grade A');
+});

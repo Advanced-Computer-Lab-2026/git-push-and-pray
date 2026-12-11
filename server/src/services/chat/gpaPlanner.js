@@ -352,6 +352,15 @@ export function planGpa(input) {
   const bestCaseHours = baseHours + currentHours;
   const bestCasePoints = basePoints + weighted(rows, 'cap');
 
+  // Over a longer horizon, the later-term average that still reaches the target after the
+  // best grades this term (rounded down, since lower is better). Null if even 0.7 is not enough.
+  const laterHours = (requestedTerms - 1) * perTermHours;
+  let requiredLaterAverage = null;
+  if (laterHours > 0) {
+    const needed = (target * (bestCaseHours + laterHours) - bestCasePoints) / laterHours;
+    if (needed >= bestPoint - EPSILON) requiredLaterAverage = Math.floor(needed * 100 + EPSILON) / 100;
+  }
+
   return {
     ...base,
     status: 'infeasible',
@@ -372,6 +381,7 @@ export function planGpa(input) {
     slack: round2(requested.budget - weighted(rows, 'cap')),
     projectedGpa: round2(bestCaseHours > 0 ? bestCasePoints / bestCaseHours : gpa),
     bestCaseGpa: round2(bestCaseHours > 0 ? bestCasePoints / bestCaseHours : gpa),
+    requiredLaterAverage,
     repairSteps: 0,
     bindingConstraints,
   };
