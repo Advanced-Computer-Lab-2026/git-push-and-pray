@@ -15,6 +15,9 @@ import {
  *   G = current GPA, H = completed (GPA) hours, h_i = credit hours of current course i, T = target.
  *   Budget B = T × (H + Σh_i) − G × H. The plan is feasible when Σ h_i × grade_i ≤ B.
  * With extra future terms (F hours at assumed average A): B = T × (H + Σh_i + F) − G × H − A × F.
+ * A is never worse than the target: aiming better than the usual assumption means keeping
+ * that target in later terms too. Otherwise each extra term would pull the GPA away from
+ * the target, and a long horizon such as "by graduation" could never succeed.
  */
 
 export const GPA_PLANNER_DEFAULTS = Object.freeze({
@@ -215,7 +218,8 @@ export function planGpa(input) {
   if (!Number.isFinite(hours) || hours < 0) throw new RangeError('Completed hours must be zero or more.');
   const requestedTerms = Math.max(1, Math.floor(Number(numTerms) || 1));
   const limit = Math.max(requestedTerms, Math.floor(Number(maxTerms) || GPA_PLANNER_DEFAULTS.maxTerms));
-  const futureAverage = Number(assumedFutureTermAverage);
+  const defaultFutureAverage = Number(assumedFutureTermAverage);
+  const futureAverage = Math.min(defaultFutureAverage, target);
   const perTermHours = Math.max(0, Number(futureTermHours) || 0);
 
   const warnings = [];
@@ -279,6 +283,11 @@ export function planGpa(input) {
       assumptions.push(
         `Each of the ${termCount - 1} later term(s) assumes ${perTermHours} credit hours at an average of ${futureAverage}.`,
       );
+      if (futureAverage < defaultFutureAverage - EPSILON) {
+        assumptions.push(
+          `Your target is better than the usual ${defaultFutureAverage} assumption, so you would need to keep averaging ${futureAverage} or better in every later term.`,
+        );
+      }
     }
     return {
       ...base,

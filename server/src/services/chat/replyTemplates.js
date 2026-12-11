@@ -18,6 +18,14 @@ export const OTHER_STUDENT_REFUSAL =
 export const ASK_TARGET =
   'What GPA would you like to reach, and by when: this term, in a number of terms (for example "in 2 terms"), or by graduation?';
 
+/** The clarifying question; once the student has given a horizon, only the target is asked for. */
+export function askTarget({ numTerms = null, byGraduation = false } = {}) {
+  if (byGraduation) return 'What GPA would you like to reach by graduation? For example "1.7".';
+  if (numTerms === 1) return 'What GPA would you like to reach by the end of this term? For example "1.7".';
+  if (numTerms > 1) return `What GPA would you like to reach in ${numTerms} terms? For example "1.7".`;
+  return ASK_TARGET;
+}
+
 const grade = (point) => {
   if (point === null || point === undefined) return 'any pass';
   const letter = DEFAULT_GERMAN_GRADE_SCALE.find((e) => Math.abs(e.point - point) < 1e-9)?.letter;
@@ -71,7 +79,7 @@ function formatSchedule(r) {
 }
 
 function formatPlan(r) {
-  if (r.needsClarification) return ASK_TARGET;
+  if (r.needsClarification) return askTarget(r);
   if (r.error) return r.error;
 
   const lines = [];

@@ -34,6 +34,8 @@ const chatSessionSchema = new mongoose.Schema(
       numTerms: { type: Number, default: null },
       constraints: { type: [plannerConstraintSchema], default: [] },
       lastPlan: { type: mongoose.Schema.Types.Mixed, default: null },
+      // Set while the advisor waits for a target GPA: the horizon the student already gave.
+      pendingPlan: { type: mongoose.Schema.Types.Mixed, default: null },
     },
     expiresAt: { type: Date, default: () => new Date(Date.now() + CHAT_SESSION_TTL_MS) },
   },

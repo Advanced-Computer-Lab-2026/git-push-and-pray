@@ -152,3 +152,22 @@ test('invalid target is rejected', () => {
   assert.throws(() => planGpa({ ...demo, targetGpa: 0.2 }), RangeError);
   assert.throws(() => planGpa({ ...demo, targetGpa: 'abc' }), RangeError);
 });
+
+test('a target better than the usual 1.7 assumption stays reachable over a long horizon', () => {
+  const courses = [
+    { code: 'EVAL 701', creditHours: 6 },
+    { code: 'EVAL 702', creditHours: 3 },
+    { code: 'EVAL 707', creditHours: 12 },
+  ];
+  const oneTerm = planGpa({ currentGpa: 2, completedHours: 0, courses, targetGpa: 1.3, futureTermHours: 30 });
+  const byGraduation = planGpa({ currentGpa: 2, completedHours: 0, courses, targetGpa: 1.3, numTerms: 8, futureTermHours: 30 });
+  assert.equal(oneTerm.status, 'feasible');
+  assert.equal(byGraduation.status, 'feasible', 'more terms never make a reachable target unreachable');
+  assert.ok(byGraduation.projectedGpa <= 1.3 + 1e-9);
+  assert.ok(byGraduation.assumptions.some((a) => /keep averaging 1\.3/.test(a)));
+
+  // When it is not reachable, even the best grades this term are worse than the target.
+  const hard = planGpa({ ...demo, targetGpa: 1.3, numTerms: 8 });
+  assert.equal(hard.status, 'infeasible');
+  assert.ok(hard.bestCaseThisTermGpa > 1.3);
+});

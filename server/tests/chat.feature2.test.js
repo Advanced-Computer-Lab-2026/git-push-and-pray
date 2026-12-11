@@ -28,10 +28,16 @@ const fakeLlm = {
   model: 'fake-model',
   calls: [],
   nextReply: null,
+  nextToolCalls: null,
   down: false,
   async chat({ messages, tools }) {
     this.calls.push({ messages, tools });
     if (this.down) throw new LlmUnavailableError('offline');
+    if (tools && this.nextToolCalls) {
+      const toolCalls = this.nextToolCalls;
+      this.nextToolCalls = null;
+      return { content: '', toolCalls };
+    }
     if (tools) return { content: 'I can only help with your studies at the GUC.', toolCalls: [] };
     if (this.nextReply) return { content: this.nextReply, toolCalls: [] };
     const draft = messages.at(-1).content.split('Draft answer built from the university system:\n')[1].split('\n\nRewrite')[0];
@@ -231,6 +237,34 @@ test('scripted 4-turn GPA conversation: target, first cap, second cap, accept', 
 
 test('asks one clarifying question when no target is known', async () => {
   const res = await send('Plan my GPA please').expect(200);
+  assert.match(res.body.data.reply, /What GPA would you like to reach/);
+});
+
+test('answers the target question step by step and never uses a target the model made up', async () => {
+  const t1 = await send('Plan my GPA').expect(200);
+  const sessionId = t1.body.data.sessionId;
+  assert.match(t1.body.data.reply, /What GPA would you like to reach/);
+
+  // The model would pass an invented target of 3 if it were asked.
+  fakeLlm.nextToolCalls = [{ name: 'plan_gpa', arguments: { targetGpa: 3, numTerms: 4 } }];
+  const t2 = await send('by graduation', sessionId).expect(200);
+  assert.equal(t2.body.data.plan, null, 'no plan without a target from the student');
+  assert.match(t2.body.data.reply, /reach by graduation/);
+  fakeLlm.nextToolCalls = null;
+
+  const t3 = await send('1.3', sessionId).expect(200);
+  const plan = t3.body.data.plan;
+  assert.equal(plan.targetGpa, 1.3);
+  assert.ok(plan.termsUsed > 1, 'the by-graduation horizon is kept');
+  assert.equal(t3.body.data.mode, 'rules', 'plans are sent in the exact built-in wording');
+  assert.match(t3.body.data.reply, /estimate/i);
+});
+
+test('a GPA tool call chosen by the model uses only the numbers the student wrote', async () => {
+  fakeLlm.nextToolCalls = [{ name: 'plan_gpa', arguments: { targetGpa: 3 } }];
+  const res = await send('how should I do on my exams').expect(200);
+  fakeLlm.nextToolCalls = null;
+  assert.equal(res.body.data.plan, null);
   assert.match(res.body.data.reply, /What GPA would you like to reach/);
 });
 

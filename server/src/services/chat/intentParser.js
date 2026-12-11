@@ -191,6 +191,19 @@ export function mentionsAnotherStudent(text, { ownStudentId = '', ownEmail = '' 
 }
 
 /**
+ * Reads a target GPA from a short answer to "What GPA would you like to reach?", such as
+ * "1.3" or "around 2.5 by graduation". Numbers that belong to a horizon ("in 2 terms") are
+ * ignored. Returns null unless exactly one number on the grade scale is left.
+ */
+export function parseBareTarget(text) {
+  const withoutHorizon = String(text ?? '')
+    .toLowerCase()
+    .replace(/(?:in|over|within|after)\s+\S+\s+(?:more\s+)?(?:terms?|semesters?)/g, ' ');
+  const numbers = (withoutHorizon.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter((n) => n >= 0.7 && n <= 5);
+  return numbers.length === 1 ? numbers[0] : null;
+}
+
+/**
  * Reads a chat message.
  * @param {string} text
  * @param {object} context

@@ -230,7 +230,16 @@ async function planMyGpa(ctx, args = {}) {
   const state = ctx.session.plannerState || {};
   const newTarget = args.targetGpa !== undefined && args.targetGpa !== null && Number.isFinite(Number(args.targetGpa));
   const target = newTarget ? Number(args.targetGpa) : state.targetGpa;
-  if (!Number.isFinite(target)) return { needsClarification: 'target' };
+  if (!Number.isFinite(target)) {
+    // Remember the horizon already given, so the next answer only has to name the target.
+    const pending = {
+      numTerms: Number.isInteger(args.numTerms) ? args.numTerms : null,
+      byGraduation: Boolean(args.byGraduation),
+      constraints: Array.isArray(args.constraints) ? args.constraints.slice(0, 10) : [],
+    };
+    ctx.session.plannerState = { ...(ctx.session.plannerState?.toObject?.() ?? state), pendingPlan: pending };
+    return { needsClarification: 'target', ...pending };
+  }
 
   const progress = await ctx.progress();
   if (!Number.isFinite(Number(progress.gpa))) {
@@ -274,6 +283,7 @@ async function planMyGpa(ctx, args = {}) {
     numTerms,
     constraints: constraints.map((c) => ({ courseCode: c.courseCode, bestPossibleGrade: c.bestPossibleGrade })),
     lastPlan: planSummary(plan),
+    pendingPlan: null,
   };
   // The default this-term note is only useful when the plan actually fits in this term.
   const showNote = horizonNote && (args.byGraduation || plan.status === 'feasible');

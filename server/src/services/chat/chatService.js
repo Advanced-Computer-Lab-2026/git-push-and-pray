@@ -1,11 +1,10 @@
 import mongoose from 'mongoose';
 import ChatSession, { CHAT_HISTORY_LIMIT, CHAT_SESSION_TTL_MS } from '../../models/ChatSession.js';
 import { AppError } from '../../utils/AppError.js';
-import { parseMessage } from './intentParser.js';
+import { mergeConstraints } from './gpaPlanner.js';
+import { parseBareTarget, parseMessage } from './intentParser.js';
 import { createOllamaClient } from './llmClient.js';
 import {
-  ASK_TARGET,
-  ESTIMATE_NOTE,
   HELP_TEXT,
   OTHER_STUDENT_REFUSAL,
   acceptReply,
@@ -86,6 +85,29 @@ async function loadSession(userId, sessionId) {
   return new ChatSession({ user: userId, messages: [] });
 }
 
+/**
+ * plan_gpa arguments taken only from what the student wrote. When the advisor is waiting
+ * for a target, the horizon and caps given earlier are carried over and a bare "1.3"
+ * counts as the target.
+ */
+function planArgs(parsed, session) {
+  const pending = session.plannerState?.pendingPlan;
+  const args = {
+    targetGpa: parsed.targetGpa ?? (pending ? parseBareTarget(parsed.text) : null),
+    numTerms: parsed.numTerms ?? undefined,
+    byGraduation: parsed.byGraduation,
+    constraints: parsed.constraints,
+  };
+  if (pending) {
+    if (args.numTerms === undefined && !args.byGraduation) {
+      args.numTerms = pending.numTerms ?? undefined;
+      args.byGraduation = Boolean(pending.byGraduation);
+    }
+    args.constraints = mergeConstraints(pending.constraints || [], args.constraints);
+  }
+  return args;
+}
+
 /** Chooses tools from the parsed message. Returns [{ name, args }] or a direct reply. */
 function toolsForIntent(parsed, session) {
   const { intents, courses } = parsed;
@@ -95,16 +117,14 @@ function toolsForIntent(parsed, session) {
   const course = courses[0];
   if (intents.includes('unlocks') && course) calls.push({ name: 'get_course_unlocks', args: { courseCode: course.code } });
   if (intents.includes('eligibility') && course) calls.push({ name: 'check_course_eligibility', args: { courseCode: course.code } });
-  if (intents.includes('plan_gpa')) {
-    calls.push({
-      name: 'plan_gpa',
-      args: {
-        targetGpa: parsed.targetGpa,
-        numTerms: parsed.numTerms ?? undefined,
-        byGraduation: parsed.byGraduation,
-        constraints: parsed.constraints,
-      },
-    });
+
+  // A reply to "What GPA would you like to reach?" such as "by graduation" or "1.3".
+  const answersPendingQuestion =
+    session.plannerState?.pendingPlan &&
+    intents.every((intent) => intent === 'plan_gpa') &&
+    (parsed.byGraduation || parsed.numTerms !== null || parsed.targetGpa !== null || parseBareTarget(parsed.text) !== null);
+  if (intents.includes('plan_gpa') || answersPendingQuestion) {
+    calls.push({ name: 'plan_gpa', args: planArgs(parsed, session) });
   }
   if (intents.includes('profile')) calls.push({ name: 'get_my_profile', args: {} });
   if (intents.includes('history')) calls.push({ name: 'get_my_academic_history', args: {} });
@@ -121,8 +141,12 @@ function historyForModel(session) {
   return session.messages.slice(-MODEL_HISTORY).map((m) => ({ role: m.role, content: m.content }));
 }
 
-/** Lets the model choose tools for messages the parser did not recognise. */
-async function modelChoosesTools(ctx, session, text) {
+/**
+ * Lets the model choose tools for messages the parser did not recognise. The model may
+ * pick plan_gpa, but its target, horizon and caps always come from the student's own words.
+ */
+async function modelChoosesTools(ctx, session, parsed) {
+  const { text } = parsed;
   const response = await llm.chat({
     messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...historyForModel(session), { role: 'user', content: text }],
     tools: OLLAMA_TOOL_DEFINITIONS,
@@ -131,7 +155,8 @@ async function modelChoosesTools(ctx, session, text) {
 
   const results = [];
   for (const call of response.toolCalls.slice(0, MAX_TOOL_CALLS)) {
-    results.push(await runTool(ctx, call.name, call.arguments));
+    const args = call.name === 'plan_gpa' ? planArgs(parsed, session) : call.arguments;
+    results.push(await runTool(ctx, call.name, args));
   }
   return { results, directReply: null };
 }
@@ -226,7 +251,7 @@ export async function handleChatMessage({ userId, message, sessionId = null }) {
 
   const choice = toolsForIntent(parsed, session);
   if (choice.direct === 'reset') {
-    session.plannerState = { targetGpa: null, numTerms: null, constraints: [], lastPlan: null };
+    session.plannerState = { targetGpa: null, numTerms: null, constraints: [], lastPlan: null, pendingPlan: null };
     return respond('Done, I cleared your GPA target and grade caps. Tell me a new target whenever you like.', 'rules');
   }
   if (choice.direct === 'accept') return respond(acceptReply(session.plannerState?.lastPlan), 'rules');
@@ -236,7 +261,7 @@ export async function handleChatMessage({ userId, message, sessionId = null }) {
 
   if (results.length === 0) {
     try {
-      const chosen = await modelChoosesTools(ctx, session, text);
+      const chosen = await modelChoosesTools(ctx, session, parsed);
       results = chosen.results;
       if (!results.length) {
         const direct = chosen.directReply;
@@ -250,7 +275,10 @@ export async function handleChatMessage({ userId, message, sessionId = null }) {
 
   const draft = composeDraft(results) || HELP_TEXT;
   const onlyClarification = results.every((r) => r.name === 'plan_gpa' && r.result?.needsClarification);
-  if (onlyClarification) return respond(ASK_TARGET, 'rules', results);
+  if (onlyClarification) return respond(draft, 'rules', results);
+  // GPA plans are sent in the exact built-in wording: a small model rewording them can turn
+  // "best case 0.7" into "projected 0.7" or add caps and retakes that do not exist.
+  if (planFor(results)) return respond(draft, 'rules', results);
 
   let worded;
   try {
@@ -258,9 +286,7 @@ export async function handleChatMessage({ userId, message, sessionId = null }) {
   } catch {
     worded = { reply: draft, mode: 'fallback' };
   }
-  let reply = worded.reply;
-  if (planFor(results) && !/estimate/i.test(reply)) reply = `${reply}\n\n${ESTIMATE_NOTE}`;
-  return respond(reply, worded.mode, results);
+  return respond(worded.reply, worded.mode, results);
 }
 
 /** Returns the stored history of one of the user's own sessions. */

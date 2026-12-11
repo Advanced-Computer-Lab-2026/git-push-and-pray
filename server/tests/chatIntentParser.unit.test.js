@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  parseBareTarget,
   extractConstraints,
   findCourseRefs,
   mentionsAnotherStudent,
@@ -79,4 +80,12 @@ test('recognises accept, reset and profile requests', () => {
   assert.ok(parseMessage('Looks good, thanks!', ctx).intents.includes('accept'));
   assert.ok(parseMessage('start over', ctx).intents.includes('reset'));
   assert.ok(parseMessage('What is my current GPA?', ctx).intents.includes('profile'));
+});
+
+test('reads a bare target from a short answer, ignoring horizon numbers', () => {
+  assert.equal(parseBareTarget('1.3'), 1.3);
+  assert.equal(parseBareTarget('around 2.5 by graduation'), 2.5);
+  assert.equal(parseBareTarget('1.7 in 2 terms'), 1.7);
+  assert.equal(parseBareTarget('by graduation'), null);
+  assert.equal(parseBareTarget('in 3 terms'), null);
 });
