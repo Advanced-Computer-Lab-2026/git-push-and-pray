@@ -135,8 +135,6 @@ export default function RiskRadarPage() {
     }
   };
 
-  const maxSignalCount = Math.max(1, ...(summary?.topSignals || []).map((s) => s.count));
-
   return (
     <section className="page risk-page">
       <PageHero
@@ -154,11 +152,15 @@ export default function RiskRadarPage() {
           {['Critical', 'High', 'Medium', 'Low'].map((lvl) => {
             const meta = LEVEL_META[lvl];
             const isSelected = level === lvl;
+            const count = summary.byLevel?.[lvl] ?? 0;
+            const share = summary.totalStudents > 0
+              ? Math.round((count / summary.totalStudents) * 100)
+              : 0;
             return (
               <button
                 key={lvl}
                 type="button"
-                className={`risk-level-card ${isSelected ? 'is-selected' : ''}`}
+                className={`risk-level-card level-${lvl.toLowerCase()} ${isSelected ? 'is-selected' : ''}`}
                 onClick={() => {
                   setLevel(isSelected ? '' : lvl);
                   setPage(1);
@@ -167,7 +169,10 @@ export default function RiskRadarPage() {
                 <span className={`risk-level-badge ${meta.cls}`}>
                   <span aria-hidden="true">{meta.icon}</span> {meta.label}
                 </span>
-                <span className="risk-level-count">{summary.byLevel?.[lvl] ?? 0}</span>
+                <span className="risk-level-count-block">
+                  <span className="risk-level-count">{count}</span>
+                  <small>{share}% of students</small>
+                </span>
               </button>
             );
           })}
@@ -183,6 +188,8 @@ export default function RiskRadarPage() {
                   key={sig.key}
                   type="button"
                   className="risk-signal-bar-btn"
+                  aria-label={`${sig.label}: ${sig.count} students, ${Math.round((sig.count / summary.totalStudents) * 100)} percent`}
+                  title={`${sig.count} students (${Math.round((sig.count / summary.totalStudents) * 100)}%)`}
                   onClick={() => {
                     setSignal(signal === sig.key ? '' : sig.key);
                     setPage(1);
@@ -192,7 +199,7 @@ export default function RiskRadarPage() {
                   <span className="risk-signal-track" aria-hidden="true">
                     <span
                       className="risk-signal-fill"
-                      style={{ width: `${Math.round((sig.count / maxSignalCount) * 100)}%` }}
+                      style={{ width: `${Math.round((sig.count / summary.totalStudents) * 100)}%` }}
                     />
                   </span>
                   <span className="risk-signal-count">{sig.count}</span>
@@ -206,7 +213,7 @@ export default function RiskRadarPage() {
       )}
 
       <div className="risk-filters-bar">
-        <div style={{ flex: '1 1 240px', maxWidth: '320px' }}>
+        <div className="risk-search-row">
           <SearchField
             id="risk-search"
             label="Search student"
@@ -219,68 +226,70 @@ export default function RiskRadarPage() {
           />
         </div>
 
-        <div className="risk-filter-field">
-          <label htmlFor="risk-level-filter">Risk level</label>
-          <select
-            id="risk-level-filter"
-            value={level}
-            onChange={(e) => {
-              setLevel(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All levels</option>
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
-        </div>
+        <div className="risk-filter-row">
+          <div className="risk-filter-field">
+            <label htmlFor="risk-level-filter">Risk level</label>
+            <select
+              id="risk-level-filter"
+              value={level}
+              onChange={(e) => {
+                setLevel(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All levels</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
 
-        <div className="risk-filter-field">
-          <label htmlFor="risk-major-filter">Major</label>
-          <select
-            id="risk-major-filter"
-            value={major}
-            onChange={(e) => {
-              setMajor(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">All majors</option>
-            <option value="CS">CS</option>
-            <option value="DMET">DMET</option>
-          </select>
-        </div>
+          <div className="risk-filter-field">
+            <label htmlFor="risk-major-filter">Major</label>
+            <select
+              id="risk-major-filter"
+              value={major}
+              onChange={(e) => {
+                setMajor(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All majors</option>
+              <option value="CS">CS</option>
+              <option value="DMET">DMET</option>
+            </select>
+          </div>
 
-        <div className="risk-filter-field">
-          <label htmlFor="risk-signal-filter">Signal</label>
-          <select
-            id="risk-signal-filter"
-            value={signal}
-            onChange={(e) => {
-              setSignal(e.target.value);
-              setPage(1);
-            }}
-          >
-            {SIGNAL_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-        </div>
+          <div className="risk-filter-field">
+            <label htmlFor="risk-signal-filter">Signal</label>
+            <select
+              id="risk-signal-filter"
+              value={signal}
+              onChange={(e) => {
+                setSignal(e.target.value);
+                setPage(1);
+              }}
+            >
+              {SIGNAL_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </div>
 
-        {isAdvisor && (
-          <button
-            type="button"
-            className={`risk-toggle-pill ${myStudentsOnly ? 'is-active' : ''}`}
-            onClick={() => {
-              setMyStudentsOnly((prev) => !prev);
-              setPage(1);
-            }}
-          >
-            My students
-          </button>
-        )}
+          {isAdvisor && (
+            <button
+              type="button"
+              className={`risk-toggle-pill ${myStudentsOnly ? 'is-active' : ''}`}
+              onClick={() => {
+                setMyStudentsOnly((prev) => !prev);
+                setPage(1);
+              }}
+            >
+              My students
+            </button>
+          )}
+        </div>
       </div>
 
       {loading && <LoadingState label="Analyzing student risk signals" />}
@@ -392,37 +401,48 @@ export default function RiskRadarPage() {
       {selected && (
         <div
           className="risk-drawer-backdrop"
+          role="presentation"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelected(null);
           }}
         >
-          <aside className="risk-drawer" aria-label="Student risk breakdown">
+          <aside
+            className="risk-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="risk-student-detail-title"
+            aria-label="Student risk breakdown"
+          >
             <div className="risk-drawer-header">
-              <div>
-                <small style={{ color: 'var(--slate)' }}>
-                  {selected.student.studentId} · {selected.student.major} · Sem {selected.student.currentSemester}
-                </small>
-                <h2 style={{ margin: '0.15rem 0 0' }}>{selected.student.fullName}</h2>
+              <div className="risk-detail-heading">
+                <h2 id="risk-student-detail-title">{selected.student.fullName}</h2>
+                <div className="risk-detail-meta">
+                  <span>{selected.student.studentId}</span>
+                  <span>{selected.student.major}</span>
+                  <span>Semester {selected.student.currentSemester}</span>
+                </div>
               </div>
-              <button type="button" className="btn-secondary" onClick={() => setSelected(null)}>
-                Close
-              </button>
+              <div className="risk-detail-header-actions">
+                <span className={`risk-level-badge ${(LEVEL_META[selected.level] || LEVEL_META.Low).cls}`}>
+                  {(LEVEL_META[selected.level] || LEVEL_META.Low).icon} {selected.level}
+                </span>
+                <button type="button" className="btn-secondary" onClick={() => setSelected(null)}>Close</button>
+              </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <span className={`risk-level-badge ${(LEVEL_META[selected.level] || LEVEL_META.Low).cls}`}>
-                {(LEVEL_META[selected.level] || LEVEL_META.Low).icon} {selected.level}
-              </span>
-              <strong>Risk score: {selected.score} / 100</strong>
+            <div className="risk-detail-score">
+              <span className="risk-score-number">{selected.score}</span>
+              <div>
+                <strong>Risk score</strong>
+                <small>Out of 100</small>
+              </div>
             </div>
 
             {!isAdmin && (
-              <div>
-                <h3 style={{ margin: '0 0 0.45rem', fontSize: '0.82rem', textTransform: 'uppercase', color: 'var(--slate)' }}>
-                  Quick actions
-                </h3>
-                <div className="risk-actions-grid">
-                  <Link to={`/draft-courses/${selected.student.id}`} className="btn-secondary">
+              <div className="risk-detail-actions-section">
+                <h3>Quick actions</h3>
+                <div className="risk-detail-actions">
+                  <Link to={`/draft-courses/${selected.student.id}`} className="btn-primary risk-primary-action">
                     Open draft schedule
                   </Link>
                   <Link to={`/auto-builder/${selected.student.id}`} className="btn-secondary">
@@ -450,7 +470,7 @@ export default function RiskRadarPage() {
               </div>
             )}
 
-            <div>
+            <div className="risk-detail-breakdown">
               <h3 style={{ margin: '0 0 0.45rem', fontSize: '0.82rem', textTransform: 'uppercase', color: 'var(--slate)' }}>
                 Score breakdown ({selected.breakdown?.length || 0} signal{selected.breakdown?.length === 1 ? '' : 's'})
               </h3>
@@ -472,7 +492,7 @@ export default function RiskRadarPage() {
             </div>
 
             {selected.review && (
-              <div style={{ background: 'var(--mist)', padding: '0.65rem 0.8rem', borderRadius: '8px', fontSize: '0.84rem' }}>
+              <div className="risk-detail-review" style={{ background: 'var(--mist)', padding: '0.65rem 0.8rem', borderRadius: '8px', fontSize: '0.84rem' }}>
                 <strong>Last reviewed by {selected.review.reviewerName}</strong> on{' '}
                 {new Date(selected.review.reviewedAt).toLocaleDateString('en-GB')}
                 {selected.review.note ? <p style={{ margin: '0.35rem 0 0' }}>{selected.review.note}</p> : null}
