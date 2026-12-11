@@ -22,6 +22,10 @@ export const ROLE_LINKS = {
     { to: '/transcript', label: 'Transcript', group: 'Records' },
     { to: '/wallet', label: 'My Wallet', group: 'Finance' },
     { to: '/extra-hours', label: 'Extra Hours', group: 'Finance' },
+    { to: '/peer-tutor', label: 'Tutor Profile', group: 'Peer Tutoring', exclude: ['/peer-tutor/find', '/peer-tutor/sessions', '/peer-tutor/tests'] },
+    { to: '/peer-tutor/find', label: 'Find a Tutor', group: 'Peer Tutoring' },
+    { to: '/peer-tutor/sessions', label: 'Tutoring Sessions', group: 'Peer Tutoring' },
+    { to: '/peer-tutor/tests', label: 'Practice Tests', group: 'Peer Tutoring' },
   ],
   [ROLES.ADVISOR]: [
     { to: '/advisor/students', label: 'Advisees', group: 'Students', match: ['/advisor/students', '/academic-history', '/transcript'] },
@@ -32,6 +36,9 @@ export const ROLE_LINKS = {
     { to: '/graduation', label: 'Graduation Plans', group: 'Plans & Requests', match: ['/graduation'] },
     { to: '/extra-hours/request', label: 'Request Extra Hours', group: 'Finance', match: ['/extra-hours/request'] },
     { to: '/extra-hours-history', label: 'Extra Hours', group: 'Finance' },
+    { to: '/peer-tutor/advisor/approvals', label: 'Tutor Approvals', group: 'Peer Tutoring' },
+    { to: '/peer-tutor/advisor/material', label: 'Material & Tests', group: 'Peer Tutoring' },
+    { to: '/peer-tutor/advisor/pairings', label: 'Pairing Monitor', group: 'Peer Tutoring' },
   ],
   [ROLES.COORDINATOR]: [
     { to: '/students', label: 'Students', group: 'People', match: ['/students', '/academic-history', '/transcript'] },
@@ -90,6 +97,7 @@ export const ROLE_LINKS = {
     },
     { to: '/catalogue', label: 'Catalogue & Terms', group: 'Catalogue' },
     { to: '/admin/courses/import', label: 'Import Courses', group: 'Catalogue' },
+    { to: '/peer-tutor/admin', label: 'Peer Tutor Program', group: 'Peer Tutoring' },
   ],
 };
 

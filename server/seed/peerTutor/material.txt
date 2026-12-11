@@ -1,0 +1,5 @@
+Data Structures - Week 5 revision notes.
+Trees: a binary search tree keeps smaller keys in the left subtree and larger keys in the right subtree. Searching a balanced BST takes O(log n). An in-order traversal visits keys in sorted order.
+Stacks and Queues: a stack is last-in first-out (push, pop); a queue is first-in first-out (enqueue, dequeue). A circular array gives O(1) enqueue and dequeue.
+Hashing: a hash function maps a key to a bucket index. Collisions are resolved by separate chaining (a list per bucket) or open addressing (linear probing, double hashing). Keep the load factor low and rehash when it grows.
+Heaps: a binary min-heap is a complete tree where each parent is smaller than its children. Insert and remove-min take O(log n). Stored in an array, the children of index i are 2i+1 and 2i+2 and the parent is floor((i-1)/2).

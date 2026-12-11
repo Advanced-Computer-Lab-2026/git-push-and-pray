@@ -20,10 +20,9 @@ import { pageResult, userIdOf } from './validation.js';
 const oid = (id) => new mongoose.Types.ObjectId(String(id));
 const isStudent = (user) => user.role === ROLES.ADVISING_STUDENT;
 
-/** Courses that have approved tutors, filtered by code/name search (for "find a tutor"). */
-export async function searchTutorCourses(search, page) {
-  const approvedCourses = await TutorProfile.distinct('course', { status: 'approved' });
-  const match = { _id: { $in: approvedCourses } };
+/** Courses filtered by code or name; only courses with approved tutors unless all=true ("find a tutor"). */
+export async function searchTutorCourses(search, page, { all = false } = {}) {
+  const match = all ? {} : { _id: { $in: await TutorProfile.distinct('course', { status: 'approved' }) } };
   if (search) {
     const pattern = new RegExp(escapeRegex(search), 'i');
     match.$or = [{ code: pattern }, { name: pattern }];
