@@ -79,6 +79,13 @@ export default function AcademicHistoryPage() {
             >
               View transcript by academic year
             </Link>
+            <Link
+              to={isAdvisingStudent ? '/roadmap' : `/roadmap/${studentId}`}
+              state={{ back: backHere }}
+              className="btn-secondary"
+            >
+              View degree roadmap
+            </Link>
           </div>
 
           <h2>Completed courses</h2>

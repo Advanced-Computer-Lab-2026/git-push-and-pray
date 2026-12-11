@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  createSamplePendingExtraHoursRequest,
   getAdvisorExtraHoursRequests,
   withdrawExtraHoursRequest,
 } from '../../services/extraHoursWithdrawService';
@@ -38,7 +37,6 @@ export default function ExtraHoursWithdrawPanel({ onWithdrawn }) {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
-  const [creatingSample, setCreatingSample] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -78,25 +76,6 @@ export default function ExtraHoursWithdrawPanel({ onWithdrawn }) {
       );
     } finally {
       setBusyId(null);
-    }
-  };
-
-  const handleCreateSamplePending = async () => {
-    setCreatingSample(true);
-    setError('');
-    setSuccessMsg('');
-    try {
-      const created = await createSamplePendingExtraHoursRequest();
-      setRequests((prev) => [created, ...prev]);
-      setSuccessMsg('Created a pending extra-hours request ready to withdraw.');
-      if (onWithdrawn) onWithdrawn(created);
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          'Could not create a sample pending request.',
-      );
-    } finally {
-      setCreatingSample(false);
     }
   };
 
