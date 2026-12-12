@@ -1,5 +1,7 @@
 import { getNavigationLinks } from '../../layout/navigation';
 import { ADMIN_ACTIONS } from './actions/admin';
+import { BUILDER_ACTIONS } from './actions/builders';
+import { DIRECTORY_ACTIONS } from './actions/directory';
 import { GENERAL_ACTIONS } from './actions/general';
 import { PEER_TUTOR_ACTIONS } from './actions/peerTutor';
 import { STAFF_ACTIONS } from './actions/staff';
@@ -16,6 +18,8 @@ export const ACTIONS = [
   ...PEER_TUTOR_ACTIONS,
   ...STAFF_ACTIONS,
   ...ADMIN_ACTIONS,
+  ...BUILDER_ACTIONS,
+  ...DIRECTORY_ACTIONS,
 ];
 
 const EXTRA_PAGES = [

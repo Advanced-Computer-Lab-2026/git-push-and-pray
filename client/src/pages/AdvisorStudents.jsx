@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import PageHero from '../components/common/PageHero';
@@ -49,12 +49,14 @@ export default function AdvisorStudents() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Initialize state from URL
+  const requestId = useRef(0);
+  // Keep the input aligned with assistant navigation and browser history.
   useEffect(() => {
     setSearchQuery(searchParams.get('q') || '');
-  }, []);
+  }, [searchParams]);
 
   const fetchStudents = async () => {
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
@@ -62,11 +64,11 @@ export default function AdvisorStudents() {
       params.set('page', params.get('page') || '1');
       params.set('limit', '10');
       const res = await apiClient.get(`/advisor/students?${params.toString()}`);
-      setData(res.data.data);
+      if (requestId.current === id) setData(res.data.data);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to fetch students');
+      if (requestId.current === id) setError(err.response?.data?.message || 'Failed to fetch students');
     } finally {
-      setLoading(false);
+      if (requestId.current === id) setLoading(false);
     }
   };
 
@@ -86,6 +88,7 @@ export default function AdvisorStudents() {
 
   useEffect(() => {
     fetchStudents();
+    return () => { requestId.current += 1; };
   }, [searchParams]);
 
   // Debounced search handler

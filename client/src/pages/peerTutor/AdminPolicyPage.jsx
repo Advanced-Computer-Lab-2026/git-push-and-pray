@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import LoadingState from '../../components/common/LoadingState';
-import PageHero from '../../components/common/PageHero';
+import TutorHeader from './TutorHeader';
 import SuccessToast from '../../components/common/SuccessToast';
 import { peerTutorApi } from '../../services/peerTutorService';
 import './PeerTutor.css';
@@ -40,8 +40,8 @@ export default function AdminPolicyPage() {
   };
 
   return (
-    <div className="page">
-      <PageHero title="Peer Tutor Program" subtitle="Set eligibility and reward policy, and follow the program's results for the term." />
+    <div className="page pt-page">
+      <TutorHeader title="Peer Tutor Program" subtitle="Set eligibility and reward policy, and follow the program's results for the term." />
       <SuccessToast message={toast} onDismiss={() => setToast('')} />
       {error && <p className="pt-error" role="alert">{error}</p>}
       <div className="pt-grid">

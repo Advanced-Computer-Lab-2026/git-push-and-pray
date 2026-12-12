@@ -9,6 +9,7 @@ import {
   Attempt,
   CourseAssistant,
   Pairing,
+  PracticeTest,
   TutorProfile,
 } from '../../models/peerTutor/index.js';
 import { AppError } from '../../utils/AppError.js';
@@ -35,7 +36,8 @@ export async function searchTutorCourses(search, page, { all = false } = {}) {
 }
 
 export async function listCourseTutors(courseId, viewerId, page) {
-  const match = { course: oid(courseId), status: 'approved', student: { $ne: oid(viewerId) } };
+  const blocked = await CourseAssistant.distinct('student', { course: courseId });
+  const match = { course: oid(courseId), status: 'approved', student: { $nin: [oid(viewerId), ...blocked] } };
   const [result] = await TutorProfile.aggregate([
     { $match: match },
     { $sort: { rating: -1, createdAt: 1 } },
@@ -198,7 +200,9 @@ export async function listPairings(user, { status }, page) {
 
 /** Tutor view of the tutee's needs: weak topics from the latest pre-test report, no grades. */
 export async function weakTopicsForPairing(pairing) {
-  const attempt = await Attempt.findOne({ student: pairing.tutee, kind: 'pre', $or: [{ pairing: pairing._id }, { pairing: null }] })
+  if (!['approved', 'completed'].includes(pairing.status)) return [];
+  const tests = await PracticeTest.distinct('_id', { course: pairing.course });
+  const attempt = await Attempt.findOne({ student: pairing.tutee, test: { $in: tests }, kind: 'pre', $or: [{ pairing: pairing._id }, { pairing: null }] })
     .sort({ createdAt: -1 })
     .select('_id')
     .lean();

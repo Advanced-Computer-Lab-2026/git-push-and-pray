@@ -48,7 +48,7 @@ export const textParam = ({ name = 'note', ask, markers = ['because', 'saying', 
     const text = String(value ?? '').trim();
     if (optional(params) && SKIP.test(normalize(text))) return { value: '', label: 'no note' };
     if (text) return { value: text, label: text };
-    return { ask: optional(params) ? `${ask} (or say "skip")` : ask };
+    return optional(params) ? { ask: `${ask} (or say "skip")`, final: true } : { ask };
   },
 });
 
@@ -120,7 +120,7 @@ export const studentParam = (ask = 'Which student? Say their student ID, for exa
     const query = String(value || '').trim();
     if (!query) return { ask };
     const students = await searchStudents(extractStudentId(query) || query, ctx);
-    const exact = students.find((s) => s.studentId === query);
+    const exact = students.find((s) => s.studentId === query) || students.find((s) => normalize(s.fullName) === normalize(query));
     const found = exact ? [exact] : students;
     if (!found.length) return { ask: `I could not find a student matching "${query}". Say their student ID, for example 49-10005.` };
     return many(found.slice(0, 6).map((s) => option(s, `${s.fullName} (${s.studentId})`)), 'Which student do you mean?');

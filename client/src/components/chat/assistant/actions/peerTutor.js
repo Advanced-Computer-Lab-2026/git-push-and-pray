@@ -1,6 +1,6 @@
 import { peerTutorApi } from '../../../../services/peerTutorService';
-import { extractChoice, extractNumber } from '../commandParser';
-import { ADM, ADV, S, courseParam, many, option, plural, textAfter } from './helpers';
+import { extractChoice, extractCourseCode, extractNumber } from '../commandParser';
+import { ADM, ADV, S, courseParam, many, option, plural, textAfter, textParam } from './helpers';
 
 const DECISIONS = [
   { value: 'approved', words: ['approve', 'accept', 'allow', 'yes to'] },
@@ -24,6 +24,21 @@ const tutorDecision = {
   ask: 'Should I approve or reject them?',
   extract: (text) => extractChoice(text, DECISIONS),
   resolve: async (value) => (['approved', 'rejected'].includes(value) ? { value, label: value === 'approved' ? 'approve' : 'reject' } : { ask: 'Approve or reject?' }),
+};
+
+const pairingParam = {
+  name: 'pairing',
+  ask: 'Which pairing?',
+  extract: () => null,
+  resolve: async (value, ctx) => {
+    const { items } = await peerTutorApi.pairings({ status: 'approved', limit: 20 });
+    if (!items.length) return { error: 'You have no approved tutoring pairings yet.' };
+    const options = items.map((p) => {
+      const isTutor = String(p.tutor._id) === String(ctx.userId);
+      return option(p, `${p.course.code} with ${isTutor ? p.tutee.fullName : p.tutor.fullName}`);
+    });
+    return many(options, 'Which tutoring pairing would you like?');
+  },
 };
 
 // The Peer Tutor Program.
@@ -77,26 +92,49 @@ export const PEER_TUTOR_ACTIONS = [
     },
   },
   {
+    id: 'tutor_shared_times', roles: [S],
+    description: 'Find shared free times for a tutoring pairing',
+    match: [['free time', 'availability', 'both free'], ['tutor', 'pairing']],
+    examples: ['When are my tutor and I both free?'],
+    params: [pairingParam],
+    run: async ({ pairing }) => {
+      const times = await peerTutorApi.suggestedTimes(pairing._id);
+      return { reply: times.length ? times.map((slot) => `${slot.day} ${slot.start} to ${slot.end}`).join('\n') : 'Your schedules have no shared free slots.' };
+    },
+  },
+  {
+    id: 'schedule_tutor_session', roles: [S],
+    description: 'Schedule a tutoring session with an approved pairing',
+    match: [['schedule', 'book', 'arrange'], ['tutoring session', 'tutor session']],
+    examples: ['Schedule a tutoring session'],
+    params: [pairingParam, ...['start', 'end'].map((name) => ({
+      name, free: true, extract: () => null,
+      ask: `What local date and time should the session ${name}? Use YYYY-MM-DD HH:MM.`,
+      resolve: async (value) => {
+        const local = String(value || '').trim().replace(' ', 'T');
+        const date = new Date(local);
+        if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local) || !Number.isFinite(date.getTime())) return { ask: 'Enter a date and time, for example 2027-01-18 14:30.' };
+        return { value: date.toISOString(), label: date.toLocaleString() };
+      },
+    }))],
+    prepare: async ({ start, end }) => {
+      const hours = (Date.parse(end) - Date.parse(start)) / 3600000;
+      return hours > 0 && hours <= 4 ? {} : { stop: 'The end must be after the start and within four hours. Please schedule the session again.' };
+    },
+    confirm: (params, labels) => `Schedule ${labels.pairing} from ${labels.start} to ${labels.end}?`,
+    run: async ({ pairing, start, end }) => {
+      await peerTutorApi.scheduleSession(pairing._id, start, end);
+      return { reply: 'Session scheduled.', navigate: '/peer-tutor/sessions' };
+    },
+  },
+  {
     id: 'message_pairing',
     roles: [S],
     description: 'Send a message to my peer tutor or tutee',
     match: [['message', 'tell', 'send', 'text', 'write to'], ['tutor', 'tutee', 'pairing']],
     examples: ['Tell my tutor that I am free on Sunday'],
     params: [
-      {
-        name: 'pairing',
-        ask: 'Which pairing?',
-        extract: () => null,
-        resolve: async (value, ctx) => {
-          const { items } = await peerTutorApi.pairings({ status: 'approved', limit: 20 });
-          if (!items.length) return { error: 'You have no approved tutoring pairings yet.' };
-          const options = items.map((p) => {
-            const isTutor = String(p.tutor._id) === String(ctx.userId);
-            return option(p, `${p.course.code} with ${isTutor ? p.tutee.fullName : p.tutor.fullName}`);
-          });
-          return many(options, 'Which conversation should I send it to?');
-        },
-      },
+      pairingParam,
       {
         name: 'text',
         free: true,
@@ -202,6 +240,277 @@ export const PEER_TUTOR_ACTIONS = [
       const r = await peerTutorApi.getResults();
       const improvement = r.averageImprovement === null ? 'no improvement measured yet' : `an average improvement of ${r.averageImprovement} points across ${r.measuredPairings} pairings`;
       return { reply: `This term (${r.term}) ${r.hoursPaid} tutoring hours were paid, ${r.amountPaid} of ${r.termBudget} EGP used, with ${improvement}.` };
+    },
+  },
+  {
+    id: 'view_tutor_policy',
+    roles: [ADM],
+    description: 'Read out the current peer tutor program rules',
+    match: [['what', 'show', 'current', 'read', 'tell'], ['tutor policy', 'tutoring policy', 'tutor rules', 'tutoring rules', 'program rules']],
+    examples: ['What are the current tutoring rules?'],
+    params: [],
+    confirm: null,
+    run: async () => {
+      const p = await peerTutorApi.getPolicy();
+      return { reply: `Tutors need a GPA of ${p.minGPA} or better and a course grade of ${p.minCourseGrade} or better. They earn ${p.hourlyReward} EGP per hour plus a ${p.improvementBonus} EGP improvement bonus, for at most ${p.weeklyHoursCap} hours a week per pairing, from a term budget of ${p.termBudget} EGP.` };
+    },
+  },
+  {
+    id: 'confirm_tutor_session',
+    roles: [S],
+    description: 'Confirm that a tutoring session took place (the tutor is paid once both students confirm)',
+    match: [['confirm', 'verify', 'attended', 'happened', 'took place'], ['session']],
+    examples: ['Confirm my tutoring session'],
+    params: [
+      {
+        name: 'session',
+        ask: 'Which session?',
+        extract: () => null,
+        resolve: async (value, ctx) => {
+          const { items: pairings } = await peerTutorApi.pairings({ status: 'approved', limit: 20 });
+          const open = [];
+          for (const pairing of pairings) {
+            const isTutor = String(pairing.tutor._id) === String(ctx.userId);
+            const { items } = await peerTutorApi.sessions(pairing._id, 1);
+            items
+              .filter((s) => !(isTutor ? s.tutorConfirmed : s.tuteeConfirmed) && new Date(s.end) <= new Date())
+              .forEach((s) => open.push(option({ ...s, isTutor }, `${pairing.course.code} with ${isTutor ? pairing.tutee.fullName : pairing.tutor.fullName}, ${new Date(s.start).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`)));
+          }
+          if (!open.length) return { error: 'You have no finished sessions waiting for your confirmation.' };
+          return many(open, 'Which session should I confirm?');
+        },
+      },
+      {
+        name: 'rating',
+        when: (params) => !params.session.isTutor,
+        ask: 'How would you rate the session from 1 to 5? Say "skip" to leave no rating.',
+        extract: (text) => {
+          const n = extractNumber(text);
+          return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
+        },
+        free: true,
+        resolve: async (value) => {
+          if (/^(skip|none|no rating)$/i.test(String(value ?? '').trim())) return { value: 0, label: 'no rating' };
+          const n = Number(value);
+          return Number.isInteger(n) && n >= 1 && n <= 5 ? { value: n, label: `${n} stars` } : { ask: 'Please say a number from 1 to 5, or "skip".' };
+        },
+      },
+    ],
+    confirm: (params, labels) => `Confirm that the session ${labels.session} took place${params.rating ? `, rating it ${params.rating} out of 5` : ''}?`,
+    run: async ({ session, rating }) => {
+      const result = await peerTutorApi.confirmSession(session._id, rating || undefined);
+      return { reply: result?.reward ? `Session verified by both of you. The tutor's reward: ${result.reward.amount} (${result.reward.status}).` : 'Confirmed. The session is verified once the other student confirms too.' };
+    },
+  },
+  {
+    id: 'take_practice_test',
+    roles: [S],
+    description: 'Take a practice test question by question (pre-test before tutoring, post-test after)',
+    match: [['take', 'start', 'do', 'begin', 'sit'], ['practice test', 'pre-test', 'pretest', 'post-test', 'posttest', 'quiz', 'test']],
+    examples: ['Take the practice test for CSEN 301'],
+    params: [
+      {
+        name: 'test',
+        ask: 'Which practice test?',
+        extract: (text) => extractCourseCode(text),
+        resolve: async (value) => {
+          const { items } = await peerTutorApi.tests({ limit: 20 });
+          if (!items.length) return { error: 'There are no approved practice tests yet.' };
+          const options = items.map((t) => option(t, `${t.course?.code} ${t.material?.title || 'practice test'}`));
+          const hits = value ? options.filter((o) => o.value.course?.code === value) : [];
+          return many(hits.length ? hits : options, 'Which practice test?');
+        },
+      },
+      {
+        name: 'answers',
+        repeat: true,
+        ask: 'Here is the first question.',
+        extract: () => null,
+        resolve: async (value, ctx, params) => {
+          if (!params.questions) {
+            const [test, attempts] = await Promise.all([peerTutorApi.test(params.test._id), peerTutorApi.myAttempts(1)]);
+            const taken = (attempts.items || []).filter((a) => String(a.test?._id || a.test) === String(params.test._id)).map((a) => a.kind);
+            if (taken.includes('post')) return { error: 'You already took both the pre-test and the post-test for this test.' };
+            params.kind = taken.includes('pre') ? 'post' : 'pre';
+            params.questions = test.questions;
+          }
+          const answered = Array.isArray(value) ? value.length : 0;
+          const total = params.questions.length;
+          if (answered >= total) return { value, label: `${total} answers` };
+          const q = params.questions[answered];
+          return {
+            ask: `${params.kind === 'pre' ? 'Pre-test' : 'Post-test'}, question ${answered + 1} of ${total} (${q.topic}): ${q.q}`,
+            options: q.options.map((text, index) => option(index, text)),
+          };
+        },
+      },
+    ],
+    confirm: (params) => `Submit your ${params.answers.length} answers for the ${params.kind}-test?`,
+    run: async ({ test, kind, answers }) => {
+      const { items: pairings } = await peerTutorApi.pairings({ status: 'approved', limit: 20 });
+      const pairing = pairings.find((p) => p.course?._id === test.course?._id || p.course?.code === test.course?.code);
+      const result = await peerTutorApi.submitAttempt(test._id, { kind, answers, pairingId: pairing?._id });
+      const improvement = kind === 'post' && result.improvement !== null && result.improvement !== undefined ? ` That is ${result.improvement >= 0 ? 'an improvement' : 'a change'} of ${result.improvement} points since your pre-test.` : '';
+      return { reply: `You scored ${result.score}%.${improvement} The AI model is now writing your report on weak topics; say "show my test report" in a minute.` };
+    },
+  },
+  {
+    id: 'practice_test_report',
+    roles: [S],
+    description: 'Read my latest practice test report with my weak topics',
+    match: [['show', 'read', 'what', 'my', 'get'], ['test report', 'weak topic', 'test result', 'my report', 'how did i do']],
+    examples: ['Show my test report'],
+    params: [],
+    confirm: null,
+    run: async () => {
+      const { items } = await peerTutorApi.myAttempts(1);
+      if (!items?.length) return { reply: 'You have not taken a practice test yet.' };
+      const latest = items[0];
+      const { report, improvement } = await peerTutorApi.report(latest._id);
+      if (report?.status !== 'ready') return { reply: `You scored ${latest.score}% on the ${latest.kind}-test. The AI report is still being written; ask again in a minute.` };
+      const weak = report.weakTopics?.length ? `Topics to work on: ${report.weakTopics.join(', ')}.` : 'No weak topics: well done.';
+      const change = improvement !== null && improvement !== undefined ? ` Improvement since the pre-test: ${improvement} points.` : '';
+      return { reply: `${latest.test?.course?.code || 'Practice'} ${latest.kind}-test: ${latest.score}%.${change} ${weak}\n\n${report.summary || ''}`.trim() };
+    },
+  },
+  {
+    id: 'read_pairing_messages',
+    roles: [S, ADV],
+    description: 'Read the latest messages of a tutoring pairing',
+    match: [['read', 'show', 'check', 'any', 'latest', 'what did'], ['messages', 'tutoring messages', 'tutor messages', 'chat', 'conversation']],
+    examples: ['Read my tutoring messages'],
+    params: [
+      {
+        name: 'pairing',
+        ask: 'Which pairing?',
+        extract: () => null,
+        resolve: async (value, ctx) => {
+          const { items } = await peerTutorApi.pairings({ status: 'approved', limit: 20 });
+          if (!items.length) return { error: 'There are no approved tutoring pairings.' };
+          const options = items.map((p) => {
+            if (ctx.role === ADV) return option(p, `${p.course.code}: ${p.tutor.fullName} tutoring ${p.tutee.fullName}`);
+            const isTutor = String(p.tutor._id) === String(ctx.userId);
+            return option(p, `${p.course.code} with ${isTutor ? p.tutee.fullName : p.tutor.fullName}`);
+          });
+          return many(options, 'Which conversation?');
+        },
+      },
+    ],
+    confirm: null,
+    run: async ({ pairing }) => {
+      const { items } = await peerTutorApi.messages(pairing._id, 1);
+      if (!items?.length) return { reply: 'There are no messages in this conversation yet.' };
+      const latest = items.slice(0, 5).reverse().map((m) => `${m.sender?.fullName || 'Student'}: ${m.text}`);
+      return { reply: `Latest messages:\n\n${latest.join('\n\n')}` };
+    },
+  },
+  {
+    id: 'set_pairing_reward',
+    roles: [ADV],
+    description: 'Change how a tutor in an approved pairing is rewarded (wallet credit or extra-hours voucher)',
+    match: [['change', 'set', 'switch', 'make'], ['reward', 'voucher', 'paid in', 'payment type']],
+    examples: ['Change the tutor reward to a voucher'],
+    params: [
+      {
+        name: 'pairing',
+        ask: 'Which pairing?',
+        extract: () => null,
+        resolve: async () => {
+          const { items } = await peerTutorApi.pairings({ status: 'approved', limit: 20 });
+          if (!items.length) return { error: 'There are no approved pairings.' };
+          return many(items.map((p) => option(p, `${p.course.code}: ${p.tutor.fullName} tutoring ${p.tutee.fullName} (now ${p.rewardType === 'wallet' ? 'wallet credit' : 'voucher'})`)), 'Which pairing?');
+        },
+      },
+      {
+        name: 'rewardType',
+        ask: 'Wallet credit or an extra-hours voucher?',
+        extract: (text) => extractChoice(text, REWARD_TYPES),
+        resolve: async (value) => (['wallet', 'extraHoursVoucher'].includes(value) ? { value, label: value === 'wallet' ? 'wallet credit' : 'an extra-hours voucher' } : { ask: 'Wallet credit or an extra-hours voucher?' }),
+      },
+    ],
+    confirm: (params, labels) => `Reward the tutor in ${labels.pairing.split(' (now')[0]} with ${labels.rewardType} from now on?`,
+    run: async ({ pairing, rewardType }) => {
+      await peerTutorApi.setRewardType(pairing._id, rewardType);
+      return { reply: 'Reward type updated.' };
+    },
+  },
+  {
+    id: 'upload_tutor_material',
+    roles: [ADV],
+    description: 'Upload course material as text so the AI model can write a practice test from it',
+    match: [['upload', 'add', 'share', 'post'], ['material', 'notes', 'slides', 'revision']],
+    examples: ['Upload notes for CSEN 301'],
+    params: [
+      courseParam(peerTutorApi.searchAllCourses, 'Which course is the material for?'),
+      textParam({ name: 'title', ask: 'What is its title? For example "Week 5 revision notes".', markers: ['called', 'titled', 'title'] }),
+      textParam({ name: 'topics', ask: 'Which topics does it cover? List them separated by commas.', markers: ['topics', 'covering', 'about'] }),
+      textParam({ name: 'text', ask: 'Paste or say the material text. (For a PDF, use the Material & Tests page.)', markers: ['text'] }),
+    ],
+    confirm: (params) => `Upload "${params.title}" for ${params.course.code}, covering ${params.topics}, with ${params.text.split(/\s+/).length} words of text?`,
+    run: async ({ course, title, topics, text }) => {
+      await peerTutorApi.uploadMaterial({ courseId: course._id, title, topics, text });
+      return { reply: 'Material uploaded. Say "generate a practice test" to have the AI model write questions from it.' };
+    },
+  },
+  {
+    id: 'generate_practice_test',
+    roles: [ADV],
+    description: 'Have the AI model write a practice test from uploaded material',
+    match: [['generate', 'create', 'write', 'make'], ['practice test', 'test', 'quiz', 'questions']],
+    examples: ['Generate a practice test'],
+    params: [
+      {
+        name: 'material',
+        ask: 'From which material?',
+        extract: (text) => extractCourseCode(text),
+        resolve: async (value) => {
+          const { items } = await peerTutorApi.materials({ limit: 20 });
+          if (!items.length) return { error: 'No material has been uploaded yet. Say "upload notes for CSEN 301" first.' };
+          const options = items.map((m) => option(m, `${m.course?.code || ''} ${m.title}`.trim()));
+          const hits = value ? options.filter((o) => o.value.course?.code === value) : [];
+          return many(hits.length ? hits : options, 'From which material?');
+        },
+      },
+    ],
+    confirm: (params, labels) => `Ask the AI model to write a practice test from "${labels.material}"? It can take up to two minutes on the free AI service.`,
+    run: async ({ material }) => {
+      const job = await peerTutorApi.generateTest(material._id);
+      let test = await peerTutorApi.test(job.jobId);
+      for (let i = 0; i < 60 && test.status === 'generating'; i += 1) {
+        await new Promise((resolve) => { setTimeout(resolve, 2500); });
+        test = await peerTutorApi.test(job.jobId);
+      }
+      if (test.status === 'generating') return { reply: 'The AI model is still writing it. Say "approve the practice test" in a minute to review it.' };
+      if (test.status === 'failed') return { reply: `The test could not be generated: ${test.error || 'unknown error'}.` };
+      const origin = test.source === 'fixture' ? 'The AI model could not be reached, so the saved backup questions were used.' : `The AI model wrote ${test.questions.length} questions.`;
+      return { reply: `${job.cached ? 'This material already had a test. ' : ''}${origin} Review them on the Material & Tests page, then say "approve the practice test".`, navigate: '/peer-tutor/advisor/material' };
+    },
+  },
+  {
+    id: 'approve_practice_test',
+    roles: [ADV],
+    description: 'Approve a draft practice test so students can take it',
+    match: [['approve', 'publish', 'accept', 'release'], ['practice test', 'test', 'quiz']],
+    examples: ['Approve the practice test'],
+    params: [
+      {
+        name: 'test',
+        ask: 'Which draft test?',
+        extract: (text) => extractCourseCode(text),
+        resolve: async (value) => {
+          const { items } = await peerTutorApi.tests({ limit: 50 });
+          const drafts = items.filter((t) => t.status === 'draft');
+          if (!drafts.length) return { error: 'There are no draft practice tests waiting for approval.' };
+          const options = drafts.map((t) => option(t, `${t.course?.code} test from ${new Date(t.createdAt).toLocaleDateString('en-GB')}${t.source === 'fixture' ? ' (backup questions, not AI)' : ' (written by the AI model)'}`));
+          const hits = value ? options.filter((o) => o.value.course?.code === value) : [];
+          return many(hits.length ? hits : options, 'Which draft test?');
+        },
+      },
+    ],
+    confirm: (params, labels) => `Approve the ${labels.test}? Students will be able to take it. Check its questions on the Material & Tests page first if you have not.`,
+    run: async ({ test }) => {
+      await peerTutorApi.approveTest(test._id);
+      return { reply: 'Practice test approved. Students can now take it.' };
     },
   },
 ];

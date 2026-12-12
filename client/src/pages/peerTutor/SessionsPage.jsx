@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Badge from '../../components/common/Badge';
 import ExtraHoursPagination from '../../components/common/ExtraHoursPagination';
 import LoadingState from '../../components/common/LoadingState';
-import PageHero from '../../components/common/PageHero';
+import TutorHeader from './TutorHeader';
 import SuccessToast from '../../components/common/SuccessToast';
 import { useAuth } from '../../context/AuthContext';
 import { peerTutorApi } from '../../services/peerTutorService';
@@ -145,8 +145,8 @@ export default function SessionsPage() {
   const pairings = usePagedList((page) => peerTutorApi.pairings({ page }));
 
   return (
-    <div className="page">
-      <PageHero title="Tutoring Sessions" subtitle="Your pairings, shared free time, sessions and messages. Tutors are rewarded only after both of you confirm a session." />
+    <div className="page pt-page">
+      <TutorHeader title="Tutoring Sessions" subtitle="Your pairings, shared free time, sessions and messages. Tutors are rewarded only after both of you confirm a session." />
       <SuccessToast message={toast} onDismiss={() => setToast('')} />
       <div className="pt-grid">
         <section className="card pt-section">

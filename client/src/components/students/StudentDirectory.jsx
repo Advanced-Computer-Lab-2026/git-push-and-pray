@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getStudents, setStudentAccountStatus } from '../../services/studentService';
+import { directoryOptions, filterFields, filterValue, hasAdvisorField } from './directoryFilters';
 import StudentDetailsModal from './StudentDetailsModal';
 import './studentDirectory.css';
 import PageHero from '../common/PageHero';
@@ -17,35 +18,6 @@ const formatDate = (value) => {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
 };
 
-const filterFields = [
-  { key: 'studentType', label: 'Student type' },
-  { key: 'advisor', label: 'Assigned advisor' },
-  { key: 'major', label: 'Major' },
-  { key: 'currentSemester', label: 'Current semester' },
-  { key: 'academicStanding', label: 'Academic standing' },
-  { key: 'workflowStatus', label: 'Workflow status' },
-  { key: 'blockingStep', label: 'Blocking step' },
-  { key: 'accountStatus', label: 'Account status' },
-];
-
-const UNASSIGNED = '__unassigned__';
-// Reqs 4, 6, 14: only advising students have an advisor; a normal student's advisor cell is blank.
-const ADVISING_STUDENT = 'Advising Student';
-const hasAdvisorField = (student) => student.studentType === ADVISING_STUDENT;
-
-const filterValue = (student, key) => {
-  // Normal students are not "unassigned": they have no advisor field, so advisor filters skip them.
-  if (key === 'advisor') return hasAdvisorField(student) ? student.advisorId || student.advisor || UNASSIGNED : '';
-  if (key === 'blockingStep') return student.blockingStep || 'None';
-  return student[key] == null ? '' : String(student[key]);
-};
-
-const filterLabel = (student, key, value) => {
-  if (key === 'advisor' && value === UNASSIGNED) return 'Unassigned';
-  if (key === 'advisor') return student.advisor || value;
-  return value;
-};
-
 // canChangeAccountStatus: only Administrators activate / deactivate accounts (Req 10).
 // canViewRecords: Coordinators may open advising students' academic records (Reqs 54-56).
 // canViewScheduleHistory: Coordinators and Administrators see recorded processing/reopening history (Req 123).
@@ -54,15 +26,21 @@ export default function StudentDirectory({
   canViewRecords = false,
   canViewScheduleHistory = false,
 }) {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const openOnly = searchParams.get('openOnly') === 'true';
   const [students, setStudents] = useState([]);
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState(() => searchParams.get('q') || '');
-  const [filters, setFilters] = useState(() => Object.fromEntries(filterFields.map(({ key }) =>
-    [key, searchParams.get(key) || ''],
-  )));
-  const [selectedStudent, setSelectedStudent] = useState(null);
+  const search = searchParams.get('q') || '';
+  const filters = useMemo(() => Object.fromEntries(filterFields.map(({ key }) => [key, searchParams.get(key) || ''])), [searchParams]);
+  const detailId = searchParams.get('details');
+  const selectedStudent = students.find((entry) => String(entry.id || entry.studentId) === detailId);
+  const setCriterion = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next, { replace: true });
+  };
+  const setSelectedStudent = (student) => setCriterion('details', student?.id || student?.studentId);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -99,7 +77,7 @@ export default function StudentDirectory({
         !filters[key] || filterValue(student, key) === filters[key],
       );
       const matchesOpen = !openOnly ||
-        (student.studentType === ADVISING_STUDENT && student.workflowStatus !== 'Processed');
+        (hasAdvisorField(student) && student.workflowStatus !== 'Processed');
       return matchesSearch && matchesFilters && matchesOpen;
     });
   }, [filters, openOnly, search, students]);
@@ -115,16 +93,7 @@ export default function StudentDirectory({
     [filteredStudents, safePage],
   );
 
-  const filterOptions = useMemo(() => Object.fromEntries(
-    filterFields.map(({ key }) => {
-      const options = new Map();
-      students.forEach((student) => {
-        const value = filterValue(student, key);
-        if (value) options.set(value, filterLabel(student, key, value));
-      });
-      return [key, [...options.entries()].sort((first, second) => first[1].localeCompare(second[1]))];
-    }),
-  ), [students]);
+  const filterOptions = useMemo(() => directoryOptions(students), [students]);
   const activeFilterCount = Object.values(filters).filter(Boolean).length + (search.trim() ? 1 : 0);
   const returnParams = new URLSearchParams();
   if (openOnly) returnParams.set('openOnly', 'true');
@@ -143,12 +112,11 @@ export default function StudentDirectory({
   };
 
   const updateFilter = (key, value) => {
-    setFilters((current) => ({ ...current, [key]: value }));
+    setCriterion(key, value);
   };
 
   const resetFilters = () => {
-    setSearch('');
-    setFilters({});
+    setSearchParams(openOnly ? { openOnly: 'true' } : {});
   };
 
   const updateAccountStatus = async (student, accountStatus) => {
@@ -156,9 +124,7 @@ export default function StudentDirectory({
     setStudents((current) => current.map((entry) =>
       entry.id === updated.id ? { ...entry, accountStatus: updated.accountStatus } : entry,
     ));
-    setSelectedStudent((current) => current?.id === updated.id
-      ? { ...current, accountStatus: updated.accountStatus }
-      : current);
+
   };
 
   return (
@@ -169,7 +135,7 @@ export default function StudentDirectory({
         title="Student Directory"
       />
 
-      <StudentSearchFilters id="student-directory-search" value={search} onChange={setSearch}
+      <StudentSearchFilters id="student-directory-search" value={search} onChange={(value) => setCriterion('q', value)}
         onReset={resetFilters} activeCount={activeFilterCount} balanced>
           {filterFields.map(({ key, label }) => (
             <label className="filter-field" key={key}>

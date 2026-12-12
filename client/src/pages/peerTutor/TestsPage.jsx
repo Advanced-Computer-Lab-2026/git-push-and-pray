@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import ExtraHoursPagination from '../../components/common/ExtraHoursPagination';
 import LoadingState from '../../components/common/LoadingState';
-import PageHero from '../../components/common/PageHero';
+import TutorHeader from './TutorHeader';
 import { useAuth } from '../../context/AuthContext';
 import { peerTutorApi } from '../../services/peerTutorService';
 import { formatDateTime, pollUntil, usePagedList } from './peerTutorHooks';
@@ -137,8 +137,8 @@ export default function TestsPage() {
   };
 
   return (
-    <div className="page">
-      <PageHero title="Practice Tests" subtitle="Take a pre-test to find your weak topics, then a post-test on the same topics after tutoring." />
+    <div className="page pt-page">
+      <TutorHeader title="Practice Tests" subtitle="Take a pre-test to find your weak topics, then a post-test on the same topics after tutoring." />
       {error && <p className="pt-error" role="alert">{error}</p>}
       <div className="pt-grid">
         <section className="card pt-section">

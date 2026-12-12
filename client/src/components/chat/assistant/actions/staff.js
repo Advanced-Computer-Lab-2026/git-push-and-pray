@@ -1,6 +1,15 @@
 import { apiClient } from '../../../../services/apiClient';
 import { addAdvisor, isGucEmail, listAdvisors, removeAdvisor } from '../../../../services/advisorService';
-import { decideExtraHoursRequest, getCoordinatorExtraHoursRequests } from '../../../../services/extraHoursRequestService';
+import { courseService } from '../../../../services/courseService';
+import {
+  decideExtraHoursRequest, getCoordinatorExtraHoursRequests, getStudentExtraHoursEligibility, submitExtraHoursRequest,
+} from '../../../../services/extraHoursRequestService';
+import { getStudentGraduationStatus, requestExitExam } from '../../../../services/graduationService';
+import { addNonMandatoryCourse, getDraftCourseSelection, openDraftSchedule, removeDraftCourse, selectMandatoryCourses } from '../../../../services/mandatoryCourseSelectionService';
+import { createRemovalRequest } from '../../../../services/mandatoryRemovalService';
+import { assignSlot, changeSlot, getCourseSlots, getDraftSchedule } from '../../../../services/slotAssignmentService';
+import { downloadTranscriptPdf, getTranscriptYears } from '../../../../services/transcriptService';
+import { getMandatoryCourseCandidates } from '../../../../services/view_advisor_failed_unattended_courses_service';
 import { cancelUnpaidDeferredExtraHoursCharge, getReversibleFinancialRecords, refundPaidExtraHoursCharge } from '../../../../services/extraHoursReversalService';
 import { getAdvisorExtraHoursRequests, withdrawExtraHoursRequest } from '../../../../services/extraHoursWithdrawService';
 import { acceptGraduationPlan, listSubmittedGraduationPlans, rejectGraduationPlan } from '../../../../services/graduationPlanService';
@@ -12,8 +21,23 @@ import { decideSlotChangeRequest, getSlotAlternatives, getSlotChangeRequests } f
 import { assignAdvisor } from '../../../../services/studentService';
 import { extractCourseCode, extractEmail, extractNumber, extractStudentId } from '../commandParser';
 import {
-  ADM, ADV, CO, decisionParam, decisionWords, egp, guide, listParam, mentions, plural, studentParam, termLabel, textParam, title,
+  ADM, ADV, CO, choiceParam, decisionParam, decisionWords, egp, guide, listParam, mentions, plural, studentParam, termLabel, textParam, title,
 } from './helpers';
+
+/** The student's user account id (slot management and transcripts are keyed by it). */
+async function userIdOf(student, ctx) {
+  if (student.userId) return student.userId;
+  if (ctx.role !== ADV) return student.id;
+  const { data } = await apiClient.get(`/advisor/students/${encodeURIComponent(student.studentId)}`);
+  return data.data?.userId;
+}
+const allCourseCodes = (text) => [...String(text || '').matchAll(/\b([a-z]{2,5})\s?-?(\d{3,4})\b/gi)].map(([, a, b]) => `${a.toUpperCase()} ${b}`);
+const draftOf = async (student) => (await getDraftCourseSelection(student.studentId))?.data;
+const TYPES = [
+  { value: 'lecture', label: 'lecture', words: ['lecture', 'lec'] },
+  { value: 'tutorial', label: 'tutorial', words: ['tutorial', 'tut'] },
+  { value: 'lab', label: 'lab', words: ['lab'] },
+];
 
 const studentName = (s) => (typeof s === 'string' ? s : s?.fullName) || 'Unknown student';
 const studentTag = (s, fallbackId) => `${studentName(s)} (${s?.studentId || fallbackId || 'no ID'})`;
@@ -106,20 +130,178 @@ export const STAFF_ACTIONS = [
       return { reply: `Slot change request ${decision === 'approve' ? 'approved' : 'rejected'}. The student was notified.` };
     },
   },
-  ...[
-    ['check_schedule', 'Open a student\'s schedule validation page', [['check', 'validate', 'review', 'open', 'show'], ['schedule', 'validation']], '/schedule-validation', 'I opened the schedule check', 'Check the schedule of 49-10005'],
-    ['select_draft_courses', 'Choose or change the courses in a student\'s draft schedule', [['select', 'choose', 'add', 'pick', 'edit', 'change'], ['draft', 'courses for', 'mandatory', 'bachelor']], '/draft-courses', 'Courses are picked from the offered list, so I opened the draft course selection', 'Select the draft courses for 49-10005'],
-    ['manage_slots', 'Assign or change a student\'s lecture, tutorial and lab slots', [['assign', 'manage', 'set', 'edit'], ['slots', 'slot for', 'slot of', 'groups for']], '/slot-management', 'Slots are picked from a timetable, so I opened slot management', 'Manage the slots of 49-10005'],
-  ].map(([id, description, match, base, opening, example]) => guide({
-    id,
+  guide({
+    id: 'check_schedule',
     roles: [ADV, CO],
-    description,
-    match,
-    examples: [example],
+    description: 'Open a student\'s schedule validation page',
+    match: [['check', 'validate', 'review', 'open', 'show'], ['schedule', 'validation']],
+    examples: ['Check the schedule of 49-10005'],
     params: [studentParam()],
-    to: ({ student }) => `${base}/${encodeURIComponent(student.studentId)}`,
-    reply: ({ student }) => `${opening} for ${studentTag(student)}.`,
-  })),
+    to: ({ student }) => `/schedule-validation/${encodeURIComponent(student.studentId)}`,
+    reply: ({ student }) => `I opened the schedule check for ${studentTag(student)}.`,
+  }),
+  guide({
+    id: 'plan_bachelor_project',
+    roles: [ADV, CO],
+    description: 'Plan a student\'s bachelor project and its companion courses',
+    match: [['plan', 'set', 'choose', 'add', 'select'], ['bachelor']],
+    examples: ['Plan the bachelor project of 49-10005'],
+    params: [studentParam()],
+    to: ({ student }) => `/draft-courses/${encodeURIComponent(student.studentId)}`,
+    reply: ({ student }) => `The bachelor project has its own eligibility and companion-course rules, so I opened the draft courses of ${studentTag(student)}: use the Bachelor project panel there.`,
+  }),
+  {
+    id: 'add_draft_course',
+    roles: [ADV, CO],
+    description: 'Add an elective or other non-mandatory course to a student\'s draft schedule',
+    match: [['add', 'put', 'include', 'register'], ['to the draft', 'to draft', 'draft', 'to the schedule of', 'to schedule of']],
+    examples: ['Add CSEN 501 to the draft of 49-10005'],
+    params: [
+      studentParam(),
+      listParam({
+        name: 'course',
+        ask: 'Which course should I add? Say its code.',
+        extract: (text) => allCourseCodes(text)[0] || null,
+        load: async (ctx, { student }) => {
+          const draft = await draftOf(student);
+          return (draft?.availableNonMandatoryCourses || []).filter((c) => !c.selected).map((c) => ({ ...c, draft }));
+        },
+        label: (c) => `${c.code} ${c.name} (${plural(c.creditHours, 'hour')}${c.fitsInRemainingHours ? '' : ', over the hour limit'})`,
+        empty: 'There are no more courses that can be added to this draft.',
+        find: (c, text) => c.code === (allCourseCodes(text)[0] || ''),
+      }),
+    ],
+    prepare: async ({ course }) => (course.draft.schedule.editable ? {} : { stop: `This schedule is ${course.draft.schedule.status} and cannot be changed. Reopen it first.` }),
+    confirm: ({ course }, labels) => `Add ${course.code} ${course.name} to the ${course.draft.term?.label || ''} draft of ${labels.student}?${course.draft.schedule.id ? '' : ' This also opens their draft schedule.'}`,
+    run: async ({ student, course }) => {
+      const termId = course.draft.term?.id || null;
+      if (!course.draft.schedule.id) await openDraftSchedule(student.studentId, termId);
+      await addNonMandatoryCourse(student.studentId, { courseId: course.courseId, offeringId: course.offeringId, termId });
+      return { reply: `${course.code} added to the draft of ${student.fullName}.` };
+    },
+  },
+  {
+    id: 'remove_draft_course',
+    roles: [ADV, CO],
+    description: 'Remove a course from a student\'s draft schedule',
+    match: [['remove', 'drop', 'delete', 'take off'], ['from the draft', 'from draft', 'draft', 'from the schedule of', 'from schedule of']],
+    examples: ['Remove CSEN 501 from the draft of 49-10005'],
+    params: [
+      studentParam(),
+      listParam({
+        name: 'course',
+        ask: 'Which course should I remove?',
+        extract: (text) => allCourseCodes(text)[0] || null,
+        load: async (ctx, { student }) => {
+          const draft = await draftOf(student);
+          if (!draft?.schedule?.editable) return [];
+          return (draft.schedule.selectedCourses || []).map((c) => ({ ...c, termId: draft.term?.id }));
+        },
+        label: (c) => `${c.code} ${c.name || ''}`.trim(),
+        empty: 'This draft has no courses that can be removed (it may be empty or no longer editable).',
+        find: (c, text) => c.code === (allCourseCodes(text)[0] || ''),
+      }),
+    ],
+    confirm: (params, labels) => `Remove ${labels.course} from the draft of ${labels.student}?`,
+    run: async ({ student, course }) => {
+      await removeDraftCourse(student.studentId, course.courseId, course.termId);
+      return { reply: `${course.code} removed.` };
+    },
+  },
+  {
+    id: 'select_mandatory_courses',
+    roles: [ADV, CO],
+    description: 'Put all of a student\'s mandatory courses into their draft schedule',
+    match: [['select', 'add', 'pick', 'choose', 'put'], ['mandatory']],
+    examples: ['Select the mandatory courses for 49-10005'],
+    params: [studentParam()],
+    prepare: async (params) => {
+      const draft = await draftOf(params.student);
+      const candidates = draft?.mandatoryCandidates || [];
+      if (!candidates.length) return { stop: 'This student has no mandatory courses to select.' };
+      if (!draft.schedule.editable) return { stop: `This schedule is ${draft.schedule.status} and cannot be changed. Reopen it first.` };
+      params.draft = draft;
+      params.candidates = candidates;
+      return {};
+    },
+    confirm: ({ candidates }, labels) => `Select these mandatory courses for ${labels.student}: ${candidates.map((c) => c.code || c.courseCode).join(', ')}?`,
+    run: async ({ student, draft, candidates }) => {
+      await selectMandatoryCourses(student.studentId, candidates.map((c) => c.courseId || c.id || c._id), draft.term?.id || null);
+      return { reply: `${plural(candidates.length, 'mandatory course')} selected.`, navigate: `/draft-courses/${encodeURIComponent(student.studentId)}` };
+    },
+  },
+  {
+    id: 'assign_slot',
+    roles: [ADV, CO],
+    description: 'Assign or change a student\'s lecture, tutorial or lab group for a course',
+    match: [['assign', 'put', 'move', 'change', 'set'], ['lecture group', 'tutorial group', 'lab group', 'slot', 'tutorial', 'lab', 'lecture']],
+    examples: ['Assign 49-10005 to tutorial group T2 in CSEN 401'],
+    params: [
+      studentParam(),
+      listParam({
+        name: 'course',
+        ask: 'Which course?',
+        extract: (text) => allCourseCodes(text)[0] || null,
+        load: async (ctx, params) => {
+          params.userId = await userIdOf(params.student, ctx);
+          const draft = await getDraftSchedule(params.userId);
+          if (!draft?.data?.schedule?.editable) return [];
+          return draft.data.courses || [];
+        },
+        label: (c) => `${c.courseCode} ${c.courseName}`,
+        empty: 'This student has no editable draft with courses, so slots cannot be assigned.',
+        find: (c, text) => c.courseCode === (allCourseCodes(text)[0] || ''),
+      }),
+      choiceParam({ name: 'type', ask: 'Lecture, tutorial or lab?', choices: TYPES }),
+      listParam({
+        name: 'slot',
+        ask: 'Which group?',
+        extract: (text) => /\bgroup\s+([a-z]*\d+)/i.exec(text)?.[1] || /\b([tl]\d{1,2})\b/i.exec(text)?.[1] || null,
+        load: async (ctx, params) => {
+          const res = await getCourseSlots(params.userId, params.course.offeringId);
+          const slots = (res?.data?.slots || []).filter((slot) => slot.type === params.type);
+          params.current = slots.find((slot) => slot.assignedToStudent) || null;
+          return slots.filter((slot) => !slot.assignedToStudent && !slot.full);
+        },
+        label: (slot) => `Group ${slot.groupNumber}, ${slot.day} ${slot.startTime}-${slot.endTime}, ${slot.remaining} seats left`,
+        empty: (params) => `There is no other ${params.type} group with free seats in ${params.course.courseCode}.`,
+        find: (slot, text) => String(slot.groupNumber).toLowerCase() === String(text).toLowerCase().trim() || mentions(text, slot.day),
+      }),
+    ],
+    confirm: (params, labels) => `${params.current ? `Move ${labels.student} from group ${params.current.groupNumber} to` : `Assign ${labels.student} to`} ${labels.slot} for the ${params.course.courseCode} ${params.type}?`,
+    run: async ({ userId, course, slot, current }) => {
+      if (current) await changeSlot(userId, course.offeringId, current.id, slot.id);
+      else await assignSlot(userId, course.offeringId, slot.id);
+      return { reply: `Done: group ${slot.groupNumber} for the ${course.courseCode} ${slot.type}.` };
+    },
+  },
+  {
+    id: 'download_student_transcript',
+    roles: [ADV, CO],
+    description: 'Download a student\'s transcript as a PDF',
+    match: [['download', 'get', 'export', 'print', 'save'], ['transcript']],
+    examples: ['Download the transcript of 49-10005'],
+    params: [
+      studentParam(),
+      listParam({
+        name: 'year',
+        ask: 'Which academic year?',
+        extract: (text) => (/\d{4}\/\d{4}/.exec(text) || [null])[0],
+        load: async (ctx, params) => {
+          params.userId = await userIdOf(params.student, ctx);
+          return getTranscriptYears(params.userId);
+        },
+        label: (year) => year,
+        empty: 'This student has no transcript years yet.',
+        find: (year, text) => text.includes(year),
+      }),
+    ],
+    confirm: null,
+    run: async ({ userId, year, student }) => {
+      await downloadTranscriptPdf(userId, year);
+      return { reply: `The ${year} transcript of ${student.fullName} is downloading.` };
+    },
+  },
 
   // ---- Advisors ----
   {
@@ -145,16 +327,86 @@ export const STAFF_ACTIONS = [
       return { reply: 'The extra-hours request is withdrawn.' };
     },
   },
-  guide({
+  {
+    id: 'check_extra_hours_eligibility',
+    roles: [ADV],
+    description: 'Tell me whether a student can get extra credit hours, and how many',
+    match: [['can', 'eligible', 'eligibility', 'how many', 'allowed'], ['extra hour', 'extra-hour', 'extra credit']],
+    examples: ['Is 49-10005 eligible for extra hours?'],
+    params: [studentParam()],
+    confirm: null,
+    run: async ({ student }) => {
+      const e = await getStudentExtraHoursEligibility(student.studentId);
+      if (!e.limits.canRequestExtraHours) return { reply: `${student.fullName} cannot get extra hours: ${e.limits.blockReason}` };
+      const active = e.hasActiveRequest ? ' They already have an active request.' : '';
+      return { reply: `${student.fullName} can get up to ${plural(e.limits.maxAllowedExtraHours, 'extra hour')} (${e.limits.maxTotalHours} hours in total). New courses cost ${egp(e.pricing.newPricePerHour)} and repeated ones ${egp(e.pricing.repeatedPricePerHour)} per hour.${active}` };
+    },
+  },
+  {
     id: 'request_extra_hours',
     roles: [ADV],
     description: 'Request extra credit hours for one of my students',
     match: [['request', 'submit', 'ask for', 'apply for', 'new'], ['extra hour', 'extra-hour', 'extra credit']],
-    examples: ['Request extra hours for 49-10005'],
-    params: [studentParam()],
-    to: ({ student }) => `/extra-hours/request/${encodeURIComponent(student.studentId)}`,
-    reply: ({ student }) => `I opened the extra-hours request for ${studentTag(student)}. It checks their eligibility; tick the courses and press Submit.`,
-  }),
+    examples: ['Request extra hours for 49-10005 in CSEN 401'],
+    params: [
+      studentParam(),
+      {
+        name: 'courses',
+        free: true,
+        ask: 'Which courses? Say their codes, for example "CSEN 401 and MATH 203".',
+        extract: (text) => {
+          const codes = allCourseCodes(text);
+          return codes.length ? codes : null;
+        },
+        resolve: async (value) => {
+          const codes = Array.isArray(value) ? value : allCourseCodes(value);
+          if (!codes.length) return { ask: 'Please say the course codes, for example "CSEN 401".' };
+          const found = [];
+          for (const code of codes) {
+            const list = (await courseService.getCourses({ search: code }))?.data || [];
+            const course = list.find((c) => c.code.toUpperCase() === code);
+            if (!course) return { ask: `I could not find ${code} in the catalogue. Which courses?` };
+            found.push(course);
+          }
+          return { value: found, label: found.map((c) => c.code).join(', ') };
+        },
+      },
+      {
+        name: 'repeated',
+        free: true,
+        ask: 'Which of these are repeated (failed before)? Say their codes, "all" or "none".',
+        extract: () => null,
+        resolve: async (value, ctx, { courses }) => {
+          const text = String(value || '').toLowerCase().trim();
+          if (/^(none|no|nothing|no repeated)$/.test(text)) return { value: [], label: 'none repeated' };
+          if (/^(all|all of them|both)$/.test(text)) return { value: courses.map((c) => c.code), label: 'all repeated' };
+          const codes = allCourseCodes(text).filter((code) => courses.some((c) => c.code === code));
+          return codes.length ? { value: codes, label: `${codes.join(', ')} repeated` } : { ask: 'Say the codes of the repeated courses, "all" or "none".' };
+        },
+      },
+      textParam({ name: 'note', ask: 'Any note for the coordinator?', markers: ['note', 'because'], optional: () => true }),
+    ],
+    prepare: async (params) => {
+      const e = await getStudentExtraHoursEligibility(params.student.studentId);
+      if (!e.limits.canRequestExtraHours) return { stop: `${params.student.fullName} cannot get extra hours: ${e.limits.blockReason}` };
+      if (e.hasActiveRequest) return { stop: `${params.student.fullName} already has an active extra-hours request.` };
+      const hours = params.courses.reduce((sum, c) => sum + Number(c.creditHours || 0), 0);
+      if (hours > e.limits.maxAllowedExtraHours) return { stop: `That is ${plural(hours, 'hour')}, more than the ${e.limits.maxAllowedExtraHours} extra hours allowed.` };
+      params.eligibility = e;
+      params.hours = hours;
+      params.cost = params.courses.reduce((sum, c) => sum + Number(c.creditHours || 0) * (params.repeated.includes(c.code) ? e.pricing.repeatedPricePerHour : e.pricing.newPricePerHour), 0);
+      return {};
+    },
+    confirm: (params, labels) => `Request ${plural(params.hours, 'extra hour')} for ${labels.student}: ${labels.courses} (${labels.repeated}), about ${egp(params.cost)}${params.note ? `, noting "${params.note}"` : ''}? The coordinator decides.`,
+    run: async ({ student, courses, repeated, note, eligibility }) => {
+      await submitExtraHoursRequest(student.studentId, {
+        courses: courses.map((c) => ({ courseCode: c.code, courseTitle: c.name, creditHours: Number(c.creditHours), isRepeated: repeated.includes(c.code) })),
+        isGraduatingWithinOneYear: Boolean(eligibility.limits.isGraduatingWithinOneYear),
+        advisorNote: note || '',
+      });
+      return { reply: 'Extra-hours request submitted. The coordinator will review it.', navigate: '/extra-hours-history' };
+    },
+  },
   ...[
     ['submit_graduation_plan', 'Submit', 'submit', ['submit', 'send'], submitGraduationPlan, 'submitted to the coordinator'],
     ['delete_graduation_plan', 'Delete', 'delete', ['delete', 'remove', 'discard'], deleteGraduationPlan, 'deleted'],
@@ -182,24 +434,82 @@ export const STAFF_ACTIONS = [
     },
   })),
   guide({
-    id: 'create_graduation_plan',
+    id: 'edit_graduation_plan',
     roles: [ADV],
-    description: 'Create or edit a graduation plan, or request an exit exam for a course with no offering',
-    match: [['create', 'new', 'make', 'build', 'edit', 'request'], ['graduation plan', 'grad plan', 'exit exam']],
-    examples: ['Create a graduation plan'],
+    description: 'Edit a graduation plan by hand in the plan builder',
+    match: [['edit', 'change', 'adjust', 'move', 'open'], ['graduation plan', 'grad plan', 'plan builder']],
+    examples: ['Edit a graduation plan'],
     to: '/graduation/new',
-    reply: 'Graduation plans are built term by term, so I opened the plan builder. Exit exams are also requested there, for courses with no published offering.',
+    reply: 'I opened the plan builder. To have me draft a plan instead, say "create a graduation plan for" and the student ID.',
   }),
-  guide({
+  {
+    id: 'request_exit_exam',
+    roles: [ADV],
+    description: 'Request an exit exam for a student\'s remaining course that has no published offering',
+    match: [['request', 'ask for', 'submit', 'book'], ['exit exam', 'exit-exam']],
+    examples: ['Request an exit exam for 49-10005 in CSEN 1061'],
+    params: [
+      studentParam(),
+      listParam({
+        name: 'course',
+        ask: 'For which remaining course? Say its code.',
+        extract: (text) => allCourseCodes(text)[0] || null,
+        load: async (ctx, { student }) => (await getStudentGraduationStatus(student.studentId))?.data?.remainingCourses || [],
+        label: (c) => `${c.code} ${c.name}`,
+        empty: 'This student has no remaining courses.',
+        find: (c, text) => c.code === (allCourseCodes(text)[0] || ''),
+        limit: 6,
+      }),
+      textParam({ name: 'reason', ask: 'What is the reason for the exit exam?', markers: ['because', 'reason'] }),
+    ],
+    confirm: (params, labels) => `Request an exit exam for ${labels.student} in ${labels.course}, because "${params.reason}"?`,
+    run: async ({ student, course, reason }) => {
+      await requestExitExam(student.studentId, { courseId: course.id, reason });
+      return { reply: 'Exit exam requested. The coordinator will review it.' };
+    },
+  },
+  {
     id: 'request_course_removal',
     roles: [ADV],
     description: 'Request removing or deferring a mandatory course for a student',
     match: [['remove', 'removal', 'defer', 'deferral', 'drop'], ['mandatory', 'course for', 'course of']],
-    examples: ['Request a mandatory course removal'],
-    to: '/advisors/courses',
-    reply: 'I opened the failed and unattended courses list: press "Request removal" next to the course and pick the reason.',
-  }),
-
+    examples: ['Request a mandatory course removal for 49-10005'],
+    params: [
+      studentParam(),
+      listParam({
+        name: 'course',
+        ask: 'Which mandatory course?',
+        extract: (text) => allCourseCodes(text)[0] || null,
+        load: async (ctx, { student }) => (await getMandatoryCourseCandidates(student.studentId))?.data?.mandatoryCourseCandidates || [],
+        label: (c) => `${c.code || c.courseCode} ${c.name || c.courseName || ''}`.trim(),
+        empty: 'This student has no mandatory courses that can be removed.',
+        find: (c, text) => (c.code || c.courseCode) === (allCourseCodes(text)[0] || ''),
+      }),
+      choiceParam({
+        name: 'category',
+        ask: 'Why should it be removed: it is mandatory by mistake (makeup eligibility), or a deferral?',
+        choices: [
+          { value: 'makeup_eligibility', label: 'incorrect mandatory designation (makeup eligibility)', words: ['makeup', 'make-up', 'mistake', 'incorrect', 'designation'] },
+          { value: 'deferral', label: 'deferral', words: ['defer', 'deferral', 'postpone', '157'] },
+        ],
+      }),
+      choiceParam({
+        name: 'makeupType',
+        when: (params) => params.category === 'makeup_eligibility',
+        ask: 'First or second makeup?',
+        choices: [
+          { value: 'first-makeup', label: 'first makeup', words: ['first', '1st'] },
+          { value: 'second-makeup', label: 'second makeup', words: ['second', '2nd'] },
+        ],
+      }),
+      textParam({ name: 'reason', ask: 'Please give the reason the coordinator will read.', markers: ['because', 'reason'] }),
+    ],
+    confirm: (params, labels) => `Request removing ${labels.course} for ${labels.student} as ${labels.category}${labels.makeupType ? ` (${labels.makeupType})` : ''}, because "${params.reason}"?`,
+    run: async ({ student, course, category, makeupType, reason }) => {
+      await createRemovalRequest(student.studentId, { courseId: course._id || course.id || course.courseId, category, reason, ...(makeupType && { makeupType }) });
+      return { reply: 'Removal request sent to the coordinator.' };
+    },
+  },
   // ---- Coordinators ----
   ...[['add', 'add_advisor', ['add', 'create', 'register', 'invite'], addAdvisor, 'Add'],
     ['remove', 'remove_advisor', ['remove', 'delete'], removeAdvisor, 'Remove']].map(([verb, id, words, call, name]) => ({
@@ -390,14 +700,28 @@ export const STAFF_ACTIONS = [
     },
   },
   guide({
-    id: 'create_schedule_group',
+    id: 'edit_schedule_group',
     roles: [CO],
-    description: 'Create or edit a standard schedule group (template)',
-    match: [['create', 'new', 'make', 'edit'], ['group', 'template']],
-    examples: ['Create a new schedule group'],
-    to: '/catalogue/templates/new',
-    reply: 'Groups are built from offered slots, so I opened the group builder.',
+    description: 'Edit a standard schedule group (template) by hand',
+    match: [['edit', 'change', 'adjust', 'open'], ['schedule group', 'template', 'group builder']],
+    examples: ['Edit a schedule group'],
+    to: '/catalogue/templates',
+    reply: 'I opened the groups page. To have me build a group, say for example "create group 1 for CS semester 3".',
   }),
+  {
+    id: 'pending_work_summary',
+    roles: [CO],
+    description: 'Summarise pending advising work across all students',
+    match: [['pending', 'outstanding', 'open', 'left to do', 'summary'], ['work', 'requests', 'schedules', 'advising']],
+    examples: ['What advising work is still pending?'],
+    params: [],
+    confirm: null,
+    run: async () => {
+      const { data } = await apiClient.get('/coordinator/pending-work');
+      const m = data.data?.metrics || {};
+      return { reply: `${m.openAdvisingSchedules ?? 0} advising schedules are still open and ${m.pendingRequests ?? 0} requests are pending, across ${m.totalStudents ?? 0} students.`, navigate: '/coordinator/pending-work' };
+    },
+  },
   {
     id: 'send_deadline_reminders',
     roles: [CO, ADM],

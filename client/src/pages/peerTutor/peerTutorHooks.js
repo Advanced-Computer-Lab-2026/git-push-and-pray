@@ -17,22 +17,27 @@ export function useDebounced(value, delay = 350) {
 export function usePagedList(load, deps = []) {
   const [page, setPage] = useState(1);
   const [state, setState] = useState({ items: [], totalPages: 1, loading: true, error: '' });
+  const latest = useRef(0);
   const loadRef = useRef(load);
   loadRef.current = load;
 
   const refresh = useCallback(async (target = page) => {
+    if (target !== page) { setPage(target); return; }
+    const request = ++latest.current;
     setState((s) => ({ ...s, loading: true, error: '' }));
     try {
       const result = await loadRef.current(target);
+      if (latest.current !== request) return;
       setState({ items: result.items || [], totalPages: result.pagination?.totalPages || 1, loading: false, error: '' });
     } catch (error) {
+      if (latest.current !== request) return;
       setState({ items: [], totalPages: 1, loading: false, error: error.message });
     }
   }, [page]);
 
   const key = JSON.stringify(deps);
   useEffect(() => { setPage(1); }, [key]);
-  useEffect(() => { refresh(page); }, [page, key, refresh]);
+  useEffect(() => { refresh(page); return () => { latest.current += 1; }; }, [page, key, refresh]);
 
   return { ...state, page, setPage, refresh };
 }
