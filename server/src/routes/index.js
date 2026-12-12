@@ -47,12 +47,28 @@ import coordinatorPendingWorkRoutes from './coordinatorPendingWorkRoutes.js';
 import advisingDeadlineReminderRoutes from './advisingDeadlineReminderRoutes.js';
 import slotChangeRequestRoutes from './slotChangeRequestRoutes.js';
 import swapRequestRoutes from './swapRequestRoutes.js';
+import peerTutorRoutes from './peerTutorRoutes.js';
+import roadmapRoutes from './roadmapRoutes.js';
+import chatRoutes from './chatRoutes.js';
+import assistantRoutes from './assistantRoutes.js';
+import riskRoutes from './riskRoutes.js';
+import autoBuilderRoutes from './autoBuilderRoutes.js';
+import analyticsRoutes from './analyticsRoutes.js';
+import opportunityRoutes from './opportunityRoutes.js';
 
 const router = Router();
 
 router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
+// Peer Tutor Program: tutoring pairings, AI practice tests and rewards
+router.use('/peer-tutor', peerTutorRoutes);
+// Extracurricular opportunities with pay and completion certificates, for all students
+router.use('/opportunities', opportunityRoutes);
+// Feature 2: "Ask the Advisor" AI chatbot with GPA planner (local Ollama model)
+router.use('/chat', chatRoutes);
+// Chatbot "Do it for me" mode: interprets commands for every role (actions run through the normal API)
+router.use('/assistant', assistantRoutes);
 router.use('/slot-change-requests', slotChangeRequestRoutes);
 // Requirement 123: recorded schedule history (per student and global)
 router.use('/schedule-history', scheduleHistoryRoutes);
@@ -122,6 +138,10 @@ router.use('/extra-hours-requests', extraHoursRequestRoutes);
 // Requirements 103-111: graduation plans and exit-exam requests
 router.use('/graduation', graduationRoutes);
 
+router.use('/roadmap', roadmapRoutes);
+router.use('/risk', riskRoutes);
+router.use('/auto-builder', autoBuilderRoutes);
+router.use('/analytics', analyticsRoutes);
 router.use(academicRecordsRoutes);
 
 export default router;

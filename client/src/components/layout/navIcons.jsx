@@ -150,6 +150,12 @@ const ICONS = {
       <path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17" />
     </>
   ),
+  briefcase: (
+    <>
+      <rect x="2" y="7" width="20" height="14" rx="2" />
+      <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20" />
+    </>
+  ),
   fallback: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -161,6 +167,7 @@ const ICONS = {
 const RULES = [
   [(p) => p === '/dashboard', 'dashboard'],
   [(p) => p === '/my-schedule', 'printer'],
+  [(p) => p.includes('opportunities'), 'briefcase'],
   [(p) => p.includes('activity'), 'history'],
   [(p) => p.includes('template'), 'template'],
   [(p) => p.includes('import'), 'upload'],
@@ -179,6 +186,8 @@ const RULES = [
   [(p) => p.includes('notification'), 'bell'],
   [(p) => p.includes('course') || p.includes('catalogue'), 'book'],
   [(p) => p.includes('advising'), 'compass'],
+  [(p) => p.includes('risk-radar') || p.includes('analytics'), 'activity'],
+  [(p) => p.includes('roadmap'), 'compass'],
   [(p) => p.includes('academic') || p.includes('transcript'), 'file'],
   [(p) => p.includes('wallet'), 'wallet'],
   [(p) => p.includes('extra-hours') || p.includes('finance'), 'clockPlus'],

@@ -1,3 +1,4 @@
+import { createElement, lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import PlaceholderPage from '../components/common/PlaceholderPage';
@@ -25,6 +26,7 @@ import ViewAdvisorWalletBalTrans from '../pages/view_advisor_wallet_bal_trans';
 import AdvisingPreferencesPage, { SchedulePreferencesPage } from '../pages/view_advisor_schedule_page';
 import AcademicHistoryPage from '../pages/AcademicHistory';
 import TranscriptPage from '../pages/TranscriptPage';
+import RoadmapPage from '../pages/RoadmapPage';
 import SwapGroups from '../pages/SwapGroups';
 import SwapRequests from '../pages/SwapRequests';
 import SlotChangeRequests from '../pages/SlotChangeRequests';
@@ -56,6 +58,23 @@ import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import { ROLES } from '../constants/roles';
 import SlotChangeRequestDetails from '../pages/SlotChangeRequestDetails';
+import LoadingState from '../components/common/LoadingState';
+
+// Peer Tutor Program pages are lazy-loaded so they do not grow the main bundle.
+const TutorProfilePage = lazy(() => import('../pages/peerTutor/TutorProfilePage'));
+const FindTutorPage = lazy(() => import('../pages/peerTutor/FindTutorPage'));
+const TutorSessionsPage = lazy(() => import('../pages/peerTutor/SessionsPage'));
+const TutorTestsPage = lazy(() => import('../pages/peerTutor/TestsPage'));
+const PeerTutorApprovalsPage = lazy(() => import('../pages/peerTutor/AdvisorApprovalsPage'));
+const PeerTutorMaterialPage = lazy(() => import('../pages/peerTutor/AdvisorMaterialPage'));
+const PeerTutorPairingsPage = lazy(() => import('../pages/peerTutor/AdvisorPairingsPage'));
+const PeerTutorPolicyPage = lazy(() => import('../pages/peerTutor/AdminPolicyPage'));
+const RiskRadarPage = lazy(() => import('../pages/RiskRadarPage'));
+const AutoBuilderPage = lazy(() => import('../pages/AutoBuilderPage'));
+const AnalyticsPage = lazy(() => import('../pages/AnalyticsPage'));
+const OpportunitiesPage = lazy(() => import('../pages/opportunities/OpportunitiesPage'));
+const ManageOpportunitiesPage = lazy(() => import('../pages/opportunities/ManageOpportunitiesPage'));
+const lazyPage = (page) => <Suspense fallback={<LoadingState label="Loading page" />}>{createElement(page)}</Suspense>;
 
 export default function AppRoutes() {
   return (
@@ -91,11 +110,17 @@ export default function AppRoutes() {
             <Route path="/academic-history/:studentId" element={<AcademicHistoryPage />} />
             <Route path="/transcript" element={<TranscriptPage />} />
             <Route path="/transcript/:studentId" element={<TranscriptPage />} />
+            <Route path="/roadmap" element={<RoadmapPage />} />
+            <Route path="/roadmap/:studentId" element={<RoadmapPage />} />
           </Route>
 
           {/* Requirements 95, 96, 102: extra-hours status/decision history, withdrawal, and financial reversals */}
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT, ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
             <Route path="/extra-hours-history" element={<ExtraHoursStatusHistoryPage />} />
+          </Route>
+
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/risk-radar" element={lazyPage(RiskRadarPage)} />
           </Route>
 
           {/* Requirement 57: advising students submit scheduling preferences */}
@@ -131,6 +156,30 @@ export default function AppRoutes() {
           <Route path="/schedules" element={<WeeklySchedulePage />} />
           <Route path="/schedules/courses" element={<Navigate to="/schedules" replace />} />
           <Route path="/profile" element={<ProfilePage />} />
+
+          {/* Peer Tutor Program */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
+            <Route path="/peer-tutor" element={lazyPage(TutorProfilePage)} />
+            <Route path="/peer-tutor/find" element={lazyPage(FindTutorPage)} />
+            <Route path="/peer-tutor/sessions" element={lazyPage(TutorSessionsPage)} />
+            <Route path="/peer-tutor/tests" element={lazyPage(TutorTestsPage)} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR]} />}>
+            <Route path="/peer-tutor/advisor/approvals" element={lazyPage(PeerTutorApprovalsPage)} />
+            <Route path="/peer-tutor/advisor/material" element={lazyPage(PeerTutorMaterialPage)} />
+            <Route path="/peer-tutor/advisor/pairings" element={lazyPage(PeerTutorPairingsPage)} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
+            <Route path="/peer-tutor/admin" element={lazyPage(PeerTutorPolicyPage)} />
+          </Route>
+
+          {/* Extracurricular opportunities: every student can join, the administrator manages them */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT]} />}>
+            <Route path="/opportunities" element={lazyPage(OpportunitiesPage)} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
+            <Route path="/opportunities/manage" element={lazyPage(ManageOpportunitiesPage)} />
+          </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
             <Route path="/catalogue/offerings/new" element={<CreateCourseOffering />} />
@@ -170,6 +219,7 @@ export default function AppRoutes() {
             <Route path="/coordinator/pending-work" element={<CoordinatorPendingWork />} />
           </Route>
           <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/analytics" element={lazyPage(AnalyticsPage)} />
             <Route path="/schedule-history" element={<ScheduleActivityHistoryPage />} />
           </Route>
 
@@ -179,6 +229,7 @@ export default function AppRoutes() {
             {/* Requirement 63: select mandatory courses and manage draft schedule courses */}
             <Route path="/draft-courses" element={<DraftCourseSelection />} />
             <Route path="/draft-courses/:studentId" element={<DraftCourseSelection />} />
+            <Route path="/auto-builder/:studentId" element={lazyPage(AutoBuilderPage)} />
             {/* Requirements 75-78: slot management in a student's draft schedule */}
             <Route path="/slot-management/:studentId" element={<SlotManagement />} />
             {/* Requirements 79-82: validation and status workflow of a draft schedule */}

@@ -251,6 +251,25 @@ export async function syncProcessedSchedule(userId, provider) {
   return { provider, eventCount: next.length, syncedAt: integration.lastSyncedAt };
 }
 
+/**
+ * Adds one non-recurring event (e.g. a peer tutoring session) to every calendar the user
+ * connected. Best effort: returns the number of calendars updated, 0 when none is connected.
+ */
+export async function pushOneOffEvent(userId, { summary, start, end }) {
+  const integrations = await CalendarIntegration.find({ user: userId }).select('+encryptedTokens');
+  let pushed = 0;
+  for (const integration of integrations) {
+    const accessToken = await validAccessToken(integration);
+    await calendarApiRequest(integration.provider, accessToken, 'POST', '/calendars/primary/events', {
+      summary,
+      start: { dateTime: new Date(start).toISOString(), timeZone: TIME_ZONE },
+      end: { dateTime: new Date(end).toISOString(), timeZone: TIME_ZONE },
+    });
+    pushed += 1;
+  }
+  return pushed;
+}
+
 export async function getCalendarConnections(userId) {
   const integrations = await CalendarIntegration.find({ user: userId, provider: 'google' })
     .select('provider scopes lastSyncedAt lastSyncedTerm createdAt')
