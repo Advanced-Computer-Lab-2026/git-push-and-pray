@@ -3,6 +3,7 @@ import { apiClient } from '../../../services/apiClient';
 import { pageCommand } from './pageCommands';
 import { directoryIntent } from './actions/directory';
 import { catalogFor } from './actionCatalog';
+import { categoryForAction, PAGE_CATEGORY } from './commandCategories';
 import { isNo, isYes, matchAction, matchPage, normalize, pickOption } from './commandParser';
 
 const PAGE_COMMAND_TOOL = {
@@ -215,8 +216,8 @@ export function useAssistant(ctx) {
     }
 
     if (HELP.test(normalize(text))) {
-      const actions = catalog.actions.map((item) => ({ example: item.examples[0], description: item.description }));
-      const pages = catalog.pages.map((page) => ({ example: `Open ${page.label}`, description: `Open ${page.label}` }));
+      const actions = catalog.actions.map((item) => ({ example: item.examples[0], description: item.description, category: categoryForAction(item.id) }));
+      const pages = catalog.pages.map((page) => ({ example: `Open ${page.label}`, description: `Open ${page.label}`, category: PAGE_CATEGORY }));
       const commands = [...actions, ...pages].filter((item, index, list) => list.findIndex((entry) => entry.example === item.example) === index);
       return say(`Choose a task or page for your account, or type it in your own words. On an open page, say "list page controls", "press Save", "fill Course name with Calculus", "select Spring in Term", or "check Notify me". I always ask before changing anything.`, { commands });
     }

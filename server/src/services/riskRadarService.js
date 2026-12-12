@@ -461,7 +461,7 @@ export async function listStudentRisks({
   };
 }
 
-export async function getRiskSummary({ advisorId = null, major = null } = {}) {
+export async function getRiskSummary({ advisorId = null, major = null, level = null } = {}) {
   const allEntries = await computeAllStudentRisks();
   const scoped = allEntries.filter((entry) => {
     if (advisorId && String(entry.student.advisor?.id || '') !== String(advisorId)) return false;
@@ -470,11 +470,15 @@ export async function getRiskSummary({ advisorId = null, major = null } = {}) {
   });
 
   const byLevel = Object.fromEntries(RISK_LEVELS.map((l) => [l, 0]));
+  for (const entry of scoped) byLevel[entry.level] = (byLevel[entry.level] || 0) + 1;
+
+  // Level cards always show every level; the signals and counts below follow the selected level.
+  const levelKey = level ? String(level).toLowerCase() : null;
+  const focused = levelKey ? scoped.filter((entry) => entry.level.toLowerCase() === levelKey) : scoped;
   const signalCounts = new Map();
   let newlyCriticalThisWeekCount = 0;
 
-  for (const entry of scoped) {
-    byLevel[entry.level] = (byLevel[entry.level] || 0) + 1;
+  for (const entry of focused) {
     if (entry.newlyCriticalThisWeek) newlyCriticalThisWeekCount += 1;
     for (const item of entry.breakdown) {
       const existing = signalCounts.get(item.key) || { key: item.key, label: item.label, count: 0 };
@@ -489,6 +493,8 @@ export async function getRiskSummary({ advisorId = null, major = null } = {}) {
 
   return {
     totalStudents: scoped.length,
+    focusedStudents: focused.length,
+    level: levelKey ? RISK_LEVELS.find((l) => l.toLowerCase() === levelKey) || level : null,
     byLevel,
     topSignals,
     newlyCriticalThisWeekCount,

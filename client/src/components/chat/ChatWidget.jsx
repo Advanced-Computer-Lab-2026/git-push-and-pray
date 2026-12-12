@@ -210,8 +210,16 @@ export default function ChatWidget({ userId, canAskAdvisor = true }) {
       {open && (
         <section className="chat-panel" role="dialog" aria-label={advisorMode ? 'Ask the Advisor chat' : 'Website assistant'} aria-modal="false">
           <header className="chat-panel-header">
-            <div>
-              <h2 className="chat-panel-title">{advisorMode ? 'Ask the Advisor' : 'Assistant'}</h2>
+            <div className="chat-panel-heading">
+              <div className="chat-brand-line">
+                <p className="chat-eyebrow">Nazamly assistant</p>
+                <h2 className="chat-panel-title">{advisorMode ? 'Ask the Advisor' : 'Do it for me'}</h2>
+              </div>
+              <p className="chat-panel-subtitle">
+                {advisorMode
+                  ? 'Academic guidance grounded in your records.'
+                  : 'Pages and tasks, with you in control.'}
+              </p>
               {canAskAdvisor && (
                 <div className="chat-modes" role="tablist" aria-label="Chat mode">
                   <button type="button" role="tab" aria-selected={advisorMode} className={`chat-mode ${advisorMode ? 'is-active' : ''}`} onClick={() => setMode('advisor')}>Ask the Advisor</button>
@@ -219,10 +227,10 @@ export default function ChatWidget({ userId, canAskAdvisor = true }) {
                 </div>
               )}
               {advisorMode && (
-              <p className={`chat-status ${basicMode ? 'is-basic' : 'is-ai'}`}>
-                <span aria-hidden="true">{status === null ? '…' : basicMode ? '◐' : '●'}</span>{' '}
-                {status === null ? 'Checking assistant…' : basicMode ? 'AI offline: basic answers' : 'AI assistant on'}
-              </p>
+                <p className={`chat-status ${basicMode ? 'is-basic' : 'is-ai'}`}>
+                  <span aria-hidden="true">{status === null ? '…' : basicMode ? '◐' : '●'}</span>{' '}
+                  {status === null ? 'Checking assistant…' : basicMode ? 'AI offline: basic answers' : 'AI assistant on'}
+                </p>
               )}
             </div>
             <div className="chat-panel-actions">
@@ -248,12 +256,18 @@ export default function ChatWidget({ userId, canAskAdvisor = true }) {
           )}
 
           {advisorMode && (<>
-          <div className="chat-log" ref={logRef} aria-live="polite">
+          <div className={`chat-log${messages.length === 0 ? ' chat-log-empty' : ''}`} ref={logRef} aria-live="polite">
             {messages.length === 0 && (
-              <div className="chat-empty">
-                <ChatSignal />
-                <h3>What would you like to plan?</h3>
-                <p>Ask about your courses, eligibility, or the grades you need for a target GPA.</p>
+              <div className="chat-empty advisor-empty">
+                <div className="assistant-visual advisor-visual">
+                  <span className="assistant-orbit assistant-orbit-one" />
+                  <span className="assistant-orbit assistant-orbit-two" />
+                  <ChatSignal />
+                </div>
+                <p className="chat-eyebrow">A clearer path through your studies</p>
+                <h3>What would you like to work through?</h3>
+                <p>Ask about courses, eligibility, or the grades you need for your GPA goal.</p>
+                <p className="chat-prompt-label">A few ways to start</p>
                 <div className="chat-starters">
                   {STARTER_QUESTIONS.map((question) => (
                     <button key={question} type="button" className="chat-starter" onClick={() => send(question)}>

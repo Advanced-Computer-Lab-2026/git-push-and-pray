@@ -173,6 +173,21 @@ test('GET /api/risk/summary returns accurate level counts and top signals', asyn
   assert.ok(res.body.data.topSignals.length >= 1);
 });
 
+test('GET /api/risk/summary?level= focuses signals on one level but keeps every level count', async () => {
+  const coord = asUser({ _id: String(db.coord._id), role: 'coordinator', accountStatus: 'active' });
+  const low = await coord(request(app).get('/api/risk/summary?level=Low'));
+  assert.equal(low.status, 200);
+  assert.equal(low.body.data.level, 'Low');
+  assert.equal(low.body.data.totalStudents, 3);
+  assert.equal(low.body.data.focusedStudents, 1);
+  assert.equal(low.body.data.byLevel.Critical, 1);
+
+  const critical = await coord(request(app).get('/api/risk/summary?level=critical'));
+  assert.equal(critical.body.data.level, 'Critical');
+  assert.equal(critical.body.data.focusedStudents, 1);
+  assert.ok(critical.body.data.topSignals.every((sig) => sig.count <= 1));
+});
+
 test('Resolving a pending slot-change request decreases the student risk score', async () => {
   const coord = asUser({ _id: String(db.coord._id), role: 'coordinator', accountStatus: 'active' });
   const before = await coord(request(app).get(`/api/risk/${db.sHigh._id}`));

@@ -6,6 +6,7 @@ import request from 'supertest';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
 import { createMockToken } from '../src/middleware/authMiddleware.js';
+import Mail from '../src/models/Mail.js';
 import Notification from '../src/models/Notification.js';
 import Opportunity from '../src/models/Opportunity.js';
 import OpportunitySignup from '../src/models/OpportunitySignup.js';
@@ -97,6 +98,23 @@ test('normal and advising students both browse, search, sign up once and see the
   assert.deepEqual(search.body.data.items.map((entry) => entry.title), ['Graduation Ceremony Usher']);
   const again = await request(app).get(URL).set(as(db.normal));
   assert.equal(again.body.data.items.find((entry) => entry._id === nursery._id).signedUp, true);
+});
+
+test('applying sends one mail telling the student an interview is required', async () => {
+  const { body: { data: { _id } } } = await create({ title: 'Library Assistant', department: 'GUC Library' });
+  const res = await signUp(db.other, _id);
+  assert.equal(res.status, 201);
+  assert.equal(res.body.data.interviewMailSent, true);
+  assert.match(res.body.message, /interview/i);
+
+  const mails = await Mail.find({ 'recipient.user': db.other._id, type: 'opportunity_interview' }).lean();
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0].recipient.email, db.other.email);
+  assert.match(mails[0].subject, /Interview required: Library Assistant/);
+  assert.match(mails[0].body, /interview/i);
+  assert.match(mails[0].body, /GUC Library/);
+  await OpportunitySignup.deleteMany({ opportunity: _id });
+  await Opportunity.deleteOne({ _id });
 });
 
 test('places: the last place goes to one student only, and opting out frees it', async () => {

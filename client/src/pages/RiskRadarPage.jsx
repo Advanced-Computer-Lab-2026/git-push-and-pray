@@ -22,6 +22,7 @@ const LEVEL_META = {
 };
 
 const LEVELS = ['Critical', 'High', 'Medium', 'Low'];
+const PAGE_SIZE = 10;
 
 const SIGNAL_OPTIONS = [
   { value: '', label: 'All signals' },
@@ -52,7 +53,7 @@ export default function RiskRadarPage() {
   const canReview = user?.role === ROLES.ADVISOR || user?.role === ROLES.COORDINATOR;
   const isAdmin = user?.role === ROLES.ADMINISTRATOR;
 
-  const [listData, setListData] = useState({ items: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 1 } });
+  const [listData, setListData] = useState({ items: [], pagination: { page: 1, limit: PAGE_SIZE, total: 0, totalPages: 1 } });
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -85,6 +86,11 @@ export default function RiskRadarPage() {
   }, []);
 
   const detailTriggerRef = useRef(null);
+  const tableRef = useRef(null);
+  const scrollToTable = () => {
+    const node = tableRef.current;
+    if (node && node.getBoundingClientRect().top < 0) node.scrollIntoView({ block: 'start' });
+  };
   const previousBodyOverflowRef = useRef('');
 
   const loadData = useCallback(async () => {
@@ -100,9 +106,9 @@ export default function RiskRadarPage() {
           signal,
           search,
           page,
-          limit: 20,
+          limit: PAGE_SIZE,
         }),
-        getRiskSummary({ advisorId: advisorParam, major }),
+        getRiskSummary({ advisorId: advisorParam, major, level }),
       ]);
       setListData(list);
       setSummary(sum);
@@ -330,8 +336,8 @@ export default function RiskRadarPage() {
       />
 
       {summary && (
-        <div className="risk-summary-row">
-          <div className="risk-level-grid">
+        <div className={`risk-summary-row${level ? ' has-level-filter' : ''}`}>
+          <div className="risk-level-grid" role="group" aria-label="Filter by risk level">
             {LEVELS.map((lvl) => {
               const meta = LEVEL_META[lvl];
               const isSelected = level === lvl;
@@ -344,6 +350,8 @@ export default function RiskRadarPage() {
                   key={lvl}
                   type="button"
                   className={`risk-level-card level-${lvl.toLowerCase()} ${isSelected ? 'is-selected' : ''}`}
+                  aria-pressed={isSelected}
+                  title={isSelected ? `Showing ${lvl} only. Click to show all levels.` : `Show ${lvl} students only`}
                   onClick={() => {
                     setLevel(isSelected ? '' : lvl);
                     setPage(1);
@@ -355,28 +363,33 @@ export default function RiskRadarPage() {
                     </span>
                     <span className="risk-level-count">{count}</span>
                   </span>
-                  <span className="risk-level-share">{share}% of students</span>
+                  <span className="risk-level-share">
+                    {isSelected ? <span className="risk-level-active">✓ Filtering · click to clear</span> : `${share}% of students`}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          <div className="risk-signals-card">
+          <div className={`risk-signals-card${level ? ` is-focused level-${level.toLowerCase()}` : ''}`}>
             <h2>
-              Top signals ({summary.totalStudents} students
+              Top signals{level ? <span className={`risk-level-badge ${LEVEL_META[level].cls} risk-signals-scope`}>{level}</span> : null}
+              {' '}({summary.focusedStudents ?? summary.totalStudents} {level ? `of ${summary.totalStudents} ` : ''}students
               {summary.newlyCriticalThisWeekCount > 0 ? ` · ${summary.newlyCriticalThisWeekCount} newly critical` : ''})
             </h2>
             <div className="risk-signal-list">
               {summary.topSignals?.length ? (
                 summary.topSignals.map((sig) => {
-                  const pct = summary.totalStudents > 0
-                    ? Math.round((sig.count / summary.totalStudents) * 100)
+                  const base = summary.focusedStudents ?? summary.totalStudents;
+                  const pct = base > 0
+                    ? Math.round((sig.count / base) * 100)
                     : 0;
                   return (
                     <button
                       key={sig.key}
                       type="button"
-                      className="risk-signal-bar-btn"
+                      aria-pressed={signal === sig.key}
+                      className={`risk-signal-bar-btn${signal === sig.key ? ' is-selected' : ''}`}
                       aria-label={`${sig.label}: ${sig.count} students, ${pct} percent`}
                       title={`${sig.count} students (${pct}%)`}
                       onClick={() => {
@@ -393,7 +406,7 @@ export default function RiskRadarPage() {
                   );
                 })
               ) : (
-                <p className="hint">No active risk signals.</p>
+                <p className="hint">No active risk signals{level ? ` among ${level} students` : ''}.</p>
               )}
             </div>
           </div>
@@ -478,6 +491,46 @@ export default function RiskRadarPage() {
         </div>
       </div>
 
+      {(level || signal || major || myStudentsOnly || search) && (
+        <div className="risk-active-filters" role="status">
+          <span className="risk-active-label">
+            Showing {listData.pagination.total} student{listData.pagination.total === 1 ? '' : 's'} for
+          </span>
+          {level && (
+            <button type="button" className={`risk-filter-chip risk-level-badge ${LEVEL_META[level].cls}`} onClick={() => { setLevel(''); setPage(1); }} aria-label={`Remove ${level} level filter`}>
+              {level} <span aria-hidden="true">×</span>
+            </button>
+          )}
+          {signal && (
+            <button type="button" className="risk-filter-chip" onClick={() => { setSignal(''); setPage(1); }} aria-label="Remove signal filter">
+              {SIGNAL_OPTIONS.find((o) => o.value === signal)?.label || signal} <span aria-hidden="true">×</span>
+            </button>
+          )}
+          {major && (
+            <button type="button" className="risk-filter-chip" onClick={() => { setMajor(''); setPage(1); }} aria-label="Remove major filter">
+              {major} <span aria-hidden="true">×</span>
+            </button>
+          )}
+          {myStudentsOnly && (
+            <button type="button" className="risk-filter-chip" onClick={() => { setMyStudentsOnly(false); setPage(1); }} aria-label="Remove my students filter">
+              My students <span aria-hidden="true">×</span>
+            </button>
+          )}
+          {search && (
+            <button type="button" className="risk-filter-chip" onClick={() => { setSearch(''); setPage(1); }} aria-label="Clear search">
+              “{search}” <span aria-hidden="true">×</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="risk-clear-filters"
+            onClick={() => { setLevel(''); setSignal(''); setMajor(''); setMyStudentsOnly(false); setSearch(''); setPage(1); }}
+          >
+            Clear all
+          </button>
+        </div>
+      )}
+
       {loading && <LoadingState label="Analyzing student risk signals" />}
 
       {error && (
@@ -488,7 +541,7 @@ export default function RiskRadarPage() {
       )}
 
       {!loading && !error && (
-        <div className="risk-table-card">
+        <div className="risk-table-card" ref={tableRef}>
           {listData.items.length === 0 ? (
             <p className="hint risk-empty">No advising students match your current filters.</p>
           ) : (
@@ -556,14 +609,16 @@ export default function RiskRadarPage() {
 
               <div className="risk-pagination">
                 <span>
-                  Page {listData.pagination.page} of {listData.pagination.totalPages} ({listData.pagination.total} students)
+                  {(listData.pagination.page - 1) * listData.pagination.limit + 1}–
+                  {Math.min(listData.pagination.page * listData.pagination.limit, listData.pagination.total)} of {listData.pagination.total} students
+                  {' · '}Page {listData.pagination.page} of {listData.pagination.totalPages}
                 </span>
                 <div className="risk-pagination-buttons">
                   <button
                     type="button"
                     className="btn-secondary"
                     disabled={page <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    onClick={() => { setPage((p) => Math.max(1, p - 1)); scrollToTable(); }}
                   >
                     Previous
                   </button>
@@ -571,7 +626,7 @@ export default function RiskRadarPage() {
                     type="button"
                     className="btn-secondary"
                     disabled={page >= listData.pagination.totalPages}
-                    onClick={() => setPage((p) => p + 1)}
+                    onClick={() => { setPage((p) => p + 1); scrollToTable(); }}
                   >
                     Next
                   </button>

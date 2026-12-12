@@ -78,6 +78,7 @@ const mailSchema = new mongoose.Schema(
         'probation_warning',
         'direct_message',
         'password_reset_otp',
+        'opportunity_interview',
         'system',
       ],
       default: 'direct_message',

@@ -8,6 +8,7 @@ import {
   listOpenOpportunities,
   listOpportunitySignups,
   optOut,
+  sendInterviewMail,
   signUp,
   streamCertificatePdf,
   updateOpportunity,
@@ -63,7 +64,13 @@ export async function readOpenOpportunities(req, res, next) {
 export async function createSignup(req, res, next) {
   try {
     const signup = await signUp(userIdOf(req.user), requireObjectId(req.params.id, 'id'));
-    return success(res, signup, 'You are signed up.', 201);
+    const mail = await sendInterviewMail(req.user, signup);
+    return success(
+      res,
+      { ...signup, interviewMailSent: Boolean(mail) },
+      'You are signed up. Check your email: you need an interview before your place is confirmed.',
+      201,
+    );
   } catch (error) {
     return next(error);
   }

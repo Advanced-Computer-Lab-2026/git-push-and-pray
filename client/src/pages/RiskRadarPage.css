@@ -137,8 +137,6 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-height: 150px;
-  overflow-y: auto;
   min-width: 0;
 }
 
@@ -276,9 +274,9 @@
 
 .risk-table-card {
   min-width: 0;
-  min-height: 240px;
-  max-height: calc(100vh - 300px);
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-margin-top: 12px;
   background: var(--bg-surface, #ffffff);
   border: 1px solid var(--line, #d9dde2);
   border-radius: 12px;
@@ -743,4 +741,73 @@
   height: 100%;
   justify-content: space-between;
   padding: 12px 14px;
+  transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease, background-color .16s ease;
+}
+
+/* ── Filter feedback: selected level, selected signal, active filter chips ── */
+
+.risk-level-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(17, 20, 24, .08); }
+.risk-level-card.is-selected {
+  border-color: var(--level-color);
+  background: color-mix(in srgb, var(--level-color) 10%, var(--bg-surface, #fff));
+  box-shadow: 0 0 0 2px var(--level-color), 0 6px 16px rgba(17, 20, 24, .1);
+}
+.has-level-filter .risk-level-card:not(.is-selected) { opacity: .55; }
+.has-level-filter .risk-level-card:not(.is-selected):hover { opacity: .85; }
+.risk-level-active { font-weight: 700; color: var(--ink, #111418); }
+
+.risk-signals-card.is-focused { border-top: 3px solid var(--level-color, #d9dde2); }
+.risk-signals-card.level-critical { --level-color: #d6336c; }
+.risk-signals-card.level-high { --level-color: #f08c00; }
+.risk-signals-card.level-medium { --level-color: #f1c40f; }
+.risk-signals-card.level-low { --level-color: #2fb37a; }
+.risk-signals-card.is-focused .risk-signal-fill { background: var(--level-color); }
+.risk-signals-scope { margin-left: 6px; padding: 0.05rem 0.5rem; font-size: 0.7rem; text-transform: none; letter-spacing: 0; vertical-align: middle; }
+
+.risk-signal-bar-btn { border-radius: 6px; padding: 3px 6px; margin: 0 -6px; width: calc(100% + 12px); }
+.risk-signal-bar-btn.is-selected { background: #eef2ff; }
+.risk-signal-bar-btn.is-selected .risk-signal-name { color: #1e40af; }
+
+.risk-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 2px 2px;
+  font-size: 0.84rem;
+  color: var(--slate, #5a616b);
+}
+.risk-active-label { font-weight: 600; }
+.risk-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0.15rem 0.65rem;
+  border: 1.5px solid var(--line, #d9dde2);
+  border-radius: 9999px;
+  background: #ffffff;
+  color: var(--ink, #111418);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.risk-filter-chip span[aria-hidden] { font-size: 1rem; line-height: 1; opacity: .7; }
+.risk-filter-chip:hover span[aria-hidden] { opacity: 1; }
+.risk-clear-filters {
+  border: 0;
+  background: none;
+  padding: 0.15rem 0.35rem;
+  color: var(--primary, #2563eb);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .risk-level-card { transition: none; }
+  .risk-level-card:hover { transform: none; }
 }

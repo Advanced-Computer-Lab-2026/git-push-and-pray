@@ -108,7 +108,7 @@ export default function OpportunitiesPage() {
       open.refresh();
       mine.refresh(1);
     }
-  }, `You are signed up for ${opportunity.title}.`);
+  }, `You are signed up for ${opportunity.title}. We emailed you: an interview is required before your place is confirmed.`);
 
   const optOut = async () => {
     await run(async () => {

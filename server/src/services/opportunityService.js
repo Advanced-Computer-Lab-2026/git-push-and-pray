@@ -3,8 +3,10 @@ import { SEMESTER_MIN_WEEKS, SIGNUP_STATUS } from '../constants/opportunity.js';
 import Opportunity from '../models/Opportunity.js';
 import OpportunitySignup from '../models/OpportunitySignup.js';
 import StudentProfile from '../models/StudentProfile.js';
+import User from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { escapeRegex } from '../utils/validation.js';
+import { sendMail } from './mailService.js';
 import { createNotifications } from './notificationService.js';
 import { pageResult } from './peerTutor/validation.js';
 
@@ -117,6 +119,55 @@ export async function signUp(studentId, opportunityId) {
     await releasePlace(opportunityId);
     if (error.code === 11000) throw duplicate();
     throw error;
+  }
+}
+
+const formatDay = (date) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+export function interviewMailBody(studentName, opportunity) {
+  return [
+    `Dear ${studentName || 'Student'},`,
+    '',
+    `Thank you for applying for "${opportunity.title}" with ${opportunity.department}.`,
+    '',
+    'Your application has been received. Before your place is confirmed, you need to attend a short interview with the department.',
+    'The department will contact you with the interview date, time and location. Please check your GUC email and in-app mailbox regularly.',
+    '',
+    'Opportunity details:',
+    `- Starts: ${formatDay(opportunity.startDate)}`,
+    `- Ends: ${formatDay(opportunity.endDate)}`,
+    ...(opportunity.commitment ? [`- Commitment: ${opportunity.commitment}`] : []),
+    '',
+    'If you no longer wish to take part, you can opt out from the Opportunities page at any time.',
+    '',
+    'GUC Advising System',
+  ].join('\n');
+}
+
+/**
+ * Tells the student their application needs an interview. Best effort: a mail failure is logged
+ * and never undoes the sign-up. The idempotency key keeps one mail per sign-up.
+ */
+export async function sendInterviewMail(user, signup) {
+  const opportunity = signup?.opportunity;
+  if (!opportunity) return null;
+  try {
+    const student = user?.email
+      ? user
+      : await User.findById(user?._id || user?.id).select('email fullName role').lean();
+    if (!student?.email) return null;
+    return await sendMail({
+      recipient: { user: student._id || student.id, email: student.email, fullName: student.fullName, role: student.role },
+      subject: `Interview required: ${opportunity.title}`,
+      body: interviewMailBody(student.fullName, opportunity),
+      type: 'opportunity_interview',
+      triggeredBy: { fullName: 'GUC Advising System' },
+      idempotencyKey: `opportunity-interview:${signup._id}`,
+      deliverExternally: true,
+    });
+  } catch (error) {
+    console.error('[opportunities] Could not send the interview mail:', error.message);
+    return null;
   }
 }
 

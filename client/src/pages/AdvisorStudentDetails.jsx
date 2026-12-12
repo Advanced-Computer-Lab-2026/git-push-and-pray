@@ -7,10 +7,40 @@ import LoadingState from '../components/common/LoadingState';
 import ScheduleActivityHistoryPanel from '../components/students/ScheduleActivityHistoryPanel';
 import StudentAccountActions from '../components/students/StudentAccountActions';
 import { getStudentById, setStudentAccountStatus } from '../services/studentService';
+import { getDraftCourseSelection } from '../services/mandatoryCourseSelectionService';
 import './AdvisorStudents.css';
 
 function ProfileField({ label, children, wide }) {
   return <div className={wide ? 'advisee-profile-wide' : undefined}><dt>{label}</dt><dd>{children ?? '—'}</dd></div>;
+}
+
+/**
+ * Mirrors the server's Auto-Builder preconditions: a term exists, the draft schedule is still
+ * editable (or not created yet), and there is at least one selected or mandatory course to place.
+ */
+export function canAutoBuild(selection) {
+  if (!selection?.term?.id) return false;
+  if (selection.schedule?.id && selection.schedule.editable === false) return false;
+  const selected = selection.schedule?.selectedCourses?.length > 0;
+  const mandatory = (selection.mandatoryCandidates || []).some((course) => !course.pendingRemoval);
+  return selected || mandatory;
+}
+
+function useAutoBuildTarget(userId, enabled) {
+  const [target, setTarget] = useState(null);
+  useEffect(() => {
+    setTarget(null);
+    if (!enabled || !userId) return undefined;
+    let active = true;
+    getDraftCourseSelection(userId)
+      .then((res) => {
+        const selection = res?.data;
+        if (active && canAutoBuild(selection)) setTarget({ termId: selection.term.id, termName: selection.term.name });
+      })
+      .catch(() => {}); // Not applicable (no draft data or no access): keep the button hidden.
+    return () => { active = false; };
+  }, [userId, enabled]);
+  return target;
 }
 
 export default function AdvisorStudentDetails({
@@ -28,6 +58,7 @@ export default function AdvisorStudentDetails({
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const autoBuild = useAutoBuildTarget(student?.userId, canViewRecords);
 
   useEffect(() => {
     let active = true;
@@ -100,7 +131,20 @@ export default function AdvisorStudentDetails({
   return (
     <div className="page page-stack advisee-profile">
       {backButton}
-      <PageHero title={student.fullName} subtitle={`Student ID ${student.studentId}`} />
+      <PageHero
+        title={student.fullName}
+        subtitle={`Student ID ${student.studentId}`}
+        actions={autoBuild && (
+          <Link
+            to={`/auto-builder/${student.userId}?termId=${encodeURIComponent(autoBuild.termId)}`}
+            state={recordsState}
+            className="btn-primary"
+            title={autoBuild.termName ? `Build a conflict-free schedule for ${autoBuild.termName}` : undefined}
+          >
+            Auto-build schedule
+          </Link>
+        )}
+      />
 
       {canViewRecords && (student.userId || !directory) && <section className="advisee-panel advisee-workspace">
         <h2>Records and scheduling</h2>

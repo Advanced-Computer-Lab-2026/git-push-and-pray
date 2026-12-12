@@ -356,7 +356,7 @@ export const OPPORTUNITY_ACTIONS = [
     confirm: (params, labels) => `Sign up for ${labels.opportunity}? This immediately reserves one place.`,
     run: async ({ opportunity }) => {
       await opportunityApi.signUp(opportunity._id);
-      return { reply: `You are signed up for ${opportunity.title}. A place has been reserved.`, navigate: '/opportunities' };
+      return { reply: `You are signed up for ${opportunity.title}. A place has been reserved. Check your email: you need an interview before your place is confirmed.`, navigate: '/opportunities' };
     },
   },
   {

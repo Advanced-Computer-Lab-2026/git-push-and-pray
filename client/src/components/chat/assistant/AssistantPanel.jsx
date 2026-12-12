@@ -6,6 +6,7 @@ import { useNotifications } from '../../../context/NotificationContext';
 import { useAssistant } from './useAssistant';
 import { useVoice } from './useVoice';
 import { isNo, isYes } from './commandParser';
+import { groupCommands } from './commandCategories';
 
 const MicIcon = ({ on }) => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -91,12 +92,18 @@ export default function AssistantPanel({ onNavigate }) {
 
   return (
     <>
-      <div className="chat-log" ref={logRef} aria-live="polite">
+      <div className={`chat-log${assistant.messages.length === 0 ? ' chat-log-empty' : ''}`} ref={logRef} aria-live="polite">
         {assistant.messages.length === 0 && (
-          <div className="chat-empty">
-            <ChatSignal active={voice.speechActive} level={voice.level} speaking={voice.speaking} />
-            <h3>What would you like to do?</h3>
-            <p>Type a task or speak it aloud. You can review each change before it happens.</p>
+          <div className="chat-empty assistant-empty">
+            <div className="assistant-visual">
+              <span className="assistant-orbit assistant-orbit-one" />
+              <span className="assistant-orbit assistant-orbit-two" />
+              <ChatSignal active={voice.speechActive} level={voice.level} speaking={voice.speaking} />
+            </div>
+            <p className="chat-eyebrow">Your campus, a little simpler</p>
+            <h3>What would you like to take care of?</h3>
+            <p>Ask in your own words. Review every change before it happens.</p>
+            <p className="chat-prompt-label">Quick starts <span>Choose a task</span></p>
 
             <div className="chat-starters">
               {assistant.examples.map((example) => (
@@ -104,6 +111,13 @@ export default function AssistantPanel({ onNavigate }) {
                   {example}
                 </button>
               ))}
+            </div>
+            <div className="assistant-trust-note">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 2.5 16 5v4.4c0 3.8-2.5 6.5-6 8.1-3.5-1.6-6-4.3-6-8.1V5l6-2.5Z" />
+                <path d="m7.2 9.8 1.8 1.8 3.8-4" />
+              </svg>
+              Nothing changes until you confirm
             </div>
           </div>
         )}
@@ -122,11 +136,21 @@ export default function AssistantPanel({ onNavigate }) {
                 <label>Find a command
                   <input type="search" value={filter} onChange={(event) => setFilter(event.target.value)} />
                 </label>
-                <div className="chat-starters">
-                  {message.commands.filter(({ description, example }) => (description + example).toLowerCase().includes(filter.trim().toLowerCase())).map(({ example, description }) => (
-                    <button type="button" key={example} className="chat-starter" onClick={() => { setInput(example); inputRef.current?.focus(); }}>{description}</button>
-                  ))}
-                </div>
+                {(() => {
+                  const query = filter.trim().toLowerCase();
+                  const groups = groupCommands(message.commands.filter(({ description, example, category = '' }) => (description + example + category).toLowerCase().includes(query)));
+                  if (groups.length === 0) return <p className="chat-command-empty">No matching commands.</p>;
+                  return groups.map(({ category, commands }) => (
+                    <details key={category} className="chat-command-group" open={Boolean(query) || groups.length === 1}>
+                      <summary>{category} <span>{commands.length}</span></summary>
+                      <div className="chat-starters">
+                        {commands.map(({ example, description }) => (
+                          <button type="button" key={example} className="chat-starter" onClick={() => { setInput(example); inputRef.current?.focus(); }}>{description}</button>
+                        ))}
+                      </div>
+                    </details>
+                  ));
+                })()}
                 <p>On an open page, try "list page controls" or "press Save".</p>
               </div>
             )}

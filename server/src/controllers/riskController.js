@@ -36,6 +36,7 @@ export async function getRiskOverviewSummary(req, res, next) {
     const data = await getRiskSummary({
       advisorId,
       major: req.query.major || null,
+      level: req.query.level || null,
     });
     return success(res, data);
   } catch (error) {

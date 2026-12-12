@@ -290,7 +290,8 @@ describe('"Do it for me" assistant', () => {
     const commands = view.result.current.messages.at(-1).commands;
     expect(commands.some(({ description }) => /swap/i.test(description))).toBe(true);
     expect(commands.some(({ description }) => /advisor@guc|tutor|extra hours/i.test(description))).toBe(false);
-    expect(commands).toContainEqual({ example: 'Open My Schedule', description: 'Open My Schedule' });
+    expect(commands).toContainEqual({ example: 'Open My Schedule', description: 'Open My Schedule', category: 'Go to a page' });
+    expect(commands.find(({ description }) => /swap/i.test(description)).category).toBe('Schedule & classes');
     expect(commands.some(({ description }) => /capacity analytics|risk radar/i.test(description))).toBe(false);
   });
 
