@@ -3,6 +3,7 @@ import Badge from '../../components/common/Badge';
 import ExtraHoursPagination from '../../components/common/ExtraHoursPagination';
 import LoadingState from '../../components/common/LoadingState';
 import Modal from '../../components/common/Modal';
+import OpportunityCompass from './OpportunityCompass';
 import PageHero from '../../components/common/PageHero';
 import SearchField from '../../components/common/SearchField';
 import SuccessToast from '../../components/common/SuccessToast';
@@ -212,6 +213,8 @@ export default function ManageOpportunitiesPage() {
   return (
     <div className="page opp-page">
       <PageHero
+        eyebrow="Campus work"
+        motif={<OpportunityCompass />}
         title="Manage Opportunities"
         subtitle="Publish extracurricular work for students and confirm who completed the full duration."
         actions={<button type="button" className="btn-primary" onClick={() => setEditing('new')}>New opportunity</button>}

@@ -61,6 +61,11 @@ async function httpJson(system, user, { timeoutMs }) {
 }
 
 // ---- Local model (Ollama) ----
+const contextSize = (system, user, maxTokens) => {
+  const needed = Math.ceil((system.length + user.length) / 3) + maxTokens + 512;
+  return Math.min(32768, Math.max(8192, 2 ** Math.ceil(Math.log2(needed))));
+};
+
 async function ollamaJson(system, user, { timeoutMs, maxTokens = 2048 }) {
   const { baseUrl, model } = appEnv.ollama;
   const response = await fetch(`${baseUrl}/api/chat`, {
@@ -71,10 +76,13 @@ async function ollamaJson(system, user, { timeoutMs, maxTokens = 2048 }) {
       stream: false,
       format: 'json',
       keep_alive: '30m',
-      options: { temperature: 0.2, num_ctx: 8192, num_predict: maxTokens }, // the cap stops runaway replies
+      // The context grows with the prompt (≈3 chars a token) so large evidence is never cut off;
+      // the num_predict cap stops runaway replies.
+      options: { temperature: 0.2, num_ctx: contextSize(system, user, maxTokens), num_predict: maxTokens },
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
     }),
-    signal: AbortSignal.timeout(Math.min(timeoutMs, appEnv.ollama.timeoutMs)),
+    // Interactive callers stay within OLLAMA_TIMEOUT_MS; background jobs (practice tests) pass a longer one.
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) throw Object.assign(new Error(`Local model returned HTTP ${response.status}`), { status: response.status });
   const body = await response.json();
@@ -108,10 +116,11 @@ export async function localModelReady() {
 }
 
 /** Runs the request on the local model; null when it is not available or its answer is unusable. */
-async function askLocal(system, user, parse, options) {
+export async function askLocal(system, user, parse, options) {
   if (options.local === false || !(await localModelReady())) return null;
   try {
-    const value = parse(await localTransport(system, user, { timeoutMs: options.timeoutMs ?? 45000, maxTokens: options.maxTokens }));
+    const timeoutMs = options.localTimeoutMs ?? Math.min(options.timeoutMs ?? 45000, appEnv.ollama.timeoutMs);
+    const value = parse(await localTransport(system, user, { timeoutMs, maxTokens: options.maxTokens }));
     if (options.meta) options.meta.provider = 'local';
     return { value };
   } catch {
@@ -163,13 +172,15 @@ function retryDelay(error, attempt) {
  * noWait: true fails at once with code LLM_BUSY instead of queueing behind the free-tier limit;
  * local: false never uses the local model; preferHosted: true waits for the hosted model when it is
  * busy and uses the local model only if the hosted one fails; maxTokens caps a local reply's length;
+ * localTimeoutMs overrides the local model's timeout for long background jobs;
  * meta: an object that receives { provider: 'hosted'|'local' }.
  * When the hosted model is busy or fails, the local model answers if it is running.
  */
 export async function askJson(system, user, parse, options = {}) {
   const { provider } = llmConfig();
   let localAttempted = false;
-  if (!options.preferHosted && provider !== 'api') {
+  // LLM_PROVIDER=ollama means the local model always answers first, even for preferHosted jobs.
+  if ((!options.preferHosted || provider === 'ollama') && provider !== 'api') {
     localAttempted = true;
     const local = await askLocal(system, user, parse, options);
     if (local) return local.value;

@@ -12,6 +12,8 @@ import { validateQuestions, validateReport } from './aiSchemas.js';
  */
 const MAX_MATERIAL_CHARS = 20000;
 const MAX_QUESTIONS = 30;
+// Writing a whole test is a background job: give the local model room to finish it.
+const LONG_JOB = { localTimeoutMs: 240_000, maxTokens: 6000 };
 
 const TEST_PROMPT = `You are an experienced university teaching assistant writing a multiple-choice practice test from course material.
 Rules:
@@ -89,7 +91,7 @@ function draftQuestions(material, topics, meta) {
     (raw) => readDraft(raw, topics),
     // A practice test is a background job: wait for the stronger hosted model rather than use the
     // small local one, which is only the fallback when the hosted model is unavailable.
-    { meta, preferHosted: true },
+    { meta, preferHosted: true, ...LONG_JOB },
   );
 }
 
@@ -121,7 +123,7 @@ async function checkAnswers(material, questions) {
         if (!Array.isArray(raw?.answers) || raw.answers.length !== questions.length) throw new Error('The answer check did not cover every question.');
         return raw.answers.map((answer) => (answer === null ? null : answerIndex(answer, [])));
       },
-      { preferHosted: true },
+      { preferHosted: true, ...LONG_JOB, maxTokens: 400 },
     );
   } catch {
     return { questions, notes: ['The AI could not double-check the answer key this time. Review the answers before approving.'] };
@@ -161,11 +163,12 @@ export async function generateQuestions(materialText, topics) {
   const meta = {};
   let questions = await draftQuestions(material, topics, meta);
   const missing = () => topics.filter((topic) => !questions.some((question) => question.topic === topic));
-  if (missing().length) {
+  // Small local models often skip topics in a combined request, so each missing topic gets its own.
+  for (const topic of missing()) {
     try {
-      questions = questions.concat(await draftQuestions(material, missing(), {}));
+      questions = questions.concat(await draftQuestions(material, [topic], {}));
     } catch {
-      // keep what the first reply gave; the note below tells the advisor
+      // keep what the earlier replies gave; the note below tells the advisor
     }
   }
   const checked = await checkAnswers(material, dedupe(questions));
@@ -194,7 +197,7 @@ export async function analyseAttempt({ questions, answers, topicScores }) {
     studentAnswer: answers[i] >= 0 ? q.options[answers[i]] : '(no answer)',
     correctAnswer: q.options[q.answer],
   }));
-  const report = await askJson(REPORT_PROMPT, JSON.stringify({ topicScores, items }), (raw) => validateReport(raw, topics), { preferHosted: true });
+  const report = await askJson(REPORT_PROMPT, JSON.stringify({ topicScores, items }), (raw) => validateReport(raw, topics), { preferHosted: true, localTimeoutMs: 120_000, maxTokens: 800 });
   // Topics under 60% are always weak, even if the model leaves one out.
   return { weakTopics: [...new Set([...ruleWeak, ...report.weakTopics])], summary: report.summary, source: 'llm' };
 }

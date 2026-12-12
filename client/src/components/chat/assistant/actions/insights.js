@@ -1,5 +1,5 @@
 import { askAnalyticsQuestion } from '../../../../services/analyticsService';
-import { getRiskSummary } from '../../../../services/riskService';
+import { askRiskQuestion, getRiskSummary } from '../../../../services/riskService';
 import { apiClient } from '../../../../services/apiClient';
 import { ADM, ADV, CO, studentParam } from './helpers';
 
@@ -43,6 +43,16 @@ export const INSIGHT_ACTIONS = [
         model: result.model,
       };
     },
+  },
+  {
+    id: 'query_risk_radar',
+    roles: [CO, ADV, ADM],
+    description: 'Find Risk Radar students by name, ID, level or signal and explain their scores',
+    match: [['risk', 'radar'], ['why', 'find', 'filter', 'score', 'gpa', 'who', 'detail']],
+    examples: ['Find critical risk scores', 'Filter Risk Radar by probation', 'Who has a worsening risk score?'],
+    params: [{ name: 'question', free: true, extract: text => text.trim(), resolve: async value => ({ value, label: value }) }],
+    confirm: null,
+    run: ({ question }, ctx) => askRiskQuestion(question, ctx.lastRiskStudent),
   },
   {
     id: 'read_risk_radar_summary',

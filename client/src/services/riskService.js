@@ -1,4 +1,27 @@
 import { apiClient } from './apiClient';
+import { CLEAR_REQUEST, FILTER_REQUEST } from './analyticsService';
+
+let activeRiskFilters = {};
+
+export function setActiveRiskFilters(filters) {
+  activeRiskFilters = filters;
+}
+
+export async function askRiskQuestion(question, lastStudent) {
+  const followup = lastStudent && /\b(their|they|them|his|her|that student|this student)\b/i.test(question);
+  if (CLEAR_REQUEST.test(question)) {
+    window.dispatchEvent(new CustomEvent('risk-filter-request', { detail: {} }));
+    return { reply: 'Cleared the Risk Radar filters.' };
+  }
+  const filters = followup && !activeRiskFilters.search ? { ...activeRiskFilters, search: lastStudent } : activeRiskFilters;
+  const { data } = await apiClient.post('/assistant/risk', { question, filters });
+  const onRadar = typeof window !== 'undefined' && window.location.pathname === '/risk-radar';
+  // Filter wording, or a question about one student while on the radar, narrows the page to match.
+  if (data.data.filters && (FILTER_REQUEST.test(question) || (onRadar && data.data.studentId))) {
+    window.dispatchEvent(new CustomEvent('risk-filter-request', { detail: data.data.filters }));
+  }
+  return data.data;
+}
 
 export async function getRiskList(params = {}) {
   try {

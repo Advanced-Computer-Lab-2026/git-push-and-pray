@@ -6,6 +6,13 @@ import { AppError } from '../utils/AppError.js';
 
 const MAX_QUESTION_LENGTH = 1000;
 const COURSE_CODE = /\b([A-Z]{2,5})\s*-?\s*(\d{3,4})\b/i;
+function courseCodes(text) {
+  const matches = String(text).matchAll(new RegExp(COURSE_CODE.source, 'gi'));
+  return [...new Set([...matches]
+    .filter(([, prefix]) => !/^(room|group|term|fall|winter|spring|summer|block|seats|with|over|under|than)$/i.test(prefix))
+    .map(([, prefix, number]) => prefix.toUpperCase() + ' ' + number))];
+}
+
 const ROOM_CODE = /\broom\s+([A-Z0-9][A-Z0-9.-]*)\b/i;
 const TERM = /\b(Winter|Spring|Summer|First\s+Makeup|Second\s+Makeup)\s+(\d{4})\s*[/-]\s*(\d{4})\b/i;
 const COURSE_CODE_PATTERN = /\b[A-Z]{2,5}\s?\d{3,4}\b/g;
@@ -31,12 +38,12 @@ export function parseAnalyticsQuestion(question) {
   }
 
   const query = {};
-  const courseMatch = COURSE_CODE.exec(text);
-  if (courseMatch) query.courseCode = `${courseMatch[1]} ${courseMatch[2]}`.toUpperCase();
+  const [courseCode] = courseCodes(text);
+  if (courseCode) query.courseCode = courseCode;
 
   const roomMatch = ROOM_CODE.exec(text);
-  if (roomMatch && /^[A-Z0-9][A-Z0-9.-]*$/i.test(roomMatch[1])) {
-    if (/[.-]/.test(roomMatch[1])) query.room = roomMatch[1];
+  if (roomMatch && /\d/.test(roomMatch[1])) {
+    query.room = roomMatch[1].toUpperCase();
     const building = /^([A-Z]\d*)/i.exec(roomMatch[1]);
     if (building) query.building = building[1].toUpperCase();
   }
@@ -50,7 +57,8 @@ export function parseAnalyticsQuestion(question) {
 
   if (/\balmost full\b/i.test(text)) query.status = 'almost_full';
   else if (/\bunderused\b/i.test(text)) query.status = 'underused';
-  else if (/\bfull\b/i.test(text)) query.status = 'full';
+  // "How full is CSEN 401?" asks about fill, not for the list of full groups.
+  else if (/\bfull\b/i.test(text) && !/\bhow\s+full\b/i.test(text)) query.status = 'full';
   else if (/\bbalanced\b/i.test(text)) query.status = 'balanced';
 
   const termMatch = TERM.exec(text);
@@ -85,15 +93,16 @@ function compactGroups(groups = []) {
     }));
 }
 
+// The busiest time blocks carry the answer; sending every block overflowed the local model's context.
 function compactCells(cells = []) {
-  return cells.map(({ day, startTime, endTime, roomsInUseCount, totalRoomsCount, utilizationPercent, roomsInUse = [] }) => ({
+  return [...cells].sort((a, b) => b.utilizationPercent - a.utilizationPercent).slice(0, 15).map(({ day, startTime, endTime, roomsInUseCount, totalRoomsCount, utilizationPercent, roomsInUse = [] }) => ({
       day,
       startTime,
       endTime,
       roomsInUseCount,
       totalRoomsCount,
       utilizationPercent,
-      roomsInUse: roomsInUse.slice(0, 8),
+      roomsInUse: roomsInUse.slice(0, 5),
     }));
 }
 
@@ -268,7 +277,7 @@ export async function answerAnalyticsWithLlm(question, data, filters = {}) {
         if (answer.length < 8 || answer.length > 1200) throw new Error('The model returned an unusable analytics answer.');
         return { answer };
       },
-      { attempts: 1, timeoutMs: 15000, noWait: true, maxTokens: 400, meta },
+      { attempts: 1, timeoutMs: 15000, localTimeoutMs: 60000, noWait: true, maxTokens: 400, meta },
     );
     if (isAnalyticsAnswerGrounded(result.answer, safeQuestion, data)) {
       return { answer: result.answer, model: meta.provider || null, source: 'llm' };
@@ -319,10 +328,44 @@ export async function answerAnalyticsQuestion(question, pageFilters = {}) {
   const filters = termLabel
     ? await resolveTermFilter({ ...combinedFilters, termLabel })
     : combinedFilters;
+  const requestedCodes = courseCodes(question);
+  const courseFacts = async () => {
+    // Fetch the full view once so courses outside the first ranked rows can be compared.
+    const comparison = await getAnalyticsAssistantData({ ...filters, courseCode: '' });
+    const lines = requestedCodes.map(code => {
+      const demand = comparison.demandSupply.courses.find(row => normalizeCode(row.courseCode) === normalizeCode(code));
+      const fill = comparison.fillRates.courses.find(row => normalizeCode(row.courseCode) === normalizeCode(code));
+      if (!demand && !fill) return code + ': no matching data.';
+      const facts = [];
+      if (demand) facts.push(demand.totalDemand + ' expected students', demand.maxShortage + ' seat shortage');
+      if (fill) facts.push(fill.totalAssigned + '/' + fill.totalCapacity + ' seats assigned', fill.utilizationPercent + '% fill');
+      return code + ': ' + facts.join(', ') + '.';
+    });
+    return { answer: lines.join('\n\n'), term: comparison.summary.term, filters: { ...filters, courseCode: '' }, source: 'data' };
+  };
+  if (requestedCodes.length > 1) return courseFacts();
   const views = await getAnalyticsAssistantData(filters);
   const data = compactAnalyticsAssistantData(views);
+  // Select a named group before sampling the busiest and least-used rows.
+  const group = /\b(?:group\s+([a-z]{0,4}-?\d+)|([ltp]\d+))\b/i.exec(question);
+  if (group) {
+    const requested = (group[1] || group[2]).toUpperCase();
+    const groups = views.fillRates.groups.filter(row => {
+      const number = String(row.groupNumber).toUpperCase();
+      return number === requested || (/^\d+$/.test(requested) && number.replace(/^[A-Z]+/, '') === requested);
+    });
+    data.fillRates.groups = compactGroups(groups);
+    if (!groups.length) return { answer: 'No published group ' + requested + ' matches these analytics filters.', filters, term: data.term };
+    if (groups.length === 1) {
+      const g = groups[0];
+      return { answer: g.courseCode + ' ' + g.componentType + ' ' + g.groupNumber + ' meets ' + g.day + ' at ' + g.startTime + ' in ' + g.room + '. ' +
+        g.assigned + ' of ' + g.capacity + ' seats are assigned (' + g.utilizationPercent + '%), with ' + g.remaining + ' remaining.', filters, term: data.term };
+    }
+  }
   const modelAnswer = await answerAnalyticsWithLlm(question, data, filters);
   if (modelAnswer) return { ...modelAnswer, term: data.term, filters };
+  // One named course: its own figures beat a generic dashboard summary.
+  if (requestedCodes.length === 1) return courseFacts();
 
   return {
     answer: buildAnalyticsFallback(question, data),
