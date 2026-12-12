@@ -64,7 +64,7 @@ export function computeWorkflowState({ role, actions = [], term = null, now = ne
 }
 
 /** Recalculates and stores the workflow state of the given student profiles. */
-export async function refreshWorkflowStatus(profileIds) {
+export async function refreshWorkflowStatus(profileIds, { syncSearch = true } = {}) {
   const ids = [...new Set((profileIds || []).map(String))].filter((id) => mongoose.isValidObjectId(id));
   if (ids.length === 0) return;
 
@@ -104,12 +104,12 @@ export async function refreshWorkflowStatus(profileIds) {
   });
 
   if (operations.length) await StudentProfile.bulkWrite(operations);
-  await syncStudentSearchProfiles(await StudentProfile.find({ _id: { $in: ids } }).lean());
+  if (syncSearch) await syncStudentSearchProfiles(await StudentProfile.find({ _id: { $in: ids } }).lean());
 }
 
-export async function refreshAllWorkflowStatuses() {
+export async function refreshAllWorkflowStatuses(options) {
   const ids = await StudentProfile.distinct('_id');
-  await refreshWorkflowStatus(ids);
+  await refreshWorkflowStatus(ids, options);
 }
 
 /**

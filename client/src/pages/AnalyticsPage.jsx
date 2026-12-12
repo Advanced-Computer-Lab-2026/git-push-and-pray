@@ -147,6 +147,19 @@ export default function AnalyticsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const apply = ({ detail }) => {
+      if (detail.termId) setTermId(detail.termId);
+      setCourseCode(detail.courseCode || '');
+      setBuilding(detail.building || '');
+      setRoom(detail.room || '');
+      setComponentType(detail.componentType || '');
+      setStatusFilter(detail.status || '');
+    };
+    window.addEventListener('analytics-filter-request', apply);
+    return () => window.removeEventListener('analytics-filter-request', apply);
+  }, []);
+
   const queryParams = useMemo(
     () => ({
       termId,

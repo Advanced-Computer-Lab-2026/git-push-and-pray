@@ -138,7 +138,7 @@ function isDeadlineNearOrPassed(term) {
   return msUntil <= RISK_CONFIG.thresholds.advisingDeadlineWarningDays * 24 * 60 * 60 * 1000;
 }
 
-async function computeAllStudentRisks() {
+export async function computeAllStudentRisks() {
   const activeStudents = await User.find({ role: 'advising-student', accountStatus: 'active' })
     .select('fullName email role accountStatus')
     .lean();

@@ -230,6 +230,20 @@ describe('"Do it for me" assistant', () => {
     expect(apiClient.get).toHaveBeenLastCalledWith('/risk/summary', { params: { advisorId: 'me' } });
   });
 
+  it('uses Risk Radar evidence for a named student and remembers the ID for a follow-up', async () => {
+    window.history.pushState({}, '', '/risk-radar');
+    try {
+      const { say } = setup(ROLES.COORDINATOR);
+      apiClient.post.mockResolvedValue({ data: { data: { reply: 'Sample student has a GPA of 3.1.', studentId: '49-10005' } } });
+      await say('What is the GPA for Sample Student?');
+      expect(apiClient.post).toHaveBeenLastCalledWith('/assistant/risk', { question: 'What is the GPA for Sample Student?', filters: {} });
+      await say('What is their score?');
+      expect(apiClient.post).toHaveBeenLastCalledWith('/assistant/risk', { question: 'What is their score?', filters: { search: '49-10005' } });
+    } finally {
+      window.history.replaceState({}, '', '/');
+    }
+  });
+
   it('covers every role, and each example phrase triggers its own action', () => {
     expect(new Set(ACTIONS.map((a) => a.id)).size).toBe(ACTIONS.length);
     const clashes = [];

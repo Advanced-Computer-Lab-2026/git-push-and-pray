@@ -50,8 +50,19 @@ export async function getAnalyticsRecommendations(params = {}) {
   return data.data;
 }
 
+// Wording that asks the assistant to change what the page shows, not only to answer.
+export const FILTER_REQUEST = /^(?:please\s+)?(?:filter|show(?:\s+me)?(?:\s+only)?|only|find|look\s+(?:for|up)|search(?:\s+for)?|list|narrow|focus\s+on)\b/i;
+export const CLEAR_REQUEST = /^(?:please\s+)?(?:clear|reset|remove)\b.*\bfilters?\b/i;
+
 export async function askAnalyticsQuestion(question) {
+  if (CLEAR_REQUEST.test(question)) {
+    window.dispatchEvent(new CustomEvent('analytics-filter-request', { detail: {} }));
+    return { answer: 'Cleared the analytics filters.', source: 'page' };
+  }
   const { data } = await apiClient.post('/assistant/analytics', { question, filters: activeAnalyticsFilters });
+  if (FILTER_REQUEST.test(question) && data.data.filters) {
+    window.dispatchEvent(new CustomEvent('analytics-filter-request', { detail: data.data.filters }));
+  }
   return data.data;
 }
 

@@ -43,7 +43,8 @@ router.get('/tutor-profiles', allowRoles(ADVISOR), peerTutor.readTutorProfiles);
 router.post('/tutor-profiles/decision', allowRoles(ADVISOR), peerTutor.decideTutors);
 
 // Find a tutor and pairings
-router.get('/courses', allowRoles(STUDENT), peerTutor.readTutorCourses);
+// Advisors search every course (all=1) when uploading material.
+router.get('/courses', allowRoles(STUDENT, ADVISOR), peerTutor.readTutorCourses);
 router.get('/courses/:courseId/tutors', allowRoles(STUDENT), peerTutor.readCourseTutors);
 router.post('/pairings', allowRoles(STUDENT), peerTutor.createPairing);
 router.get('/pairings', allowRoles(STUDENT, ADVISOR, ADMIN), peerTutor.readPairings);

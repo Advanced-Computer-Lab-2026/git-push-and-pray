@@ -361,3 +361,34 @@
 .chat-panel .chat-ai-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--radius-full); background: var(--bg-tint); border: 1px solid var(--border-subtle); }
 .chat-panel .chat-ai-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
 .chat-panel .chat-clarify { border-radius: var(--radius-md); padding: 9px 12px; }
+
+.chat-signal { display: block; width: 84px; margin: .25rem 0 1rem; }
+.chat-empty > p { max-width: 37ch; margin-bottom: 1.1rem; }
+.chat-empty .chat-starter { display: flex; justify-content: space-between; align-items: center; gap: .85rem; }
+.chat-empty .chat-starter::after {
+  content: ''; flex: none; width: .44rem; height: .44rem; margin-right: .25rem;
+  border: solid var(--text-muted); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
+}
+.chat-panel-header { background: radial-gradient(at top right, #373c40, transparent 65%), var(--ink); }
+.chat-panel .chat-panel-actions .chat-icon-button { min-width: 36px; min-height: 36px; align-items: center; justify-content: center; }
+.chat-panel .chat-input-row textarea:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .chat-signal-bar { transform-box: fill-box; transform-origin: center; animation: chat-signal-arrive .85s var(--ease-out) both; }
+  @keyframes chat-signal-arrive { from { transform: scaleY(.18); } 65% { transform: scaleY(1.12); } }
+}
+@media (prefers-reduced-motion: reduce) { .chat-panel .chat-starter:hover { transform: none; } }
+
+.chat-footnote .chat-signal { display: inline-block; width: 48px; margin: 0 .3rem 0 0; vertical-align: middle; }
+@media (prefers-reduced-motion: no-preference) {
+  .chat-signal.is-speaking .chat-signal-bar { animation: speech-wave .54s ease-in-out infinite alternate; }
+  .chat-signal.is-speaking .chat-signal-bar:nth-child(even) { animation-direction: alternate-reverse; }
+  @keyframes speech-wave { from { transform: scaleY(.23); } to { transform: scaleY(1); } }
+  /* Assistant reading aloud: a slower, rolling wave. */
+  .chat-signal.is-talking .chat-signal-bar { animation: speech-wave .8s ease-in-out infinite alternate; }
+  .chat-signal.is-talking .chat-signal-bar:nth-child(3n) { animation-duration: .62s; }
+  .chat-signal.is-talking .chat-signal-bar:nth-child(3n+1) { animation-duration: .95s; }
+}
+/* Listening with a live mic level: the bars follow the voice (inline transform), no keyframes. */
+.chat-signal-bar { transform-box: fill-box; transform-origin: center; }
+.chat-signal.is-live .chat-signal-bar { animation: none; transition: transform 90ms linear; }
+.chat-signal.is-live rect:first-child { stroke: var(--amber); stroke-opacity: .35; }

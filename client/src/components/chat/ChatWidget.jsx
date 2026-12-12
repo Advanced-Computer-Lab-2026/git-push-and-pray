@@ -1,3 +1,4 @@
+import ChatSignal from './ChatSignal';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -250,11 +251,9 @@ export default function ChatWidget({ userId, canAskAdvisor = true }) {
           <div className="chat-log" ref={logRef} aria-live="polite">
             {messages.length === 0 && (
               <div className="chat-empty">
-                <p>
-                  Hi! I can answer questions about your own courses, eligibility and GPA, and plan the grades you need
-                  for a target GPA.
-                </p>
-                <p className="chat-empty-label">Try one of these:</p>
+                <ChatSignal />
+                <h3>What would you like to plan?</h3>
+                <p>Ask about your courses, eligibility, or the grades you need for a target GPA.</p>
                 <div className="chat-starters">
                   {STARTER_QUESTIONS.map((question) => (
                     <button key={question} type="button" className="chat-starter" onClick={() => send(question)}>

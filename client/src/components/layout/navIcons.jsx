@@ -164,6 +164,17 @@ const ICONS = {
   ),
 };
 
+const TUTOR_ICONS = {
+  '/peer-tutor': 'graduation',
+  '/peer-tutor/find': 'compass',
+  '/peer-tutor/sessions': 'calendar',
+  '/peer-tutor/tests': 'clipboard',
+  '/peer-tutor/advisor/approvals': 'listCheck',
+  '/peer-tutor/advisor/material': 'book',
+  '/peer-tutor/advisor/pairings': 'users',
+  '/peer-tutor/admin': 'sliders',
+};
+
 const RULES = [
   [(p) => p === '/dashboard', 'dashboard'],
   [(p) => p === '/my-schedule', 'printer'],
@@ -196,7 +207,7 @@ const RULES = [
 
 export function getNavLinkIcon(to = '') {
   const path = to.toLowerCase();
-  const name = RULES.find(([test]) => test(path))?.[1] || 'fallback';
+  const name = TUTOR_ICONS[path] || RULES.find(([test]) => test(path))?.[1] || 'fallback';
   return (
     <svg
       width="18"

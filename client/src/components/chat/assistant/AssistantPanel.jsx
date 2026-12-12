@@ -1,3 +1,4 @@
+import ChatSignal from '../ChatSignal';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
@@ -20,6 +21,7 @@ export default function AssistantPanel({ onNavigate }) {
   const { markAllAsRead } = useNotifications();
   const [input, setInput] = useState('');
   const [readAloud, setReadAloud] = useState(false);
+  const aloud = useRef(false);
   const [clarification, setClarification] = useState('');
   const retried = useRef(false);
   const heard = useRef(''); // a low-confidence transcript waiting for "did you say…?"
@@ -46,7 +48,7 @@ export default function AssistantPanel({ onNavigate }) {
     setFilter('');
     const reply = await assistant.send(text);
     if (!reply) return;
-    if (byVoice || readAloud) {
+    if (aloud.current) {
       // In a spoken conversation, listen again automatically when the assistant asked something.
       voice.speak(reply, { onEnd: () => { if (byVoice && assistant.isWaiting()) voice.start(); } });
     }
@@ -54,6 +56,7 @@ export default function AssistantPanel({ onNavigate }) {
 
   const ask = (prompt, { listen = true } = {}) => {
     setClarification(prompt);
+    if (!aloud.current) return;
     voice.speak(prompt, { onEnd: () => { if (listen) voice.start(); } });
   };
 
@@ -91,9 +94,7 @@ export default function AssistantPanel({ onNavigate }) {
       <div className="chat-log" ref={logRef} aria-live="polite">
         {assistant.messages.length === 0 && (
           <div className="chat-empty">
-            <svg className="assistant-wave" viewBox="0 0 64 36" aria-hidden="true">
-              {[9, 18, 28, 17, 32, 22, 10].map((height, i) => <rect key={i} x={5 + i * 8} y={(36 - height) / 2} width="4" height={height} rx="2" />)}
-            </svg>
+            <ChatSignal active={voice.speechActive} level={voice.level} speaking={voice.speaking} />
             <h3>What would you like to do?</h3>
             <p>Type a task or speak it aloud. You can review each change before it happens.</p>
 
@@ -169,7 +170,13 @@ export default function AssistantPanel({ onNavigate }) {
         )}
         {clarification && <p className="chat-bubble chat-clarify" role="status">{clarification}</p>}
         {voice.listening && (
-          <p className="chat-footnote" role="status">Listening… {voice.interim && <em>“{voice.interim}”</em>}</p>
+          <p className="chat-footnote" role="status">{assistant.messages.length > 0 && <ChatSignal active={voice.speechActive} level={voice.level} />} Listening… {voice.interim && <em>“{voice.interim}”</em>}</p>
+        )}
+        {!voice.listening && voice.speaking && assistant.messages.length > 0 && (
+          <p className="chat-footnote" role="status">
+            <ChatSignal speaking /> Reading the reply aloud…{' '}
+            <button type="button" className="chat-link" onClick={voice.stopSpeaking}>Stop</button>
+          </p>
         )}
         {voice.error && <p className="chat-error" role="alert"><span aria-hidden="true">⚠ </span>{voice.error}</p>}
       </div>
@@ -215,7 +222,7 @@ export default function AssistantPanel({ onNavigate }) {
       <p className="chat-footnote assistant-footer">
         {voice.canSpeak && (
           <label>
-            <input type="checkbox" checked={readAloud} onChange={(event) => { setReadAloud(event.target.checked); if (!event.target.checked) voice.stopSpeaking(); }} />{' '}
+            <input type="checkbox" checked={readAloud} onChange={(event) => { aloud.current = event.target.checked; setReadAloud(event.target.checked); if (!event.target.checked) voice.stopSpeaking(); }} />{' '}
             Read replies aloud
           </label>
         )}

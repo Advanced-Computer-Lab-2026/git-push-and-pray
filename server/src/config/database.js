@@ -7,7 +7,7 @@ import { backfillWorkflowActions, refreshAllWorkflowStatuses } from '../services
 import { migrateLegacyStudentPreferences } from '../services/studentSchedulingPreferenceService.js';
 
 // Idempotent data upgrades that run on every start.
-async function runStartupMigrations() {
+export async function runStartupMigrations() {
   // Req 11: advisor accounts saved before advisingStatus existed are active advisors.
   await User.updateMany(
     { role: 'advisor', advisingStatus: { $exists: false } },
@@ -16,24 +16,27 @@ async function runStartupMigrations() {
   // Req 6: statuses stored before they were calculated become workflow actions, then
   // every student's status is recalculated from its actions.
   await backfillWorkflowActions();
-  await refreshAllWorkflowStatuses();
+  await refreshAllWorkflowStatuses({ syncSearch: false });
+  await syncAllStudentSearchProfiles();
   // Reqs 57/58: preferences saved in the old per-student format move to the per-term format.
   await migrateLegacyStudentPreferences();
 }
 
-export async function connectDatabase() {
+export async function openDatabaseConnection() {
   if (env.mongoDnsServers.length > 0) {
     dns.setServers(env.mongoDnsServers);
   }
   await mongoose.connect(env.mongoUri, {
     dbName: env.mongoDbName,
-    serverSelectionTimeoutMS: 10000,
+    serverSelectionTimeoutMS: 8000,
+    // Atlas SRV discovery still uses DNS; prefer IPv4 for the subsequent sockets.
+    ...(env.mongoUri.startsWith('mongodb+srv:') && { family: 4 }),
   });
-  try {
-    await runStartupMigrations();
-  } catch (error) {
-    console.error('Startup data migration failed:', error.message);
-  }
-  await syncAllStudentSearchProfiles();
   console.info('MongoDB connected.');
+}
+
+// Existing seed and maintenance entry points expect a fully initialized database.
+export async function connectDatabase() {
+  await openDatabaseConnection();
+  await runStartupMigrations();
 }

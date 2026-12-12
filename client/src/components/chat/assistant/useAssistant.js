@@ -84,6 +84,7 @@ export function useAssistant(ctx) {
   }, []);
   const needsRephrase = useRef(false);
   const inFlight = useRef(false);
+  const lastRiskStudent = useRef(null);
   const pending = useRef(null); // { action, raw, params, labels, stage: 'collect'|'confirm', param, options, prepared }
   const ctxRef = useRef(ctx);
   ctxRef.current = ctx;
@@ -99,7 +100,8 @@ export function useAssistant(ctx) {
     pending.current = null;
     if (!mounted.current) return null;
     try {
-      const result = await state.action.run(state.params, ctxRef.current, state.labels);
+      const result = await state.action.run(state.params, { ...ctxRef.current, lastRiskStudent: lastRiskStudent.current }, state.labels);
+      if (state.action.id === 'query_risk_radar') lastRiskStudent.current = result.studentId || null;
       const reply = say(result.reply, {
         done: true,
         ...(result.model && { ai: result.model === 'local' ? 'local' : true }),
@@ -307,6 +309,13 @@ export function useAssistant(ctx) {
     // Let the answer call use the model with analytics context, rather than spending the
     // hosted provider's request window on a separate action-selection call first.
     const directAnalyticsAction = catalog.actions.find((action) => action.id === 'read_capacity_analytics');
+    const path = window.location.pathname;
+    const studentFollowup = lastRiskStudent.current && /\b(their|they|them|his|her|this student|that student)\b/i.test(text);
+    const readRequest = /^(?:who|what|when|where|why|how|which|is|are|does|do we|can you (?:explain|find|show)|show|find|filter|compare|list|rank|tell|summari[sz]e|explain|give|count|only|look(?:\s+(?:for|up))?|search|details?|clear|reset)\b/i.test(text) || /\?$/.test(text);
+    const radar = catalog.actions.find(action => action.id === 'query_risk_radar');
+    if (radar && readRequest && (path === '/risk-radar' || matchAction(text, [radar]) ||
+      (path === '/analytics' && (studentFollowup || /\b(?:\d{2,4}-\d{3,8}|student (?:named|called)|risk (?:score|level)|gpa|probation)\b/i.test(text))))) return start(radar, text);
+    if (directAnalyticsAction && readRequest && path === '/analytics') return start(directAnalyticsAction, text);
     if (directAnalyticsAction && matchAction(text, [directAnalyticsAction])) {
       return start(directAnalyticsAction, text);
     }
@@ -352,17 +361,22 @@ export function useAssistant(ctx) {
   }, [handle, say]);
 
   const cancel = useCallback(() => {
+    lastRiskStudent.current = null;
     pending.current = null;
     setMessages([]);
   }, []);
 
+  const pathname = window.location.pathname;
   const examples = useMemo(
     () => {
+      const contextual = { '/analytics': 'read_capacity_analytics', '/risk-radar': 'query_risk_radar' }[pathname];
+      const insight = catalog.actions.find(action => action.id === contextual);
+      if (insight) return insight.examples;
       const actions = catalog.actions.filter((action) => action.roles.length < 5);
       return [...actions.slice(0, 1), ...actions.filter((action) => action.id.includes('tutor')).slice(0, 1)]
         .map((action) => action.examples[0]).concat('What can you do?');
     },
-    [catalog],
+    [catalog, pathname],
   );
 
   return { messages, busy, send, cancel, examples, isWaiting: () => Boolean(pending.current || needsRephrase.current) };
