@@ -9,6 +9,7 @@ export const ROLE_LINKS = {
     { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
     { to: '/swap-groups', label: 'Swap Groups', group: 'Schedule' },
     { to: '/swap-requests', label: 'Swap Requests', group: 'Schedule' },
+    { to: '/opportunities', label: 'Opportunities', group: 'Campus Life' },
   ],
   [ROLES.ADVISING_STUDENT]: [
     { to: '/schedules', label: 'My Schedule', group: 'Schedule' },
@@ -27,6 +28,7 @@ export const ROLE_LINKS = {
     { to: '/peer-tutor/find', label: 'Find a Tutor', group: 'Peer Tutoring' },
     { to: '/peer-tutor/sessions', label: 'Tutoring Sessions', group: 'Peer Tutoring' },
     { to: '/peer-tutor/tests', label: 'Practice Tests', group: 'Peer Tutoring' },
+    { to: '/opportunities', label: 'Opportunities', group: 'Campus Life' },
   ],
   [ROLES.ADVISOR]: [
     { to: '/advisor/students', label: 'Advisees', group: 'Students', match: ['/advisor/students', '/academic-history', '/transcript', '/roadmap'] },
@@ -104,6 +106,7 @@ export const ROLE_LINKS = {
     { to: '/catalogue', label: 'Catalogue & Terms', group: 'Catalogue' },
     { to: '/admin/courses/import', label: 'Import Courses', group: 'Catalogue' },
     { to: '/peer-tutor/admin', label: 'Peer Tutor Program', group: 'Peer Tutoring' },
+    { to: '/opportunities/manage', label: 'Opportunities', group: 'Campus Life' },
   ],
 };
 

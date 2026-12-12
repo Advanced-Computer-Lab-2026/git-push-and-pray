@@ -268,6 +268,9 @@ export function parseMessage(text, { catalog = [], currentCourses = [], ownStude
     intents.add('accept');
   }
   if (/schedule status|workflow|advising deadline|deadline|my draft|my schedule|blocking/.test(lower)) intents.add('schedule_status');
+  if (/\b(roadmap|degree map|degree plan|critical path|earliest graduation|remaining curriculum|courses? (?:do i need to (?:take|complete)|(?:that are )?(?:left|remaining)|remain)|what do i need to graduate|how do i graduate)\b/.test(lower)) {
+    intents.add('roadmap');
+  }
   if (/academic history|my grades|completed courses|courses (?:i )?(?:have )?(?:completed|passed|left|remaining)|remaining courses|failed courses|what have i (?:passed|completed)|transcript/.test(lower)) {
     intents.add('history');
   }

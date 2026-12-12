@@ -100,7 +100,11 @@ export function useAssistant(ctx) {
     if (!mounted.current) return null;
     try {
       const result = await state.action.run(state.params, ctxRef.current, state.labels);
-      const reply = say(result.reply, { done: true, ...(result.suggestions?.length && { suggestions: result.suggestions }) });
+      const reply = say(result.reply, {
+        done: true,
+        ...(result.model && { ai: result.model === 'local' ? 'local' : true }),
+        ...(result.suggestions?.length && { suggestions: result.suggestions }),
+      });
       if (mounted.current && result.navigate) ctxRef.current.navigate(result.navigate);
       return reply;
     } catch (error) {
@@ -263,7 +267,7 @@ export function useAssistant(ctx) {
         pending.current = { stage: 'clarify', text, preset: guess.params, options: [{ value: chosen, label: chosen.description }] };
         return say(`I think you want to: ${chosen.description.charAt(0).toLowerCase()}${chosen.description.slice(1)}. Is that right?`, { confirm: true, waiting: true });
       }
-      if (chosen) return start(chosen, text, guess.params);
+      if (chosen) return start(chosen, text, chosen.id === 'read_capacity_analytics' ? {} : guess.params);
       aiTurn.current = false;
       return undefined;
     };
@@ -300,7 +304,14 @@ export function useAssistant(ctx) {
       return say(`Sorry, I did not understand that. Could you rephrase the task? You can also try ${catalog.actions.slice(-2).flatMap((a) => a.examples).map((e) => `"${e}"`).join(' or ')}.`);
     };
 
-    // Let the configured LLM provider interpret each supported request first.
+    // Let the answer call use the model with analytics context, rather than spending the
+    // hosted provider's request window on a separate action-selection call first.
+    const directAnalyticsAction = catalog.actions.find((action) => action.id === 'read_capacity_analytics');
+    if (directAnalyticsAction && matchAction(text, [directAnalyticsAction])) {
+      return start(directAnalyticsAction, text);
+    }
+
+    // Let the configured LLM provider interpret each other supported request first.
     thinking('Working it out with the AI model…');
     const guess = await interpretOnServer(text, catalog, { wait: false });
     if (!mounted.current) return null;
