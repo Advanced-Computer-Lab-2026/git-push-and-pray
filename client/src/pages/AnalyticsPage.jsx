@@ -10,6 +10,7 @@ import {
   getAnalyticsRecommendations,
   getAnalyticsSummary,
   getAnalyticsUtilization,
+  setActiveAnalyticsFilters,
 } from '../services/analyticsService';
 import { termService } from '../services/termService';
 import './AnalyticsPage.css';
@@ -157,6 +158,11 @@ export default function AnalyticsPage() {
     }),
     [building, componentType, courseCode, room, statusFilter, termId],
   );
+
+  useEffect(() => {
+    setActiveAnalyticsFilters(queryParams);
+    return () => setActiveAnalyticsFilters({});
+  }, [queryParams]);
 
   const loadAnalytics = useCallback(async () => {
     if (!termsLoaded) return;

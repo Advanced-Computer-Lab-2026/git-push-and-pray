@@ -82,6 +82,12 @@ test('recognises accept, reset and profile requests', () => {
   assert.ok(parseMessage('What is my current GPA?', ctx).intents.includes('profile'));
 });
 
+test('recognises questions that need the full degree roadmap', () => {
+  for (const question of ['Show my degree roadmap', 'What courses remain on my study plan?', 'What is my critical path to graduation?']) {
+    assert.ok(parseMessage(question, ctx).intents.includes('roadmap'), question);
+  }
+});
+
 test('reads a bare target from a short answer, ignoring horizon numbers', () => {
   assert.equal(parseBareTarget('1.3'), 1.3);
   assert.equal(parseBareTarget('around 2.5 by graduation'), 2.5);

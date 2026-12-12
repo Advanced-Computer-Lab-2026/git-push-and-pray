@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { ROLES } from '../../../constants/roles';
 import { peerTutorApi } from '../../../services/peerTutorService';
 import { apiClient } from '../../../services/apiClient';
+import { setActiveAnalyticsFilters } from '../../../services/analyticsService';
 import { addAdvisor } from '../../../services/advisorService';
 import { getSwapGroups } from '../../../services/scheduleService';
 import { submitSwapRequest } from '../../../services/swapService';
@@ -63,7 +64,11 @@ function setup(role) {
   return { view, say, navigate, markAllNotificationsRead };
 }
 
-beforeEach(() => { vi.clearAllMocks(); apiClient.post.mockReset(); });
+beforeEach(() => {
+  vi.clearAllMocks();
+  apiClient.post.mockReset();
+  setActiveAnalyticsFilters({});
+});
 
 describe('command parser', () => {
   it('understands confirmations, codes, numbers, options and pages', () => {
@@ -178,24 +183,23 @@ describe('"Do it for me" assistant', () => {
     expect(apiClient.post).toHaveBeenCalledOnce();
   });
 
-  it('reads analytics and risk summaries and opens a student schedule in Auto-Builder', async () => {
+  it('answers analytics questions, reads risk summaries and opens a student schedule in Auto-Builder', async () => {
     expect(catalogFor(ROLES.COORDINATOR).actions.map((action) => action.id)).toContain('read_capacity_analytics');
     expect(catalogFor(ROLES.ADVISOR).actions.map((action) => action.id)).toContain('read_risk_radar_summary');
     expect(catalogFor(ROLES.NORMAL_STUDENT).actions.map((action) => action.id)).not.toContain('read_risk_radar_summary');
     expect(catalogFor(ROLES.NORMAL_STUDENT).actions.map((action) => action.id)).not.toContain('read_capacity_analytics');
 
-    apiClient.get.mockImplementation(async (path) => {
-      if (path === '/analytics/summary') {
+    apiClient.post.mockImplementation(async (path) => {
+      if (path === '/assistant/analytics') {
         return { data: { success: true, data: {
+          answer: 'CSEN 301 has a shortage of 12 seats.',
           term: { season: 'Spring', academicYear: '2026/2027' },
-          totalPublishedSeats: 200,
-          totalAssignedSeats: 150,
-          overallSeatUtilizationPercent: 75,
-          shortageCoursesCount: 2,
-          totalSeatShortage: 12,
-          hotspotsCount: 4,
+          model: 'hosted',
         } } };
       }
+      throw new Error('The assistant interpretation model is unavailable.');
+    });
+    apiClient.get.mockImplementation(async (path) => {
       if (path === '/risk/summary') {
         return { data: { success: true, data: {
           totalStudents: 8,
@@ -210,7 +214,13 @@ describe('"Do it for me" assistant', () => {
     });
 
     const coordinator = setup(ROLES.COORDINATOR);
-    expect(await coordinator.say('Show the capacity and demand analytics summary')).toMatch(/200 published seats.*2 course shortages/i);
+    setActiveAnalyticsFilters({ termId: 't1', building: 'C7' });
+    expect(await coordinator.say('Which courses have the biggest seat shortages?')).toMatch(/CSEN 301 has a shortage of 12 seats.*Spring 2026\/2027/i);
+    expect(coordinator.view.result.current.messages.at(-1)).toMatchObject({ ai: true });
+    expect(apiClient.post).toHaveBeenCalledWith('/assistant/analytics', {
+      question: 'Which courses have the biggest seat shortages?',
+      filters: { termId: 't1', building: 'C7' },
+    });
     expect(await coordinator.say('Summarize students on the Risk Radar')).toMatch(/8 advising students.*1 critical.*2 high.*1 became critical/i);
     expect(await coordinator.say('Open the Auto-Builder schedule for 49-10005')).toMatch(/Ahmed Ali \(49-10005\)/);
     expect(coordinator.navigate).toHaveBeenCalledWith('/auto-builder/user-1');

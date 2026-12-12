@@ -44,6 +44,26 @@ test('every signed-in role can use it; anonymous users cannot', async () => {
   assert.equal(anonymous.status, 401);
 });
 
+test('analytics answers are restricted to coordinators and administrators', async () => {
+  for (const role of ['normal-student', 'advising-student', 'advisor']) {
+    const id = String(new mongoose.Types.ObjectId());
+    const token = createMockToken({ _id: id, id, role, accountStatus: 'active', advisingStatus: 'active' });
+    await request(app)
+      .post('/api/assistant/analytics')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ question: 'Which courses have seat shortages?' })
+      .expect(403);
+  }
+  await request(app).post('/api/assistant/analytics').send({ question: 'Which courses have seat shortages?' }).expect(401);
+  const id = String(new mongoose.Types.ObjectId());
+  const token = createMockToken({ _id: id, id, role: 'coordinator', accountStatus: 'active' });
+  await request(app)
+    .post('/api/assistant/analytics')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ question: '' })
+    .expect(400);
+});
+
 test('returns the chosen action with only its declared parameters', async () => {
   fakeLlm({ actionId: 'apply_as_tutor', params: { course: 'CSEN 301', admin: 'true' } });
   const res = await interpret('advising-student', { message: 'I wanna teach data structures', ...catalog });

@@ -97,6 +97,7 @@ it('renders summary cards, demand vs supply info tooltip, heatmap, fill rates, r
   });
 
   const exportSpy = vi.spyOn(analyticsService, 'downloadAnalyticsCsv').mockResolvedValue('analytics-demand-supply.csv');
+  const activeFiltersSpy = vi.spyOn(analyticsService, 'setActiveAnalyticsFilters');
 
   render(
     <MemoryRouter initialEntries={['/analytics']}>
@@ -108,6 +109,11 @@ it('renders summary cards, demand vs supply info tooltip, heatmap, fill rates, r
 
   await waitFor(() => {
     expect(screen.getByText('270')).toBeInTheDocument();
+  });
+  expect(activeFiltersSpy).toHaveBeenLastCalledWith(expect.objectContaining({ termId: 't1' }));
+  fireEvent.change(screen.getByLabelText('Building'), { target: { value: 'C7' } });
+  await waitFor(() => {
+    expect(activeFiltersSpy).toHaveBeenLastCalledWith(expect.objectContaining({ termId: 't1', building: 'C7' }));
   });
   expect(screen.getByText(/Shortage of 48/)).toBeInTheDocument();
 
@@ -131,4 +137,6 @@ it('renders summary cards, demand vs supply info tooltip, heatmap, fill rates, r
   await waitFor(() => {
     expect(exportSpy).toHaveBeenCalled();
   });
+  cleanup();
+  expect(activeFiltersSpy).toHaveBeenLastCalledWith({});
 });

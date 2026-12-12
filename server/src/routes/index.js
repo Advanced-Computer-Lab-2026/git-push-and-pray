@@ -54,6 +54,7 @@ import assistantRoutes from './assistantRoutes.js';
 import riskRoutes from './riskRoutes.js';
 import autoBuilderRoutes from './autoBuilderRoutes.js';
 import analyticsRoutes from './analyticsRoutes.js';
+import opportunityRoutes from './opportunityRoutes.js';
 
 const router = Router();
 
@@ -62,6 +63,8 @@ router.use('/users', usersRouter);
 router.use('/notifications', notificationsRouter);
 // Peer Tutor Program: tutoring pairings, AI practice tests and rewards
 router.use('/peer-tutor', peerTutorRoutes);
+// Extracurricular opportunities with pay and completion certificates, for all students
+router.use('/opportunities', opportunityRoutes);
 // Feature 2: "Ask the Advisor" AI chatbot with GPA planner (local Ollama model)
 router.use('/chat', chatRoutes);
 // Chatbot "Do it for me" mode: interprets commands for every role (actions run through the normal API)

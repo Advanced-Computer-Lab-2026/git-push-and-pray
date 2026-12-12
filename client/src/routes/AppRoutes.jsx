@@ -72,6 +72,8 @@ const PeerTutorPolicyPage = lazy(() => import('../pages/peerTutor/AdminPolicyPag
 const RiskRadarPage = lazy(() => import('../pages/RiskRadarPage'));
 const AutoBuilderPage = lazy(() => import('../pages/AutoBuilderPage'));
 const AnalyticsPage = lazy(() => import('../pages/AnalyticsPage'));
+const OpportunitiesPage = lazy(() => import('../pages/opportunities/OpportunitiesPage'));
+const ManageOpportunitiesPage = lazy(() => import('../pages/opportunities/ManageOpportunitiesPage'));
 const lazyPage = (page) => <Suspense fallback={<LoadingState label="Loading page" />}>{createElement(page)}</Suspense>;
 
 export default function AppRoutes() {
@@ -169,6 +171,14 @@ export default function AppRoutes() {
           </Route>
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
             <Route path="/peer-tutor/admin" element={lazyPage(PeerTutorPolicyPage)} />
+          </Route>
+
+          {/* Extracurricular opportunities: every student can join, the administrator manages them */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT]} />}>
+            <Route path="/opportunities" element={lazyPage(OpportunitiesPage)} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>
+            <Route path="/opportunities/manage" element={lazyPage(ManageOpportunitiesPage)} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ROLES.ADMINISTRATOR]} />}>

@@ -122,7 +122,7 @@ Captured from the running client with sample data.
 - **Emails to the user's GUC address:** the password reset code (Req 2), the advisor added/removed emails (Req 13) and academic probation warnings (Req 118).
 - A **profile** page with role details.
 - A sidebar grouped by section, and a consistent page header on every page; works on phones.
-- The **website assistant** can read permitted Capacity & Demand and Risk Radar summaries, and open the Auto-Builder for a selected student's schedule.
+- The **website assistant** answers natural-language questions from aggregated Capacity & Demand Analytics, reads permitted Risk Radar summaries, opens the Auto-Builder for a selected student's schedule, and can operate role-appropriate Opportunities workflows.
 
 ### Normal student
 
@@ -132,6 +132,7 @@ Captured from the running client with sample data.
 - **Whole-schedule swap requests** before the term's swap deadline: request one or more desired groups (only one active request at a time), browse anonymous open requests that match your group and courses, complete one to swap groups instantly, follow your requests' statuses and withdraw an open request.
 - Processed schedule as a print-ready page.
 - **Calendar sync** of the processed schedule to Google Calendar.
+- Browse paid extracurricular opportunities, reserve a place, manage sign-ups, and download completion certificates.
 
 ### Advising student
 
@@ -141,8 +142,9 @@ Captured from the running client with sample data.
 - See the assigned advisor, the accepted **graduation plan** and **exit-exam request** results.
 - **Academic history** and **transcript** (with PDF).
 - **Wallet** balance and transactions.
+- Browse paid extracurricular opportunities, reserve a place, manage sign-ups, and download completion certificates.
 - **Extra hours:** view approved requests, choose to pay now (wallet or sandbox gateway) or defer to the next installment, retry a failed payment, view receipts and the full status and payment history.
-- **Ask the Advisor (Sprint 3, Feature 2):** a floating chat that answers questions about the student's own records (GPA, history, course eligibility, what a course unlocks, schedule status) and plans the grades needed for a target GPA, readjusting as the student adds caps ("I can't get above a C in Compilers"). It runs on a free local model through [Ollama](https://ollama.com); see [Ask the Advisor chatbot](#ask-the-advisor-chatbot-prefix-apichat).
+- **Ask the Advisor (Sprint 3, Feature 2):** a floating chat that answers questions about the student's own records and complete degree roadmap (course statuses, prerequisites, remaining credits, critical path and graduation estimate), checks course eligibility, and plans grades toward a target GPA. It runs on a free local model through [Ollama](https://ollama.com); built-in answers remain available when the model is offline. See [Ask the Advisor chatbot](#ask-the-advisor-chatbot-prefix-apichat).
 
 ### Advisor
 
@@ -167,7 +169,7 @@ Captured from the running client with sample data.
 - Review **mandatory-course removal requests**, **graduation plans** and **exit-exam requests** (accept or reject with a note).
 - Review and decide **extra-hours requests**; view and export **financial records** (CSV).
 - Review every advising student's **slot-change requests** with search and filters (status, advisor, course, dates), and approve one to move the student into the chosen slot, or reject it.
-- **Capacity & Demand Analytics:** inspect fill rates, seat shortages, room utilization, request hotspots and recommendations; export the current view as CSV.
+- **Capacity & Demand Analytics:** inspect fill rates, seat shortages, room utilization, request hotspots and recommendations; export the current view as CSV and ask the website assistant questions about the aggregated analytics data.
 - **Student Risk Radar** and **Auto-Builder** for advising students.
 - **Schedule activity history** with filters and search, plus a CSV export.
 - A **Pending Work** dashboard and advising-deadline reminders.
@@ -181,6 +183,11 @@ Captured from the running client with sample data.
 - Extra-hours hub and records: **refund** payments and **cancel** deferred charges.
 - Read-only **Student Risk Radar** and **Capacity & Demand Analytics**.
 - Schedule activity history.
+- **Paid extracurricular opportunities:** browse, create and edit opportunities, review sign-ups, and record student completion.
+
+### Paid extracurricular opportunities
+
+Normal and advising students can browse open paid opportunities, reserve a place, opt out of an active sign-up, and download a certificate after completion. Administrators can create or edit opportunities, review their sign-ups, and record completion decisions for ended opportunities. The website assistant supports these same role-appropriate workflows: it confirms sign-ups, opt-outs, edits and completion decisions before changing data, and the server still enforces role, ownership, capacity and completion rules.
 
 ## Code Examples
 
@@ -376,7 +383,7 @@ Then edit `server/.env`:
 
 During development, Vite proxies `/api` and `/health` requests to the API's `PORT` (default `5000`), so the browser uses the web app's port for both. Set `VITE_API_URL` only when the production client should call a different API URL.
 
-The website's **Do it for me** assistant and Peer Tutor AI share the LLM client settings. For the assistant, `auto` uses the configured local Ollama model when it is ready, then falls back to the hosted API; `ollama` and `api` try that provider first and fall back to the other. Long-running Peer Tutor generation can explicitly prefer the hosted model. The assistant sends the role-filtered action and page catalog to the selected model, then runs the chosen task through the signed-in user's existing website APIs and permissions. If both providers are unavailable, supported local commands still work.
+The website's **Do it for me** assistant, Capacity & Demand analytics answers and Peer Tutor AI share the LLM client settings. For the assistant and analytics answers, `auto` uses the configured local Ollama model when it is ready, then falls back to the hosted API; `ollama` and `api` try that provider first and fall back to the other. Long-running Peer Tutor generation can explicitly prefer the hosted model. The assistant sends the role-filtered action and page catalog to the selected model, then runs the chosen task through the signed-in user's existing website APIs and permissions. Analytics answers use aggregated dashboard data only, honor the selected term and filters on the Analytics page, and fall back to a deterministic data-backed answer if both providers are unavailable. If both providers are unavailable, supported local commands still work.
 
 To enable Google Calendar, enable the Google Calendar API in your Google Cloud project, configure the OAuth consent screen (add your Google account as a test user if the app is in testing), and create an OAuth client ID of type **Web application**. Add this authorized redirect URI:
 
@@ -464,6 +471,7 @@ Run from the repository root. Each script is safe to re-run (no duplicates) and 
 | `npm run seed:risk --workspace=@guc-schedule/server` | Creates scenarios for the Student Risk Radar. |
 | `npm run seed:autobuilder --workspace=@guc-schedule/server` | Creates Auto-Builder schedule and preference scenarios. |
 | `npm run seed:analytics --workspace=@guc-schedule/server` | Creates Capacity & Demand Analytics scenarios. |
+| `npm run seed:opportunities --workspace=@guc-schedule/server` | Creates development opportunities and sign-up scenarios. |
 | `npm run cleanup:normal-advisors --workspace=@guc-schedule/server` | Lists normal students wrongly linked to an advisor. Dry run unless `-- --apply`. |
 
 ## API References
@@ -561,7 +569,7 @@ How it works: the backend calculates and the model only words the answer.
 
 1. Fixed rules refuse questions about another student (another student ID, an email address, "my friend's GPA") before the model sees them.
 2. A parser recognises common questions (course codes and names, target GPA, grade caps such as "Networks max B") and runs the matching tools. For other messages the model picks tools through Ollama's tool calling.
-3. The tools are `get_my_profile`, `get_my_academic_history`, `check_course_eligibility`, `get_course_unlocks`, `get_my_schedule_status` and `plan_gpa`. All of them are read-only and built on the shared `services/academicProgress` module. None of them returns the staff-only Risk Radar score.
+3. The tools are `get_my_profile`, `get_my_academic_history`, `get_my_degree_roadmap`, `check_course_eligibility`, `get_course_unlocks`, `get_my_schedule_status` and `plan_gpa`. All are read-only, scoped to the signed-in student and built on the shared academic-progress services. None returns the staff-only Risk Radar score.
 4. A draft answer is built from the tool results. The model rewords it, and if the model adds a number or course code that is not in the draft, or is offline, the draft is sent instead. GPA plans are always sent in the exact draft wording, and the target, horizon and caps passed to the planner always come from the student's own words, never from the model.
 
 The GPA planner (`server/src/services/chat/gpaPlanner.js`) is a pure function on the German scale (lower is better). For one term, the grade-point budget is `B = T × (H + Σh) − G × H`. If even the best allowed grades exceed `B`, it adds later terms (the student's credit-hour allowance at an assumed 1.7 average, or at the target itself when the target is better than 1.7) until the target fits, up to 8 terms. Otherwise it finds the easiest uniform grade that fits by bisection, keeps capped courses at their cap, snaps to real grades, and then improves the worst targets first until the budget holds. Caps accumulate across the conversation in the `chatsessions` collection, which expires 24 hours after the last message. The repeated-course rule (a retake replaces the old grade) lives in `applyRetakeRuleToBase`.

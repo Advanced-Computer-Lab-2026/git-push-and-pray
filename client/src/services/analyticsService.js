@@ -8,6 +8,12 @@ function cleanParams(params = {}) {
   );
 }
 
+let activeAnalyticsFilters = {};
+
+export function setActiveAnalyticsFilters(params) {
+  activeAnalyticsFilters = cleanParams(params);
+}
+
 function filenameFromResponse(response, view) {
   const header = response.headers?.['content-disposition'] || '';
   return /filename="?([^";]+)"?/i.exec(header)?.[1] ||
@@ -41,6 +47,11 @@ export async function getAnalyticsHotspots(params = {}) {
 
 export async function getAnalyticsRecommendations(params = {}) {
   const { data } = await apiClient.get('/analytics/recommendations', { params: cleanParams(params) });
+  return data.data;
+}
+
+export async function askAnalyticsQuestion(question) {
+  const { data } = await apiClient.post('/assistant/analytics', { question, filters: activeAnalyticsFilters });
   return data.data;
 }
 

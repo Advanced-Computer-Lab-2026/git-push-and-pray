@@ -33,6 +33,7 @@ export const SYSTEM_PROMPT = [
   'Rules:',
   '- Answer only from the tool results and facts you are given. If something is not in them, say you do not have that information.',
   '- Never calculate grades or GPAs yourself; the plan_gpa tool does all arithmetic.',
+  '- Use the degree-roadmap tool for roadmap, prerequisite, remaining-course and graduation-path questions.',
   '- The GUC uses the German grade scale: 0.7 is the best grade, 4.0 the lowest pass, 5.0 a fail. A lower GPA is better.',
   '- You are read-only: you cannot change schedules, requests or payments. Point the student to the right page instead.',
   "- Never discuss other students' data, and never mention risk scores.",
@@ -117,6 +118,7 @@ function toolsForIntent(parsed, session) {
   const course = courses[0];
   if (intents.includes('unlocks') && course) calls.push({ name: 'get_course_unlocks', args: { courseCode: course.code } });
   if (intents.includes('eligibility') && course) calls.push({ name: 'check_course_eligibility', args: { courseCode: course.code } });
+  if (intents.includes('roadmap')) calls.push({ name: 'get_my_degree_roadmap', args: {} });
 
   // A reply to "What GPA would you like to reach?" such as "by graduation" or "1.3".
   const answersPendingQuestion =
@@ -126,8 +128,8 @@ function toolsForIntent(parsed, session) {
   if (intents.includes('plan_gpa') || answersPendingQuestion) {
     calls.push({ name: 'plan_gpa', args: planArgs(parsed, session) });
   }
-  if (intents.includes('profile')) calls.push({ name: 'get_my_profile', args: {} });
-  if (intents.includes('history')) calls.push({ name: 'get_my_academic_history', args: {} });
+  if (intents.includes('profile') && !intents.includes('roadmap')) calls.push({ name: 'get_my_profile', args: {} });
+  if (intents.includes('history') && !intents.includes('roadmap')) calls.push({ name: 'get_my_academic_history', args: {} });
   if (intents.includes('schedule_status')) calls.push({ name: 'get_my_schedule_status', args: {} });
 
   if (calls.length === 0 && intents.includes('accept')) return { direct: 'accept' };
@@ -188,6 +190,8 @@ function linksFor(results) {
     if (!result?.link) continue;
     if (name === 'get_course_unlocks' || name === 'check_course_eligibility') {
       links.push({ label: `View ${result.courseCode} on my roadmap`, to: result.link });
+    } else if (name === 'get_my_degree_roadmap') {
+      links.push({ label: 'Open your degree roadmap', to: result.link });
     } else if (name === 'get_my_schedule_status') {
       links.push({ label: 'Open advising', to: result.link });
     }
