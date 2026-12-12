@@ -122,6 +122,7 @@ Captured from the running client with sample data.
 - **Emails to the user's GUC address:** the password reset code (Req 2), the advisor added/removed emails (Req 13) and academic probation warnings (Req 118).
 - A **profile** page with role details.
 - A sidebar grouped by section, and a consistent page header on every page; works on phones.
+- The **website assistant** can read permitted Capacity & Demand and Risk Radar summaries, and open the Auto-Builder for a selected student's schedule.
 
 ### Normal student
 
@@ -149,6 +150,8 @@ Captured from the running client with sample data.
 - Look up an advising student's **scheduling preferences**.
 - **Mandatory courses:** failed and unattended course candidates, draft course selection within the credit-hour allowance, and **removal requests** to the coordinator.
 - **Slot management:** assign, change or remove lecture, tutorial and lab slots with capacity and clash checks.
+- **Student Risk Radar:** review ranked advising-student risk signals and record a note or snooze a review.
+- **Auto-Builder:** generate a clash-free schedule proposal from student preferences, adjust slots, then save it as a draft.
 - **Schedule validation** and workflow: *Ready for review*, *Process*, *Reopen* (with a reason).
 - **Graduation plans:** build a private draft, then submit it, with validation of course coverage, offering seasons, prerequisites and credit limits. Raise **exit-exam requests**.
 - Raise and withdraw **extra-hours requests**.
@@ -164,6 +167,8 @@ Captured from the running client with sample data.
 - Review **mandatory-course removal requests**, **graduation plans** and **exit-exam requests** (accept or reject with a note).
 - Review and decide **extra-hours requests**; view and export **financial records** (CSV).
 - Review every advising student's **slot-change requests** with search and filters (status, advisor, course, dates), and approve one to move the student into the chosen slot, or reject it.
+- **Capacity & Demand Analytics:** inspect fill rates, seat shortages, room utilization, request hotspots and recommendations; export the current view as CSV.
+- **Student Risk Radar** and **Auto-Builder** for advising students.
 - **Schedule activity history** with filters and search, plus a CSV export.
 - A **Pending Work** dashboard and advising-deadline reminders.
 
@@ -174,6 +179,7 @@ Captured from the running client with sample data.
 - **Academic terms with deadlines:** term and teaching dates, the advising deadline and the normal-student swap deadline; actions are blocked after their deadline.
 - **Publish or unpublish course offerings;** unpublishing is blocked while an active or processed schedule uses the offering.
 - Extra-hours hub and records: **refund** payments and **cancel** deferred charges.
+- Read-only **Student Risk Radar** and **Capacity & Demand Analytics**.
 - Schedule activity history.
 
 ## Code Examples
@@ -363,10 +369,14 @@ Then edit `server/.env`:
 | `OLLAMA_BASE_URL` | no | Local Ollama server for the chatbot (default `http://127.0.0.1:11434`) |
 | `OLLAMA_MODEL` | no | Ollama model name (default `qwen2.5:3b`) |
 | `OLLAMA_TIMEOUT_MS` | no | How long to wait for the model before answering without it (default `45000`) |
-| `OLLAMA_ENABLED` | no | Set to `false` to always use the built-in answers without a model |
+| `OLLAMA_ENABLED` | no | Set to `false` to disable the local model; the Advisor uses built-in answers and other features can use the hosted API |
 | `CHAT_RATE_LIMIT_PER_MIN` | no | Chat messages allowed per student per minute (default `10`) |
+| `LLM_PROVIDER` | no | `auto` prefers local Ollama then the hosted API; `ollama` or `api` selects the preferred provider (default `api` if unset) |
+| `LLM_URL`, `LLM_MODEL`, `LLM_API_KEY` | no | Optional OpenAI-compatible chat-completions API settings; defaults to Pollinations.ai without a key |
 
 During development, Vite proxies `/api` and `/health` requests to the API's `PORT` (default `5000`), so the browser uses the web app's port for both. Set `VITE_API_URL` only when the production client should call a different API URL.
+
+The website's **Do it for me** assistant and Peer Tutor AI share the LLM client settings. For the assistant, `auto` uses the configured local Ollama model when it is ready, then falls back to the hosted API; `ollama` and `api` try that provider first and fall back to the other. Long-running Peer Tutor generation can explicitly prefer the hosted model. The assistant sends the role-filtered action and page catalog to the selected model, then runs the chosen task through the signed-in user's existing website APIs and permissions. If both providers are unavailable, supported local commands still work.
 
 To enable Google Calendar, enable the Google Calendar API in your Google Cloud project, configure the OAuth consent screen (add your Google account as a test user if the app is in testing), and create an OAuth client ID of type **Web application**. Add this authorized redirect URI:
 
@@ -412,7 +422,7 @@ For Google OAuth on a non-default web port, also set `GOOGLE_CALENDAR_REDIRECT_U
 
 ### Optional: local AI model for the chatbot
 
-The "Ask the Advisor" chatbot uses a free, open-source model run locally by [Ollama](https://ollama.com). No API key and no internet connection are needed once the model is downloaded. Without Ollama the chatbot still works: it answers with built-in sentences made from the same data, and its header shows "AI offline: basic answers".
+The "Ask the Advisor" chatbot uses a free, open-source model run locally by [Ollama](https://ollama.com). The website assistant and Peer Tutor features can use this same local model through `LLM_PROVIDER=auto` or `LLM_PROVIDER=ollama`. No API key and no internet connection are needed once the model is downloaded. Without Ollama the Advisor chatbot still works: it answers with built-in sentences made from the same data, and its header shows "AI offline: basic answers".
 
 ```powershell
 winget install Ollama.Ollama    # or download the installer from https://ollama.com/download
@@ -451,6 +461,9 @@ Run from the repository root. Each script is safe to re-run (no duplicates) and 
 | `npm run seed:validation-scenarios --workspace=@guc-schedule/server` | Draft schedules that trigger each validation issue (Reqs 79-82). |
 | `npm run seed:removal-requests --workspace=@guc-schedule/server` | Sample mandatory-course removal requests. |
 | `npm run seed:chatbot --workspace=@guc-schedule/server` | Feature 2: chatbot demo student `demo.seed.chatbot@student.guc.edu.eg` (`55-77001`, password `Password123!` or `SEED_DEFAULT_PASSWORD`): GPA 2.9, 103 completed hours and five current courses including CSEN 1003 Compiler. Needs the curriculum and an Active or Upcoming term. |
+| `npm run seed:risk --workspace=@guc-schedule/server` | Creates scenarios for the Student Risk Radar. |
+| `npm run seed:autobuilder --workspace=@guc-schedule/server` | Creates Auto-Builder schedule and preference scenarios. |
+| `npm run seed:analytics --workspace=@guc-schedule/server` | Creates Capacity & Demand Analytics scenarios. |
 | `npm run cleanup:normal-advisors --workspace=@guc-schedule/server` | Lists normal students wrongly linked to an advisor. Dry run unless `-- --apply`. |
 
 ## API References

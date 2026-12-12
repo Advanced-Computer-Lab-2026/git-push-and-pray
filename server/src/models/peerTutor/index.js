@@ -131,6 +131,7 @@ const practiceTestSchema = new mongoose.Schema(
     source: { type: String, enum: ['llm', 'fixture', 'cache', 'manual'], default: null },
     questions: { type: [questionSchema], default: [] },
     error: { type: String, default: null },
+    notes: { type: [String], default: [] }, // what the advisor should check before approving
   },
   { timestamps: true },
 );

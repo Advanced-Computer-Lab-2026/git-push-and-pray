@@ -381,6 +381,24 @@ export default function DraftCourseSelection() {
                 )}
                 {data.student.userId && (
                   <>
+                    {editable && data.term ? (
+                      <Link
+                        to={`/auto-builder/${data.student.userId}?termId=${encodeURIComponent(data.term.id)}`}
+                        state={{
+                          back: {
+                            to: `/draft-courses/${data.student.userId}?termId=${encodeURIComponent(data.term.id)}`,
+                            label: '← Back to draft courses',
+                          },
+                        }}
+                        className="btn-primary btn-sm"
+                      >
+                        Auto-build schedule
+                      </Link>
+                    ) : (
+                      <button type="button" className="btn-primary btn-sm" disabled>
+                        Auto-build schedule
+                      </button>
+                    )}
                     <Link to={`/slot-management/${data.student.userId}${data.term ? "?termId=" + data.term.id : ""}`} className="dcs-nav-link btn-sm">
                       Manage slots
                     </Link>

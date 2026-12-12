@@ -1,7 +1,7 @@
 /* global console, process */
 // Peer Tutor Program demo seed. Idempotent: upserts by email / code, never deletes data.
 //  - 1 advisor, 3 eligible tutors (GPA 1.3, grade A in CSEN 301), 3 tutees
-//  - CSEN 301 with sample material, 1 approved practice test, tutee 1's pre-test + report
+//  - CSEN 301 with sample material, 1 approved AI-written practice test, tutee 1's pre-test + report
 //  - 1 approved pairing (tutor 1 -> tutee 1)
 // Login with any seeded email and the password Peer-Tutor-2026!
 //
@@ -21,6 +21,7 @@ import User from '../src/models/User.js';
 import {
   AnalysisReport, Attempt, Material, Pairing, PracticeTest, TutorPolicy, TutorProfile,
 } from '../src/models/peerTutor/index.js';
+import { analyseAttempt, generateQuestions, ruleReport } from '../src/services/peerTutor/aiService.js';
 import { materialHash, scoreAnswers } from '../src/services/peerTutor/testService.js';
 
 const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../seed/peerTutor');
@@ -106,12 +107,23 @@ async function main() {
     { $setOnInsert: { course: course._id, advisor: users.advisor._id, title: 'Week 5 revision notes', text, topics: TOPICS, hash } },
     { new: true, upsert: true },
   ).lean();
-  const { questions } = JSON.parse(await fs.readFile(path.join(FIXTURES, 'practiceTest.json'), 'utf8'));
-  const test = await PracticeTest.findOneAndUpdate(
-    { materialHash: hash },
-    { $setOnInsert: { material: material._id, course: course._id, materialHash: hash, questions, status: 'approved', source: 'fixture' } },
-    { new: true, upsert: true },
-  ).lean();
+  // The demo test is written by the AI from the material; the sample questions are only used offline.
+  let test = await PracticeTest.findOne({ materialHash: hash, status: 'approved' }).sort({ createdAt: 1 }).lean();
+  if (!test) {
+    let written = null;
+    try {
+      console.log('Asking the AI to write the demo practice test (this can take a minute)...');
+      written = await generateQuestions(text, TOPICS);
+    } catch (error) {
+      console.warn(`The AI could not be reached (${error.message}); using the sample questions instead.`);
+    }
+    const { questions } = written || JSON.parse(await fs.readFile(path.join(FIXTURES, 'practiceTest.json'), 'utf8'));
+    test = (await PracticeTest.create({
+      material: material._id, course: course._id, materialHash: hash, questions, status: 'approved',
+      source: written ? 'llm' : 'fixture', notes: written?.notes || [],
+    })).toObject();
+  }
+  const { questions } = test;
 
   const pairing = await Pairing.findOneAndUpdate(
     { tutor: users.tutor1._id, tutee: users.tutee1._id, course: course._id, status: { $in: ['pending', 'approved'] } },
@@ -119,7 +131,7 @@ async function main() {
     { new: true, upsert: true },
   ).lean();
 
-  // Tutee 1 got Trees and Stacks right, Hashing and Heaps wrong.
+  // Tutee 1 got Trees and Stacks right, Hashing and Heaps wrong (the report is written from these scores).
   const answers = questions.map((q) => (['Hashing', 'Heaps'].includes(q.topic) ? (q.answer + 1) % q.options.length : q.answer));
   const { score, topicScores } = scoreAnswers(questions, answers);
   const attempt = await Attempt.findOneAndUpdate(
@@ -127,12 +139,10 @@ async function main() {
     { $setOnInsert: { pairing: pairing._id, answers, score, topicScores } },
     { new: true, upsert: true },
   ).lean();
-  const report = JSON.parse(await fs.readFile(path.join(FIXTURES, 'analysisReport.json'), 'utf8'));
-  await AnalysisReport.updateOne(
-    { attempt: attempt._id },
-    { $setOnInsert: { student: users.tutee1._id, weakTopics: report.weakTopics, summary: report.summary, status: 'ready', source: 'fixture' } },
-    { upsert: true },
-  );
+  if (!(await AnalysisReport.exists({ attempt: attempt._id }))) {
+    const report = await analyseAttempt({ questions, answers, topicScores }).catch(() => ruleReport(topicScores));
+    await AnalysisReport.create({ attempt: attempt._id, student: users.tutee1._id, ...report, status: 'ready' });
+  }
 
   console.log(`Peer tutor demo ready in "${env.mongoDbName}". Accounts (password ${PASSWORD}):`);
   PEOPLE.forEach((p) => console.log(`  ${p.role.padEnd(16)} ${p.email}`));

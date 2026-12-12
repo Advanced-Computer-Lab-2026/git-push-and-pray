@@ -115,7 +115,7 @@ export default function AssistantPanel({ onNavigate }) {
               {message.clarify && <span className="chat-kicker">Did you mean…</span>}
               {message.commands ? <p>Choose a task for your account, or type it in your own words.</p> : message.content.split('\n\n').map((paragraph, i) => <p key={i}>{paragraph}</p>)}
             </div>
-            {message.ai && <span className="chat-ai-tag">{message.ai === 'local' ? 'Understood by the local AI model' : 'Understood by the AI model'}</span>}
+            {message.ai && <span className="chat-ai-tag">{message.ai === 'local' ? 'Understood by local Ollama' : 'Understood by hosted LLM API'}</span>}
             {index === lastIndex && message.commands && (
               <div className="chat-command-list">
                 <label>Find a command

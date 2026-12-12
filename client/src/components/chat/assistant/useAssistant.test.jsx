@@ -7,6 +7,7 @@ import { addAdvisor } from '../../../services/advisorService';
 import { getSwapGroups } from '../../../services/scheduleService';
 import { submitSwapRequest } from '../../../services/swapService';
 import { listAllExitExams, rejectExitExam } from '../../../services/graduationService';
+import { notificationService } from '../../../services/notificationService';
 import { decideExtraHoursRequest, getApprovedExtraHoursRequests, getCoordinatorExtraHoursRequests } from '../../../services/extraHoursRequestService';
 import { getMySchedulingPreferences, listPreferenceTerms, saveMySchedulingPreferences } from '../../../services/studentSchedulingPreferenceService';
 import { chooseExtraHoursPaymentOption } from '../../../services/extraHoursPaymentChoiceService';
@@ -52,13 +53,14 @@ const CSEN = { _id: 'c1', code: 'CSEN 301', name: 'Data Structures' };
 
 function setup(role) {
   const navigate = vi.fn();
-  const view = renderHook(() => useAssistant({ role, userId: 'me', navigate, logout: vi.fn(), markAllNotificationsRead: vi.fn() }));
+  const markAllNotificationsRead = vi.fn();
+  const view = renderHook(() => useAssistant({ role, userId: 'me', navigate, logout: vi.fn(), markAllNotificationsRead }));
   const say = async (text) => {
     let reply;
     await act(async () => { reply = await view.result.current.send(text); });
     return reply;
   };
-  return { view, say, navigate };
+  return { view, say, navigate, markAllNotificationsRead };
 }
 
 beforeEach(() => { vi.clearAllMocks(); apiClient.post.mockReset(); });
@@ -76,6 +78,15 @@ describe('command parser', () => {
     expect(pickOption('the second one', [{ label: 'A' }, { label: 'B' }])).toEqual({ label: 'B' });
     expect(pickOption('Nada', [{ label: 'Nada Elbeheiry' }, { label: 'Omar Hamed' }])).toEqual({ label: 'Nada Elbeheiry' });
     expect(matchPage('open my wallet', [{ to: '/wallet', label: 'My Wallet' }, { to: '/transcript', label: 'Transcript' }]).to).toBe('/wallet');
+    expect(matchAction('change schedule', [
+      { id: 'one', match: [['change'], ['schedule']] },
+      { id: 'two', match: [['change'], ['schedule']] },
+    ])).toBeNull();
+    expect(matchAction('copy offerings', [
+      { id: 'create', match: [['offer'], ['offering']] },
+      { id: 'copy', match: [['copy'], ['offerings']] },
+    ])?.id).toBe('copy');
+    expect(matchPage('open records', [{ to: '/one', label: 'Records' }, { to: '/two', label: 'Records' }])).toBeNull();
   });
 });
 
@@ -145,14 +156,76 @@ describe('"Do it for me" assistant', () => {
 
     apiClient.post.mockResolvedValue({ data: { data: { available: true, actionId: 'open_page', params: { to: '/wallet' } } } });
     expect(await say('where do my funds stand')).toBe('Opening My Wallet.');
-    expect(apiClient.post).toHaveBeenCalledWith('/assistant/interpret', expect.objectContaining({ message: 'where do my funds stand' }));
+    expect(apiClient.post).toHaveBeenCalledWith('/assistant/interpret', expect.objectContaining({ message: 'where do my funds stand' }), { timeout: 30000 });
+  });
+
+  it('uses the LLM for a supported command when available', async () => {
+    notificationService.getNotifications.mockResolvedValue({ notifications: [] });
+    apiClient.post.mockResolvedValue({ data: { data: { available: true, model: 'hosted', actionId: 'read_notifications', params: {} } } });
+    const { say, view } = setup(ROLES.NORMAL_STUDENT);
+    expect(await say('Do I have any notifications?')).toMatch(/no unread notifications/i);
+    expect(apiClient.post).toHaveBeenCalledWith('/assistant/interpret', expect.objectContaining({ message: 'Do I have any notifications?' }), { timeout: 30000 });
+    expect(view.result.current.messages.at(-1)).toMatchObject({ ai: true });
+  });
+
+  it('runs a supported role action when the LLM endpoint is unavailable', async () => {
+    apiClient.post.mockRejectedValue(new Error('LLM is offline'));
+    const { say, markAllNotificationsRead } = setup(ROLES.NORMAL_STUDENT);
+    expect(await say('Mark all my notifications as read')).toMatch(/mark all your notifications as read/i);
+    expect(apiClient.post).toHaveBeenCalledOnce();
+    expect(await say('yes')).toBe('Done. All your notifications are marked as read.');
+    expect(markAllNotificationsRead).toHaveBeenCalledOnce();
+    expect(apiClient.post).toHaveBeenCalledOnce();
+  });
+
+  it('reads analytics and risk summaries and opens a student schedule in Auto-Builder', async () => {
+    expect(catalogFor(ROLES.COORDINATOR).actions.map((action) => action.id)).toContain('read_capacity_analytics');
+    expect(catalogFor(ROLES.ADVISOR).actions.map((action) => action.id)).toContain('read_risk_radar_summary');
+    expect(catalogFor(ROLES.NORMAL_STUDENT).actions.map((action) => action.id)).not.toContain('read_risk_radar_summary');
+    expect(catalogFor(ROLES.NORMAL_STUDENT).actions.map((action) => action.id)).not.toContain('read_capacity_analytics');
+
+    apiClient.get.mockImplementation(async (path) => {
+      if (path === '/analytics/summary') {
+        return { data: { success: true, data: {
+          term: { season: 'Spring', academicYear: '2026/2027' },
+          totalPublishedSeats: 200,
+          totalAssignedSeats: 150,
+          overallSeatUtilizationPercent: 75,
+          shortageCoursesCount: 2,
+          totalSeatShortage: 12,
+          hotspotsCount: 4,
+        } } };
+      }
+      if (path === '/risk/summary') {
+        return { data: { success: true, data: {
+          totalStudents: 8,
+          byLevel: { Critical: 1, High: 2, Medium: 3, Low: 2 },
+          newlyCriticalThisWeekCount: 1,
+        } } };
+      }
+      if (path === '/students') {
+        return { data: { data: [{ id: 'profile-1', userId: 'user-1', studentId: '49-10005', fullName: 'Ahmed Ali' }] } };
+      }
+      throw new Error(`Unexpected request: ${path}`);
+    });
+
+    const coordinator = setup(ROLES.COORDINATOR);
+    expect(await coordinator.say('Show the capacity and demand analytics summary')).toMatch(/200 published seats.*2 course shortages/i);
+    expect(await coordinator.say('Summarize students on the Risk Radar')).toMatch(/8 advising students.*1 critical.*2 high.*1 became critical/i);
+    expect(await coordinator.say('Open the Auto-Builder schedule for 49-10005')).toMatch(/Ahmed Ali \(49-10005\)/);
+    expect(coordinator.navigate).toHaveBeenCalledWith('/auto-builder/user-1');
+
+    const advisor = setup(ROLES.ADVISOR);
+    expect(await advisor.say('Summarize students on the Risk Radar')).toMatch(/Risk Radar/);
+    expect(apiClient.get).toHaveBeenLastCalledWith('/risk/summary', { params: { advisorId: 'me' } });
   });
 
   it('covers every role, and each example phrase triggers its own action', () => {
     expect(new Set(ACTIONS.map((a) => a.id)).size).toBe(ACTIONS.length);
     const clashes = [];
+    const inaccessiblePages = [];
     for (const role of Object.values(ROLES)) {
-      const { actions } = catalogFor(role);
+      const { actions, pages } = catalogFor(role);
       expect(actions.length).toBeGreaterThan(3);
       for (const action of actions) {
         for (const example of action.examples) {
@@ -160,15 +233,23 @@ describe('"Do it for me" assistant', () => {
           if (matched !== action.id) clashes.push(`${role}: "${example}" -> ${matched}, expected ${action.id}`);
         }
       }
+      for (const page of pages) {
+        const matched = matchPage(`open ${page.label}`, pages)?.to;
+        if (matched !== page.to) inaccessiblePages.push(`${role}: "${page.label}" -> ${matched}, expected ${page.to}`);
+      }
     }
     expect(clashes).toEqual([]);
+    expect(inaccessiblePages).toEqual([]);
   });
 
   it('lists what it can do for the user\'s role only', async () => {
-    const { say } = setup(ROLES.NORMAL_STUDENT);
-    const reply = await say('what can you do?');
-    expect(reply).toMatch(/swap/i);
-    expect(reply).not.toMatch(/advisor@guc|tutor|extra hours/i);
+    const { say, view } = setup(ROLES.NORMAL_STUDENT);
+    await say('what can you do?');
+    const commands = view.result.current.messages.at(-1).commands;
+    expect(commands.some(({ description }) => /swap/i.test(description))).toBe(true);
+    expect(commands.some(({ description }) => /advisor@guc|tutor|extra hours/i.test(description))).toBe(false);
+    expect(commands).toContainEqual({ example: 'Open My Schedule', description: 'Open My Schedule' });
+    expect(commands.some(({ description }) => /capacity analytics|risk radar/i.test(description))).toBe(false);
   });
 
   it('lets a normal student post a swap request after confirming', async () => {
@@ -347,35 +428,35 @@ it('checks a model-interpreted page command against visible controls again at co
   } finally { workspace.remove(); }
 });
 
-describe('AI model first', () => {
+describe('AI-assisted fallback', () => {
   const routes = (handlers) => apiClient.post.mockImplementation(async (url, body) => ({ data: { data: await handlers[url]?.(body) } }));
 
   it('asks the model first without waiting, and follows its choice', async () => {
     const bodies = [];
     routes({ '/assistant/interpret': (body) => { bodies.push(body); return { available: true, actionId: 'open_page', params: { to: '/notifications' } }; } });
     const { say, navigate } = setup(ROLES.ADVISING_STUDENT);
-    expect(await say('anything new for me?')).toMatch(/opening notifications/i);
-    expect(bodies[0]).toMatchObject({ message: 'anything new for me?', wait: false });
+    expect(await say('what landed since I last checked?')).toMatch(/opening notifications/i);
+    expect(bodies[0]).toMatchObject({ message: 'what landed since I last checked?', wait: false });
     expect(navigate).toHaveBeenCalledWith('/notifications');
   });
 
-  it('uses the instant phrase rules while the free model is busy', async () => {
+  it('falls back to instant phrase rules when the free model is busy', async () => {
     peerTutorApi.searchAllCourses.mockResolvedValue({ items: [CSEN] });
     routes({ '/assistant/interpret': () => ({ available: false, busy: true, retryIn: 30, actionId: null, params: {} }) });
     const { say } = setup(ROLES.ADVISING_STUDENT);
     expect(await say('I want to become a tutor')).toMatch(/which course/i);
-    expect(apiClient.post).toHaveBeenCalledTimes(1);
+    expect(apiClient.post).toHaveBeenCalledOnce();
   });
 
-  it('waits for the next free reply when the rules do not know the wording either', async () => {
+  it('does not queue a second LLM request when the provider is busy', async () => {
     const waits = [];
     routes({ '/assistant/interpret': (body) => {
       waits.push(body.wait);
-      return body.wait ? { available: true, actionId: 'open_page', params: { to: '/notifications' } } : { available: false, busy: true, retryIn: 20, actionId: null, params: {} };
+      return { available: false, busy: true, retryIn: 20, actionId: null, params: {} };
     } });
     const { view, say } = setup(ROLES.ADVISING_STUDENT);
-    expect(await say('whatever came in overnight')).toMatch(/opening notifications/i);
-    expect(waits).toEqual([false, true]);
+    expect(await say('whatever came in overnight')).toMatch(/could not reach the AI model/i);
+    expect(waits).toEqual([false]);
     expect(view.result.current.messages.some((m) => m.thinking)).toBe(false);
   });
 
@@ -407,7 +488,7 @@ describe('AI model first', () => {
 it('labels replies understood by the local model', async () => {
   apiClient.post.mockResolvedValue({ data: { data: { available: true, model: 'local', actionId: 'open_page', params: { to: '/notifications' } } } });
   const { view, say } = setup(ROLES.ADVISING_STUDENT);
-  await say('anything new for me?');
+  await say('what has changed since yesterday?');
   expect(view.result.current.messages.at(-1)).toMatchObject({ content: 'Opening Notifications.', ai: 'local' });
 });
 

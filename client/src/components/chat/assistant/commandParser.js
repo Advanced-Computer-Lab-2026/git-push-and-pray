@@ -10,6 +10,15 @@ export const normalize = (text) => String(text || '')
 
 const YES = /^(yes|yeah|yep|yup|sure|confirm|confirmed|ok|okay|do it|go ahead|proceed|please do|correct|right)(?: (?:please|do it|go ahead|confirm|thank you|thanks))*[.!?]*$/;
 const NO = /^(no|nope|cancel|stop|never ?mind|abort|dont|do not|forget it)\b/;
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function phraseMatches(text, phrase) {
+  const words = normalize(phrase).split(' ').filter(Boolean);
+  if (!words.length) return false;
+  const boundary = '[^\\p{L}\\p{N}]';
+  const pattern = new RegExp(`(?:^|${boundary})${words.map(escapeRegex).join('\\s+')}(?:s)?(?=$|${boundary})`, 'u');
+  return pattern.test(text.trim());
+}
 
 export const isYes = (text) => YES.test(normalize(text));
 export const isNo = (text) => NO.test(normalize(text));
@@ -100,17 +109,23 @@ export function pickOption(text, options) {
 export function matchAction(text, actions) {
   const clean = ` ${normalize(text)} `;
   let best = null;
+  let tied = false;
   for (const action of actions) {
     let score = 0;
     const allGroupsHit = action.match.every((group) => {
-      const hit = group.filter((phrase) => clean.includes(` ${phrase} `) || clean.includes(` ${phrase}`));
+      const hit = group.filter((phrase) => phraseMatches(clean, phrase));
       if (!hit.length) return false;
       score += Math.max(...hit.map((phrase) => phrase.length));
       return true;
     });
-    if (allGroupsHit && (!best || score > best.score)) best = { action, score };
+    if (allGroupsHit && (!best || score > best.score)) {
+      best = { action, score };
+      tied = false;
+    } else if (allGroupsHit && score === best?.score) {
+      tied = true;
+    }
   }
-  return best?.action || null;
+  return tied ? null : best?.action || null;
 }
 
 const NAVIGATE = /^(please )?(open|go to|goto|show( me)?|take me to|navigate to|view|bring up|display|i want to see)\b/;
@@ -122,13 +137,19 @@ export function matchPage(text, pages, { requireVerb = true } = {}) {
   const rest = clean.replace(NAVIGATE, '').replace(/\b(the|my|page|tab|screen|please|me)\b/g, ' ').replace(/\s+/g, ' ').trim();
   if (!rest) return null;
   let best = null;
+  let tied = false;
   for (const page of pages) {
     const label = normalize(page.label);
     const words = [...new Set([...label.split(' '), ...(page.keywords || [])])].filter((w) => w.length > 2);
     const hits = words.filter((w) => rest.includes(w)).length;
     const exact = rest === label || rest.includes(label) ? 10 : 0;
     const score = exact + hits / Math.max(1, words.length) + hits;
-    if (hits && (!best || score > best.score)) best = { page, score };
+    if (hits && (!best || score > best.score)) {
+      best = { page, score };
+      tied = false;
+    } else if (hits && score === best?.score) {
+      tied = true;
+    }
   }
-  return best?.page || null;
+  return tied ? null : best?.page || null;
 }

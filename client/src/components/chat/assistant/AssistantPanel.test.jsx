@@ -12,7 +12,7 @@ vi.mock('./useVoice', () => ({ useVoice: (handlers) => { Object.assign(voiceHand
 vi.mock('./useAssistant', () => ({
   useAssistant: () => ({
     messages: [
-      { role: 'assistant', content: 'I found 1 student.', done: true, suggestions: [{ label: 'Open Ahmed Ali', command: 'open student 49-10005' }] },
+      { role: 'assistant', content: 'I found 1 student.', ai: 'local', done: true, suggestions: [{ label: 'Open Ahmed Ali', command: 'open student 49-10005' }] },
       { role: 'assistant', content: 'Did you mean one of these?', clarify: true, options: ['1. Search students', '2. Open student details'] },
     ],
     busy: false, send, examples: [], isWaiting: () => false,
@@ -44,6 +44,7 @@ describe('assistant panel', () => {
 
   it('shows numbered choices and result shortcuts that run on click', async () => {
     renderPanel();
+    expect(screen.getByText('Understood by local Ollama')).toBeInTheDocument();
     expect(screen.getByText('Did you mean…')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open student details' }));
     expect(send).toHaveBeenLastCalledWith('2');

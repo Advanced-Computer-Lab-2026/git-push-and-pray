@@ -11,6 +11,8 @@ import { askJson } from '../llm/jsonLlm.js';
 const MAX_ACTIONS = 80;
 const MAX_PAGES = 80;
 const ID = /^[a-z][a-z0-9_]{1,48}$/;
+const INTERPRET_TIMEOUT_MS = 12000;
+const CHOOSE_TIMEOUT_MS = 8000;
 
 const SYSTEM_PROMPT = `You map one request from a university website user to ONE of the actions or pages they are allowed to use.
 You get JSON: {"request": text, "actions": [{"id","description","example","params":[names]}], "pages": [{"to","label"}]}.
@@ -96,7 +98,7 @@ export async function interpretCommand({ message, actions, pages, wait = true })
         if (!raw || typeof raw !== 'object' || !('actionId' in raw)) throw new Error('The LLM reply has no actionId.');
         return raw;
       },
-      { attempts: wait ? 2 : 1, timeoutMs: 30000, noWait: !wait, meta, maxTokens: 300 },
+      { attempts: wait ? 2 : 1, timeoutMs: INTERPRET_TIMEOUT_MS, noWait: !wait, meta, maxTokens: 300 },
     );
   } catch (error) {
     return error.code === 'LLM_BUSY' ? { ...none(false), busy: true, retryIn: error.retryIn } : none(false);
@@ -148,7 +150,7 @@ export async function chooseOption({ message, question, choices }) {
         if (!raw || typeof raw !== 'object' || !('index' in raw)) throw new Error('The LLM reply has no index.');
         return raw;
       },
-      { attempts: 1, timeoutMs: 20000, noWait: true, meta, maxTokens: 40 },
+      { attempts: 1, timeoutMs: CHOOSE_TIMEOUT_MS, noWait: true, meta, maxTokens: 40 },
     );
     const index = Number(answer.index);
     return { available: true, model: meta.provider, index: Number.isInteger(index) && index >= 1 && index <= list.length ? index - 1 : null };

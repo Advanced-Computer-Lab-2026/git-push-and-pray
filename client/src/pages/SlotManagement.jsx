@@ -126,6 +126,24 @@ export default function SlotManagement() {
         subtitle={draft ? `Draft schedule of ${draft.student.fullName}` : 'Assign, change or remove lecture, tutorial and lab slots.'}
         actions={draft ? (
           <>
+            {editable ? (
+              <Link
+                to={`/auto-builder/${studentId}${termSearch}`}
+                state={{
+                  back: {
+                    to: `/slot-management/${studentId}${termSearch}`,
+                    label: '← Back to Manage slots',
+                  },
+                }}
+                className="btn-primary"
+              >
+                Auto-build schedule
+              </Link>
+            ) : (
+              <button type="button" className="btn-primary" disabled>
+                Auto-build schedule
+              </button>
+            )}
             <Link to={`/draft-courses/${studentId}${termSearch}`} className="btn-secondary">
               Draft courses
             </Link>

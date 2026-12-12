@@ -14,6 +14,7 @@ import User from '../src/models/User.js';
 import Wallet from '../src/models/Wallet.js';
 import * as peerTutorModels from '../src/models/peerTutor/index.js';
 import { CourseAssistant, PracticeTest, TutorPolicy, TutorProfile } from '../src/models/peerTutor/index.js';
+import { setLlmTransport, setLocalLlmTransport } from '../src/services/llm/jsonLlm.js';
 import { weekStart } from '../src/services/peerTutor/rewardService.js';
 
 // Peer Tutor Program: eligibility, pairing, session confirmation, reward cap, role checks.
@@ -166,6 +167,48 @@ test('role checks: students cannot approve, outsiders cannot see pairings, advis
   assert.equal(tutorView.status, 200);
   assert.ok(Array.isArray(tutorView.body.data.weakTopics));
   assert.equal(tutorView.body.data.preScore, undefined, 'tutors never receive grades');
+});
+
+test('material to practice test: the AI writes the draft, and an unreachable AI fails the job instead of using samples', async () => {
+  const poll = async (id) => {
+    for (let i = 0; i < 50; i += 1) {
+      const res = await request(app).get(`/api/peer-tutor/tests/${id}`).set(as(db.advisor));
+      if (res.body.data.status !== 'generating') return res.body.data;
+      await new Promise((resolve) => { setTimeout(resolve, 20); });
+    }
+    throw new Error('generation did not finish');
+  };
+  const upload = (text) => request(app).post('/api/peer-tutor/materials').set(as(db.advisor))
+    .send({ courseId: String(db.course._id), title: 'Heaps notes', topics: 'Heaps', text });
+
+  setLocalLlmTransport(async () => { throw new Error('not running'); });
+  setLlmTransport(async (system, user) => {
+    const { questions } = JSON.parse(user);
+    return system.includes('writing a multiple-choice')
+      ? { questions: ['root', 'insert', 'array'].map((w) => ({ q: `Heap ${w}?`, options: [`${w} right`, 'b', 'c', 'd'], answer: 0, topic: 'Heaps' })) }
+      : { answers: questions.map((q) => q.options.findIndex((o) => o.endsWith('right'))) };
+  });
+  try {
+    const material = await upload('A min-heap keeps the smallest key at the root; insert and remove-min take O(log n).');
+    assert.equal(material.status, 201);
+    const job = await request(app).post(`/api/peer-tutor/materials/${material.body.data._id}/generate`).set(as(db.advisor));
+    const draft = await poll(job.body.data.jobId);
+    assert.equal(draft.status, 'draft');
+    assert.equal(draft.source, 'llm');
+    assert.deepEqual(draft.questions.map((q) => q.q).sort(), ['Heap array?', 'Heap insert?', 'Heap root?']);
+    assert.ok(draft.questions.every((q) => q.options[q.answer].endsWith('right')));
+
+    setLlmTransport(async () => { throw Object.assign(new Error('LLM returned HTTP 401: bad key'), { status: 401 }); });
+    const other = await upload('A max-heap keeps the largest key at the root; it is stored in an array by levels.');
+    const failedJob = await request(app).post(`/api/peer-tutor/materials/${other.body.data._id}/generate`).set(as(db.advisor));
+    const failed = await poll(failedJob.body.data.jobId);
+    assert.equal(failed.status, 'failed');
+    assert.equal(failed.questions.length, 0);
+    assert.match(failed.error, /could not be reached.*Try generating again/);
+  } finally {
+    setLlmTransport();
+    setLocalLlmTransport();
+  }
 });
 
 test('a tutor only sees unpaired pre-test topics from the pairing course', async () => {

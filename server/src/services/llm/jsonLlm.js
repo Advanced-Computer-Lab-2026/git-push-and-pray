@@ -4,26 +4,31 @@ import { env as appEnv } from '../../config/env.js'; // also loads server/.env
  * Shared JSON client for the hosted LLM used by the Peer Tutor Program and the "Do it for me"
  * assistant. (The "Ask the Advisor" chatbot keeps its own local Ollama client.)
  *
- * Default provider: Pollinations.ai, a free hosted LLM with an OpenAI-compatible API that needs
- * no account, no API key and no local install, so it works on any machine that has the repo.
+ * The provider can prefer the hosted API, prefer local Ollama, or automatically prefer Ollama
+ * when it is available. The hosted default is Pollinations.ai, an OpenAI-compatible API that
+ * needs no account, no API key and no local install.
  * Any OpenAI-compatible provider can be used instead through server/.env:
+ *   LLM_PROVIDER  api | ollama | auto      (default: api)
  *   LLM_URL      full chat-completions URL   (PEER_TUTOR_LLM_URL is still accepted)
  *   LLM_MODEL    model name                  (PEER_TUTOR_LLM_MODEL)
  *   LLM_API_KEY  optional bearer key         (PEER_TUTOR_LLM_API_KEY)
  *
- * Local fallback: when the hosted model is busy (its keyless tier answers once every 45 s) or
- * unavailable, a local Ollama model answers instead, if one is running. It uses the same Ollama
- * server and model as the "Ask the Advisor" chatbot (OLLAMA_BASE_URL, OLLAMA_MODEL, OLLAMA_ENABLED);
- * without Ollama everything works as before, just without the fallback.
+ * The local provider uses the same Ollama server and model as "Ask the Advisor" (OLLAMA_BASE_URL,
+ * OLLAMA_MODEL, OLLAMA_ENABLED). Either provider falls back to the other when unavailable.
  */
 const env = (name, fallback) => process.env[`LLM_${name}`] || process.env[`PEER_TUTOR_LLM_${name}`] || fallback;
-export const llmConfig = () => ({
-  url: env('URL', 'https://text.pollinations.ai/openai'),
-  model: env('MODEL', 'openai'),
-  apiKey: env('API_KEY', ''),
-  timeoutMs: Number(env('TIMEOUT_MS', 90000)),
-  attempts: Math.max(1, Number(env('ATTEMPTS', 3))),
-});
+export const llmConfig = () => {
+  const provider = env('PROVIDER', 'api').toLowerCase();
+  if (!['api', 'ollama', 'auto'].includes(provider)) throw new Error('LLM_PROVIDER must be api, ollama, or auto.');
+  return {
+    provider,
+    url: env('URL', 'https://text.pollinations.ai/openai'),
+    model: env('MODEL', 'openai'),
+    apiKey: env('API_KEY', ''),
+    timeoutMs: Number(env('TIMEOUT_MS', 90000)),
+    attempts: Math.max(1, Number(env('ATTEMPTS', 3))),
+  };
+};
 
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
@@ -69,7 +74,7 @@ async function ollamaJson(system, user, { timeoutMs, maxTokens = 2048 }) {
       options: { temperature: 0.2, num_ctx: 8192, num_predict: maxTokens }, // the cap stops runaway replies
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
     }),
-    signal: AbortSignal.timeout(Math.max(timeoutMs, appEnv.ollama.timeoutMs)),
+    signal: AbortSignal.timeout(Math.min(timeoutMs, appEnv.ollama.timeoutMs)),
   });
   if (!response.ok) throw Object.assign(new Error(`Local model returned HTTP ${response.status}`), { status: response.status });
   const body = await response.json();
@@ -162,18 +167,30 @@ function retryDelay(error, attempt) {
  * When the hosted model is busy or fails, the local model answers if it is running.
  */
 export async function askJson(system, user, parse, options = {}) {
-  const seconds = secondsUntilFree();
-  if (seconds > 0 && !options.preferHosted) {
-    // Busy: a local model answers now instead of waiting for the next free hosted reply.
+  const { provider } = llmConfig();
+  let localAttempted = false;
+  if (!options.preferHosted && provider !== 'api') {
+    localAttempted = true;
     const local = await askLocal(system, user, parse, options);
     if (local) return local.value;
+  }
+
+  const seconds = secondsUntilFree();
+  if (seconds > 0 && !options.preferHosted) {
+    if (!localAttempted) {
+      localAttempted = true;
+      const local = await askLocal(system, user, parse, options);
+      if (local) return local.value;
+    }
     if (options.noWait) throw busyError(seconds);
   }
   try {
     return await askHosted(system, user, parse, options);
   } catch (error) {
-    const local = await askLocal(system, user, parse, options);
-    if (local) return local.value;
+    if (!localAttempted) {
+      const local = await askLocal(system, user, parse, options);
+      if (local) return local.value;
+    }
     throw error;
   }
 }
