@@ -83,6 +83,8 @@ describe('command parser', () => {
     expect(pickOption('the second one', [{ label: 'A' }, { label: 'B' }])).toEqual({ label: 'B' });
     expect(pickOption('Nada', [{ label: 'Nada Elbeheiry' }, { label: 'Omar Hamed' }])).toEqual({ label: 'Nada Elbeheiry' });
     expect(matchPage('open my wallet', [{ to: '/wallet', label: 'My Wallet' }, { to: '/transcript', label: 'Transcript' }]).to).toBe('/wallet');
+    expect(matchPage('could you open up the dashboard', [{ to: '/dashboard', label: 'Dashboard' }]).to).toBe('/dashboard');
+    expect(matchPage('open the Auto-Builder schedule for 49-10005', [{ to: '/templates', label: 'Schedule Templates' }])).toBeNull();
     expect(matchAction('change schedule', [
       { id: 'one', match: [['change'], ['schedule']] },
       { id: 'two', match: [['change'], ['schedule']] },
@@ -156,12 +158,28 @@ describe('"Do it for me" assistant', () => {
 
   it('opens pages directly and falls back to the server model for unusual phrasing', async () => {
     const { say, navigate } = setup(ROLES.ADVISING_STUDENT);
-    expect(await say('take me to my transcript')).toBe('Opening Transcript.');
+    expect(await say('could you open up my transcript')).toBe('Opening Transcript.');
     expect(navigate).toHaveBeenCalledWith('/transcript');
+    expect(apiClient.post).not.toHaveBeenCalled();
+
+    expect(await say('open my dashboard')).toBe('Opening Dashboard.');
+    expect(navigate).toHaveBeenLastCalledWith('/dashboard');
+    expect(apiClient.post).not.toHaveBeenCalled();
 
     apiClient.post.mockResolvedValue({ data: { data: { available: true, actionId: 'open_page', params: { to: '/wallet' } } } });
     expect(await say('where do my funds stand')).toBe('Opening My Wallet.');
     expect(apiClient.post).toHaveBeenCalledWith('/assistant/interpret', expect.objectContaining({ message: 'where do my funds stand' }), { timeout: 30000 });
+  });
+
+  it('opens every role-visible page without waiting for the model', async () => {
+    for (const role of Object.values(ROLES)) {
+      const { say, navigate } = setup(role);
+      for (const page of catalogFor(role).pages) {
+        expect(await say(`open ${page.label}`)).toBe(`Opening ${page.label}.`);
+        expect(navigate).toHaveBeenLastCalledWith(page.to);
+      }
+    }
+    expect(apiClient.post).not.toHaveBeenCalled();
   });
 
   it('uses the LLM for a supported command when available', async () => {

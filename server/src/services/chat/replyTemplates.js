@@ -1,8 +1,7 @@
 import { DEFAULT_GERMAN_GRADE_SCALE } from '../academicProgress/gradeScale.js';
 
 /**
- * Feature 2: plain-text answers built straight from tool results. They are the draft the
- * language model rewords, and the full answer when the model is offline.
+ * Feature 2: plain-text answers built straight from tool results.
  */
 
 export const ESTIMATE_NOTE = 'This is an estimate, not a guarantee.';

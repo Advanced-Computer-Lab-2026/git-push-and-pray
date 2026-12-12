@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import User from '../models/User.js';
 import { verifyToken } from '../utils/token.js';
 import { env } from '../config/env.js';
+import { getCachedUser } from '../services/authUserCache.js';
 
 /**
  * TEST RUNS ONLY. Builds an unsigned token that `authenticate` accepts while the
@@ -13,7 +14,17 @@ export function createMockToken(payload) {
   return `${header}.${body}.mockSignature`;
 }
 
-const unauthorized = (res, message = 'Invalid or expired session token. Please log in again.') =>
+// Copies plain objects, arrays and dates; ObjectIds and other values are immutable and shared.
+function structuredCloneUser(value) {
+  if (Array.isArray(value)) return value.map(structuredCloneUser);
+  if (value instanceof Date) return new Date(value);
+  if (value && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, structuredCloneUser(item)]));
+  }
+  return value;
+}
+
+const unauthorized =(res, message = 'Invalid or expired session token. Please log in again.') =>
   res.status(401).json({ success: false, message });
 
 const deactivated = (res) =>
@@ -88,8 +99,13 @@ export async function authenticate(req, res, next) {
     const userId = decoded.id || decoded._id;
     if (!userId || !mongoose.isValidObjectId(userId)) return unauthorized(res);
 
-    const user = await User.findById(userId);
-    if (!user) return unauthorized(res, 'Authenticated user no longer exists.');
+    // Test runs change users behind the model's back, so they always read the database.
+    const raw = env.isTestRun
+      ? await User.findById(userId).lean()
+      : await getCachedUser(String(userId), () => User.findById(userId).lean().exec());
+    if (!raw) return unauthorized(res, 'Authenticated user no longer exists.');
+    // A fresh document per request, so a handler that edits req.user never touches the cache.
+    const user = User.hydrate(structuredCloneUser(raw));
     if (user.accountStatus !== 'active') return deactivated(res);
 
     req.user = user;

@@ -29,6 +29,18 @@ import { getBachelorEligibility } from './advisingOverviewService.js';
 import { computeRisk } from './riskScoringService.js';
 
 const MAKEUP_SEASONS = { 'first-makeup': 'First Makeup', 'second-makeup': 'Second Makeup' };
+const RISK_CACHE_TTL_MS = 15_000;
+
+let riskEntriesCache = null;
+let riskEntriesCacheExpiresAt = 0;
+let riskEntriesInFlight = null;
+let riskCacheGeneration = 0;
+
+function invalidateRiskEntriesCache() {
+  riskCacheGeneration += 1;
+  riskEntriesCache = null;
+  riskEntriesCacheExpiresAt = 0;
+}
 
 function dateKeyFor(date = new Date()) {
   return date.toISOString().slice(0, 10);
@@ -138,7 +150,7 @@ function isDeadlineNearOrPassed(term) {
   return msUntil <= RISK_CONFIG.thresholds.advisingDeadlineWarningDays * 24 * 60 * 60 * 1000;
 }
 
-export async function computeAllStudentRisks() {
+async function computeAllStudentRisksFresh() {
   const activeStudents = await User.find({ role: 'advising-student', accountStatus: 'active' })
     .select('fullName email role accountStatus')
     .lean();
@@ -286,7 +298,7 @@ export async function computeAllStudentRisks() {
 
     let bachelorEligibility = null;
     if (progress.currentSemester >= RISK_CONFIG.thresholds.bachelorCheckMinSemester) {
-      bachelorEligibility = await getBachelorEligibility(profile, results);
+      bachelorEligibility = await getBachelorEligibility(profile, results, allCourses);
     }
 
     const facts = {
@@ -383,6 +395,26 @@ export async function computeAllStudentRisks() {
 
   entries.sort((a, b) => b.score - a.score || a.student.fullName.localeCompare(b.student.fullName));
   return entries;
+}
+
+export async function computeAllStudentRisks() {
+  if (riskEntriesCache && riskEntriesCacheExpiresAt > Date.now()) return riskEntriesCache;
+
+  const generation = riskCacheGeneration;
+  if (riskEntriesInFlight?.generation === generation) return riskEntriesInFlight.promise;
+
+  const promise = computeAllStudentRisksFresh();
+  riskEntriesInFlight = { generation, promise };
+  try {
+    const entries = await promise;
+    if (riskCacheGeneration === generation) {
+      riskEntriesCache = entries;
+      riskEntriesCacheExpiresAt = Date.now() + RISK_CACHE_TTL_MS;
+    }
+    return entries;
+  } finally {
+    if (riskEntriesInFlight?.promise === promise) riskEntriesInFlight = null;
+  }
 }
 
 export async function listStudentRisks({
@@ -516,5 +548,6 @@ export async function acknowledgeStudentRisk(studentId, reviewer, { note = '', s
     { upsert: true, new: true, runValidators: true },
   );
 
+  invalidateRiskEntriesCache();
   return getStudentRiskDetail(String(profile._id));
 }

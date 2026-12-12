@@ -320,6 +320,13 @@ export function useAssistant(ctx) {
       return start(directAnalyticsAction, text);
     }
 
+    const directDirectoryIntent = await directoryIntent(text, role);
+    const directDirectoryAction = directDirectoryIntent && catalog.actions.find((item) => item.id === directDirectoryIntent.id);
+    if (directDirectoryAction) return start(directDirectoryAction, directDirectoryIntent.text);
+
+    const directPage = matchPage(text, catalog.pages);
+    if (directPage) return openPage(directPage);
+
     // Let the configured LLM provider interpret each other supported request first.
     thinking('Working it out with the AI model…');
     const guess = await interpretOnServer(text, catalog, { wait: false });

@@ -1,7 +1,7 @@
 /**
  * Feature 2: deterministic reading of a chat message.
- * Small local models are unreliable at choosing tools and extracting numbers, so the
- * backend recognises the common requests itself and only asks the model to word the answer.
+ * The backend recognises common requests itself; the model is only used to choose tools
+ * for messages the parser does not recognise.
  * Pure functions: no database access.
  */
 

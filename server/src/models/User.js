@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { ROLES } from '../constants/roles.js';
+import { clearCachedUsers } from '../services/authUserCache.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -75,5 +76,11 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
   }
   return bcrypt.compare(candidatePassword, this.passwordHash);
 };
+
+// Any change to a user (status, role, profile) drops the signed-in user cache used by authenticate.
+const USER_WRITES = ['save', 'updateOne', 'updateMany', 'findOneAndUpdate', 'findOneAndReplace',
+  'findOneAndDelete', 'replaceOne', 'deleteOne', 'deleteMany'];
+userSchema.post(USER_WRITES, { document: true, query: true }, () => clearCachedUsers());
+userSchema.post('bulkWrite', () => clearCachedUsers());
 
 export default mongoose.models.User || mongoose.model('User', userSchema, 'users');

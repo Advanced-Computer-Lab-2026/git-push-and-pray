@@ -19,8 +19,8 @@ import { OLLAMA_TOOL_DEFINITIONS, createToolContext, runTool } from './tools.js'
  * 1. Fixed rules refuse questions about other students.
  * 2. The intent parser picks the tools for common questions; otherwise the model picks them.
  * 3. Tools run on the server for the logged-in student only.
- * 4. The model rewrites a draft built from the tool results. If it adds a number or course
- *    code that is not in the draft, or the model is offline, the draft itself is sent.
+ * 4. Common answers are composed directly from tool results; only unrecognised questions
+ *    need a model call.
  */
 
 export const MAX_MESSAGE_LENGTH = 1000;
@@ -163,27 +163,6 @@ async function modelChoosesTools(ctx, session, parsed) {
   return { results, directReply: null };
 }
 
-/** Asks the model to reword the draft; falls back to the draft when it is offline or invents facts. */
-async function reword(text, draft) {
-  const response = await llm.chat({
-    messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
-      {
-        role: 'user',
-        content:
-          `The student asked: "${text}"\n\nDraft answer built from the university system:\n${draft}\n\n` +
-          'Rewrite the draft as a short, friendly reply to the student (at most 120 words). ' +
-          'Keep every number, grade and course code exactly as written. Do not add any fact, number or course that is not in the draft. ' +
-          'Keep the sentence saying it is an estimate if there is one.',
-      },
-    ],
-    temperature: 0.3,
-  });
-  const reply = response.content;
-  if (!reply || !isGrounded(reply, draft)) return { reply: draft, mode: 'fallback' };
-  return { reply, mode: 'llm' };
-}
-
 function linksFor(results) {
   const links = [];
   for (const { name, result } of results) {
@@ -280,17 +259,7 @@ export async function handleChatMessage({ userId, message, sessionId = null }) {
   const draft = composeDraft(results) || HELP_TEXT;
   const onlyClarification = results.every((r) => r.name === 'plan_gpa' && r.result?.needsClarification);
   if (onlyClarification) return respond(draft, 'rules', results);
-  // GPA plans are sent in the exact built-in wording: a small model rewording them can turn
-  // "best case 0.7" into "projected 0.7" or add caps and retakes that do not exist.
-  if (planFor(results)) return respond(draft, 'rules', results);
-
-  let worded;
-  try {
-    worded = await reword(text, draft);
-  } catch {
-    worded = { reply: draft, mode: 'fallback' };
-  }
-  return respond(worded.reply, worded.mode, results);
+  return respond(draft, 'rules', results);
 }
 
 /** Returns the stored history of one of the user's own sessions. */

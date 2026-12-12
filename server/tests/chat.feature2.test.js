@@ -22,7 +22,7 @@ const oid = () => new mongoose.Types.ObjectId();
 const tokenFor = (id, role) => `Bearer ${createMockToken({ id: String(id), role, accountStatus: 'active' })}`;
 const db = {};
 
-// Fake model: rewords by echoing the draft, unless a test sets `nextReply` or `down`.
+// Fake model: chooses tools for unrecognised messages, unless a test sets `nextReply` or `down`.
 const fakeLlm = {
   provider: 'fake',
   model: 'fake-model',
@@ -158,7 +158,8 @@ test('refuses to discuss another student without calling the model', async () =>
 test('answers "what does Data Structures unlock?" from the course graph with a roadmap link', async () => {
   const res = await send('What does Data Structures unlock?').expect(200);
   const { reply, links, mode } = res.body.data;
-  assert.equal(mode, 'llm');
+  assert.equal(mode, 'rules');
+  assert.equal(fakeLlm.calls.length, 0, 'a backend-built answer should not wait for the model');
   assert.match(reply, /CSEN 602/);
   assert.match(reply, /CSEN 702/);
   assert.deepEqual(links, [{ label: 'View CSEN 301 on my roadmap', to: '/roadmap?highlight=CSEN%20301' }]);
@@ -170,7 +171,7 @@ test('answers roadmap questions from the signed-in student’s own degree plan',
 });
 
 function expectRoadmapReply(data) {
-  assert.equal(data.mode, 'llm');
+  assert.equal(data.mode, 'rules');
   assert.match(data.reply, /credit hours done/i);
   assert.match(data.reply, /CSEN 602/);
   assert.deepEqual(data.links, [{ label: 'Open your degree roadmap', to: '/roadmap' }]);
@@ -185,17 +186,19 @@ test('checks eligibility with the exact reason', async () => {
   assert.match(open.body.data.reply, /Yes, you can take CSEN 602/);
 });
 
-test('falls back to the draft when the model invents numbers or is offline', async () => {
+test('data-backed answers stay accurate and available without the model', async () => {
   fakeLlm.nextReply = 'Data Structures unlocks CSEN 999 and your GPA will be 1.23!';
   const invented = await send('What does Data Structures unlock?').expect(200);
-  assert.equal(invented.body.data.mode, 'fallback');
+  assert.equal(invented.body.data.mode, 'rules');
   assert.doesNotMatch(invented.body.data.reply, /1\.23|CSEN 999/);
   assert.match(invented.body.data.reply, /CSEN 602/);
+  assert.equal(fakeLlm.calls.length, 0);
 
   fakeLlm.down = true;
   const offline = await send('What does Data Structures unlock?').expect(200);
-  assert.equal(offline.body.data.mode, 'fallback');
+  assert.equal(offline.body.data.mode, 'rules');
   assert.match(offline.body.data.reply, /CSEN 602/);
+  assert.equal(fakeLlm.calls.length, 0);
 
   const status = await request(app).get('/api/chat/status').set('Authorization', tokenFor(db.student._id, 'advising-student')).expect(200);
   assert.equal(status.body.data.available, false);

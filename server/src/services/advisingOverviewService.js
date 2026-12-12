@@ -20,16 +20,22 @@ export function curriculumSemester(course, major) {
   return semesters.length ? Math.min(...semesters) : null;
 }
 
-export async function getBachelorEligibility(profile, results) {
+export async function getBachelorEligibility(profile, results, courseCatalog = null) {
   if (!['CS', 'DMET'].includes(profile.major)) {
     return { eligible: false, reason: 'A declared CS or DMET major is required.' };
   }
-  const courses = await Course.find({
-    $or: [
-      { recommendedSemester: { $gte: 1, $lte: 6 }, major: { $in: [profile.major, 'All', null, ''] } },
-      { additionalCohorts: { $elemMatch: { major: profile.major, semester: { $gte: 1, $lte: 6 } } } },
-    ],
-  }).select('code major recommendedSemester additionalCohorts').lean();
+  const courses = courseCatalog
+    ? courseCatalog.filter((course) =>
+        ((course.recommendedSemester >= 1 && course.recommendedSemester <= 6) &&
+          (course.major === undefined || [profile.major, 'All', null, ''].includes(course.major))) ||
+        (course.additionalCohorts || []).some((cohort) =>
+          cohort.major === profile.major && cohort.semester >= 1 && cohort.semester <= 6))
+    : await Course.find({
+        $or: [
+          { recommendedSemester: { $gte: 1, $lte: 6 }, major: { $in: [profile.major, 'All', null, ''] } },
+          { additionalCohorts: { $elemMatch: { major: profile.major, semester: { $gte: 1, $lte: 6 } } } },
+        ],
+      }).select('code major recommendedSemester additionalCohorts').lean();
   const passed = new Set(results.filter((result) => result.passed).map((result) => toCodeKey(result.course.code)));
   const failed = new Set(results.filter((result) => !result.passed).map((result) => toCodeKey(result.course.code)));
   const missingEnglish = ENGLISH_CODES.filter((code) => !passed.has(toCodeKey(code)));

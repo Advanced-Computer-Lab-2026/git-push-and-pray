@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { setTimeout as delay } from 'node:timers/promises';
 import app from './app.js';
-import { openDatabaseConnection, runStartupMigrations } from './config/database.js';
+import { ensureIndexes, openDatabaseConnection, runStartupMigrations } from './config/database.js';
 import { env } from './config/env.js';
 import { checkAdvisingDeadlineReminders } from './services/advisingDeadlineReminderService.js';
 
@@ -25,6 +25,7 @@ async function runMigrationsInBackground() {
   let retryMs = 1000;
   for (;;) {
     try {
+      if (await ensureIndexes()) console.info('Database indexes updated.');
       if (await migrationsAlreadyDone()) return;
       console.info('Running startup data migrations in the background (first start only)…');
       await runStartupMigrations();

@@ -128,7 +128,7 @@ export function matchAction(text, actions) {
   return tied ? null : best?.action || null;
 }
 
-const NAVIGATE = /^(please )?(open|go to|goto|show( me)?|take me to|navigate to|view|bring up|display|i want to see)\b/;
+const NAVIGATE = /^(?:(?:please|can you|could you)\s+)?(?:open(?: up)?|go to|goto|show(?: me)?|take me to|navigate (?:to|me to)|view|bring (?:up|me to)|display|i want to see)\b/;
 
 /** Matches "open my wallet" / "go to slot changes" to one of the user's pages. */
 export function matchPage(text, pages, { requireVerb = true } = {}) {
@@ -136,13 +136,27 @@ export function matchPage(text, pages, { requireVerb = true } = {}) {
   if (requireVerb && !NAVIGATE.test(clean)) return null;
   const rest = clean.replace(NAVIGATE, '').replace(/\b(the|my|page|tab|screen|please|me)\b/g, ' ').replace(/\s+/g, ' ').trim();
   if (!rest) return null;
+  const ignored = new Set(['a', 'all', 'an', 'current', 'now', 'this', 'up']);
+  const tokens = rest.split(/[\s-]+/).filter((token) => !ignored.has(token));
+  const matchesWord = (word, candidates) => candidates.has(word) ||
+    (word.length > 3 && candidates.has(word.slice(0, -1))) ||
+    (word.length > 3 && candidates.has(word + 's'));
+  const exactPages = pages.filter((page) =>
+    normalize(page.label).split(/[\s-]+/).filter((word) => word.length > 2 && !ignored.has(word)).join(' ') === tokens.join(' '));
+  if (exactPages.length === 1) return exactPages[0];
+  if (exactPages.length > 1) return null;
+
   let best = null;
   let tied = false;
   for (const page of pages) {
     const label = normalize(page.label);
-    const words = [...new Set([...label.split(' '), ...(page.keywords || [])])].filter((w) => w.length > 2);
-    const hits = words.filter((w) => rest.includes(w)).length;
-    const exact = rest === label || rest.includes(label) ? 10 : 0;
+    const words = new Set([label, ...(page.keywords || []).map(normalize)]
+      .flatMap((value) => value.split(/[\s-]+/))
+      .filter((word) => word.length > 2));
+    if (tokens.some((word) => !matchesWord(word, words))) continue;
+    const hits = tokens.length;
+    const labelTokens = label.split(/[\s-]+/).filter((word) => word.length > 2);
+    const exact = tokens.join(' ') === labelTokens.join(' ') ? 100 : 0;
     const score = exact + hits / Math.max(1, words.length) + hits;
     if (hits && (!best || score > best.score)) {
       best = { page, score };
