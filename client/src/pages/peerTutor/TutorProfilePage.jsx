@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Badge from '../../components/common/Badge';
 import ExtraHoursPagination from '../../components/common/ExtraHoursPagination';
 import LoadingState from '../../components/common/LoadingState';
-import PageHero from '../../components/common/PageHero';
+import TutorHeader from './TutorHeader';
 import SuccessToast from '../../components/common/SuccessToast';
 import { peerTutorApi } from '../../services/peerTutorService';
 import CourseSearch from './CourseSearch';
@@ -40,8 +40,8 @@ export default function TutorProfilePage() {
   };
 
   return (
-    <div className="page">
-      <PageHero title="Tutor Profile" subtitle="Check whether you can tutor a course, then apply. Your advisor approves every tutor." />
+    <div className="page pt-page">
+      <TutorHeader title="Tutor Profile" subtitle="Check whether you can tutor a course, then apply. Your advisor approves every tutor." />
       <SuccessToast message={toast} onDismiss={() => setToast('')} />
       <div className="pt-grid">
         <section className="card pt-section">

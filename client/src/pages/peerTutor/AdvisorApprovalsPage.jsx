@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ExtraHoursPagination from '../../components/common/ExtraHoursPagination';
 import LoadingState from '../../components/common/LoadingState';
-import PageHero from '../../components/common/PageHero';
+import TutorHeader from './TutorHeader';
 import SuccessToast from '../../components/common/SuccessToast';
 import { peerTutorApi } from '../../services/peerTutorService';
 import { usePagedList } from './peerTutorHooks';
@@ -74,8 +74,8 @@ export default function AdvisorApprovalsPage() {
   };
 
   return (
-    <div className="page">
-      <PageHero title="Peer Tutor Approvals" subtitle="Approve tutors and tutoring pairings. Select several rows to decide in one step." />
+    <div className="page pt-page">
+      <TutorHeader title="Peer Tutor Approvals" subtitle="Approve tutors and tutoring pairings. Select several rows to decide in one step." />
       <SuccessToast message={toast} onDismiss={() => setToast('')} />
       {error && <p className="pt-error" role="alert">{error}</p>}
       <div className="pt-grid">

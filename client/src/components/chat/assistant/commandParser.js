@@ -4,11 +4,11 @@
 export const normalize = (text) => String(text || '')
   .toLowerCase()
   .replace(/[’']/g, '')
-  .replace(/[^a-z0-9@.+\-/ ]+/g, ' ')
+  .replace(/[^\p{L}\p{N}@.+\-/ ]+/gu, ' ')
   .replace(/\s+/g, ' ')
   .trim();
 
-const YES = /^(yes|yeah|yep|yup|sure|confirm|confirmed|ok|okay|do it|go ahead|proceed|please do|correct|right)\b/;
+const YES = /^(yes|yeah|yep|yup|sure|confirm|confirmed|ok|okay|do it|go ahead|proceed|please do|correct|right)(?: (?:please|do it|go ahead|confirm|thank you|thanks))*[.!?]*$/;
 const NO = /^(no|nope|cancel|stop|never ?mind|abort|dont|do not|forget it)\b/;
 
 export const isYes = (text) => YES.test(normalize(text));
@@ -17,7 +17,11 @@ export const isNo = (text) => NO.test(normalize(text));
 // ---- Value extractors (return null when the value is not in the text) ----
 
 export function extractCourseCode(text) {
-  const match = /\b([a-z]{2,5})\s?-?(\d{3,4})\b/i.exec(String(text || ''));
+  const digits = { zero: '0', oh: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9' };
+  const spoken = String(text || '').replace(/\b(?:[a-z] ){1,4}[a-z](?=\s+(?:\d|zero|one|two|three|four|five|six|seven|eight|nine))/gi, (letters) => letters.replace(/ /g, ''))
+    .replace(/\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)(?:[ -]+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)){2,3}\b/gi, (words) => words.toLowerCase().split(/[ -]+/).map((word) => digits[word]).join(''));
+  const compact = spoken.replace(/\b(\d) (\d) (\d)(?: (\d))?\b/g, (_, a, b, c, d = '') => a + b + c + d);
+  const match = /\b([a-z]{2,5})\s?-?(\d{3,4})\b/i.exec(compact);
   return match ? `${match[1].toUpperCase()} ${match[2]}` : null;
 }
 
@@ -31,14 +35,34 @@ export function extractStudentId(text) {
   return match ? match[0] : null;
 }
 
-const WORD_NUMBERS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const WORD_NUMBERS = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 
 export function extractNumber(text) {
-  const clean = normalize(text);
+  const clean = normalize(text).replace(/[.!?]+$/, '');
   const digits = /(?:^|\s)(\d+(?:\.\d+)?)(?:\s|$)/.exec(clean);
   if (digits) return Number(digits[1]);
-  const word = clean.split(' ').find((token) => token in WORD_NUMBERS);
-  return word ? WORD_NUMBERS[word] : null;
+  const tokens = clean.replace(/([a-z])-([a-z])/g, '$1 $2').split(' ');
+  const start = tokens.findIndex((token) => Object.hasOwn(WORD_NUMBERS, token));
+  if (start < 0) return null;
+  let group = 0;
+  let total = 0;
+  for (let i = start; i < tokens.length; i += 1) {
+    const token = tokens[i];
+    if (Object.hasOwn(WORD_NUMBERS, token)) group += WORD_NUMBERS[token];
+    else if (token === 'hundred') group *= 100;
+    else if (token === 'thousand') { total += group * 1000; group = 0; }
+    else if (token === 'point') {
+      const fraction = [];
+      for (const digit of tokens.slice(i + 1)) {
+        if (!Object.hasOwn(WORD_NUMBERS, digit) || WORD_NUMBERS[digit] > 9) break;
+        fraction.push(WORD_NUMBERS[digit]);
+      }
+      if (!fraction.length) return null;
+      group += Number('0.' + fraction.join(''));
+      break;
+    } else if (token !== 'and') break;
+  }
+  return (total + group) * (['minus', 'negative'].includes(tokens[start - 1]) ? -1 : 1);
 }
 
 export function extractChoice(text, choices) {
@@ -55,6 +79,8 @@ export function pickOption(text, options) {
   if (ordinal >= 0 && options[ordinal]) return options[ordinal];
   const number = extractNumber(clean);
   if (Number.isInteger(number) && options[number - 1] && clean.length <= 12) return options[number - 1];
+  const exact = options.filter((option) => normalize(option.label) === clean);
+  if (exact.length === 1) return exact[0];
   const scored = options
     .map((option) => {
       const words = normalize(option.label).split(' ').filter((w) => w.length > 2);

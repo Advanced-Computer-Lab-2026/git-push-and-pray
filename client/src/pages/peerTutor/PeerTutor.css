@@ -1,5 +1,5 @@
 /* Peer Tutor Program pages: layout on top of the global page, card, form and button styles. */
-.pt-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
+.pt-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
 .pt-section { display: flex; flex-direction: column; gap: 0.85rem; }
 .pt-section h2 { margin: 0; font-size: 1.05rem; }
 .pt-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
@@ -23,3 +23,29 @@
 .pt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
 .pt-stat { padding: 0.9rem; border-radius: 10px; background: var(--surface-muted, #f3f4f6); }
 .pt-stat strong { display: block; font-size: 1.4rem; }
+
+.pt-page { --pt-accent: var(--amber); }
+.pt-header { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 2rem; overflow: hidden; padding: clamp(1.4rem, 3vw, 2.8rem); margin-bottom: 1.3rem; border-radius: 20px; background: linear-gradient(110deg,var(--ink),#23282e 78%,#30353b); color: var(--text-inverse); }
+.pt-kicker { margin: 0 0 .8rem; font-size: .76rem; letter-spacing: .08em; font-weight: 650; color: var(--amber); }
+.pt-header h1 { margin: 0; font: 650 clamp(2rem, 3.6vw, 3rem)/1.08 var(--font-display); letter-spacing: -.045em; color: inherit; }
+.pt-intro { max-width: 62ch; margin: .8rem 0 0; color: #e2e5e8; line-height: 1.6; }
+.pt-book { width: clamp(116px, 18vw, 230px); flex: none; color: #c9cdd1; }
+.pt-page .card { min-width: 0; padding: clamp(1rem, 2vw, 1.7rem); border-radius: 16px; }
+.pt-section { gap: 1rem; }
+.pt-section h2 { font-size: 1.15rem; letter-spacing: -.025em; }
+.pt-table th { font-size: .78rem; white-space: nowrap; background: var(--bg-canvas); }
+.pt-table td { padding-block: .8rem; vertical-align: middle; }
+.pt-stat, .pt-note, .pt-message, .pt-chip { background: var(--bg-canvas); color: var(--text-body); }
+.pt-note { border-color: var(--pt-accent); line-height: 1.55; }
+.pt-stat strong { font-variant-numeric: tabular-nums; font-size: 1.8rem; }
+.pt-course-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 15rem),1fr)); gap: .55rem; }
+.pt-course { display: grid; gap: .15rem; text-align: left; padding: .7rem .9rem; background: var(--bg-surface); color: var(--text-body); border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer; font: inherit; }
+.pt-course strong { font-size: .85rem; }
+.pt-course span { font-size: .85rem; }
+.pt-course:hover, .pt-course[aria-pressed=true] { border-color: var(--pt-accent); box-shadow: inset 3px 0 var(--pt-accent); }
+.pt-course:focus-visible { outline: 2px solid var(--pt-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pt-book { animation: pt-unfold .75s ease-out both; }
+  @keyframes pt-unfold { from { opacity: 0; transform: translateY(9px) rotate(-4deg); } }
+}
+@media (max-width: 600px) { .pt-book { display: none; } .pt-header { border-radius: 14px; } }

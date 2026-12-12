@@ -648,7 +648,7 @@ export default function AppShell() {
           <GlobalDateDropdown />
           {/* Feature 2: "Ask the Advisor" chatbot, advising students only */}
           {/* Ask the Advisor (advising students) and the "Do it for me" assistant (everyone) */}
-          {role && <ChatWidget key={role} userId={user?._id ?? user?.id} canAskAdvisor={role === ROLES.ADVISING_STUDENT} />}
+          {role && <ChatWidget key={JSON.stringify([role, user?._id ?? user?.id])} userId={user?._id ?? user?.id} canAskAdvisor={role === ROLES.ADVISING_STUDENT} />}
       </div>
     </NotificationProvider>
   );

@@ -3,7 +3,7 @@ import Badge from '../../components/common/Badge';
 import ExtraHoursPagination from '../../components/common/ExtraHoursPagination';
 import LoadingState from '../../components/common/LoadingState';
 import Modal from '../../components/common/Modal';
-import PageHero from '../../components/common/PageHero';
+import TutorHeader from './TutorHeader';
 import { peerTutorApi } from '../../services/peerTutorService';
 import PairingMessages from './PairingMessages';
 import { usePagedList } from './peerTutorHooks';
@@ -29,8 +29,8 @@ export default function AdvisorPairingsPage() {
   };
 
   return (
-    <div className="page">
-      <PageHero title="Pairing Monitor" subtitle="Follow every pairing: sessions, verified hours, pre/post scores, reward type and messages." />
+    <div className="page pt-page">
+      <TutorHeader title="Pairing Monitor" subtitle="Follow every pairing: sessions, verified hours, pre/post scores, reward type and messages." />
       <section className="card pt-section">
         <div className="form-group">
           <label htmlFor="pt-status">Status</label>

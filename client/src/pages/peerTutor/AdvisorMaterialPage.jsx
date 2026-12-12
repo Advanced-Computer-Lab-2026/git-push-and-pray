@@ -3,7 +3,7 @@ import Badge from '../../components/common/Badge';
 import ExtraHoursPagination from '../../components/common/ExtraHoursPagination';
 import LoadingState from '../../components/common/LoadingState';
 import Modal from '../../components/common/Modal';
-import PageHero from '../../components/common/PageHero';
+import TutorHeader from './TutorHeader';
 import SuccessToast from '../../components/common/SuccessToast';
 import { peerTutorApi } from '../../services/peerTutorService';
 import CourseSearch from './CourseSearch';
@@ -135,8 +135,8 @@ export default function AdvisorMaterialPage() {
   };
 
   return (
-    <div className="page">
-      <PageHero title="Material & Practice Tests" subtitle="Upload course material; AI drafts a practice test that you edit and approve before students see it." />
+    <div className="page pt-page">
+      <TutorHeader title="Material & Practice Tests" subtitle="Upload course material; AI drafts a practice test that you edit and approve before students see it." />
       <SuccessToast message={toast} onDismiss={() => setToast('')} />
       {error && <p className="pt-error" role="alert">{error}</p>}
       <div className="pt-grid">

@@ -82,6 +82,9 @@ test('eligibility: a strong student can apply and the advisor batch-approves; a 
 });
 
 test('pairing: tutee requests a tutor, duplicates are rejected and graders are blocked', async () => {
+  const available = await request(app).get(`/api/peer-tutor/courses/${db.course._id}/tutors`).set(as(db.tutee));
+  assert.equal(available.status, 200);
+  assert.deepEqual(available.body.data.items.map((entry) => entry.tutor._id), [String(db.tutor._id)]);
   const body = { tutorId: String(db.tutor._id), courseId: String(db.course._id) };
   const created = await request(app).post('/api/peer-tutor/pairings').set(as(db.tutee)).send(body);
   assert.equal(created.status, 201);
@@ -163,4 +166,15 @@ test('role checks: students cannot approve, outsiders cannot see pairings, advis
   assert.equal(tutorView.status, 200);
   assert.ok(Array.isArray(tutorView.body.data.weakTopics));
   assert.equal(tutorView.body.data.preScore, undefined, 'tutors never receive grades');
+});
+
+test('a tutor only sees unpaired pre-test topics from the pairing course', async () => {
+  for (const [course, topic] of [[db.course._id, 'Trees'], [oid(), 'Unrelated topic']]) {
+    const practice = await PracticeTest.create({ course, material: oid(), materialHash: String(course), status: 'approved' });
+    const attempt = await peerTutorModels.Attempt.create({ test: practice._id, student: db.tutee._id, kind: 'pre', score: 50 });
+    await peerTutorModels.AnalysisReport.create({ attempt: attempt._id, student: db.tutee._id, weakTopics: [topic] });
+  }
+  const res = await request(app).get(`/api/peer-tutor/pairings/${db.pairingId}`).set(as(db.tutor));
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.data.weakTopics, ['Trees']);
 });

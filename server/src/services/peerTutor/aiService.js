@@ -2,106 +2,19 @@ import { randomInt } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import '../../config/env.js'; // loads server/.env
+import { askJson } from '../llm/jsonLlm.js';
 import { validateQuestions, validateReport } from './aiSchemas.js';
 
 /**
- * The only file that talks to the LLM for the Peer Tutor Program.
- *
- * Default provider: Pollinations.ai, a free hosted LLM with an OpenAI-compatible API that needs
- * no account, no API key and no local install, so it works on any machine that has the repo.
- * Any OpenAI-compatible provider can be used instead through server/.env:
- *   PEER_TUTOR_LLM_URL      full chat-completions URL
- *   PEER_TUTOR_LLM_MODEL    model name
- *   PEER_TUTOR_LLM_API_KEY  optional bearer key
+ * The Peer Tutor Program's use of the LLM (the HTTP client, provider settings and free-tier
+ * queue live in ../llm/jsonLlm.js; see there for LLM_URL, LLM_MODEL and LLM_API_KEY).
  *
  * Output is requested as strict JSON and validated. Only material text, questions and answers
  * are sent, never names, ids or grades. If the LLM cannot be reached after retries, the demo
  * fixtures in server/seed/peerTutor are used and marked source 'fixture'.
  */
-const config = () => ({
-  url: process.env.PEER_TUTOR_LLM_URL || 'https://text.pollinations.ai/openai',
-  model: process.env.PEER_TUTOR_LLM_MODEL || 'openai',
-  apiKey: process.env.PEER_TUTOR_LLM_API_KEY || '',
-  timeoutMs: Number(process.env.PEER_TUTOR_LLM_TIMEOUT_MS || 90000),
-  attempts: Math.max(1, Number(process.env.PEER_TUTOR_LLM_ATTEMPTS || 3)),
-});
-
 const FIXTURE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../seed/peerTutor');
 const readFixture = async (name) => JSON.parse(await fs.readFile(path.join(FIXTURE_DIR, name), 'utf8'));
-const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
-
-async function requestJson(system, user) {
-  const { url, model, apiKey, timeoutMs } = config();
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(apiKey && { Authorization: `Bearer ${apiKey}` }) },
-    body: JSON.stringify({
-      model,
-      temperature: 0.3,
-      response_format: { type: 'json_object' },
-      messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
-    }),
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  if (!response.ok) {
-    const detail = await response.text().catch(() => '');
-    let message = detail;
-    try {
-      message = JSON.parse(detail).error?.message || detail;
-    } catch {
-      // not JSON: keep the raw text
-    }
-    throw Object.assign(new Error(`LLM returned HTTP ${response.status}: ${String(message).slice(0, 200)}`), { status: response.status });
-  }
-  const body = await response.json();
-  const content = String(body.choices?.[0]?.message?.content || '').replace(/^```(?:json)?\s*|\s*```$/g, '');
-  return JSON.parse(content);
-}
-
-// The keyless free tier allows one reply every 45 s per IP, and every user shares the server's IP.
-// LLM calls therefore run one at a time, spaced out on the keyless tier, and honour "Retry after Ns".
-const FREE_TIER_SPACING_MS = 46_000;
-const RATE_LIMIT_STATUSES = new Set([402, 429]);
-let queue = Promise.resolve();
-let lastReplyAt = 0;
-
-function enqueue(task) {
-  const run = queue.then(task, task);
-  queue = run.catch(() => {});
-  return run;
-}
-
-function retryDelay(error, attempt) {
-  const hinted = Number(/retry after (\d+)\s*s/i.exec(error.message || '')?.[1]);
-  if (Number.isFinite(hinted) && hinted > 0) return (hinted + 1) * 1000;
-  return RATE_LIMIT_STATUSES.has(error.status) ? FREE_TIER_SPACING_MS : attempt * 3000;
-}
-
-/**
- * Calls the LLM and runs `parse` on its JSON. Retries on network errors, rate limits,
- * server errors and invalid output; other client errors (e.g. a wrong key) fail at once.
- */
-function askJson(system, user, parse) {
-  return enqueue(async () => {
-    const { attempts, apiKey } = config();
-    let lastError;
-    for (let attempt = 1; attempt <= attempts; attempt += 1) {
-      if (!apiKey) await wait(Math.max(0, lastReplyAt + FREE_TIER_SPACING_MS - Date.now()));
-      try {
-        const raw = await requestJson(system, user);
-        lastReplyAt = Date.now();
-        return parse(raw);
-      } catch (error) {
-        lastError = error;
-        const retryable = !error.status || error.status >= 500 || RATE_LIMIT_STATUSES.has(error.status);
-        if (!retryable || attempt === attempts) break;
-        await wait(retryDelay(error, attempt));
-      }
-    }
-    throw lastError;
-  });
-}
 
 const TEST_PROMPT = `You are an experienced university teaching assistant writing a multiple-choice practice test.
 Rules:
@@ -115,6 +28,16 @@ Rules:
 Reply with JSON only, in this shape:
 {"questions":[{"q":"question text","options":["A","B","C","D"],"answer":0,"topic":"one of the topics"}]}
 where "answer" is the zero-based index of the correct option.`;
+
+/**
+ * Removes letter labels the model may put on options ("A. ", "b) ") — options are shuffled later, so
+ * labels would be wrong — and drops questions whose options repeat each other.
+ */
+function tidy(questions) {
+  return questions
+    .map((question) => ({ ...question, options: question.options.map((option) => option.replace(/^[A-Fa-f][.):]\s+/, '').trim()) }))
+    .filter((question) => new Set(question.options.map((option) => option.toLowerCase().replace(/\W+/g, ' ').trim())).size === question.options.length);
+}
 
 /** Maps the LLM's topic labels onto the advisor's topics (case-insensitive); unknown topics fail validation. */
 function alignTopics(questions, topics) {
@@ -146,20 +69,24 @@ function polish(questions) {
     });
 }
 
-/** Returns { questions, source: 'llm' | 'fixture', error? }. */
+/** Returns { questions, source: 'llm' | 'fixture', model?: 'hosted' | 'local', error? }. */
 export async function generateQuestions(materialText, topics) {
+  const meta = {};
   try {
     const questions = await askJson(
       TEST_PROMPT,
       JSON.stringify({ topics, material: materialText.slice(0, 20000) }),
       (raw) => {
-        const aligned = alignTopics(validateQuestions(raw), topics);
+        const aligned = alignTopics(tidy(validateQuestions(raw)), topics);
         const missing = topics.filter((topic) => !aligned.some((question) => question.topic === topic));
         if (missing.length) throw new Error(`The LLM skipped topics: ${missing.join(', ')}.`);
         return aligned;
       },
+      // A practice test is a background job: wait for the stronger hosted model rather than use the
+      // small local one, which is only the fallback when the hosted model is unavailable.
+      { meta, preferHosted: true },
     );
-    return { questions: polish(questions), source: 'llm' };
+    return { questions: polish(questions), source: 'llm', model: meta.provider };
   } catch (error) {
     return { questions: validateQuestions(await readFixture('practiceTest.json')), source: 'fixture', error: error.message };
   }
@@ -184,7 +111,7 @@ export async function analyseAttempt({ questions, answers, topicScores }) {
       studentAnswer: answers[i] >= 0 ? q.options[answers[i]] : '(no answer)',
       correctAnswer: q.options[q.answer],
     }));
-    const report = await askJson(REPORT_PROMPT, JSON.stringify({ topicScores, items }), (raw) => validateReport(raw, topics));
+    const report = await askJson(REPORT_PROMPT, JSON.stringify({ topicScores, items }), (raw) => validateReport(raw, topics), { preferHosted: true });
     // Topics under 60% are always weak, even if the model leaves one out.
     return { weakTopics: [...new Set([...ruleWeak, ...report.weakTopics])], summary: report.summary, source: 'llm' };
   } catch {

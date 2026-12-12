@@ -2,6 +2,12 @@ import { chooseExtraHoursPaymentOption } from '../../../../services/extraHoursPa
 import { confirmExtraHoursNextInstallment } from '../../../../services/extraHoursDeferredInstallmentService';
 import { payApprovedExtraHoursNow } from '../../../../services/extraHoursPaymentNowService';
 import { getApprovedExtraHoursRequests } from '../../../../services/extraHoursRequestService';
+import { downloadSettlementDocumentPdf } from '../../../../services/extraHoursReceiptConfirmationService';
+import { getExtraHoursStatusHistory } from '../../../../services/extraHoursStatusHistoryService';
+import { listMyExitExamRequests } from '../../../../services/exitExamService';
+import { getMyAcceptedGraduationPlan } from '../../../../services/graduationPlanService';
+import { getMyRoadmap } from '../../../../services/roadmapService';
+import { getMySchedulingPreferences, listPreferenceTerms, saveMySchedulingPreferences } from '../../../../services/studentSchedulingPreferenceService';
 import { downloadProcessedSchedulePdf, getSwapGroups } from '../../../../services/scheduleService';
 import { createSlotChangeRequest, listMySlotChangeRequests, withdrawSlotChangeRequest } from '../../../../services/slotChangeService';
 import { getMyAdvisor } from '../../../../services/studentService';
@@ -10,7 +16,7 @@ import { downloadTranscriptPdf, getTranscriptYears } from '../../../../services/
 import { getAdvisorWalletBalanceAndTransactions } from '../../../../services/view_advisor_wallet_bal_trans';
 import { getMyWeeklySchedule } from '../../../../services/weeklyScheduleService';
 import { extractCourseCode, extractNumber, normalize } from '../commandParser';
-import { N, S, choiceParam, egp, guide, listParam, plural, textParam } from './helpers';
+import { N, S, choiceParam, egp, listParam, plural, termLabel, termMatches, textParam } from './helpers';
 
 const DAYS = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
 const TYPE_WORDS = { lecture: ['lecture', 'lec'], tutorial: ['tutorial', 'tut'], lab: ['lab', 'laboratory'] };
@@ -27,6 +33,48 @@ function dayFromText(text) {
   date.setDate(date.getDate() + offset);
   return date.toLocaleDateString('en-GB', { weekday: 'long' });
 }
+
+/** Days named in the text ("sundays and monday" -> ['Sunday', 'Monday']). */
+const daysIn = (text) => DAYS.filter((day) => new RegExp(`\\b${day}s?\\b`).test(normalize(text))).map(capital);
+const splitPrefer = (text) => {
+  const clean = normalize(text);
+  const at = clean.search(/\bprefer|\bwant classes|\blike classes/);
+  return at < 0 ? { before: clean, after: '' } : { before: clean.slice(0, at), after: clean.slice(at) };
+};
+const NAMED_RANGES = { morning: ['08:30', '12:00'], afternoon: ['12:00', '17:00'], early: ['08:30', '11:45'], late: ['13:45', '17:00'] };
+function timeRange(text) {
+  // Raw text: normalize() would drop the ":" of "8:30". A time needs ":"/"." minutes or am/pm, so years are ignored.
+  const clean = String(text || '').toLowerCase();
+  const times = [...clean.matchAll(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b/g)]
+    .filter(([match, , minutes, half]) => (minutes || half) && !/\d{3}/.test(match))
+    .map(([, h, m = '00', half]) => {
+      let hour = Number(h);
+      if (half === 'pm' && hour < 12) hour += 12;
+      if (half === 'am' && hour === 12) hour = 0;
+      return hour <= 23 && Number(m) <= 59 ? `${String(hour).padStart(2, '0')}:${m}` : null;
+    })
+    .filter(Boolean);
+  if (times.length >= 2) return [times[0], times[1]];
+  const named = Object.keys(NAMED_RANGES).find((word) => clean.includes(word));
+  return named ? NAMED_RANGES[named] : null;
+}
+const daysParam = (name, ask, pick) => ({
+  name,
+  free: true,
+  ask,
+  extract: (text) => {
+    // A bare list of days ("Sunday and Monday", as the AI model passes it) needs no keyword.
+    const onlyDays = !normalize(text).replace(new RegExp(`\\b(${DAYS.join('|')})s?\\b|\\band\\b`, 'g'), '').trim();
+    const days = daysIn(onlyDays ? text : pick(text));
+    return days.length ? days : null;
+  },
+  resolve: async (value) => {
+    if (Array.isArray(value)) return { value, label: value.join(', ') };
+    if (/^(none|no|nothing|no days|skip)$/.test(normalize(value))) return { value: [], label: 'none' };
+    return { ask: `${ask}` };
+  },
+});
+const ACCEPTED_STATUS = ['Paid', 'Deferred to Next Installment'];
 
 const sessionsOf = (weekly) => (weekly?.schedule?.week || []).flatMap((day) => (day.sessions || []).map((s) => ({ ...s, day: day.day })));
 const slotLabel = (s) => `${s.courseCode} ${s.type} on ${s.day} ${s.startTime}-${s.endTime}`;
@@ -214,15 +262,148 @@ export const STUDENT_ACTIONS = [
       return { reply: `Your ${year} transcript is downloading.` };
     },
   },
-  guide({
-    id: 'edit_scheduling_preferences',
+  {
+    id: 'add_scheduling_preference',
     roles: [S],
-    description: 'Set my scheduling preferences (preferred days and times) for next term',
-    match: [['set', 'change', 'update', 'edit', 'save', 'my'], ['preference', 'preferred', 'day off', 'days off']],
-    examples: ['Update my scheduling preferences'],
-    to: '/preferences',
-    reply: 'Preferences are a weekly grid, so I opened it for you: pick your preferred days and times, then press Save.',
-  }),
+    description: 'Add a scheduling preference for next term: days off, preferred days and preferred times',
+    match: [['want', 'prefer', 'add', 'set', 'save', 'update', 'change', 'like', 'my'], ['days off', 'day off', 'preference', 'preferred', 'off', 'mornings', 'afternoons']],
+    examples: ['I want Sundays off next term'],
+    params: [
+      listParam({
+        name: 'term',
+        ask: 'For which term?',
+        extract: (text) => (/\d{4}|spring|summer|winter|fall/i.test(text) ? text : null),
+        load: async () => ((await listPreferenceTerms())?.data || []).filter((t) => t.isOpen),
+        label: termLabel,
+        empty: 'Scheduling preferences are closed: no term is open for preferences right now.',
+        find: termMatches,
+      }),
+      daysParam('daysOff', 'Which days would you like off? Say the days, or "none".', (text) => (/\boff\b|free day/.test(normalize(text)) ? splitPrefer(text).before : '')),
+      daysParam('preferredDays', 'Which days do you prefer to have classes? Say the days, or "none".', (text) => splitPrefer(text).after),
+      {
+        name: 'range',
+        free: true,
+        when: (params) => params.preferredDays.length > 0,
+        ask: 'Which time range do you prefer on those days? For example "8:30 to 13:00", "mornings" or "afternoons".',
+        extract: (text) => timeRange(text),
+        resolve: async (value) => (Array.isArray(value) && value[0] < value[1]
+          ? { value, label: `${value[0]}-${value[1]}` }
+          : { ask: 'Please say a start and end time, for example "8:30 to 13:00".' }),
+      },
+    ],
+    prepare: async (params) => {
+      const clash = params.preferredDays.find((day) => params.daysOff.includes(day));
+      if (clash) return { stop: `${clash} cannot be both a preferred day and a day off. Please say it again.` };
+      if (!params.preferredDays.length && !params.daysOff.length) return { stop: 'That preference is empty, so I did not add anything.' };
+      params.existing = (await getMySchedulingPreferences(params.term._id))?.data?.preferences || [];
+      return {};
+    },
+    confirm: (params, labels) => {
+      const parts = [];
+      if (params.daysOff.length) parts.push(`days off: ${labels.daysOff}`);
+      if (params.preferredDays.length) parts.push(`classes on ${labels.preferredDays}, ${labels.range}`);
+      return `Add this ${labels.term} preference as priority ${params.existing.length + 1}: ${parts.join('; ')}?`;
+    },
+    run: async ({ term, daysOff, preferredDays, range, existing }) => {
+      const toBody = (p, index) => ({
+        priority: index + 1,
+        preferredDays: p.preferredDays || [],
+        avoidedDays: p.avoidedDays || [],
+        preferredTimeRanges: p.preferredTimeRanges || [],
+        avoidedTimeRanges: p.avoidedTimeRanges || [],
+        preferredGroups: p.preferredGroups || [],
+        desiredDaysOff: p.desiredDaysOff || [],
+        note: p.note || '',
+      });
+      const added = { preferredDays, desiredDaysOff: daysOff, preferredTimeRanges: preferredDays.length ? [{ start: range[0], end: range[1] }] : [] };
+      await saveMySchedulingPreferences(term._id, [...existing, added].map(toBody));
+      return { reply: 'Preference saved. Your advisor sees it when building your schedule.', navigate: '/preferences' };
+    },
+  },
+  {
+    id: 'download_payment_receipt',
+    roles: [S],
+    description: 'Download the receipt or installment confirmation of a settled extra-hours payment',
+    match: [['download', 'get', 'save', 'print', 'show'], ['receipt', 'payment confirmation', 'installment confirmation', 'proof of payment']],
+    examples: ['Download my payment receipt'],
+    params: [
+      listParam({
+        name: 'request',
+        ask: 'Which payment?',
+        extract: (text) => extractCourseCode(text),
+        load: async () => (await getApprovedExtraHoursRequests()).filter((r) => ACCEPTED_STATUS.includes(r.status) || ['paid', 'deferred'].includes(r.settlementStatus)),
+        label: (r) => `${extraHoursLabel(r)}, ${r.status}`,
+        empty: 'You have no paid or deferred extra-hours charges with a receipt.',
+        find: (r, code) => (r.courses || []).some((c) => (c.courseCode || c.code) === code),
+      }),
+    ],
+    confirm: null,
+    run: async ({ request }) => {
+      await downloadSettlementDocumentPdf(request.id, `extra-hours-${request.status === 'Paid' ? 'receipt' : 'installment-confirmation'}.pdf`);
+      return { reply: 'Your document is downloading.' };
+    },
+  },
+  {
+    id: 'extra_hours_status',
+    roles: [S],
+    description: 'Tell me the status of my extra-hours requests',
+    match: [['status', 'where is', 'what happened', 'update on', 'any news'], ['extra hour', 'extra-hour', 'extra credit']],
+    examples: ['What is the status of my extra hours request?'],
+    params: [],
+    confirm: null,
+    run: async () => {
+      const requests = await getExtraHoursStatusHistory();
+      if (!requests?.length) return { reply: 'You have no extra-hours requests.' };
+      const lines = requests.slice(0, 5).map((r) => `${r.termLabel}: ${plural(r.totalHours, 'hour')}, ${egp(r.totalCost)}, ${r.currentStatus}${r.coordinatorNote ? ` (note: ${r.coordinatorNote})` : ''}`);
+      return { reply: `Your extra-hours requests:\n${lines.join('\n')}` };
+    },
+  },
+  {
+    id: 'my_progress',
+    roles: [S],
+    description: 'Tell me my degree progress, GPA and standing',
+    match: [['progress', 'how far', 'how many hours', 'gpa', 'standing', 'graduate', 'remaining']],
+    examples: ['How far am I from graduating?'],
+    params: [],
+    confirm: null,
+    run: async () => {
+      const { student } = await getMyRoadmap();
+      return { reply: `You have completed ${student.completedHours} of ${student.totalHours} credit hours (${student.percentProgress}%), with ${student.remainingCoursesCount} courses remaining and ${student.inProgressCoursesCount} in progress. Your GPA is ${student.gpa} and you are in ${student.standing}.` };
+    },
+  },
+  {
+    id: 'my_graduation_plan',
+    roles: [S],
+    description: 'Tell me about my accepted graduation plan',
+    match: [['my', 'show', 'what is', 'read'], ['graduation plan', 'grad plan']],
+    examples: ['What is my graduation plan?'],
+    params: [],
+    confirm: null,
+    run: async () => {
+      try {
+        const plan = await getMyAcceptedGraduationPlan();
+        const terms = plan?.terms?.length ? ` It covers ${plural(plan.terms.length, 'term')}.` : '';
+        return { reply: `You have an accepted graduation plan.${terms} I opened it so you can see each term's courses.`, navigate: '/my-graduation-plan' };
+      } catch (error) {
+        if (error?.response?.status === 404) return { reply: 'You do not have an accepted graduation plan yet. Your advisor builds it and the coordinator accepts it.' };
+        throw error;
+      }
+    },
+  },
+  {
+    id: 'my_exit_exams',
+    roles: [S],
+    description: 'Tell me about my exit exam requests',
+    match: [['my', 'status', 'show', 'any'], ['exit exam', 'exit-exam']],
+    examples: ['What is the status of my exit exam?'],
+    params: [],
+    confirm: null,
+    run: async () => {
+      const requests = await listMyExitExamRequests();
+      if (!requests?.length) return { reply: 'You have no exit exam requests.' };
+      return { reply: requests.map((r) => `${r.course?.code || 'Course'}: ${r.status}${r.responseNote ? ` (${r.responseNote})` : ''}`).join('\n') };
+    },
+  },
 
   // ---- Both kinds of student ----
   {

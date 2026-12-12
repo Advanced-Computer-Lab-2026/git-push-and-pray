@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   deleteChatSession,
@@ -93,6 +94,20 @@ export function PlanTable({ plan }) {
 }
 
 export default function ChatWidget({ userId, canAskAdvisor = true }) {
+  // A modal dialog makes the rest of the document inert. Keep the same chat
+  // instance inside the active dialog so a multi-step conversation can continue.
+  const [host] = useState(() => document.createElement('div'));
+  useEffect(() => {
+    const attach = () => {
+      const active = Array.from(document.querySelectorAll('dialog[open]')).at(-1);
+      const target = active || document.body;
+      if (host.parentNode !== target) target.appendChild(host);
+    };
+    attach();
+    const observer = new MutationObserver(attach);
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    return () => { observer.disconnect(); host.remove(); };
+  }, [host]);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState(canAskAdvisor ? 'advisor' : 'assistant');
   const advisorMode = canAskAdvisor && mode === 'advisor';
@@ -189,7 +204,7 @@ export default function ChatWidget({ userId, canAskAdvisor = true }) {
 
   const basicMode = status && !status.available;
 
-  return (
+  return createPortal(
     <div className="chat-widget">
       {open && (
         <section className="chat-panel" role="dialog" aria-label={advisorMode ? 'Ask the Advisor chat' : 'Website assistant'} aria-modal="false">
@@ -326,6 +341,6 @@ export default function ChatWidget({ userId, canAskAdvisor = true }) {
         <ChatIcon />
         <span>{canAskAdvisor ? 'Ask the Advisor' : 'Assistant'}</span>
       </button>
-    </div>
+    </div>, host,
   );
 }

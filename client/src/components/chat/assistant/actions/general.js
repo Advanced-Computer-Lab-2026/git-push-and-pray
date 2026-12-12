@@ -1,6 +1,6 @@
 import { calendarIntegrationService } from '../../../../services/calendarIntegrationService';
 import { notificationService } from '../../../../services/notificationService';
-import { ALL, N, S, plural } from './helpers';
+import { ALL, N, S, listParam, mentions, plural } from './helpers';
 
 // Actions every signed-in user has.
 export const GENERAL_ACTIONS = [
@@ -34,6 +34,29 @@ export const GENERAL_ACTIONS = [
     },
   },
   {
+    id: 'mark_one_notification_read',
+    roles: ALL,
+    description: 'Mark one notification as read',
+    match: [['mark', 'dismiss', 'clear'], ['notification about', 'notification from', 'one notification', 'that notification', 'the notification']],
+    examples: ['Mark the notification about my schedule as read'],
+    params: [
+      listParam({
+        name: 'notification',
+        ask: 'Which notification?',
+        extract: (text) => /\babout (.+?)(?: as read)?$/i.exec(text)?.[1] || null,
+        load: async () => ((await notificationService.getNotifications()).notifications || []).filter((n) => !n.isRead),
+        label: (n) => n.title,
+        empty: 'You have no unread notifications.',
+        find: (n, text) => mentions(`${n.title} ${n.message}`, ...String(text).split(/\s+/).filter((w) => w.length > 3)),
+      }),
+    ],
+    confirm: (params, labels) => `Mark "${labels.notification}" as read?`,
+    run: async ({ notification }) => {
+      await notificationService.setReadStatus(notification._id || notification.id, true);
+      return { reply: 'Marked as read.' };
+    },
+  },
+  {
     id: 'log_out',
     roles: ALL,
     description: 'Sign me out of the website',
@@ -49,8 +72,8 @@ export const GENERAL_ACTIONS = [
   {
     id: 'sync_calendar',
     roles: [S, N],
-    description: 'Sync my class schedule to my Google Calendar',
-    match: [['sync', 'export', 'add', 'put', 'send'], ['calendar', 'google']],
+    description: 'Connect my Google Calendar and sync my class schedule to it',
+    match: [['sync', 'export', 'add', 'put', 'send', 'connect', 'link'], ['calendar', 'google']],
     examples: ['Sync my schedule to Google Calendar'],
     params: [],
     prepare: async (params) => {
@@ -58,13 +81,15 @@ export const GENERAL_ACTIONS = [
       params.connected = (connections || []).some((c) => c.provider === 'google');
       return {};
     },
-    confirm: (params) => (params.connected ? 'Sync your class schedule to Google Calendar now?' : null),
+    confirm: (params) => (params.connected
+      ? 'Sync your class schedule to Google Calendar now?'
+      : 'Your Google Calendar is not connected yet. Open Google\'s sign-in page to connect it? Afterwards, ask me again to sync.'),
     run: async ({ connected }) => {
       if (!connected) {
-        return {
-          reply: 'Your Google Calendar is not connected yet. I opened your profile: press "Connect" in the calendar section and sign in with Google, then ask me again.',
-          navigate: '/profile',
-        };
+        const { authorizationUrl } = await calendarIntegrationService.connect('google');
+        if (!authorizationUrl) throw new Error('Google did not return a sign-in link.');
+        window.location.assign(authorizationUrl);
+        return { reply: 'Opening Google sign-in…' };
       }
       const result = await calendarIntegrationService.sync('google');
       return { reply: `Google Calendar synced: ${plural(result.eventCount, 'recurring event')}.` };

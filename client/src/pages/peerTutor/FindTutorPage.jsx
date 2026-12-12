@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ExtraHoursPagination from '../../components/common/ExtraHoursPagination';
 import LoadingState from '../../components/common/LoadingState';
-import PageHero from '../../components/common/PageHero';
+import TutorHeader from './TutorHeader';
 import SuccessToast from '../../components/common/SuccessToast';
 import { peerTutorApi } from '../../services/peerTutorService';
 import CourseSearch from './CourseSearch';
@@ -27,8 +27,8 @@ export default function FindTutorPage() {
   };
 
   return (
-    <div className="page">
-      <PageHero title="Find a Tutor" subtitle="Pick a course to see approved peer tutors. Tutors see only the topics you need help with, never your grades." />
+    <div className="page pt-page">
+      <TutorHeader title="Find a Tutor" subtitle="Pick a course to see approved peer tutors. Tutors see only the topics you need help with, never your grades." />
       <SuccessToast message={toast} onDismiss={() => setToast('')} />
       <section className="card pt-section">
         <CourseSearch id="pt-find-course" label="Course" search={peerTutorApi.searchCourses} onSelect={setCourse} selectedId={course?._id} />
