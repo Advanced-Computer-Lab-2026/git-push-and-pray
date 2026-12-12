@@ -56,7 +56,7 @@ function SignupRow({ signup, onOptOut, onDownload }) {
       <div className="opp-signup-text">
         <strong>{opportunity.title}</strong>
         <span className="opp-muted">
-          {opportunity.department} ? {opportunity.durationLabel}, {formatPeriod(opportunity)} ? {formatPay(opportunity.pay)}
+          {opportunity.department} · {opportunity.durationLabel}, {formatPeriod(opportunity)} · {formatPay(opportunity.pay)}
         </span>
         {status === 'active' && opportunity.hasEnded && (
           <span className="opp-muted">The duration is over. Your certificate appears here once the administrator confirms it.</span>
