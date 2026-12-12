@@ -38,7 +38,7 @@ Nazamly puts that whole loop in one system:
 
 ## Build Status
 
-The project builds and runs on the `main` branch, and the client test suite passes (44 files, 174 tests). It is not finished. These are the issues we know about:
+The project builds and runs on the `main` branch, and the client test suite passes (54 files, 233 tests). It is not finished. These are the issues we know about:
 
 - **Running the server tests needs a MongoDB connection.** Each test file creates and drops its own isolated `guc_test_*` database. On Windows, with VS Code's debugger "auto attach" turned on, some server test files have hung instead of finishing; run `npm test` from a plain terminal.
 - **Some server tests fail.** For example, the five "Advisor Students API" tests in `server/tests/advisor.test.js` fail, and several older requirement tests no longer match the current response shapes.
@@ -131,6 +131,7 @@ Captured from the running client with sample data.
 - **Eligible swap groups**, each shown as a weekly timetable with its courses.
 - **Whole-schedule swap requests** before the term's swap deadline: request one or more desired groups (only one active request at a time), browse anonymous open requests that match your group and courses, complete one to swap groups instantly, follow your requests' statuses and withdraw an open request.
 - Processed schedule as a print-ready page.
+- **Opportunities:** paid extracurricular work with a certificate; see [Opportunities](#opportunities-prefix-apiopportunities).
 - **Calendar sync** of the processed schedule to Google Calendar.
 
 ### Advising student
@@ -143,6 +144,7 @@ Captured from the running client with sample data.
 - **Wallet** balance and transactions.
 - **Extra hours:** view approved requests, choose to pay now (wallet or sandbox gateway) or defer to the next installment, retry a failed payment, view receipts and the full status and payment history.
 - **Ask the Advisor (Sprint 3, Feature 2):** a floating chat that answers questions about the student's own records (GPA, history, course eligibility, what a course unlocks, schedule status) and plans the grades needed for a target GPA, readjusting as the student adds caps ("I can't get above a C in Compilers"). It runs on a free local model through [Ollama](https://ollama.com); see [Ask the Advisor chatbot](#ask-the-advisor-chatbot-prefix-apichat).
+- **Opportunities:** paid extracurricular work with a certificate, the same as for normal students.
 
 ### Advisor
 
@@ -180,6 +182,7 @@ Captured from the running client with sample data.
 - **Publish or unpublish course offerings;** unpublishing is blocked while an active or processed schedule uses the offering.
 - Extra-hours hub and records: **refund** payments and **cancel** deferred charges.
 - Read-only **Student Risk Radar** and **Capacity & Demand Analytics**.
+- **Opportunities:** publish, edit and close extracurricular opportunities, see who signed up, and confirm who completed the full duration.
 - Schedule activity history.
 
 ## Code Examples
@@ -461,6 +464,7 @@ Run from the repository root. Each script is safe to re-run (no duplicates) and 
 | `npm run seed:validation-scenarios --workspace=@guc-schedule/server` | Draft schedules that trigger each validation issue (Reqs 79-82). |
 | `npm run seed:removal-requests --workspace=@guc-schedule/server` | Sample mandatory-course removal requests. |
 | `npm run seed:chatbot --workspace=@guc-schedule/server` | Feature 2: chatbot demo student `demo.seed.chatbot@student.guc.edu.eg` (`55-77001`, password `Password123!` or `SEED_DEFAULT_PASSWORD`): GPA 2.9, 103 completed hours and five current courses including CSEN 1003 Compiler. Needs the curriculum and an Active or Upcoming term. |
+| `npm run seed:opportunities --workspace=@guc-schedule/server` | Opportunities: 7 open ones (nursery babysitter, GUC School tutors, graduation usher and others), 2 finished ones, and the demo students `opp.normal@student.guc.edu.eg` and `opp.advising@student.guc.edu.eg` (password `Opportunities-2026!`). Run it again once the open ones have started to add a new round. |
 | `npm run seed:risk --workspace=@guc-schedule/server` | Creates scenarios for the Student Risk Radar. |
 | `npm run seed:autobuilder --workspace=@guc-schedule/server` | Creates Auto-Builder schedule and preference scenarios. |
 | `npm run seed:analytics --workspace=@guc-schedule/server` | Creates Capacity & Demand Analytics scenarios. |
@@ -566,6 +570,31 @@ How it works: the backend calculates and the model only words the answer.
 
 The GPA planner (`server/src/services/chat/gpaPlanner.js`) is a pure function on the German scale (lower is better). For one term, the grade-point budget is `B = T × (H + Σh) − G × H`. If even the best allowed grades exceed `B`, it adds later terms (the student's credit-hour allowance at an assumed 1.7 average, or at the target itself when the target is better than 1.7) until the target fits, up to 8 terms. Otherwise it finds the easiest uniform grade that fits by bisection, keeps capped courses at their cap, snaps to real grades, and then improves the worst targets first until the budget holds. Caps accumulate across the conversation in the `chatsessions` collection, which expires 24 hours after the last message. The repeated-course rule (a retake replaces the old grade) lives in `applyRetakeRuleToBase`.
 
+### Opportunities (prefix `/api/opportunities`)
+
+Extracurricular work that any student, normal or advising, can sign up for, such as babysitting in the GUC nursery, tutoring in the GUC School or ushering at the graduation ceremony.
+
+| Method | Endpoint | Who | Behaviour |
+| --- | --- | --- | --- |
+| `GET` | `/?q=&category=&page=` | Students | Opportunities that are open and have not started, with duration, pay and places left. Categories: `childcare`, `tutoring`, `events`, `campus`, `other`. |
+| `POST` | `/:id/sign-ups` | Students | Takes a place immediately. `409` when already signed up, full, closed or started. |
+| `GET` | `/sign-ups/me` | Students | Own sign-ups with their status. |
+| `POST` | `/sign-ups/:signupId/opt-out` | Students | Leaves an active sign-up at any time and frees the place. |
+| `GET` | `/sign-ups/:signupId/certificate` | Students | Certificate PDF of an own, completed sign-up; `409` otherwise. |
+| `GET` | `/manage?q=&category=&page=` | Administrator | Every opportunity, including closed and finished ones. |
+| `POST` / `PUT` | `/` · `/:id` | Administrator | Create or edit: `{ title, department, category, description, commitment, startDate, endDate, pay, places, status }`. `places: null` means no limit; `status` is `open` or `closed`. |
+| `GET` | `/:id/sign-ups` | Administrator | Students who signed up. |
+| `POST` | `/:id/completions` | Administrator | `{ signupIds, decision }` with `completed` or `not-completed`, only after the last day. |
+
+The rules:
+
+- **Pay** must be a whole amount from 2000 to 3500 EGP. It is shown to students but not paid through the app.
+- **Duration** comes from the first and last day, both included. Twelve weeks or more is shown as a whole semester.
+- **Sign-ups need no approval** and close on the first day, so everyone who gets a certificate was there for the full duration.
+- **Certificates** exist only for sign-ups the administrator confirmed as completed after the last day. A sign-up that was opted out of can never be completed. A student who leaves before the first day may sign up again while there is a place.
+- **Notifications** tell students when their certificate is ready, when they were recorded as not completed, and when the dates or pay change.
+- A finished opportunity can no longer be edited, so certificates do not change afterwards.
+
 ## Tests
 
 ```bash
@@ -574,8 +603,8 @@ npm test --workspace=@guc-schedule/client  # Vitest (no database needed)
 npm test --workspace=@guc-schedule/server  # node:test + supertest (needs MONGODB_URI)
 ```
 
-- **Client:** 44 test files and 174 tests with **Vitest** and **React Testing Library**. They render pages and components with mocked services and check what the user sees and can do.
-- **Server:** 67 test files with Node's built-in runner and **supertest**, calling the real Express app. Each file runs in its own `guc_test_<file>` database and refuses to run against any other database, so development data is never touched.
+- **Client:** 54 test files and 233 tests with **Vitest** and **React Testing Library**. They render pages and components with mocked services and check what the user sees and can do.
+- **Server:** 82 test files with Node's built-in runner and **supertest**, calling the real Express app. Each file runs in its own `guc_test_<file>` database and refuses to run against any other database, so development data is never touched.
 
 ### Examples of automated tests
 
@@ -627,6 +656,8 @@ Log in first with `POST /auth/login` and send the returned token as `Authorizati
    - **Normal student:** *My Schedule* → *Print* or *Download PDF*; *Swap Groups* to compare groups and request a swap; *Swap Requests* to complete an open swap or manage your own; *Profile* → *Calendar synchronization* to add the schedule to Google Calendar.
    - **Advising student (slot changes):** *Slot Changes* → *Request change* on a slot, then follow the response under *My requests*.
    - **Administrator:** *Import Courses* to upload a catalogue CSV; *Students* to activate or deactivate accounts.
+   - **Any student:** *Opportunities* → *Sign up*, then *Opt out* or *Download certificate* under *My sign-ups*.
+   - **Administrator (opportunities):** *Opportunities* → *New opportunity*; after the last day, *Sign-ups* → select students → *Confirm completion*.
 
 ## Contribute
 

@@ -19,6 +19,7 @@
     "seed:roadmap": "node scripts/seedRoadmapScenarios.mjs",
     "seed:chatbot": "node scripts/seedChatbotDemo.mjs",
     "seed:peer-tutor": "node scripts/seedPeerTutor.mjs",
+    "seed:opportunities": "node scripts/seedOpportunities.mjs",
     "seed:risk": "node scripts/seedRiskRadarScenarios.mjs",
     "seed:autobuilder": "node scripts/seedAutoBuilderScenarios.mjs",
     "seed:analytics": "node scripts/seedAnalyticsScenarios.mjs"
