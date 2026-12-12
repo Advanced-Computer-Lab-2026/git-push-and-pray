@@ -114,7 +114,7 @@ export const createPairing = handle(async (req) => ok(await requestPairing(
   userIdOf(req.user),
   requireObjectId(req.body?.tutorId, 'tutorId'),
   requireObjectId(req.body?.courseId, 'courseId'),
-), 'Pairing requested. Your advisor will review it.', 201));
+), 'Pairing requested. An advisor will review it.', 201));
 
 export const readPairings = handle(async (req) => ok(await listPairings(
   req.user,

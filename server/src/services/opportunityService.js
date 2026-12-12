@@ -35,6 +35,7 @@ function present(opportunity) {
   const { placesTaken, places } = opportunity;
   return {
     ...opportunity,
+    type: opportunity.type || 'paid',
     durationLabel: durationLabel(opportunity.startDate, opportunity.endDate),
     hasStarted: hasStarted(opportunity),
     hasEnded: hasEnded(opportunity),
@@ -42,8 +43,11 @@ function present(opportunity) {
   };
 }
 
-async function listOpportunities(match, { search, category }, page, sort) {
+async function listOpportunities(match, { search, category, type }, page, sort) {
   const filter = { ...match, ...(category && { category }) };
+  // Records saved before the type field existed are paid work.
+  if (type === 'volunteer') filter.type = 'volunteer';
+  else if (type === 'paid') filter.type = { $ne: 'volunteer' };
   if (search) {
     const pattern = new RegExp(escapeRegex(search), 'i');
     filter.$or = [{ title: pattern }, { department: pattern }, { description: pattern }];
@@ -213,6 +217,7 @@ export async function getCertificate(student, signupId) {
     department: opportunity.department,
     period: `${formatDate(opportunity.startDate)} to ${formatDate(opportunity.endDate)}`,
     duration: durationLabel(opportunity.startDate, opportunity.endDate),
+    volunteer: opportunity.type === 'volunteer',
     issuedOn: formatDate(signup.decidedAt),
   };
 }
@@ -240,7 +245,7 @@ export function streamCertificatePdf(certificate, res) {
   line('This certifies that');
   line(certificate.studentName, { size: 25, bold: true, color: '#111418', gap: 4 });
   if (certificate.studentId) line(`Student ID ${certificate.studentId}`, { size: 11, gap: 18 });
-  line('completed the full duration of');
+  line(certificate.volunteer ? 'volunteered for the full duration of' : 'completed the full duration of');
   line(certificate.title, { size: 19, bold: true, color: '#111418', gap: 4 });
   line(certificate.department, { gap: 18 });
   line(`${certificate.period} - ${certificate.duration}`, { gap: 30 });
@@ -292,10 +297,12 @@ export async function updateOpportunity(opportunityId, input) {
   ).lean();
   if (!updated) throw new AppError('There are already more students signed up than this number of places.', 409);
 
-  if (moved('startDate') || moved('endDate') || values.pay !== current.pay) {
+  const typeChanged = (values.type || 'paid') !== (current.type || 'paid');
+  if (moved('startDate') || moved('endDate') || values.pay !== current.pay || typeChanged) {
+    const payText = updated.type === 'volunteer' ? 'is unpaid volunteering' : `pays ${updated.pay} EGP`;
     await createNotifications(await activeStudents(opportunityId), {
       title: 'Opportunity details changed',
-      message: `The dates or pay of "${updated.title}" changed. It now runs from ${formatDate(updated.startDate)} to ${formatDate(updated.endDate)} and pays ${updated.pay} EGP.`,
+      message: `The dates or pay of "${updated.title}" changed. It now runs from ${formatDate(updated.startDate)} to ${formatDate(updated.endDate)} and ${payText}.`,
       category: 'system',
       link: STUDENT_PAGE,
     });

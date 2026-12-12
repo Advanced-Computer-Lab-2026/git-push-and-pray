@@ -96,7 +96,7 @@ export default function AdvisorApprovalsPage() {
           extraActions={(
             <select aria-label="Reward type for approved pairings" className="form-control" value={rewardType} onChange={(e) => setRewardType(e.target.value)}>
               <option value="wallet">Reward: wallet</option>
-              <option value="extraHoursVoucher">Reward: extra-hours voucher</option>
+              <option value="extraHoursVoucher">Reward: extra-hours voucher (advising-student tutors only)</option>
             </select>
           )}
           columns={[

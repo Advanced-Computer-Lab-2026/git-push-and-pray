@@ -9,15 +9,17 @@ import SearchField from '../../components/common/SearchField';
 import SuccessToast from '../../components/common/SuccessToast';
 import { opportunityApi } from '../../services/opportunityService';
 import { useDebounced, usePagedList } from '../peerTutor/peerTutorHooks';
-import { CATEGORIES, PAY, categoryLabel, formatDate, formatPay, formatPeriod, signupStatus } from './opportunityFormat';
+import { CATEGORIES, PAY, TYPES, categoryLabel, formatDate, formatPeriod, formatReward, signupStatus } from './opportunityFormat';
 import './Opportunities.css';
 
 const EMPTY = {
   title: '', department: '', category: 'childcare', description: '', commitment: '',
-  startDate: '', endDate: '', pay: PAY.min, places: '', status: 'open',
+  startDate: '', endDate: '', type: 'paid', pay: PAY.min, places: '', status: 'open',
 };
 const toForm = (opportunity) => ({
   ...Object.fromEntries(Object.keys(EMPTY).map((field) => [field, opportunity[field] ?? ''])),
+  type: opportunity.type || 'paid',
+  pay: opportunity.type === 'volunteer' ? PAY.min : opportunity.pay,
   startDate: opportunity.startDate.slice(0, 10),
   endDate: opportunity.endDate.slice(0, 10),
 });
@@ -43,7 +45,11 @@ function OpportunityForm({ opportunity, onClose, onSaved }) {
     event.preventDefault();
     setSaving(true);
     setError('');
-    const payload = { ...form, pay: Number(form.pay), places: form.places === '' ? null : Number(form.places) };
+    const payload = {
+      ...form,
+      pay: form.type === 'volunteer' ? 0 : Number(form.pay),
+      places: form.places === '' ? null : Number(form.places),
+    };
     try {
       if (opportunity) await opportunityApi.update(opportunity._id, payload);
       else await opportunityApi.create(payload);
@@ -98,9 +104,22 @@ function OpportunityForm({ opportunity, onClose, onSaved }) {
           <input {...bind('endDate')} type="date" required />
         </div>
         <div className="form-group">
-          <label htmlFor="opp-pay">{`Pay in EGP (${PAY.min} to ${PAY.max})`}</label>
-          <input {...bind('pay')} type="number" required min={PAY.min} max={PAY.max} />
+          <label htmlFor="opp-type">Type</label>
+          <select {...bind('type')}>
+            {TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+          </select>
         </div>
+        {form.type === 'volunteer' ? (
+          <div className="form-group">
+            <span className="opp-form-label">Pay</span>
+            <p className="opp-muted opp-form-note">Unpaid. Students volunteer and still earn a certificate for the full duration.</p>
+          </div>
+        ) : (
+          <div className="form-group">
+            <label htmlFor="opp-pay">{`Pay in EGP (${PAY.min} to ${PAY.max})`}</label>
+            <input {...bind('pay')} type="number" required min={PAY.min} max={PAY.max} />
+          </div>
+        )}
         <div className="form-group">
           <label htmlFor="opp-places">Places (empty for no limit)</label>
           <input {...bind('places')} type="number" min={1} max={1000} />
@@ -216,7 +235,7 @@ export default function ManageOpportunitiesPage() {
         eyebrow="Campus work"
         motif={<OpportunityCompass />}
         title="Manage Opportunities"
-        subtitle="Publish extracurricular work for students and confirm who completed the full duration."
+        subtitle="Publish paid work and unpaid volunteering for students, and confirm who completed the full duration."
         actions={<button type="button" className="btn-primary" onClick={() => setEditing('new')}>New opportunity</button>}
       />
       <SuccessToast message={toast} onDismiss={() => setToast('')} />
@@ -238,7 +257,7 @@ export default function ManageOpportunitiesPage() {
                     <tr key={item._id}>
                       <td><strong>{item.title}</strong><span className="opp-muted">{item.department} · {categoryLabel(item.category)}</span></td>
                       <td>{item.durationLabel}<span className="opp-muted">{formatPeriod(item)}</span></td>
-                      <td className="opp-nowrap">{formatPay(item.pay)}</td>
+                      <td className="opp-nowrap">{formatReward(item)}</td>
                       <td>{item.placesTaken}{item.places === null ? '' : ` of ${item.places}`}</td>
                       <td><Badge variant={state.variant}>{state.label}</Badge></td>
                       <td>

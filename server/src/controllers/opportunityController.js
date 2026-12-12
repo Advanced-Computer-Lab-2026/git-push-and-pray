@@ -1,4 +1,4 @@
-import { OPPORTUNITY_CATEGORIES, OPPORTUNITY_PAY, OPPORTUNITY_STATUSES, SIGNUP_STATUS } from '../constants/opportunity.js';
+import { OPPORTUNITY_CATEGORIES, OPPORTUNITY_PAY, OPPORTUNITY_STATUSES, OPPORTUNITY_TYPES, SIGNUP_STATUS } from '../constants/opportunity.js';
 import {
   createOpportunity,
   decideCompletions,
@@ -35,7 +35,10 @@ const requireWholeNumber = (value, field, limits) => {
 const listFilters = (query) => ({
   search: String(query.q || '').trim().slice(0, 60),
   category: query.category ? requireEnum(query.category, OPPORTUNITY_CATEGORIES, 'category') : undefined,
+  type: query.type ? requireEnum(query.type, OPPORTUNITY_TYPES, 'type') : undefined,
 });
+
+const opportunityType = (body) => (body.type ? requireEnum(body.type, OPPORTUNITY_TYPES, 'type') : 'paid');
 
 const opportunityInput = (body = {}) => ({
   title: requireText(body.title, 'title', { max: 120 }),
@@ -45,7 +48,9 @@ const opportunityInput = (body = {}) => ({
   commitment: body.commitment ? requireText(body.commitment, 'commitment', { max: 160 }) : '',
   startDate: requireDate(body.startDate, 'startDate'),
   endDate: requireDate(body.endDate, 'endDate'),
-  pay: requireWholeNumber(body.pay, 'pay', OPPORTUNITY_PAY),
+  type: opportunityType(body),
+  // Volunteering is unpaid: any pay sent with it is ignored and stored as 0.
+  pay: opportunityType(body) === 'volunteer' ? 0 : requireWholeNumber(body.pay, 'pay', OPPORTUNITY_PAY),
   places: body.places === null || body.places === undefined || body.places === ''
     ? null
     : requireWholeNumber(body.places, 'places', { min: 1, max: 1000 }),

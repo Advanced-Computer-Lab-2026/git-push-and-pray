@@ -289,7 +289,9 @@ describe('"Do it for me" assistant', () => {
     await say('what can you do?');
     const commands = view.result.current.messages.at(-1).commands;
     expect(commands.some(({ description }) => /swap/i.test(description))).toBe(true);
-    expect(commands.some(({ description }) => /advisor@guc|tutor|extra hours/i.test(description))).toBe(false);
+    expect(commands.some(({ description }) => /advisor@guc|extra hours/i.test(description))).toBe(false);
+    // Peer tutoring is open to normal students too.
+    expect(commands.some(({ description, category }) => /tutor/i.test(description) && category === 'Peer tutoring')).toBe(true);
     expect(commands).toContainEqual({ example: 'Open My Schedule', description: 'Open My Schedule', category: 'Go to a page' });
     expect(commands.find(({ description }) => /swap/i.test(description)).category).toBe('Schedule & classes');
     expect(commands.some(({ description }) => /capacity analytics|risk radar/i.test(description))).toBe(false);

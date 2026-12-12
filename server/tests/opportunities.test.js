@@ -117,6 +117,34 @@ test('applying sends one mail telling the student an interview is required', asy
   await Opportunity.deleteOne({ _id });
 });
 
+test('volunteering: unpaid opportunities are stored with pay 0, filtered by type, and edited without pay', async () => {
+  const created = await create({ title: 'Open Day Volunteer', type: 'volunteer', pay: 9999 });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.data.type, 'volunteer');
+  assert.equal(created.body.data.pay, 0, 'any pay sent with volunteering is ignored');
+  const paid = await create({ title: 'Paid Helper' });
+  assert.equal(paid.body.data.type, 'paid');
+
+  const volunteers = await request(app).get(`${URL}?type=volunteer`).set(as(db.normal));
+  assert.deepEqual(volunteers.body.data.items.map((item) => item.title), ['Open Day Volunteer']);
+  const paidOnly = await request(app).get(`${URL}?type=paid`).set(as(db.normal));
+  assert.ok(paidOnly.body.data.items.every((item) => item.type === 'paid'));
+  assert.ok(paidOnly.body.data.items.some((item) => item.title === 'Paid Helper'));
+
+  // Editing keeps it unpaid; switching it to paid work needs a valid pay.
+  const id = created.body.data._id;
+  const edit = (extra) => request(app).put(`${URL}/${id}`).set(as(db.admin)).send(body({ title: 'Open Day Volunteer', ...extra }));
+  assert.equal((await edit({ type: 'volunteer', places: 5 })).status, 200);
+  assert.equal((await edit({ type: 'paid', pay: 1000 })).status, 400);
+  const toPaid = await edit({ type: 'paid', pay: 2500 });
+  assert.equal(toPaid.status, 200);
+  assert.equal(toPaid.body.data.pay, 2500);
+
+  await assert.rejects(Opportunity.create({ ...body(), type: 'volunteer', pay: 2000 }), /pay/);
+  assert.equal((await Opportunity.create({ ...body(), type: 'volunteer', pay: 0 })).pay, 0);
+  await Opportunity.deleteMany({ title: { $in: ['Open Day Volunteer', 'Paid Helper', 'Nursery Babysitter'] }, placesTaken: 0 });
+});
+
 test('places: the last place goes to one student only, and opting out frees it', async () => {
   const { body: { data: { _id } } } = await create({ title: 'One place', places: 1 });
   const results = await Promise.all([signUp(db.normal, _id), signUp(db.other, _id)]);

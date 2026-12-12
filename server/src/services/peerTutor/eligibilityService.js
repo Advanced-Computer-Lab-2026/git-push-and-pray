@@ -112,7 +112,7 @@ export async function decideTutorProfiles(ids, decision, advisorId) {
   await Promise.all(pending.map((profile) => createNotification({
     recipient: profile.student,
     title: `Tutor application ${decision}`,
-    message: `Your peer tutor application was ${decision} by your advisor.`,
+    message: `Your peer tutor application was ${decision} by an advisor.`,
     category: 'academic',
     link: '/peer-tutor',
   })));

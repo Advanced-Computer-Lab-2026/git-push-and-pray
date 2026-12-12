@@ -33,7 +33,7 @@ export default function PairingMessages({ pairingId, canWrite }) {
 
   return (
     <div className="pt-section">
-      <p className="pt-note" role="note">Your advisor can read every message in this conversation.</p>
+      <p className="pt-note" role="note">Advisors can read every message in this conversation.</p>
       <div className="pt-messages" aria-live="polite">
         {messages.map((m) => (
           <div key={m._id} className="pt-message">

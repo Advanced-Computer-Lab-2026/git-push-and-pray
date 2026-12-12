@@ -221,3 +221,40 @@ test('a tutor only sees unpaired pre-test topics from the pairing course', async
   assert.equal(res.status, 200);
   assert.deepEqual(res.body.data.weakTopics, ['Trees']);
 });
+
+test('normal students: apply, get approved, pair without an advisor, see only their own pairings, and are paid to their wallet', async () => {
+  const term = await AcademicTerm.findOne().lean();
+  const make = (key) => ({ _id: oid(), fullName: key, email: `${key}@student.guc.edu.eg`, role: 'normal-student', accountStatus: 'active', passwordHash: 'x' });
+  const [normalTutor, normalTutee] = await User.insertMany([make('pt-normal-tutor'), make('pt-normal-tutee')]);
+  await StudentProfile.insertMany([[normalTutor, 1.2], [normalTutee, 3.1]].map(([user, gpa], i) => ({
+    user: user._id, studentId: `58-8${i}001`, studentType: 'Normal Student', major: 'CS', faculty: 'MET', currentSemester: 5, gpa,
+  })));
+  await Enrollment.create({ student: normalTutor._id, course: db.course._id, term: term._id, groupNumber: 1, status: 'completed', grade: 'A' });
+
+  assert.equal((await request(app).get(`/api/peer-tutor/eligibility?courseId=${db.course._id}`).set(as(normalTutor))).status, 200);
+  const applied = await request(app).post('/api/peer-tutor/tutor-profiles').set(as(normalTutor)).send({ courseId: String(db.course._id) });
+  assert.equal(applied.status, 201);
+  await request(app).post('/api/peer-tutor/tutor-profiles/decision').set(as(db.advisor)).send({ ids: [applied.body.data._id], decision: 'approved' });
+
+  const created = await request(app).post('/api/peer-tutor/pairings').set(as(normalTutee))
+    .send({ tutorId: String(normalTutor._id), courseId: String(db.course._id) });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.data.advisor, null, 'normal students have no advisor; any advisor can review');
+
+  // A normal student sees only their own pairing, never everyone's.
+  const mine = await request(app).get('/api/peer-tutor/pairings').set(as(normalTutee));
+  assert.equal(mine.status, 200);
+  assert.deepEqual(mine.body.data.items.map((p) => p._id), [created.body.data._id]);
+  assert.equal((await request(app).get(`/api/peer-tutor/pairings/${db.pairingId}`).set(as(normalTutee))).status, 404);
+
+  // Extra-hours vouchers do not apply to normal students.
+  const voucher = await request(app).post('/api/peer-tutor/pairings/decision').set(as(db.advisor))
+    .send({ ids: [created.body.data._id], decision: 'approved', rewardType: 'extraHoursVoucher' });
+  assert.equal(voucher.status, 422);
+  const approved = await request(app).post('/api/peer-tutor/pairings/decision').set(as(db.advisor))
+    .send({ ids: [created.body.data._id], decision: 'approved', rewardType: 'wallet' });
+  assert.equal(approved.body.data.updated, 1);
+
+  const wallet = await request(app).get('/api/advisor-wallet').set(as(normalTutor));
+  assert.equal(wallet.status, 200);
+});

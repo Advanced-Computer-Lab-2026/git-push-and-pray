@@ -215,7 +215,7 @@ export const STUDENT_ACTIONS = [
   },
   {
     id: 'wallet_balance',
-    roles: [S],
+    roles: [S, N],
     description: 'Tell me my wallet balance',
     match: [['wallet', 'balance', 'how much money']],
     examples: ['What is my wallet balance?'],

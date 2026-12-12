@@ -18,6 +18,9 @@
 .opp-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .opp-card { gap: 1rem; }
 .opp-card-head { display: grid; justify-items: start; gap: 0.35rem; }
+.opp-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.opp-form-label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem; }
+.opp-form-note { margin: 0; font-size: 0.85rem; line-height: 1.45; }
 .opp-card h3 { margin: 0.25rem 0 0; font-size: 1.12rem; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .opp-description { margin: 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 .opp-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem 1rem; margin: 0; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }

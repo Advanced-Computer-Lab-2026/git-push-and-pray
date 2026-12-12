@@ -1,6 +1,6 @@
 import { peerTutorApi } from '../../../../services/peerTutorService';
 import { extractChoice, extractCourseCode, extractNumber } from '../commandParser';
-import { ADM, ADV, S, courseParam, many, option, plural, textAfter, textParam } from './helpers';
+import { ADM, ADV, N, S, courseParam, many, option, plural, textAfter, textParam } from './helpers';
 
 const DECISIONS = [
   { value: 'approved', words: ['approve', 'accept', 'allow', 'yes to'] },
@@ -45,7 +45,7 @@ const pairingParam = {
 export const PEER_TUTOR_ACTIONS = [
   {
     id: 'apply_as_tutor',
-    roles: [S],
+    roles: [S, N],
     description: 'Apply to become a peer tutor for a course',
     match: [['apply', 'become', 'sign up', 'register', 'volunteer'], ['tutor']],
     examples: ['Apply as a tutor for CSEN 301'],
@@ -62,7 +62,7 @@ export const PEER_TUTOR_ACTIONS = [
   },
   {
     id: 'request_tutor',
-    roles: [S],
+    roles: [S, N],
     description: 'Find and request a peer tutor for a course',
     match: [['find', 'request', 'need', 'get', 'want', 'book', 'look for'], ['tutor', 'tutoring', 'help with']],
     examples: ['Find me a tutor for CSEN 301'],
@@ -92,7 +92,7 @@ export const PEER_TUTOR_ACTIONS = [
     },
   },
   {
-    id: 'tutor_shared_times', roles: [S],
+    id: 'tutor_shared_times', roles: [S, N],
     description: 'Find shared free times for a tutoring pairing',
     match: [['free time', 'availability', 'both free'], ['tutor', 'pairing']],
     examples: ['When are my tutor and I both free?'],
@@ -103,7 +103,7 @@ export const PEER_TUTOR_ACTIONS = [
     },
   },
   {
-    id: 'schedule_tutor_session', roles: [S],
+    id: 'schedule_tutor_session', roles: [S, N],
     description: 'Schedule a tutoring session with an approved pairing',
     match: [['schedule', 'book', 'arrange'], ['tutoring session', 'tutor session']],
     examples: ['Schedule a tutoring session'],
@@ -129,7 +129,7 @@ export const PEER_TUTOR_ACTIONS = [
   },
   {
     id: 'message_pairing',
-    roles: [S],
+    roles: [S, N],
     description: 'Send a message to my peer tutor or tutee',
     match: [['message', 'tell', 'send', 'text', 'write to'], ['tutor', 'tutee', 'pairing']],
     examples: ['Tell my tutor that I am free on Sunday'],
@@ -257,7 +257,7 @@ export const PEER_TUTOR_ACTIONS = [
   },
   {
     id: 'confirm_tutor_session',
-    roles: [S],
+    roles: [S, N],
     description: 'Confirm that a tutoring session took place (the tutor is paid once both students confirm)',
     match: [['confirm', 'verify', 'attended', 'happened', 'took place'], ['session']],
     examples: ['Confirm my tutoring session'],
@@ -304,7 +304,7 @@ export const PEER_TUTOR_ACTIONS = [
   },
   {
     id: 'take_practice_test',
-    roles: [S],
+    roles: [S, N],
     description: 'Take a practice test question by question (pre-test before tutoring, post-test after)',
     match: [['take', 'start', 'do', 'begin', 'sit'], ['practice test', 'pre-test', 'pretest', 'post-test', 'posttest', 'quiz', 'test']],
     examples: ['Take the practice test for CSEN 301'],
@@ -356,7 +356,7 @@ export const PEER_TUTOR_ACTIONS = [
   },
   {
     id: 'practice_test_report',
-    roles: [S],
+    roles: [S, N],
     description: 'Read my latest practice test report with my weak topics',
     match: [['show', 'read', 'what', 'my', 'get'], ['test report', 'weak topic', 'test result', 'my report', 'how did i do']],
     examples: ['Show my test report'],
@@ -375,7 +375,7 @@ export const PEER_TUTOR_ACTIONS = [
   },
   {
     id: 'read_pairing_messages',
-    roles: [S, ADV],
+    roles: [S, N, ADV],
     description: 'Read the latest messages of a tutoring pairing',
     match: [['read', 'show', 'check', 'any', 'latest', 'what did'], ['messages', 'tutoring messages', 'tutor messages', 'chat', 'conversation']],
     examples: ['Read my tutoring messages'],

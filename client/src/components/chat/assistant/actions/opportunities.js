@@ -1,5 +1,5 @@
 import { opportunityApi } from '../../../../services/opportunityService';
-import { CATEGORIES, categoryLabel, formatDate, formatPay, formatPeriod, signupStatus } from '../../../../pages/opportunities/opportunityFormat';
+import { CATEGORIES, PAY, categoryLabel, formatDate, formatPay, formatPeriod, formatReward, signupStatus } from '../../../../pages/opportunities/opportunityFormat';
 import { extractNumber, normalize } from '../commandParser';
 import { parseDate } from './admin';
 import { ADM, N, S, choiceParam, many, option, plural, textAfter } from './helpers';
@@ -110,7 +110,7 @@ function opportunitySummary(opportunity) {
   const places = opportunity.places === null || opportunity.places === undefined
     ? 'no place limit'
     : `${opportunity.placesLeft ?? opportunity.places} places left`;
-  return `${opportunity.title} — ${categoryLabel(opportunity.category)}, ${opportunity.department}; ${formatPeriod(opportunity)}; ${formatPay(opportunity.pay)}; ${places}.`;
+  return `${opportunity.title} — ${categoryLabel(opportunity.category)}, ${opportunity.department}; ${formatPeriod(opportunity)}; ${formatReward(opportunity)}; ${places}.`;
 }
 
 function matchesQuery(item, query, extra = '') {
@@ -218,18 +218,31 @@ function dateParam(name, ask, markers) {
   };
 }
 
+// Volunteering is unpaid: pay 0 stands for a volunteer opportunity.
+const VOLUNTEER_WORDS = /\b(unpaid|volunteer(?:ing)?|no pay|free of charge)\b/i;
+const UNPAID = { value: 0, label: 'nothing (unpaid volunteering)' };
+
+/** Reads a pay amount in the allowed range, or "unpaid"/"volunteer" for volunteering. */
+function resolvePay(value) {
+  if (VOLUNTEER_WORDS.test(String(value ?? ''))) return UNPAID;
+  const pay = extractNumber(value);
+  if (pay === 0) return UNPAID;
+  return Number.isInteger(pay) && pay >= PAY.min && pay <= PAY.max
+    ? { value: pay, label: formatPay(pay) }
+    : { ask: `Pay must be a whole amount from ${PAY.min} to ${PAY.max} EGP, or say "unpaid" for volunteering.` };
+}
+
 const payParam = {
   name: 'pay',
   free: true,
-  ask: 'What is the pay in EGP? It must be between 2000 and 3500 EGP.',
-  extract: (text) => /\b(?:pay(?:s|ment)?|salary|egp)\s*(?:of|is|:)?\s*(\d[\d,]*)/i.exec(text)?.[1] || null,
-  resolve: async (value) => {
-    const pay = extractNumber(value);
-    return Number.isInteger(pay) && pay >= 2000 && pay <= 3500
-      ? { value: pay, label: formatPay(pay) }
-      : { ask: 'Pay must be a whole amount from 2000 to 3500 EGP.' };
-  },
+  ask: `What is the pay in EGP (${PAY.min} to ${PAY.max})? Say "unpaid" if it is volunteering.`,
+  extract: (text) => (VOLUNTEER_WORDS.test(text)
+    ? 'unpaid'
+    : /\b(?:pay(?:s|ment)?|salary|egp)\s*(?:of|is|:)?\s*(\d[\d,]*)/i.exec(text)?.[1] || null),
+  resolve: async (value) => resolvePay(value),
 };
+
+const typeForPay = (pay) => (pay === 0 ? 'volunteer' : 'paid');
 
 const placesParam = {
   name: 'places',
@@ -280,12 +293,7 @@ function fieldValueParam() {
         const parsed = parseDate(text);
         return parsed ? { value: parsed, label: dateLabel(parsed) } : { ask: 'Please provide a full date, such as 15 September 2027.' };
       }
-      if (field === 'pay') {
-        const pay = extractNumber(text);
-        return Number.isInteger(pay) && pay >= 2000 && pay <= 3500
-          ? { value: pay, label: formatPay(pay) }
-          : { ask: 'Pay must be a whole amount from 2000 to 3500 EGP.' };
-      }
+      if (field === 'pay') return resolvePay(text);
       if (field === 'places') {
         if (/\b(no limit|unlimited)\b/i.test(text)) return { value: null, label: 'no limit' };
         const places = extractNumber(text);
@@ -404,7 +412,7 @@ export const OPPORTUNITY_ACTIONS = [
   {
     id: 'create_opportunity',
     roles: [ADM],
-    description: 'Create a paid extracurricular opportunity',
+    description: 'Create a paid or volunteer (unpaid) opportunity',
     match: [['create', 'add', 'new', 'publish'], ['opportunity', 'extracurricular']],
     examples: ['Create a new tutoring opportunity'],
     params: [
@@ -418,7 +426,7 @@ export const OPPORTUNITY_ACTIONS = [
       payParam,
       placesParam,
     ],
-    confirm: (params, labels) => `Create "${params.title}" in ${params.department} as ${labels.category}, from ${labels.startDate} to ${labels.endDate}, paying ${labels.pay}. Places: ${labels.places}; commitment: ${labels.commitment}.`,
+    confirm: (params, labels) => `Create "${params.title}" in ${params.department} as ${labels.category}, from ${labels.startDate} to ${labels.endDate}, ${params.pay === 0 ? 'as unpaid volunteering' : `paying ${labels.pay}`}. Places: ${labels.places}; commitment: ${labels.commitment}.`,
     run: async (params) => {
       await opportunityApi.create({
         title: params.title,
@@ -428,6 +436,7 @@ export const OPPORTUNITY_ACTIONS = [
         commitment: params.commitment,
         startDate: params.startDate,
         endDate: params.endDate,
+        type: typeForPay(params.pay),
         pay: params.pay,
         places: params.places,
       });
@@ -455,11 +464,14 @@ export const OPPORTUNITY_ACTIONS = [
         commitment: opportunity.commitment || '',
         startDate: asDateOnly(opportunity.startDate),
         endDate: asDateOnly(opportunity.endDate),
+        type: opportunity.type || 'paid',
         pay: opportunity.pay,
         places: opportunity.places ?? null,
         status: opportunity.status,
         [field]: value,
       };
+      // Changing the pay also decides the type: 0 is volunteering, any amount is paid work.
+      if (field === 'pay') payload.type = typeForPay(value);
       await opportunityApi.update(opportunity._id, payload);
       return { reply: `"${opportunity.title}" was updated.`, navigate: '/opportunities/manage' };
     },

@@ -82,8 +82,9 @@ test('wallet history returns balance and related refund/payment transactions', a
   }
 });
 
-test('wallet history is restricted to advising students', async () => {
-  const token = createMockToken({ role: 'normal-student', _id: '507f1f77bcf86cd799439011' });
+test('wallet history is restricted to students (staff are refused)', async () => {
+  // Normal students may see their wallet too: they earn peer-tutor rewards there.
+  const token = createMockToken({ role: 'advisor', _id: '507f1f77bcf86cd799439011' });
   const response = await request(app)
     .get('/api/advisor-wallet')
     .set('Authorization', `Bearer ${token}`);

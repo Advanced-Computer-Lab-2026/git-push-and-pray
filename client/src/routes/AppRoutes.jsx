@@ -157,8 +157,8 @@ export default function AppRoutes() {
           <Route path="/schedules/courses" element={<Navigate to="/schedules" replace />} />
           <Route path="/profile" element={<ProfilePage />} />
 
-          {/* Peer Tutor Program */}
-          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
+          {/* Peer Tutor Program: open to every student */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT]} />}>
             <Route path="/peer-tutor" element={lazyPage(TutorProfilePage)} />
             <Route path="/peer-tutor/find" element={lazyPage(FindTutorPage)} />
             <Route path="/peer-tutor/sessions" element={lazyPage(TutorSessionsPage)} />
@@ -251,8 +251,11 @@ export default function AppRoutes() {
             />
           </Route>
 
-          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
+          {/* Every student can see their wallet: normal students earn peer-tutor rewards there too */}
+          <Route element={<RoleRoute allowedRoles={[ROLES.NORMAL_STUDENT, ROLES.ADVISING_STUDENT]} />}>
             <Route path="/wallet" element={<ViewAdvisorWalletBalTrans />} />
+          </Route>
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT]} />}>
             {/* Requirement 88: Coordinator-approved extra-hours requests */}
             <Route path="/extra-hours" element={<ApprovedExtraHoursRequests />} />
           </Route>

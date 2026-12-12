@@ -9,7 +9,8 @@ const router = Router();
 router.get(
   '/',
   requireAuth,
-  allowRoles(ROLES.ADVISING_STUDENT),
+  // Normal students can earn peer-tutor rewards too, so they can see their own wallet.
+  allowRoles(ROLES.ADVISING_STUDENT, ROLES.NORMAL_STUDENT),
   viewAdvisorWalletBalanceAndTransactions,
 );
 

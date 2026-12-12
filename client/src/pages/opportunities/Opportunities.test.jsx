@@ -143,9 +143,30 @@ describe('ManageOpportunitiesPage', () => {
 
     await waitFor(() => expect(opportunityApi.create).toHaveBeenCalledWith({
       title: 'Career Fair Crew', department: 'Career Center', category: 'events', description: 'Help at the booths.', commitment: '',
-      startDate: '2027-03-01', endDate: '2027-03-14', pay: 2200, places: null, status: 'open',
+      startDate: '2027-03-01', endDate: '2027-03-14', type: 'paid', pay: 2200, places: null, status: 'open',
     }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('creates unpaid volunteering without a pay field', async () => {
+    opportunityApi.create.mockResolvedValue({});
+    renderPage(<ManageOpportunitiesPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'New opportunity' }));
+
+    const dialog = within(screen.getByRole('dialog'));
+    const fill = (label, value) => fireEvent.change(dialog.getByLabelText(label), { target: { value } });
+    fill('Type', 'volunteer');
+    expect(dialog.queryByLabelText('Pay in EGP (2000 to 3500)')).toBeNull();
+    expect(dialog.getByText(/Unpaid\. Students volunteer/)).toBeInTheDocument();
+    fill('Title', 'Open Day Guide');
+    fill('Department', 'Admissions');
+    fill('Category', 'events');
+    fill('Description', 'Show visitors around.');
+    fill('First day', '2027-03-01');
+    fill('Last day', '2027-03-02');
+    fireEvent.submit(dialog.getByLabelText('Title').form);
+
+    await waitFor(() => expect(opportunityApi.create).toHaveBeenCalledWith(expect.objectContaining({ type: 'volunteer', pay: 0 })));
   });
 
   it('confirms completion only for an opportunity that has ended', async () => {

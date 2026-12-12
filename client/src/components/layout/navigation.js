@@ -9,6 +9,11 @@ export const ROLE_LINKS = {
     { to: '/my-schedule', label: 'Print Schedule', group: 'Schedule' },
     { to: '/swap-groups', label: 'Swap Groups', group: 'Schedule' },
     { to: '/swap-requests', label: 'Swap Requests', group: 'Schedule' },
+    { to: '/peer-tutor', label: 'Tutor Profile', group: 'Peer Tutoring', exclude: ['/peer-tutor/find', '/peer-tutor/sessions', '/peer-tutor/tests'] },
+    { to: '/peer-tutor/find', label: 'Find a Tutor', group: 'Peer Tutoring' },
+    { to: '/peer-tutor/sessions', label: 'Tutoring Sessions', group: 'Peer Tutoring' },
+    { to: '/peer-tutor/tests', label: 'Practice Tests', group: 'Peer Tutoring' },
+    { to: '/wallet', label: 'My Wallet', group: 'Finance' },
     { to: '/opportunities', label: 'Opportunities', group: 'Campus Life' },
   ],
   [ROLES.ADVISING_STUDENT]: [

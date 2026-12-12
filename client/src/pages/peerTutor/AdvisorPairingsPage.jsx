@@ -58,7 +58,7 @@ export default function AdvisorPairingsPage() {
                     <td>
                       <select aria-label="Reward type" className="form-control" value={p.rewardType} onChange={(e) => setReward(p._id, e.target.value)}>
                         <option value="wallet">Wallet</option>
-                        <option value="extraHoursVoucher">Extra-hours voucher</option>
+                        <option value="extraHoursVoucher">Extra-hours voucher (advising students only)</option>
                       </select>
                     </td>
                     <td><button type="button" className="btn-secondary btn-sm" onClick={() => setMessagesFor(p)}>Messages</button></td>

@@ -3,6 +3,7 @@ import { ROLES } from '../../constants/roles.js';
 import Course from '../../models/Course.js';
 import StudentProfile from '../../models/StudentProfile.js';
 import StudentSchedule from '../../models/StudentSchedule.js';
+import User from '../../models/User.js';
 import {
   ACTIVE_PAIRING_STATUSES,
   AnalysisReport,
@@ -19,7 +20,8 @@ import { mutualFreeSlots, scheduleToIntervals } from './freeTime.js';
 import { pageResult, userIdOf } from './validation.js';
 
 const oid = (id) => new mongoose.Types.ObjectId(String(id));
-const isStudent = (user) => user.role === ROLES.ADVISING_STUDENT;
+// Any student role is scoped to its own pairings (never the unrestricted staff scope).
+const isStudent = (user) => user.role === ROLES.ADVISING_STUDENT || user.role === ROLES.NORMAL_STUDENT;
 
 /** Courses filtered by code or name; only courses with approved tutors unless all=true ("find a tutor"). */
 export async function searchTutorCourses(search, page, { all = false } = {}) {
@@ -94,7 +96,8 @@ export function pairingScope(user) {
   const me = oid(userIdOf(user));
   if (isStudent(user)) return { $or: [{ tutor: me }, { tutee: me }] };
   if (user.role === ROLES.ADVISOR) return { advisor: { $in: [me, null] } };
-  return {};
+  if (user.role === ROLES.ADMINISTRATOR) return {};
+  return { _id: null }; // Unknown roles see nothing.
 }
 
 export async function getPairingForUser(pairingId, user) {
@@ -103,12 +106,21 @@ export async function getPairingForUser(pairingId, user) {
   return pairing;
 }
 
+/** Extra-hours vouchers only make sense for advising students; normal students are paid to their wallet. */
+async function assertRewardFitsTutors(rewardType, tutorIds) {
+  if (rewardType !== 'extraHoursVoucher' || tutorIds.length === 0) return;
+  if (await User.exists({ _id: { $in: tutorIds }, role: ROLES.NORMAL_STUDENT })) {
+    throw new AppError('Extra-hours vouchers are only for advising students. Choose the wallet reward for a normal-student tutor.', 422);
+  }
+}
+
 export async function decidePairings(ids, { decision, rewardType }, advisor) {
   const advisorId = userIdOf(advisor);
   const pending = await Pairing.find({ _id: { $in: ids }, status: 'pending', ...pairingScope(advisor) })
     .select('tutor tutee')
     .lean();
   if (pending.length === 0) return { updated: 0 };
+  if (decision === 'approved') await assertRewardFitsTutors(rewardType, pending.map((p) => p.tutor));
 
   const set = { status: decision, advisor: advisorId, ...(rewardType && { rewardType }) };
   await Pairing.updateMany({ _id: { $in: pending.map((p) => p._id) }, status: 'pending' }, { $set: set });
@@ -122,6 +134,9 @@ export async function decidePairings(ids, { decision, rewardType }, advisor) {
 }
 
 export async function setRewardType(pairingId, rewardType, advisor) {
+  const current = await Pairing.findOne({ _id: pairingId, ...pairingScope(advisor) }).select('tutor').lean();
+  if (!current) throw new AppError('Pairing not found.', 404);
+  await assertRewardFitsTutors(rewardType, [current.tutor]);
   const pairing = await Pairing.findOneAndUpdate(
     { _id: pairingId, ...pairingScope(advisor) },
     { $set: { rewardType } },
