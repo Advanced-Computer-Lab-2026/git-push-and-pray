@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Badge from '../components/common/Badge';
 import Modal from '../components/common/Modal';
 import DeleteConfirmation from '../components/common/DeleteConfirmation';
@@ -33,6 +33,7 @@ export default function GraduationPlanBuilder() {
   const { planId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [students, setStudents] = useState([]);
   const [studentId, setStudentId] = useState(searchParams.get('student') || '');
@@ -52,7 +53,7 @@ export default function GraduationPlanBuilder() {
   const [examReason, setExamReason] = useState('');
   const [examError, setExamError] = useState('');
   const [exams, setExams] = useState([]);
-
+  const [roadmapUserId, setRoadmapUserId] = useState(null);
   const readOnly = Boolean(plan && plan.status !== 'Draft');
 
   // Advisee picker (depends on Req 53: pick an advising student).
@@ -64,6 +65,7 @@ export default function GraduationPlanBuilder() {
         if (!active) return;
         const list = (data?.data?.students || data?.data || []).map((s) => ({
           id: s.studentId,
+          userId: s.userId || s.user?._id || s.user?.id || null,
           fullName: s.fullName || s.studentId,
           email: s.email || '',
           major: s.major || '',
@@ -81,6 +83,27 @@ export default function GraduationPlanBuilder() {
       active = false;
     };
   }, []);
+
+useEffect(() => {
+  const sid = plan?.student?.studentId || studentId;
+  if (!sid) {
+    setRoadmapUserId(null);
+    return undefined;
+  }
+  let active = true;
+  apiClient
+    .get(`/advisor/students/${encodeURIComponent(sid)}`)
+    .then(({ data }) => {
+      if (active) setRoadmapUserId(data?.data?.userId || null);
+    })
+    .catch(() => {
+      if (active) setRoadmapUserId(null);
+    });
+  return () => {
+    active = false;
+  };
+}, [studentId, plan]);
+
 
   const filteredStudents = useMemo(() => {
     const q = studentSearch.trim().toLowerCase();
@@ -210,6 +233,7 @@ export default function GraduationPlanBuilder() {
 
   const effectiveStudentId = plan?.student?.studentId || studentId;
 
+ 
   const payload = useMemo(() => {
     const terms = termChoices
       .filter(Boolean)
@@ -546,6 +570,20 @@ export default function GraduationPlanBuilder() {
           )}
 
           <div className="gb-actions">
+            {roadmapUserId && (
+              <Link
+                to={`/roadmap/${roadmapUserId}`}
+                state={{
+                  back: {
+                    to: `${location.pathname}${location.search}`,
+                    label: '← Back to graduation plan',
+                  },
+                }}
+                className="btn-secondary"
+              >
+                View roadmap
+              </Link>
+            )}
             <button type="button" className="btn-secondary" onClick={saveDraft} disabled={saving || readOnly}>
               {plan ? 'Update private draft' : 'Save as private draft'}
             </button>

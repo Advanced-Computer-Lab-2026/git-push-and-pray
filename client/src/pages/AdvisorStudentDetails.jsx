@@ -111,6 +111,13 @@ export default function AdvisorStudentDetails({
               <Link to={`/transcript/${student.userId}`} state={recordsState} className="advisee-button">Transcript</Link>
               <Link to={`/roadmap/${student.userId}`} state={recordsState} className="advisee-button">Degree roadmap</Link>
               <Link to={`/draft-courses/${student.userId}`} state={recordsState} className="advisee-button">Draft courses</Link>
+              <Link
+                to={`/auto-builder/${student.userId}`}
+                state={recordsState}
+                className="advisee-button"
+              >
+                Auto Build schedule
+              </Link>
               <Link to={`/slot-management/${student.userId}`} className="advisee-button">Manage slots</Link>
               <Link to={`/schedule-validation/${student.userId}`} className="advisee-button">Validate schedule</Link>
               {!directory && <Link
