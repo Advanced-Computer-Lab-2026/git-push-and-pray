@@ -42,3 +42,26 @@
 .opp-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
 .opp-form .is-wide { grid-column: 1 / -1; }
 @media (max-width: 560px) { .opp-form { grid-template-columns: minmax(0, 1fr); } }
+
+.opp-page > .page-hero {
+  padding: clamp(1.4rem, 3vw, 2.6rem);
+  background: radial-gradient(ellipse at 85% 95%, #30363a, transparent 54%), var(--ink);
+}
+.opp-compass { width: clamp(8rem, 16vw, 14rem); color: #cbd0d4; grid-column: -2 / -1; grid-row: 1; }
+@media (min-width: 801px) {
+  .opp-page > .page-hero, .opp-page > .page-hero:has(.page-hero-actions) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .opp-page .page-hero-emblem { grid-column: 1; grid-row: 1; }
+  .opp-page .page-hero-text { grid-column: 2; grid-row: 1; }
+  .opp-page .page-hero-actions { grid-column: 2; justify-self: start; }
+  .opp-page .page-hero:has(.page-hero-actions) .opp-compass { grid-row: 1 / 3; }
+}
+@media (max-width: 800px) { .opp-compass { display: none; } }
+.opp-page .page-hero-text .page-hero-eyebrow { color: var(--amber); }
+.opp-card .opp-facts { padding: 1rem; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); }
+.opp-card h3 { font: 650 1.32rem/1.22 var(--font-display); }
+.opp-terms { padding-inline: 0; background: transparent; }
+.opp-quiet-btn { min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .opp-needle { transform-origin: 110px 75px; animation: opp-settle 1.45s var(--ease-out) both; }
+  @keyframes opp-settle { 0% { transform: rotate(-46deg); } 66% { transform: rotate(6deg); } }
+}

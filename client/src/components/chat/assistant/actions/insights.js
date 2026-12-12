@@ -1,5 +1,5 @@
-import { getAnalyticsSummary } from '../../../../services/analyticsService';
-import { getRiskSummary } from '../../../../services/riskService';
+import { askAnalyticsQuestion } from '../../../../services/analyticsService';
+import { askRiskQuestion, getRiskSummary } from '../../../../services/riskService';
 import { apiClient } from '../../../../services/apiClient';
 import { ADM, ADV, CO, studentParam } from './helpers';
 
@@ -12,20 +12,47 @@ export const INSIGHT_ACTIONS = [
   {
     id: 'read_capacity_analytics',
     roles: [CO, ADM],
-    description: 'Read the current capacity and demand analytics summary',
-    match: [['capacity', 'demand', 'seat', 'analytics'], ['summary', 'shortage', 'utilization', 'fill rate']],
-    examples: ['Show the capacity and demand analytics summary'],
-    params: [],
+    description: 'Answer questions using aggregated Capacity & Demand Analytics data, including course demand, published seats, room utilization, fill rates, slot-change hotspots and recommendations',
+    match: [
+      ['capacity', 'demand', 'seat', 'analytics', 'utilization', 'fill rate', 'hotspot', 'shortage', 'supply', 'recommendation', 'slot', 'room', 'group'],
+      ['summary', 'summarize', 'question', 'which', 'what', 'how', 'show', 'tell', 'compare', 'highest', 'lowest', 'biggest', 'most', 'full', 'underused', 'recommend'],
+    ],
+    examples: [
+      'Which courses have the biggest seat shortages?',
+      'What time blocks have the highest room utilization?',
+      'Summarize slot-change hotspots and recommendations',
+    ],
+    params: [{
+      name: 'question',
+      free: true,
+      extract: (text) => String(text || '').trim(),
+      resolve: async (value) => {
+        const question = String(value || '').trim();
+        return question ? { value: question, label: question } : { error: 'Please ask a question about the analytics data.' };
+      },
+    }],
     confirm: null,
-    run: async () => {
-      const summary = await getAnalyticsSummary();
-      const term = summary.term
-        ? ` for ${summary.term.season} ${summary.term.academicYear}`
+    run: async ({ question }) => {
+      const result = await askAnalyticsQuestion(question);
+      const term = result.term
+        ? ` (${result.term.season} ${result.term.academicYear})`
         : '';
+      const sourceNote = result.source === 'fallback' ? 'Based on the available analytics data: ' : '';
       return {
-        reply: `Capacity and demand analytics${term}: ${summary.totalPublishedSeats} published seats, ${summary.totalAssignedSeats} assigned, ${summary.overallSeatUtilizationPercent}% seat utilization, ${summary.shortageCoursesCount} course shortages (${summary.totalSeatShortage} seats), and ${summary.hotspotsCount} slot-change requests.`,
+        reply: `${sourceNote}${result.answer}${term}`,
+        model: result.model,
       };
     },
+  },
+  {
+    id: 'query_risk_radar',
+    roles: [CO, ADV, ADM],
+    description: 'Find Risk Radar students by name, ID, level or signal and explain their scores',
+    match: [['risk', 'radar'], ['why', 'find', 'filter', 'score', 'gpa', 'who', 'detail']],
+    examples: ['Find critical risk scores', 'Filter Risk Radar by probation', 'Who has a worsening risk score?'],
+    params: [{ name: 'question', free: true, extract: text => text.trim(), resolve: async value => ({ value, label: value }) }],
+    confirm: null,
+    run: ({ question }, ctx) => askRiskQuestion(question, ctx.lastRiskStudent),
   },
   {
     id: 'read_risk_radar_summary',

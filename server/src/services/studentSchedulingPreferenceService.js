@@ -233,10 +233,17 @@ export async function migrateLegacyStudentPreferences() {
     (await AcademicTerm.findOne({}).sort({ 'dates.termStart': -1 }).lean());
   if (!term) return 0;
 
+  // Resolve the old user IDs and already-migrated records in two reads for the entire term.
+  const [profiles, existing] = await Promise.all([
+    StudentProfile.find({ user: { $in: legacy.map(record => record.student) } }).select('user').lean(),
+    SchedulingPreference.distinct('student', { term: term._id }),
+  ]);
+  const profileByUser = new Map(profiles.map(profile => [String(profile.user), profile]));
+  const migratedProfiles = new Set(existing.map(String));
   let migrated = 0;
   for (const old of legacy) {
-    const profile = await StudentProfile.findOne({ user: old.student }).select('_id').lean();
-    if (!profile || (await SchedulingPreference.exists({ student: profile._id, term: term._id }))) continue;
+    const profile = profileByUser.get(String(old.student));
+    if (!profile || migratedProfiles.has(String(profile._id))) continue;
 
     const byPriority = new Map();
     const entry = (priority) => {
@@ -275,6 +282,7 @@ export async function migrateLegacyStudentPreferences() {
     if (preferences.length === 0) continue;
 
     await SchedulingPreference.create({ student: profile._id, term: term._id, preferences });
+    migratedProfiles.add(String(profile._id));
     migrated += 1;
   }
   return migrated;

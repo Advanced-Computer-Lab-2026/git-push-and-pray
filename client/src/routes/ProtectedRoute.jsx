@@ -13,11 +13,11 @@ import LoadingState from '../components/common/LoadingState';
  *   URL immediately mandates fresh authentication without displaying private information.
  */
 export default function ProtectedRoute() {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, authError } = useAuth();
   const location = useLocation();
 
   if (loading) {
-    return <LoadingState className="site-loading-screen" label="Authenticating session" />;
+    return <LoadingState className="site-loading-screen" label={authError || "Authenticating session"} />;
   }
 
   return isAuthenticated ? (

@@ -81,6 +81,13 @@ export async function getTest(testId, { isAdvisor }) {
 }
 
 export async function listTests({ courseId, isAdvisor }, page) {
+  // Jobs cut off by a restart would otherwise show "AI is writing…" forever; mark them retryable.
+  if (isAdvisor) {
+    await PracticeTest.updateMany(
+      { status: 'generating', createdAt: { $lt: new Date(Date.now() - STALE_JOB_MS) } },
+      { $set: { status: 'failed', error: 'Generation was interrupted. Try generating again.' } },
+    );
+  }
   const filter = { ...(courseId && { course: courseId }), ...(!isAdvisor && { status: 'approved' }) };
   const [items, total] = await Promise.all([
     PracticeTest.find(filter).select('course material status source createdAt').populate('course', 'code name')

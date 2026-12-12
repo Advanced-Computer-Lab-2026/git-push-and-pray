@@ -164,6 +164,19 @@ test('answers "what does Data Structures unlock?" from the course graph with a r
   assert.deepEqual(links, [{ label: 'View CSEN 301 on my roadmap', to: '/roadmap?highlight=CSEN%20301' }]);
 });
 
+test('answers roadmap questions from the signed-in student’s own degree plan', async () => {
+  const res = await send('Show my degree roadmap').expect(200);
+  expectRoadmapReply(res.body.data);
+});
+
+function expectRoadmapReply(data) {
+  assert.equal(data.mode, 'llm');
+  assert.match(data.reply, /credit hours done/i);
+  assert.match(data.reply, /CSEN 602/);
+  assert.deepEqual(data.links, [{ label: 'Open your degree roadmap', to: '/roadmap' }]);
+  assert.doesNotMatch(data.reply, /55-70002|Other Student/);
+}
+
 test('checks eligibility with the exact reason', async () => {
   const locked = await send('Can I take Advanced Operating Systems?').expect(200);
   assert.match(locked.body.data.reply, /locked: complete CSEN 602 first/);

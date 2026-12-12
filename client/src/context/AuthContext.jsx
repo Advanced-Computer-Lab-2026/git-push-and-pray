@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { authService } from '../services/authService';
 
 const AuthContext = createContext(null);
@@ -15,36 +15,42 @@ export function AuthProvider({ children }) {
    * If a token exists, we fetch fresh profile info from the server to guarantee
    * the account is still active and credentials have not been revoked.
    */
-  const initAuth = useCallback(async () => {
+  useEffect(() => {
     const savedToken = localStorage.getItem('token');
     if (!savedToken) {
       setLoading(false);
       return;
     }
 
-    try {
-      const data = await authService.getMe();
-      if (data && data.user) {
-        setUser(data.user);
-      } else {
-        // Fallback: clear stale token if server returned no user
-        localStorage.removeItem('token');
-        setToken(null);
-        setUser(null);
+    let active = true;
+    let timer;
+    let retryMs = 1000;
+    const current = () => active && localStorage.getItem('token') === savedToken;
+    const restore = async () => {
+      try {
+        const { user: profile } = await authService.getMe();
+        if (!current()) return;
+        if (!profile) throw new Error('Session response is incomplete.');
+        setUser(profile);
+        setAuthError(null);
+        setLoading(false);
+      } catch (error) {
+        if (!current()) return;
+        if ([401, 403].includes(error.response?.status)) {
+          localStorage.removeItem('token');
+          setToken(null);
+          setAuthError(null);
+          setLoading(false);
+          return;
+        }
+        setAuthError('Reconnecting to the university server…');
+        timer = setTimeout(restore, retryMs);
+        retryMs = Math.min(retryMs * 2, 10000);
       }
-    } catch {
-      // Invalidate invalid/expired session tokens automatically
-      localStorage.removeItem('token');
-      setToken(null);
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
+    };
+    restore();
+    return () => { active = false; clearTimeout(timer); };
   }, []);
-
-  useEffect(() => {
-    initAuth();
-  }, [initAuth]);
 
   /**
    * Authenticates user, preserves session token, and updates reactive auth state.
@@ -57,6 +63,7 @@ export function AuthProvider({ children }) {
         localStorage.setItem('token', response.token);
         setToken(response.token);
         setUser(response.user);
+        setLoading(false);
         return { success: true, user: response.user };
       }
       throw new Error(response.message || 'Login failed.');
@@ -79,6 +86,7 @@ export function AuthProvider({ children }) {
       localStorage.removeItem('token');
       setToken(null);
       setUser(null);
+      setLoading(false);
       setAuthError(null);
     }
   };

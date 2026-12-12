@@ -24,9 +24,16 @@ app.use(
 
 app.use(express.json());
 
-app.get('/health', (req, res) => res.json({ success: true, message: 'GUC Schedule API is running.' }));
+app.get('/health', (req, res) => res.json({ success: true, message: 'GUC Schedule API is running.', databaseReady: app.locals.databaseReady?.() ?? false }));
 
-app.use('/api', apiRouter);
+app.use('/api', (req, res, next) => {
+  if (app.locals.databaseReady && !app.locals.databaseReady()) {
+    return res.set('Retry-After', '2').status(503).json({
+      success: false, message: 'The database is reconnecting or starting up. Please retry shortly.',
+    });
+  }
+  next();
+}, apiRouter);
 
 app.use(notFound);
 app.use(errorHandler);

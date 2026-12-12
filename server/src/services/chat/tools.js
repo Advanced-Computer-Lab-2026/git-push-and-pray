@@ -14,6 +14,7 @@ import {
 import { DEFAULT_GERMAN_GRADE_SCALE } from '../academicProgress/gradeScale.js';
 import { GPA_PLANNER_DEFAULTS, mergeConstraints, planGpa } from './gpaPlanner.js';
 import { resolveCourseRef } from './intentParser.js';
+import { getRoadmapForStudent } from '../roadmapService.js';
 
 const MAX_PLAN_TERMS = GPA_PLANNER_DEFAULTS.maxTerms;
 
@@ -43,6 +44,7 @@ export function createToolContext({ userId, session }) {
     term: () => once('term', () => resolveRelevantTerm()),
     catalog: () => once('catalog', () => Course.find({}).select('code name creditHours').lean()),
     graph: () => once('graph', async () => buildCourseGraph((await ctx.profile()).major)),
+    roadmap: () => once('roadmap', () => getRoadmapForStudent(ctx.userId)),
     statuses: () =>
       once('statuses', async () => {
         const [graph, progress, profile, term] = await Promise.all([ctx.graph(), ctx.progress(), ctx.profile(), ctx.term()]);
@@ -88,6 +90,56 @@ async function getMyAcademicHistory(ctx) {
     unattendedCourses: progress.unattendedCourses.map(brief),
     remainingCourses: progress.remainingCourses.slice(0, 40).map((c) => ({ ...brief(c), semester: c.recommendedSemester })),
     remainingCount: progress.remainingCourses.length,
+  };
+}
+
+async function getMyDegreeRoadmap(ctx) {
+  const roadmap = await ctx.roadmap();
+  return {
+    major: roadmap.student.major,
+    currentSemester: roadmap.student.currentSemester,
+    gpa: roadmap.student.gpa,
+    standing: roadmap.student.standing,
+    completedHours: roadmap.student.completedHours,
+    totalHours: roadmap.student.totalHours,
+    remainingHours: roadmap.student.remainingHours,
+    percentProgress: roadmap.student.percentProgress,
+    completedCoursesCount: roadmap.student.completedCoursesCount,
+    inProgressCoursesCount: roadmap.student.inProgressCoursesCount,
+    failedCoursesCount: roadmap.student.failedCoursesCount,
+    unattendedCoursesCount: roadmap.student.unattendedCoursesCount,
+    remainingCoursesCount: roadmap.student.remainingCoursesCount,
+    term: roadmap.term?.season && roadmap.term?.academicYear
+      ? `${roadmap.term.season} ${roadmap.term.academicYear}`
+      : null,
+    courses: roadmap.nodes.map((course) => ({
+      code: course.code,
+      name: course.name,
+      creditHours: course.creditHours,
+      semester: course.semester,
+      status: course.status,
+      offeringSeasons: course.offeringSeasons,
+      prerequisites: course.prerequisites,
+      missingPrereqs: course.missingPrereqs,
+      directUnlocks: course.directUnlocks,
+      onCriticalPath: course.onCriticalPath,
+      eligibleThisSemester: course.eligibleThisSemester,
+      isElectiveSlot: course.isElectiveSlot,
+    })),
+    criticalPath: {
+      chain: roadmap.criticalPath.chain,
+      minTermsRequired: roadmap.criticalPath.minTermsRequired,
+      termSchedule: roadmap.criticalPath.termSchedule.map(({ code, season, academicYear }) => ({
+        code,
+        season,
+        academicYear,
+      })),
+    },
+    earliestGraduationTerm: roadmap.earliestGraduationTerm
+      ? `${roadmap.earliestGraduationTerm.season} ${roadmap.earliestGraduationTerm.academicYear}`
+      : null,
+    dataWarnings: roadmap.dataWarnings,
+    link: '/roadmap',
   };
 }
 
@@ -312,6 +364,12 @@ export const CHAT_TOOLS = Object.freeze({
     description: "The student's completed courses with grades, current courses, failed, unattended and remaining courses.",
     parameters: { type: 'object', properties: {} },
     run: getMyAcademicHistory,
+  },
+  get_my_degree_roadmap: {
+    description:
+      "The signed-in student's complete degree roadmap: course statuses, prerequisites, eligible courses, remaining credits, critical path and earliest graduation estimate.",
+    parameters: { type: 'object', properties: {} },
+    run: getMyDegreeRoadmap,
   },
   check_course_eligibility: {
     description: 'Whether the student can take a course in the upcoming term, with the exact reason.',

@@ -4,6 +4,7 @@ import { BUILDER_ACTIONS } from './actions/builders';
 import { DIRECTORY_ACTIONS } from './actions/directory';
 import { GENERAL_ACTIONS } from './actions/general';
 import { INSIGHT_ACTIONS } from './actions/insights';
+import { OPPORTUNITY_ACTIONS } from './actions/opportunities';
 import { PEER_TUTOR_ACTIONS } from './actions/peerTutor';
 import { STAFF_ACTIONS } from './actions/staff';
 import { STUDENT_ACTIONS } from './actions/students';
@@ -17,6 +18,7 @@ export const ACTIONS = [
   ...GENERAL_ACTIONS,
   ...STUDENT_ACTIONS,
   ...PEER_TUTOR_ACTIONS,
+  ...OPPORTUNITY_ACTIONS,
   ...STAFF_ACTIONS,
   ...INSIGHT_ACTIONS,
   ...ADMIN_ACTIONS,

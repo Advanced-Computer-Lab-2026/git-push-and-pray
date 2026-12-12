@@ -8,9 +8,59 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 */
 
 
+/**
+ * Live microphone loudness (0..1) while `active`, for the voice wave. Uses a separate audio stream
+ * next to speech recognition; if the browser refuses it, the level simply stays at 0.
+ */
+function useMicLevel(active) {
+  const [level, setLevel] = useState(0);
+  useEffect(() => {
+    if (!active || typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return undefined;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return undefined;
+    let cancelled = false;
+    let stream;
+    let context;
+    let frame;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then((media) => {
+      if (cancelled) { media.getTracks().forEach((t) => t.stop()); return; }
+      stream = media;
+      context = new AudioCtx();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.6;
+      context.createMediaStreamSource(stream).connect(analyser);
+      const samples = new Uint8Array(analyser.fftSize);
+      let last = 0;
+      let smooth = 0;
+      const tick = (now) => {
+        analyser.getByteTimeDomainData(samples);
+        let sum = 0;
+        for (let i = 0; i < samples.length; i += 1) { const v = (samples[i] - 128) / 128; sum += v * v; }
+        const rms = Math.sqrt(sum / samples.length);
+        smooth = smooth * 0.55 + Math.min(1, rms * 6) * 0.45;
+        if (now - last > 33) { last = now; setLevel(smooth < 0.02 ? 0 : smooth); } // ~30 fps is plenty
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      stream?.getTracks().forEach((t) => t.stop());
+      context?.close().catch(() => {});
+      setLevel(0);
+    };
+  }, [active]);
+  return level;
+}
+
 export function useVoice({ onFinal, onUnclear, lang = 'en-US' } = {}) {
   const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
   const [listening, setListening] = useState(false);
+  const [speechActive, setSpeechActive] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const level = useMicLevel(listening);
   const [interim, setInterim] = useState('');
   const [error, setError] = useState('');
   const stopped = useRef(false);
@@ -43,6 +93,8 @@ export function useVoice({ onFinal, onUnclear, lang = 'en-US' } = {}) {
     let finalText = '';
     let uncertain = false;
     let failed = false;
+    recognition.onspeechstart = () => setSpeechActive(true);
+    recognition.onspeechend = () => setSpeechActive(false);
     recognition.onresult = (event) => {
       const results = Array.from(event.results);
       uncertain = results.some((result) => result.isFinal && result[0].confidence > 0 && result[0].confidence < 0.65);
@@ -64,6 +116,7 @@ export function useVoice({ onFinal, onUnclear, lang = 'en-US' } = {}) {
     };
     recognition.onend = () => {
       recognitionRef.current = null;
+      setSpeechActive(false);
       setListening(false);
       setInterim('');
       if (!mounted.current || failed || (stopped.current && !finalText)) return;
@@ -94,12 +147,18 @@ export function useVoice({ onFinal, onUnclear, lang = 'en-US' } = {}) {
     const utterance = new window.SpeechSynthesisUtterance(String(text).replace(/\n+/g, '. '));
     utterance.lang = lang;
     utterance.rate = 1.05;
-    utterance.onend = () => onEnd?.();
+    utterance.onstart = () => { if (mounted.current) setSpeaking(true); };
+    utterance.onerror = () => { if (mounted.current) setSpeaking(false); };
+    utterance.onend = () => {
+      if (mounted.current) setSpeaking(false);
+      onEnd?.();
+    };
     window.speechSynthesis.speak(utterance);
   }, [canSpeak, lang]);
 
   const stopSpeaking = useCallback(() => {
     if (canSpeak) window.speechSynthesis.cancel();
+    setSpeaking(false);
   }, [canSpeak]);
 
   useEffect(() => {
@@ -108,7 +167,7 @@ export function useVoice({ onFinal, onUnclear, lang = 'en-US' } = {}) {
       mounted.current = false;
       const recognition = recognitionRef.current;
       if (recognition) {
-        recognition.onend = recognition.onresult = recognition.onerror = null;
+        recognition.onspeechstart = recognition.onspeechend = recognition.onend = recognition.onresult = recognition.onerror = null;
         recognition.abort();
         recognitionRef.current = null;
       }
@@ -116,5 +175,5 @@ export function useVoice({ onFinal, onUnclear, lang = 'en-US' } = {}) {
     };
   }, [canSpeak]);
 
-  return { canListen, canSpeak, listening, interim, error, start, stop, speak, stopSpeaking };
+  return { canListen, canSpeak, listening, speechActive, speaking, level, interim, error, start, stop, speak, stopSpeaking };
 }

@@ -8,6 +8,7 @@ import { ROLES } from '../constants/roles';
 import { useAuth } from '../context/AuthContext';
 import {
   getRiskList,
+  setActiveRiskFilters,
   getRiskSummary,
   submitRiskReview,
 } from '../services/riskService';
@@ -68,6 +69,20 @@ export default function RiskRadarPage() {
   const [snoozeUntil, setSnoozeUntil] = useState('');
   const [savingReview, setSavingReview] = useState(false);
   const [reviewFeedback, setReviewFeedback] = useState('');
+
+  useEffect(() => {
+    setActiveRiskFilters({ level, major, signal, search: selected?.student.studentId || search, mine: myStudentsOnly });
+    return () => setActiveRiskFilters({});
+  }, [level, major, signal, search, selected, myStudentsOnly]);
+
+  useEffect(() => {
+    const apply = ({ detail }) => {
+      setLevel(detail.level || ''); setMajor(detail.major || ''); setSearch(detail.search || '');
+      setSignal(detail.signal || ''); setPage(1);
+    };
+    window.addEventListener('risk-filter-request', apply);
+    return () => window.removeEventListener('risk-filter-request', apply);
+  }, []);
 
   const detailTriggerRef = useRef(null);
   const previousBodyOverflowRef = useRef('');

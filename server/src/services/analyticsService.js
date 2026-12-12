@@ -693,6 +693,10 @@ export async function getSummaryAnalytics(query = {}) {
     getHotspotsAnalytics(query),
   ]);
 
+  return buildSummaryAnalytics({ fillRates, utilization, demandSupply, hotspots });
+}
+
+function buildSummaryAnalytics({ fillRates, utilization, demandSupply, hotspots }) {
   const totalPublishedSeats = fillRates.groups.reduce((s, g) => s + g.capacity, 0);
   const totalAssignedSeats = fillRates.groups.reduce((s, g) => s + g.assigned, 0);
   const overallSeatUtilizationPercent =
@@ -715,6 +719,31 @@ export async function getSummaryAnalytics(query = {}) {
     shortageCoursesCount: demandSupply.shortageCoursesCount,
     totalSeatShortage: demandSupply.totalSeatShortage,
     hotspotsCount: hotspots.totalRequests,
+  };
+}
+
+export async function getAnalyticsAssistantData(query = {}) {
+  const [fillRates, utilization, demandSupply, hotspots] = await Promise.all([
+    getFillRatesAnalytics(query),
+    getUtilizationAnalytics(query),
+    getDemandSupplyAnalytics(query),
+    getHotspotsAnalytics(query),
+  ]);
+  const recommendations = buildRecommendations({
+    demandSupply: demandSupply.courses,
+    fillRates,
+    heatmap: utilization,
+    hotspots,
+    config: ANALYTICS_CONFIG,
+  });
+
+  return {
+    summary: buildSummaryAnalytics({ fillRates, utilization, demandSupply, hotspots }),
+    demandSupply,
+    fillRates,
+    utilization,
+    hotspots,
+    recommendations: { term: fillRates.term, empty: fillRates.empty && recommendations.length === 0, recommendations },
   };
 }
 

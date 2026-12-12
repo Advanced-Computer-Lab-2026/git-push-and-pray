@@ -10,6 +10,7 @@ import {
   getAnalyticsRecommendations,
   getAnalyticsSummary,
   getAnalyticsUtilization,
+  setActiveAnalyticsFilters,
 } from '../services/analyticsService';
 import { termService } from '../services/termService';
 import './AnalyticsPage.css';
@@ -146,6 +147,19 @@ export default function AnalyticsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const apply = ({ detail }) => {
+      if (detail.termId) setTermId(detail.termId);
+      setCourseCode(detail.courseCode || '');
+      setBuilding(detail.building || '');
+      setRoom(detail.room || '');
+      setComponentType(detail.componentType || '');
+      setStatusFilter(detail.status || '');
+    };
+    window.addEventListener('analytics-filter-request', apply);
+    return () => window.removeEventListener('analytics-filter-request', apply);
+  }, []);
+
   const queryParams = useMemo(
     () => ({
       termId,
@@ -157,6 +171,11 @@ export default function AnalyticsPage() {
     }),
     [building, componentType, courseCode, room, statusFilter, termId],
   );
+
+  useEffect(() => {
+    setActiveAnalyticsFilters(queryParams);
+    return () => setActiveAnalyticsFilters({});
+  }, [queryParams]);
 
   const loadAnalytics = useCallback(async () => {
     if (!termsLoaded) return;

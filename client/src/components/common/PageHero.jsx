@@ -30,6 +30,7 @@ export default function PageHero({
   eyebrow,
   actions,
   children,
+  motif,
   iconPath,
   titleId,
   titleClassName,
@@ -52,7 +53,7 @@ export default function PageHero({
   return (
     <header className={`page-hero tone-${tone}`}>
       <div className="page-hero-glow" aria-hidden="true" />
-      <svg className="page-hero-motif" viewBox="0 0 320 160" aria-hidden="true" focusable="false">
+      {motif ?? (<svg className="page-hero-motif" viewBox="0 0 320 160" aria-hidden="true" focusable="false">
         <g className="page-hero-motif-spin">
           <circle cx="250" cy="80" r="118" className="page-hero-motif-ring is-dashed" />
         </g>
@@ -64,7 +65,7 @@ export default function PageHero({
         <g className="page-hero-motif-orbit is-slow">
           <circle cx="250" cy="-38" r="3" className="page-hero-motif-dot is-blue" />
         </g>
-      </svg>
+      </svg>)}
 
       <button
         type="button"

@@ -27,6 +27,7 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe('assistant panel', () => {
   it('checks unclear speech with the user before acting on it', async () => {
     renderPanel();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Read replies aloud" }));
     await act(async () => voiceHandlers.onUnclear('open nada elbehery'));
     expect(screen.getByRole('status')).toHaveTextContent('Did you say "open nada elbehery"?');
     expect(voice.speak).toHaveBeenLastCalledWith(expect.stringMatching(/did you say/i), expect.any(Object));
@@ -40,6 +41,14 @@ describe('assistant panel', () => {
     await act(async () => voiceHandlers.onFinal('no'));
     expect(voice.speak).toHaveBeenLastCalledWith('Okay, please say it again.', expect.any(Object));
     expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps spoken commands and clarification prompts silent while read aloud is off', async () => {
+    renderPanel();
+    await act(async () => voiceHandlers.onUnclear('open a student'));
+    await act(async () => voiceHandlers.onFinal('yes'));
+    expect(send).toHaveBeenCalledWith('open a student');
+    expect(voice.speak).not.toHaveBeenCalled();
   });
 
   it('shows numbered choices and result shortcuts that run on click', async () => {

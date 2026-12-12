@@ -9,8 +9,9 @@ export const ESTIMATE_NOTE = 'This is an estimate, not a guarantee.';
 
 export const HELP_TEXT =
   'I can help with your own academic situation: your GPA and standing, your academic history, ' +
-  'whether you can take a course, what a course unlocks, your schedule status, and planning grades ' +
-  'to reach a target GPA. Try "Can I take Compilers next term?" or "Plan my GPA to reach 2.5".';
+  'your degree roadmap and critical path, whether you can take a course, what a course unlocks, ' +
+  'your schedule status, and planning grades to reach a target GPA. Try "What courses remain on my roadmap?" ' +
+  'or "Plan my GPA to reach 2.5".';
 
 export const OTHER_STUDENT_REFUSAL =
   "I can only discuss your own academic records. I can't share or look up another student's information.";
@@ -48,6 +49,34 @@ function formatHistory(r) {
   if (r.failedCourses.length) lines.push(`Failed courses to retake: ${list(r.failedCourses)}.`);
   if (r.unattendedCourses.length) lines.push(`Unattended courses: ${list(r.unattendedCourses)}.`);
   lines.push(`${r.remainingCount} course(s) remain in your study plan.`);
+  return lines.join(' ');
+}
+
+function formatRoadmap(r) {
+  const lines = [
+    `Your ${r.major || ''} degree roadmap for ${r.term || 'the current term'} is ${r.percentProgress}% complete: ${r.completedHours} of ${r.totalHours} credit hours done, with ${r.remainingHours} hours and ${r.remainingCoursesCount} course(s) remaining.`,
+  ];
+  if (r.gpa !== null && r.gpa !== undefined) lines.push(`Your GPA is ${r.gpa}; your standing is ${r.standing || 'not recorded'}.`);
+
+  const available = r.courses.filter((course) => course.status === 'available' && course.eligibleThisSemester);
+  if (available.length) lines.push(`Available this term: ${list(available.slice(0, 5))}.`);
+
+  const locked = r.courses.filter((course) => course.status === 'locked');
+  if (locked.length) {
+    const examples = locked.slice(0, 5).map((course) =>
+      `${course.code} ${course.name}${course.missingPrereqs?.length ? ` (needs ${course.missingPrereqs.join(', ')})` : ''}`,
+    );
+    lines.push(`Still locked: ${examples.join('; ')}${locked.length > examples.length ? '; and more' : ''}.`);
+  }
+
+  const retakes = r.courses.filter((course) => ['failed', 'unattended'].includes(course.status));
+  if (retakes.length) lines.push(`Review these required courses: ${list(retakes.slice(0, 5))}.`);
+
+  if (r.criticalPath.chain.length) {
+    lines.push(`Critical path: ${r.criticalPath.chain.join(' -> ')} (${r.criticalPath.minTermsRequired} term(s) minimum).`);
+  }
+  if (r.earliestGraduationTerm) lines.push(`Earliest estimated graduation: ${r.earliestGraduationTerm}.`);
+  if (r.dataWarnings.length) lines.push(`Roadmap note: ${r.dataWarnings[0]}`);
   return lines.join(' ');
 }
 
@@ -147,6 +176,7 @@ function formatPlan(r) {
 const FORMATTERS = {
   get_my_profile: formatProfile,
   get_my_academic_history: formatHistory,
+  get_my_degree_roadmap: formatRoadmap,
   check_course_eligibility: formatEligibility,
   get_course_unlocks: formatUnlocks,
   get_my_schedule_status: formatSchedule,

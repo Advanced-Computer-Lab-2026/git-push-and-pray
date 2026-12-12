@@ -3,6 +3,7 @@ import Badge from '../../components/common/Badge';
 import ExtraHoursPagination from '../../components/common/ExtraHoursPagination';
 import LoadingState from '../../components/common/LoadingState';
 import Modal from '../../components/common/Modal';
+import OpportunityCompass from './OpportunityCompass';
 import PageHero from '../../components/common/PageHero';
 import SearchField from '../../components/common/SearchField';
 import SuccessToast from '../../components/common/SuccessToast';
@@ -121,6 +122,8 @@ export default function OpportunitiesPage() {
   return (
     <div className="page opp-page">
       <PageHero
+        eyebrow="Campus work"
+        motif={<OpportunityCompass />}
         title="Opportunities"
         subtitle="Paid extracurricular work around campus, open to every student. Complete the full duration to earn a certificate."
       />
