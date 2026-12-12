@@ -61,7 +61,7 @@ function OpportunityForm({ opportunity, onClose, onSaved }) {
       footer={(
         <>
           <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
-          <button type="submit" form="opp-form" className="btn-primary" disabled={saving}>{saving ? 'Saving?' : 'Save opportunity'}</button>
+          <button type="submit" form="opp-form" className="btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save opportunity'}</button>
         </>
       )}
     >
@@ -180,7 +180,7 @@ function SignupsModal({ opportunity, onClose, onDecided }) {
                       </td>
                     )}
                     <td>{name}</td>
-                    <td>{signup.studentId || '?'}</td>
+                    <td>{signup.studentId || '—'}</td>
                     <td><Badge variant={badge.variant}>{badge.label}</Badge></td>
                   </tr>
                 );
@@ -233,7 +233,7 @@ export default function ManageOpportunitiesPage() {
                   const state = stateOf(item);
                   return (
                     <tr key={item._id}>
-                      <td><strong>{item.title}</strong><span className="opp-muted">{item.department} ? {categoryLabel(item.category)}</span></td>
+                      <td><strong>{item.title}</strong><span className="opp-muted">{item.department} · {categoryLabel(item.category)}</span></td>
                       <td>{item.durationLabel}<span className="opp-muted">{formatPeriod(item)}</span></td>
                       <td className="opp-nowrap">{formatPay(item.pay)}</td>
                       <td>{item.placesTaken}{item.places === null ? '' : ` of ${item.places}`}</td>
