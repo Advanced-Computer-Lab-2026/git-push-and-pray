@@ -13,6 +13,8 @@ const PAGE_COMMAND_TOOL = {
 
 const HELP = /^(help|what can you do|what can i (ask|say)|what do you do|commands|list commands)\b/;
 const STOP_WORDS = new Set(['i', 'me', 'my', 'a', 'an', 'the', 'to', 'for', 'of', 'and', 'or', 'please', 'can', 'you', 'want', 'would', 'like', 'it', 'this', 'that', 'is', 'on', 'in', 'with', 'do', 'some', 'thing', 'stuff']);
+const INTERPRET_TIMEOUT_MS = 30000;
+const CHOOSE_TIMEOUT_MS = 10000;
 
 /** The few actions whose wording overlaps the request most, used to ask "did you mean…?". */
 export function closestActions(text, actions, limit = 3) {
@@ -43,7 +45,7 @@ async function interpretOnServer(message, { actions, pages }, { wait = false } =
       wait,
       actions: [...actions.map((a) => ({ id: a.id, description: a.description, example: a.examples?.[0], params: a.params.map((p) => p.name) })), PAGE_COMMAND_TOOL],
       pages: pages.map((p) => ({ to: p.to, label: p.label })),
-    });
+    }, { timeout: INTERPRET_TIMEOUT_MS });
     return data.data || { available: false, actionId: null, params: {} };
   } catch {
     return { available: false, actionId: null, params: {} };
@@ -58,7 +60,7 @@ async function chooseOnServer(message, question, options) {
   const labels = options.map((o) => String(o.label));
   if (labels.length < 2 || labels.length > 12 || labels.some((label) => PERSONAL.test(label))) return null;
   try {
-    const { data } = await apiClient.post('/assistant/choose', { message, question, choices: labels });
+    const { data } = await apiClient.post('/assistant/choose', { message, question, choices: labels }, { timeout: CHOOSE_TIMEOUT_MS });
     const index = data?.data?.index;
     return Number.isInteger(index) ? { ...options[index], model: data.data.model } : null;
   } catch {
@@ -207,8 +209,10 @@ export function useAssistant(ctx) {
     }
 
     if (HELP.test(normalize(text))) {
-      const list = catalog.actions.map((a) => `• ${a.description}. Say "${a.examples[0]}"`).join('\n');
-      return say(`I can do these for you:\n${list}\n\nOn an open page, say "list page controls", "press Save", or "fill Course name with Calculus". I can also open any of your pages, for example "Open ${catalog.pages[1]?.label || 'my profile'}". I always ask before changing anything.`, { commands: catalog.actions.map((item) => ({ example: item.examples[0], description: item.description })) });
+      const actions = catalog.actions.map((item) => ({ example: item.examples[0], description: item.description }));
+      const pages = catalog.pages.map((page) => ({ example: `Open ${page.label}`, description: `Open ${page.label}` }));
+      const commands = [...actions, ...pages].filter((item, index, list) => list.findIndex((entry) => entry.example === item.example) === index);
+      return say(`Choose a task or page for your account, or type it in your own words. On an open page, say "list page controls", "press Save", "fill Course name with Calculus", "select Spring in Term", or "check Notify me". I always ask before changing anything.`, { commands });
     }
 
     // Commands for the controls on the open page stay exact and local.
@@ -230,7 +234,13 @@ export function useAssistant(ctx) {
       aiTurn.current = guess.model === 'local' ? 'local' : true;
       if (guess.actionId === 'open_page') {
         const target = catalog.pages.find((p) => p.to === guess.params?.to);
-        return target ? openPage(target) : undefined;
+        if (!target) return undefined;
+        const directPage = matchPage(text, catalog.pages);
+        if (directPage && directPage.to !== target.to) {
+          aiTurn.current = false;
+          return openPage(directPage);
+        }
+        return openPage(target);
       }
       if (guess.actionId === PAGE_COMMAND_TOOL.id) {
         const interpreted = pageCommand(String(guess.params?.command || ''));
@@ -239,8 +249,17 @@ export function useAssistant(ctx) {
         return say(interpreted?.reply || 'Which control should I use? Say its name or ask me to list page controls.');
       }
       const chosen = catalog.actions.find((a) => a.id === guess.actionId);
-      // The small local model can misread a request: check its guess unless the phrase rules agree.
-      if (chosen && guess.model === 'local' && matchAction(text, catalog.actions)?.id !== chosen.id) {
+      const directAction = matchAction(text, catalog.actions);
+      if (chosen && directAction && directAction.id !== chosen.id) {
+        const options = [directAction, chosen].map((action) => ({ value: action, label: action.description }));
+        pending.current = { stage: 'clarify', text, options };
+        return say('The AI and local command matches point to different tasks. Which one do you mean?', {
+          options: options.map((option, index) => `${index + 1}. ${option.label}`),
+          waiting: true,
+          clarify: true,
+        });
+      }
+      if (chosen && guess.model === 'local' && !directAction) {
         pending.current = { stage: 'clarify', text, preset: guess.params, options: [{ value: chosen, label: chosen.description }] };
         return say(`I think you want to: ${chosen.description.charAt(0).toLowerCase()}${chosen.description.slice(1)}. Is that right?`, { confirm: true, waiting: true });
       }
@@ -249,7 +268,7 @@ export function useAssistant(ctx) {
       return undefined;
     };
 
-    /** The built-in phrase rules: instant, used when the model is busy or found nothing. */
+    /** The built-in phrase rules for known actions, pages and directory requests. */
     const byRules = async () => {
       const direct = await directoryIntent(text, role);
       const directAction = direct && catalog.actions.find((item) => item.id === direct.id);
@@ -281,7 +300,7 @@ export function useAssistant(ctx) {
       return say(`Sorry, I did not understand that. Could you rephrase the task? You can also try ${catalog.actions.slice(-2).flatMap((a) => a.examples).map((e) => `"${e}"`).join(' or ')}.`);
     };
 
-    // 1. The AI model reads every new request whenever the free tier can answer right away.
+    // Let the configured LLM provider interpret each supported request first.
     thinking('Working it out with the AI model…');
     const guess = await interpretOnServer(text, catalog, { wait: false });
     if (!mounted.current) return null;
@@ -289,20 +308,10 @@ export function useAssistant(ctx) {
     const followed = follow(guess);
     if (followed !== undefined) return followed;
 
-    // 2. The model is busy, offline or found nothing: the phrase rules answer instantly.
+    // Rule-based actions and pages keep every supported task usable when the LLM is down or unsure.
     const rule = await byRules();
     if (rule) return rule();
 
-    // 3. Still nothing and the model was only busy: wait for its next free reply instead of giving up.
-    if (guess.busy) {
-      thinking(`The free AI model answers once every 45 seconds, so I am waiting about ${guess.retryIn || 45} seconds for it…`);
-      const later = await interpretOnServer(text, catalog, { wait: true });
-      if (!mounted.current) return null;
-      doneThinking();
-      const followedLater = follow(later);
-      if (followedLater !== undefined) return followedLater;
-      return clarify(later);
-    }
     return clarify(guess);
   }, [advance, catalog, execute, say, start]);
 

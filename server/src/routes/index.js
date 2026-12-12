@@ -51,6 +51,9 @@ import peerTutorRoutes from './peerTutorRoutes.js';
 import roadmapRoutes from './roadmapRoutes.js';
 import chatRoutes from './chatRoutes.js';
 import assistantRoutes from './assistantRoutes.js';
+import riskRoutes from './riskRoutes.js';
+import autoBuilderRoutes from './autoBuilderRoutes.js';
+import analyticsRoutes from './analyticsRoutes.js';
 
 const router = Router();
 
@@ -133,6 +136,9 @@ router.use('/extra-hours-requests', extraHoursRequestRoutes);
 router.use('/graduation', graduationRoutes);
 
 router.use('/roadmap', roadmapRoutes);
+router.use('/risk', riskRoutes);
+router.use('/auto-builder', autoBuilderRoutes);
+router.use('/analytics', analyticsRoutes);
 router.use(academicRecordsRoutes);
 
 export default router;

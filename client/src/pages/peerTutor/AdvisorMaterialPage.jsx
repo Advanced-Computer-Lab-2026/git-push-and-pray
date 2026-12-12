@@ -10,7 +10,7 @@ import CourseSearch from './CourseSearch';
 import { pollUntil, usePagedList } from './peerTutorHooks';
 import './PeerTutor.css';
 
-const SOURCE_LABELS = { llm: 'Written by AI from your material', manual: 'Edited by an advisor', fixture: 'Sample questions (AI unavailable)', cache: 'Reused from identical material' };
+const SOURCE_LABELS = { llm: 'Written by AI from your material', manual: 'Edited by an advisor', fixture: 'Built-in sample questions (not written by AI)', cache: 'Reused from identical material' };
 const STATUS_VARIANT = { approved: 'core', draft: 'elective', generating: 'elective', failed: 'huma' };
 
 function TestEditor({ testId, onClose, onSaved }) {
@@ -51,9 +51,13 @@ function TestEditor({ testId, onClose, onSaved }) {
           </p>
           {test.source === 'fixture' && (
             <p className="pt-error" role="alert">
-              The AI service could not be reached, so these are sample questions. Close this and generate again to retry.
-              {test.error && <> ({test.error})</>}
+              These are built-in sample questions. Use Generate test on the material to have the AI write a test from it.
             </p>
+          )}
+          {test.notes?.length > 0 && (
+            <ul className="pt-error" aria-label="Check before approving">
+              {test.notes.map((note) => <li key={note}>{note}</li>)}
+            </ul>
           )}
           {test.questions.map((q, qi) => (
             <fieldset key={qi} className="pt-question" disabled={!editable}>
@@ -121,7 +125,8 @@ export default function AdvisorMaterialPage() {
     try {
       const job = await peerTutorApi.generateTest(materialId);
       const test = job.status === 'generating'
-        ? await pollUntil(() => peerTutorApi.test(job.jobId), (t) => t.status !== 'generating')
+        // The AI writes the test and then checks its answers; on the free tier this can take a few minutes.
+        ? await pollUntil(() => peerTutorApi.test(job.jobId), (t) => t.status !== 'generating', { attempts: 200, interval: 3000 })
         : await peerTutorApi.test(job.jobId);
       if (test.status === 'failed') throw new Error(test.error || 'Test generation failed.');
       setToast(job.cached ? 'This material already has a test; opening it.' : 'Draft test ready for review.');
@@ -170,7 +175,7 @@ export default function AdvisorMaterialPage() {
                 <li key={m._id} className="pt-row">
                   <span>{m.course?.code} · {m.title}</span>
                   <button type="button" className="btn-secondary btn-sm" disabled={busy === m._id} onClick={() => generate(m._id)}>
-                    {busy === m._id ? 'Generating…' : 'Generate test'}
+                    {busy === m._id ? 'AI is writing the test…' : 'Generate test'}
                   </button>
                 </li>
               ))}

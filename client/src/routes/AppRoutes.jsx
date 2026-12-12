@@ -69,6 +69,9 @@ const PeerTutorApprovalsPage = lazy(() => import('../pages/peerTutor/AdvisorAppr
 const PeerTutorMaterialPage = lazy(() => import('../pages/peerTutor/AdvisorMaterialPage'));
 const PeerTutorPairingsPage = lazy(() => import('../pages/peerTutor/AdvisorPairingsPage'));
 const PeerTutorPolicyPage = lazy(() => import('../pages/peerTutor/AdminPolicyPage'));
+const RiskRadarPage = lazy(() => import('../pages/RiskRadarPage'));
+const AutoBuilderPage = lazy(() => import('../pages/AutoBuilderPage'));
+const AnalyticsPage = lazy(() => import('../pages/AnalyticsPage'));
 const lazyPage = (page) => <Suspense fallback={<LoadingState label="Loading page" />}>{createElement(page)}</Suspense>;
 
 export default function AppRoutes() {
@@ -112,6 +115,10 @@ export default function AppRoutes() {
           {/* Requirements 95, 96, 102: extra-hours status/decision history, withdrawal, and financial reversals */}
           <Route element={<RoleRoute allowedRoles={[ROLES.ADVISING_STUDENT, ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
             <Route path="/extra-hours-history" element={<ExtraHoursStatusHistoryPage />} />
+          </Route>
+
+          <Route element={<RoleRoute allowedRoles={[ROLES.ADVISOR, ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/risk-radar" element={lazyPage(RiskRadarPage)} />
           </Route>
 
           {/* Requirement 57: advising students submit scheduling preferences */}
@@ -202,6 +209,7 @@ export default function AppRoutes() {
             <Route path="/coordinator/pending-work" element={<CoordinatorPendingWork />} />
           </Route>
           <Route element={<RoleRoute allowedRoles={[ROLES.COORDINATOR, ROLES.ADMINISTRATOR]} />}>
+            <Route path="/analytics" element={lazyPage(AnalyticsPage)} />
             <Route path="/schedule-history" element={<ScheduleActivityHistoryPage />} />
           </Route>
 
@@ -211,6 +219,7 @@ export default function AppRoutes() {
             {/* Requirement 63: select mandatory courses and manage draft schedule courses */}
             <Route path="/draft-courses" element={<DraftCourseSelection />} />
             <Route path="/draft-courses/:studentId" element={<DraftCourseSelection />} />
+            <Route path="/auto-builder/:studentId" element={lazyPage(AutoBuilderPage)} />
             {/* Requirements 75-78: slot management in a student's draft schedule */}
             <Route path="/slot-management/:studentId" element={<SlotManagement />} />
             {/* Requirements 79-82: validation and status workflow of a draft schedule */}

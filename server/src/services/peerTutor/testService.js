@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import Course from '../../models/Course.js';
 import { AnalysisReport, Attempt, Material, Pairing, PracticeTest } from '../../models/peerTutor/index.js';
 import { AppError } from '../../utils/AppError.js';
-import { analyseAttempt, generateQuestions } from './aiService.js';
+import { analyseAttempt, generateQuestions, ruleReport } from './aiService.js';
 import { validateQuestions } from './aiSchemas.js';
 import { rewardImprovement } from './rewardService.js';
 import { pageResult } from './validation.js';
@@ -34,23 +34,32 @@ export async function listMaterials(courseId, page) {
 
 async function runGeneration(testId, material) {
   try {
-    const { questions, source, error } = await generateQuestions(material.text, material.topics);
-    // A fixture fallback keeps the demo usable; the reason is kept so the advisor can see the LLM was not reached.
-    await PracticeTest.updateOne({ _id: testId }, { $set: { questions, source, status: 'draft', error: error ? `LLM unavailable: ${error}` : null } });
+    const { questions, source, notes } = await generateQuestions(material.text, material.topics);
+    await PracticeTest.updateOne({ _id: testId }, { $set: { questions, source, notes, status: 'draft', error: null } });
   } catch (error) {
-    await PracticeTest.updateOne({ _id: testId }, { $set: { status: 'failed', error: error.message } });
+    const reason = error.code === 'LLM_BUSY' || error.status || error.name === 'TimeoutError' || /fetch failed/i.test(error.message)
+      ? 'The AI service could not be reached.'
+      : error.message;
+    await PracticeTest.updateOne({ _id: testId }, { $set: { status: 'failed', error: `${reason} Try generating again in a minute.` } });
   }
 }
+
+// A job still "generating" after this long was cut off (e.g. by a server restart) and is retried.
+const STALE_JOB_MS = 15 * 60_000;
 
 /**
  * Starts async test generation and returns a job id (the test id) to poll.
  * Cached by material hash: identical material never triggers a second LLM generation.
- * Fixture fallbacks are not treated as cached results, so the LLM is tried again.
+ * Built-in sample tests are not treated as cached results, so the LLM writes a real one.
  */
 export async function startGeneration(materialId) {
   const material = await Material.findById(materialId).select('course text topics hash').lean();
   if (!material) throw new AppError('Material not found.', 404);
 
+  await PracticeTest.updateMany(
+    { materialHash: material.hash, status: 'generating', createdAt: { $lt: new Date(Date.now() - STALE_JOB_MS) } },
+    { $set: { status: 'failed', error: 'Generation was interrupted.' } },
+  );
   const cached = await PracticeTest.findOne({ materialHash: material.hash, status: { $ne: 'failed' }, source: { $ne: 'fixture' } })
     .select('status').sort({ createdAt: -1 }).lean();
   if (cached) return { jobId: cached._id, status: cached.status, cached: true };
@@ -127,10 +136,7 @@ async function runAnalysis(reportId, test, answers, topicScores) {
     const analysis = await analyseAttempt({ questions: test.questions, answers, topicScores });
     await AnalysisReport.updateOne({ _id: reportId }, { $set: { ...analysis, status: 'ready' } });
   } catch {
-    const weakTopics = Object.keys(topicScores).filter((topic) => topicScores[topic] < 60);
-    await AnalysisReport.updateOne({ _id: reportId }, {
-      $set: { weakTopics, summary: 'Review the weak topics with your tutor.', source: 'rules', status: 'ready' },
-    });
+    await AnalysisReport.updateOne({ _id: reportId }, { $set: { ...ruleReport(topicScores), status: 'ready' } });
   }
 }
 

@@ -1,7 +1,4 @@
 import { randomInt } from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { askJson } from '../llm/jsonLlm.js';
 import { validateQuestions, validateReport } from './aiSchemas.js';
 
@@ -10,86 +7,173 @@ import { validateQuestions, validateReport } from './aiSchemas.js';
  * queue live in ../llm/jsonLlm.js; see there for LLM_URL, LLM_MODEL and LLM_API_KEY).
  *
  * Output is requested as strict JSON and validated. Only material text, questions and answers
- * are sent, never names, ids or grades. If the LLM cannot be reached after retries, the demo
- * fixtures in server/seed/peerTutor are used and marked source 'fixture'.
+ * are sent, never names, ids or grades. Practice tests are always written by the LLM: if it cannot
+ * be reached, generation fails with the reason so the advisor can try again.
  */
-const FIXTURE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../seed/peerTutor');
-const readFixture = async (name) => JSON.parse(await fs.readFile(path.join(FIXTURE_DIR, name), 'utf8'));
+const MAX_MATERIAL_CHARS = 20000;
+const MAX_QUESTIONS = 30;
 
-const TEST_PROMPT = `You are an experienced university teaching assistant writing a multiple-choice practice test.
+const TEST_PROMPT = `You are an experienced university teaching assistant writing a multiple-choice practice test from course material.
 Rules:
-- Use ONLY facts stated in the material. Never rely on outside knowledge.
-- Write between 2 and 3 questions for EVERY topic in the list (so every topic is assessed), 6 to 15 questions in total.
-- Each question tests one idea, is unambiguous, and has exactly one correct option.
-- Give 4 options. Wrong options must be plausible misconceptions of the same type and length as the correct one.
+- Use ONLY facts stated in the material. Never rely on outside knowledge. If the material says little about a topic, ask about what it does say.
+- Write exactly the requested number of questions for EVERY topic in the list, so every topic is assessed.
+- Each question tests one idea, is unambiguous, and has exactly one correct option according to the material.
+- Give 4 options without letter labels. Wrong options must be plausible misconceptions of the same type and length as the correct one.
 - Do not use "all of the above", "none of the above", or options that repeat the question.
-- Mix recall questions with applied ones (e.g. "what happens if...", small worked examples).
+- Mix recall questions with applied ones (e.g. "what happens if...", small worked examples), and do not ask the same thing twice.
 - "topic" must be copied exactly from the topic list.
 Reply with JSON only, in this shape:
-{"questions":[{"q":"question text","options":["A","B","C","D"],"answer":0,"topic":"one of the topics"}]}
+{"questions":[{"q":"question text","options":["first","second","third","fourth"],"answer":0,"topic":"one of the topics"}]}
 where "answer" is the zero-based index of the correct option.`;
 
-/**
- * Removes letter labels the model may put on options ("A. ", "b) ") — options are shuffled later, so
- * labels would be wrong — and drops questions whose options repeat each other.
- */
-function tidy(questions) {
-  return questions
-    .map((question) => ({ ...question, options: question.options.map((option) => option.replace(/^[A-Fa-f][.):]\s+/, '').trim()) }))
-    .filter((question) => new Set(question.options.map((option) => option.toLowerCase().replace(/\W+/g, ' ').trim())).size === question.options.length);
+const CHECK_PROMPT = `You are checking the answer key of a multiple-choice practice test against the course material.
+For each question, pick the option the material shows to be correct. Use null when the material does not support
+any option, or when more than one option is correct.
+Reply with JSON only: {"answers":[0, 2, null, ...]} with one zero-based option index (or null) per question, in order.`;
+
+const key = (text) => String(text).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Maps the model's topic label onto one of the advisor's topics: exact, then loose, then by containment. */
+function matchTopic(label, topics) {
+  const wanted = key(label);
+  if (!wanted) return null;
+  const exact = topics.find((topic) => key(topic) === wanted);
+  if (exact) return exact;
+  const close = topics.filter((topic) => key(topic).includes(wanted) || wanted.includes(key(topic)));
+  return close.length === 1 ? close[0] : null;
 }
 
-/** Maps the LLM's topic labels onto the advisor's topics (case-insensitive); unknown topics fail validation. */
-function alignTopics(questions, topics) {
-  const byKey = new Map(topics.map((topic) => [topic.toLowerCase(), topic]));
+/** The model may give the answer as a letter, a numeric string or the option's text. */
+function answerIndex(answer, options) {
+  if (Number.isInteger(answer)) return answer;
+  const text = String(answer ?? '').trim();
+  if (/^\d+$/.test(text)) return Number(text);
+  if (/^[A-Fa-f]$/.test(text)) return text.toUpperCase().charCodeAt(0) - 65;
+  const byText = options.findIndex((option) => key(option) === key(text.replace(/^[A-Fa-f][.):]\s+/, '')));
+  return byText >= 0 ? byText : -1;
+}
+
+/**
+ * Cleans one question from the model, or returns null when it is unusable: removes letter labels
+ * ("A. ", "b) ") since options are shuffled later, and drops questions with repeated options.
+ */
+function cleanQuestion(item, topics) {
+  if (!item || typeof item !== 'object' || !Array.isArray(item.options)) return null;
+  const options = item.options.map((option) => String(option ?? '').replace(/^[A-Fa-f][.):]\s+/, '').trim());
+  const topic = matchTopic(item.topic ?? '', topics);
+  if (!topic) return null;
+  try {
+    const [question] = validateQuestions([{ q: item.q ?? item.question, options, answer: answerIndex(item.answer, options), topic }], { min: 1, max: 1 });
+    return new Set(question.options.map(key)).size === question.options.length ? question : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Reads the model's reply leniently: bad questions are dropped, but a reply with too few usable ones is retried. */
+function readDraft(raw, topics) {
+  const list = Array.isArray(raw) ? raw : raw?.questions;
+  if (!Array.isArray(list)) throw new Error('The AI reply had no questions.');
+  const questions = list.map((item) => cleanQuestion(item, topics)).filter(Boolean);
+  if (questions.length < Math.min(3, topics.length)) throw new Error('The AI reply had too few usable questions.');
+  return questions;
+}
+
+const perTopicCount = (topicCount) => Math.max(1, Math.min(3, Math.floor(MAX_QUESTIONS / topicCount)));
+
+function draftQuestions(material, topics, meta) {
+  const perTopic = perTopicCount(topics.length);
+  return askJson(
+    TEST_PROMPT,
+    JSON.stringify({ questionsPerTopic: perTopic, topics, material }),
+    (raw) => readDraft(raw, topics),
+    // A practice test is a background job: wait for the stronger hosted model rather than use the
+    // small local one, which is only the fallback when the hosted model is unavailable.
+    { meta, preferHosted: true },
+  );
+}
+
+/** Removes repeated questions and keeps at most 3 per topic and 30 in total. */
+function dedupe(questions) {
+  const seen = new Set();
+  const perTopic = {};
+  return questions.filter((question) => {
+    const id = key(question.q);
+    if (seen.has(id) || (perTopic[question.topic] || 0) >= 3) return false;
+    seen.add(id);
+    perTopic[question.topic] = (perTopic[question.topic] || 0) + 1;
+    return true;
+  }).slice(0, MAX_QUESTIONS);
+}
+
+/**
+ * A second pass in which the model answers the questions from the material without seeing the key.
+ * A question whose key disagrees is removed when its topic has other questions, otherwise kept for
+ * the advisor to fix. Returns { questions, notes }.
+ */
+async function checkAnswers(material, questions) {
+  let answers;
+  try {
+    answers = await askJson(
+      CHECK_PROMPT,
+      JSON.stringify({ material, questions: questions.map(({ q, options }) => ({ q, options })) }),
+      (raw) => {
+        if (!Array.isArray(raw?.answers) || raw.answers.length !== questions.length) throw new Error('The answer check did not cover every question.');
+        return raw.answers.map((answer) => (answer === null ? null : answerIndex(answer, [])));
+      },
+      { preferHosted: true },
+    );
+  } catch {
+    return { questions, notes: ['The AI could not double-check the answer key this time. Review the answers before approving.'] };
+  }
+  const doubtful = questions.filter((question, index) => answers[index] !== question.answer);
+  const notes = [];
+  const kept = questions.filter((question) => {
+    if (!doubtful.includes(question)) return true;
+    const topicHasOthers = questions.some((other) => other !== question && other.topic === question.topic && !doubtful.includes(other));
+    if (!topicHasOthers) notes.push(`Check the answer to "${question.q}": the AI's own check did not agree with it.`);
+    return !topicHasOthers;
+  });
+  const removed = questions.length - kept.length;
+  if (removed) notes.unshift(`${removed} question${removed === 1 ? ' was' : 's were'} removed because the AI's check of the material did not agree with the answer.`);
+  return { questions: kept, notes };
+}
+
+/** Shuffles options so the correct answer is not always in the same position. */
+function shuffleOptions(questions) {
   return questions.map((question) => {
-    const topic = byKey.get(question.topic.toLowerCase());
-    if (!topic) throw new Error(`The LLM used an unknown topic "${question.topic}".`);
-    return { ...question, topic };
+    const order = question.options.map((_, index) => index);
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = randomInt(i + 1);
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return { ...question, options: order.map((index) => question.options[index]), answer: order.indexOf(question.answer) };
   });
 }
 
-/** Removes duplicate questions and shuffles options so the correct answer is not always in the same position. */
-function polish(questions) {
-  const seen = new Set();
-  return questions
-    .filter((question) => {
-      const key = question.q.toLowerCase().replace(/\W+/g, ' ').trim();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .map((question) => {
-      const order = question.options.map((_, index) => index);
-      for (let i = order.length - 1; i > 0; i -= 1) {
-        const j = randomInt(i + 1);
-        [order[i], order[j]] = [order[j], order[i]];
-      }
-      return { ...question, options: order.map((index) => question.options[index]), answer: order.indexOf(question.answer) };
-    });
-}
-
-/** Returns { questions, source: 'llm' | 'fixture', model?: 'hosted' | 'local', error? }. */
+/**
+ * Writes a practice test from the material with the LLM. Topics the first reply missed get a second,
+ * focused request, and the answer key is checked against the material.
+ * Returns { questions, source: 'llm', model: 'hosted' | 'local', notes }; throws when the LLM cannot write one.
+ */
 export async function generateQuestions(materialText, topics) {
+  const material = materialText.slice(0, MAX_MATERIAL_CHARS);
   const meta = {};
-  try {
-    const questions = await askJson(
-      TEST_PROMPT,
-      JSON.stringify({ topics, material: materialText.slice(0, 20000) }),
-      (raw) => {
-        const aligned = alignTopics(tidy(validateQuestions(raw)), topics);
-        const missing = topics.filter((topic) => !aligned.some((question) => question.topic === topic));
-        if (missing.length) throw new Error(`The LLM skipped topics: ${missing.join(', ')}.`);
-        return aligned;
-      },
-      // A practice test is a background job: wait for the stronger hosted model rather than use the
-      // small local one, which is only the fallback when the hosted model is unavailable.
-      { meta, preferHosted: true },
-    );
-    return { questions: polish(questions), source: 'llm', model: meta.provider };
-  } catch (error) {
-    return { questions: validateQuestions(await readFixture('practiceTest.json')), source: 'fixture', error: error.message };
+  let questions = await draftQuestions(material, topics, meta);
+  const missing = () => topics.filter((topic) => !questions.some((question) => question.topic === topic));
+  if (missing().length) {
+    try {
+      questions = questions.concat(await draftQuestions(material, missing(), {}));
+    } catch {
+      // keep what the first reply gave; the note below tells the advisor
+    }
   }
+  const checked = await checkAnswers(material, dedupe(questions));
+  if (checked.questions.length < 1) throw new Error('The AI did not write any usable questions from this material.');
+  const notes = [...checked.notes];
+  const uncovered = topics.filter((topic) => !checked.questions.some((question) => question.topic === topic));
+  if (uncovered.length) notes.push(`No questions for: ${uncovered.join(', ')}. The material may not cover ${uncovered.length === 1 ? 'it' : 'them'}; add questions by hand or upload more material.`);
+  return { questions: shuffleOptions(checked.questions), source: 'llm', model: meta.provider, notes };
 }
 
 const REPORT_PROMPT = `You are a supportive university tutor analysing one student's practice test.
@@ -100,22 +184,30 @@ Reply with JSON only: {"weakTopics":["topic"],"summary":"text"}.
   say what to review for each weak topic, and suggest one concrete exercise to do with a peer tutor.
   Be encouraging and specific. Do not mention letter grades or compare with other students.`;
 
-/** Returns { weakTopics, summary, source }. topicScores: { topic: percent }. */
+/** Returns { weakTopics, summary, source: 'llm' }; throws when the LLM cannot write the report. */
 export async function analyseAttempt({ questions, answers, topicScores }) {
   const topics = Object.keys(topicScores);
   const ruleWeak = topics.filter((topic) => topicScores[topic] < 60);
-  try {
-    const items = questions.map((q, i) => ({
-      topic: q.topic,
-      question: q.q,
-      studentAnswer: answers[i] >= 0 ? q.options[answers[i]] : '(no answer)',
-      correctAnswer: q.options[q.answer],
-    }));
-    const report = await askJson(REPORT_PROMPT, JSON.stringify({ topicScores, items }), (raw) => validateReport(raw, topics), { preferHosted: true });
-    // Topics under 60% are always weak, even if the model leaves one out.
-    return { weakTopics: [...new Set([...ruleWeak, ...report.weakTopics])], summary: report.summary, source: 'llm' };
-  } catch {
-    const fixture = await readFixture('analysisReport.json');
-    return { weakTopics: ruleWeak, summary: fixture.summary, source: 'fixture' };
-  }
+  const items = questions.map((q, i) => ({
+    topic: q.topic,
+    question: q.q,
+    studentAnswer: answers[i] >= 0 ? q.options[answers[i]] : '(no answer)',
+    correctAnswer: q.options[q.answer],
+  }));
+  const report = await askJson(REPORT_PROMPT, JSON.stringify({ topicScores, items }), (raw) => validateReport(raw, topics), { preferHosted: true });
+  // Topics under 60% are always weak, even if the model leaves one out.
+  return { weakTopics: [...new Set([...ruleWeak, ...report.weakTopics])], summary: report.summary, source: 'llm' };
+}
+
+/** The report when the LLM is unavailable: built from this attempt's own topic scores. */
+export function ruleReport(topicScores) {
+  const entries = Object.entries(topicScores).sort((a, b) => a[1] - b[1]);
+  const weak = entries.filter(([, score]) => score < 60);
+  const list = (items) => items.map(([topic, score]) => `${topic} (${score}%)`).join(', ');
+  const strong = entries.filter(([, score]) => score >= 80);
+  const parts = weak.length
+    ? [`Focus your next tutoring session on ${list(weak)}.`, 'Go through the questions you missed in these topics with your tutor and explain each correct answer in your own words.']
+    : ['You scored at least 60% in every topic.', `Use your tutoring time to strengthen ${list(entries.slice(0, 1))}.`];
+  if (strong.length) parts.push(`You did well in ${list(strong)}.`);
+  return { weakTopics: weak.map(([topic]) => topic), summary: parts.join(' '), source: 'rules' };
 }
